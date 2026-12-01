@@ -21,10 +21,10 @@ export const RELEASES: ReleaseHighlights[] = [
     name: 'First Epoch 🌱',
     summary: 'The first release of AIMLify: five tracks from your first line of NumPy to transformers, GPUs and research.',
     highlights: [
-      { icon: 'Layers', text: 'Five tracks of interactive lessons, from the Input Layer to the Output Layer' },
-      { icon: 'FlaskConical', text: 'Interactive labs: train networks, tokenizers, diffusion models and more, live' },
-      { icon: 'Code', text: 'Real Python with NumPy, pandas and scikit-learn, plus PyTorch notebooks on Colab' },
-      { icon: 'Briefcase', text: 'Interview drills: Napkin Math, Tensor Shapes, Training Run Doctor and mock interviews' },
+      { icon: 'Layers', text: '116 lessons in five tracks, from the Input Layer to the Output Layer' },
+      { icon: 'FlaskConical', text: '42 labs: train networks, tokenizers, diffusion models and more, live' },
+      { icon: 'Code', text: '123 Python exercises with scikit-learn, plus real PyTorch on Colab' },
+      { icon: 'Briefcase', text: '165 problems, 184 flashcards and interview drills for every ML role' },
     ],
     start: {
       default: '/lesson/what-is-ml',

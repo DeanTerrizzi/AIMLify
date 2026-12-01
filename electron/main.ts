@@ -380,7 +380,7 @@ if (!gotLock) {
   app.setAboutPanelOptions?.({
     applicationName: 'AIMLify',
     applicationVersion: app.getVersion(),
-    credits: 'Learn quant finance from first principles to the research frontier.',
+    credits: 'Learn AI and machine learning from first principles to the research frontier.',
     website: REPO_URL,
   });
 

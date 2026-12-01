@@ -1,51 +1,59 @@
 # Roadmap
 
-Quantiverse grows with every release. This is the current plan — suggestions and contributions are welcome via GitHub issues.
+AIMLify grows with every release. This is the current plan; suggestions and contributions are welcome via GitHub issues.
 
-## Shipped in 0.5.0
+## Shipped in 0.1.0: First Epoch
 
-Hands-on research and rates engineering: a **Research Data Engineering** module in the Engine Room (cleaning market data, bars from ticks, tick storage), **Financial ML, Hands-On** in Deep Space (fractional differentiation, sample weights and the sequential bootstrap, purged and combinatorial cross-validation, feature importance and bet sizing), and **Rates & Credit in Code** (SOFR curve building, normal-vol caps, floors and swaptions, Bermudans by least-squares Monte Carlo, CDS survival curves, cross-currency swaps). Four new labs (bars from ticks, fractional differentiation, cross-validation leakage, a SOFR curve builder), 27 problems, two flashcard decks, and a row of code keys above the phone keyboard.
+Five tracks and 116 lessons (Input Layer, Hidden Layers, The Forge, Latent Space and Output Layer), 42 interactive labs, 123 Python exercises, three PyTorch notebooks on Colab, 165 practice problems, 184 flashcards, four interview drills and mock interviews for six roles, on macOS, Windows, Android, iPhone and iPad.
 
-## Shipped in 0.4.1
+## The five pillars
 
-Fixes for setup choices that didn't show as selected and for labs that gave XP before being used, plus about 60 avatars with skin tones.
+Every release moves at least one of these forward.
 
-## Shipped in 0.4.0
+### 1. Depth: more of the field
 
-Quantiverse on phones and tablets: native **Android** and **iPhone/iPad** apps built from the same code as the desktop app, with a touch-first layout (bottom tabs, finger-scrubbed charts), on-device progress storage, share-sheet backups and in-app update notices. Every release now ships a signed Android APK and an iOS build alongside the desktop installers.
+- Computer vision in depth: detection, segmentation and vision transformers
+- Multimodal models: CLIP-style contrastive learning, vision–language models, speech
+- Graph neural networks and recommendation deep dives
+- Time-series forecasting and causal inference for ML
+- Privacy and federated learning; AI safety evaluations and red-teaming
+- Agents in depth: planning, memory, multi-agent systems and their evaluation
 
-## Shipped in 0.3.0
+### 2. Labs: see it move
 
-The **Engine Room** developer track (modern C++, numerical engines, performance engineering, trading-systems engineering), real C++ execution through Compiler Explorer with an assembly view, a C++ playground, cache, branch-prediction and parallel-speedup labs, Calculus & Linear Algebra and C++ & Systems problem sets, and a Systems & C++ flashcard deck.
+- Backpropagation step by step through a computation graph
+- Beam search versus sampling, side by side
+- LoRA rank and quality trade-offs; speculative decoding acceptance
+- Mixture-of-experts routing and load balancing
+- A reward-model and DPO playground
+- Sparse-autoencoder features on a toy model
 
-## Shipped in 0.2.0
+### 3. Practice: interview-ready
 
-Generating functions and recursions; SQL, C++ and reproducible research; futures curves and roll yield; FX markets; volatility trading; event studies; jumps and Lévy processes; Fourier pricing and the Heston calibration lab; rough volatility; XVA; crypto market structure and AMMs; reinforcement learning for execution; NLP signals; sample interview transcripts and sprint plans; the Probability Gauntlet and Sequences Sprint; card and Fermi market-making modes; Developer, Risk and Sell-side mock interviews; algorithms and markets problem sets; and matplotlib plotting in Python.
+- A timed coding track with an in-app judge and difficulty ladders
+- A guided ML system design simulator that asks follow-up questions
+- More problem sets for every mock-interview role
+- A behavioural story builder for the STAR method
 
-## Next: 0.6.0
+### 4. Projects: proof of skill
 
-- Smile dynamics and smile-adjusted Greeks
-- Strategy parameter optimisation: grid search, Bayesian optimisation (with a lab) and overfitting guardrails
-- Performance attribution and impact-aware portfolio construction
-- Market case studies: the 2015 CHF de-pegging, negative rates, the 2021 meme-stock squeeze, the 2022 inflation shock
+Guided, portfolio-grade capstones with Colab notebooks, rubrics and write-up templates:
 
-## Practice & games
+- Fine-tune a small open model with LoRA and evaluate it honestly
+- Build, measure and improve a RAG system with a golden dataset
+- Train a small diffusion model from scratch
+- Deploy a model with monitoring, drift alerts and a rollback plan
 
-- Timed coding-interview track with an in-app judge
-- Multi-player style market-making bots with different strategies
-- Estimation duel: rapid Fermi questions against the clock
+### 5. The app: everywhere, smoothly
 
-## App features
-
-- Downloadable content packs so new lessons can arrive without reinstalling
-- Optional progress sync between devices (desktop ↔ phone)
-- App Store / TestFlight and Google Play listings
+- Downloadable content packs so new lessons arrive without reinstalling
+- Optional progress sync between devices (desktop and phone)
+- Google Play, TestFlight and App Store listings
+- Signed and notarised macOS builds; a signed Windows installer
+- An offline bundle of the Python runtime
 - Notes and highlights inside lessons
-- Offline bundle of the Python runtime
-- Signed and notarized builds for macOS; signed Windows installer
-- Linux builds (AppImage)
-- Localisation
+- Linux builds (AppImage) and localisation
 
 ## How releases work
 
-Each release bumps the version, adds a "What's new" entry (shown in-app) and publishes installers through GitHub Actions. New lessons are tagged with the version they were `added` in and get a **NEW** badge.
+Each release bumps the version, adds a "What's new" entry (shown in-app) and publishes the desktop and mobile apps through GitHub Actions. New lessons, labs and problems are tagged with the version they were `added` in and get a **NEW** badge.

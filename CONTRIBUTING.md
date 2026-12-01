@@ -1,14 +1,15 @@
-# Contributing to Quantiverse
+# Contributing to AIMLify
 
-Thanks for helping Quantiverse grow! Most contributions are **content** — lessons, problems, flashcards and labs — and the formats are designed to be easy to write in plain Markdown.
+Thanks for helping AIMLify grow! Most contributions are **content** (lessons, problems, flashcards and labs), and the formats are designed to be easy to write in plain Markdown.
 
 ## Ground rules for content
 
-- **Correct first.** Every formula, number and claim should be checkable. Run the validators (below) and double-check arithmetic in quiz answers.
-- **Teach by doing.** Each lesson should include at least one quiz; most should include a lab or exercise.
-- **Be honest about uncertainty.** Industry facts (firms, recruiting timelines, interview formats) change — phrase them as illustrative, and prefer primary sources.
-- **Escape dollar signs** used as currency: write `\$100`, not `$100` (an unescaped `$` starts math).
-- **No math in `##` headings** (headings become the table of contents).
+- **Correct first.** Every formula, number and claim should be checkable. Run the validators (below) and double-check arithmetic in quiz answers. When you cite a paper, name the authors and year.
+- **Teach by doing.** Each lesson should include at least one quiz; most should include a lab or a coding exercise.
+- **Be honest about uncertainty.** AI moves fast. Phrase industry facts (companies, hiring processes, hardware specs, model sizes) as illustrative and approximate, and prefer primary sources. Never promise jobs or outcomes.
+- **Write in your own words.** Don't paste text from papers, books, courses or documentation.
+- **Escape dollar signs** used as currency: write `\$100`, not `$100` (an unescaped `$` starts math). This applies inside exercise test messages too.
+- **No maths in `##` headings** (headings become the table of contents).
 
 ## Lessons
 
@@ -16,37 +17,37 @@ Lessons live at `src/content/lessons/<track>/<module>/NN-slug.md` and are ordere
 
 ```markdown
 ---
-id: my-lesson-id            # unique and stable — progress is stored against it
+id: my-lesson-id            # unique and stable: progress is stored against it
 title: My Lesson Title
 summary: One sentence shown on cards and in search.
 minutes: 15
-xp: 50
-tags: probability, interviews
+xp: 80
+tags: attention, transformers
 added: 0.2.0                 # lessons from the newest version get a NEW badge
 ---
 
-Markdown with inline math $\sigma\sqrt{T}$ and display math:
+Markdown with inline math $\text{softmax}(QK^\top/\sqrt{d})$ and display math:
 
-$$C = S N(d_1) - K e^{-rT} N(d_2)$$
+$$\mathcal L = -\sum_k y_k \log p_k$$
 ```
 
-A line that holds nothing but `$$ … $$` is rendered as a centred display equation (the renderer expands it into a fenced math block). Use single `$` for math inside a sentence.
+A line that holds nothing but `$$ … $$` is rendered as a centred display equation. Use single `$` for maths inside a sentence.
 
 ### Directives
 
-**Callouts** — variants: `tip`, `note`, `warning`, `key`, `interview`, `example`, `history`, `formula`. An optional title follows the variant.
+**Callouts**: variants `tip`, `note`, `warning`, `key`, `interview`, `example`, `history`, `formula`. An optional title follows the variant.
 
 ```markdown
 :::callout interview Interview insight
-Say your assumptions out loud.
+State your assumptions out loud, then quantify them.
 :::
 ```
 
-**Embedded labs** — any id from `src/widgets/registry.ts`, with optional JSON props:
+**Embedded labs**: any id from `src/widgets/registry.ts`, with optional JSON props:
 
 ```markdown
-:::widget black-scholes
-{"S": 100, "K": 100, "days": 365, "sigma": 0.2, "r": 0.05}
+:::widget nn-playground
+{"dataset": "moons", "layers": 2, "width": 8, "activation": "relu", "lr": 0.1}
 :::
 ```
 
@@ -58,20 +59,20 @@ Say your assumptions out loud.
 :::
 ```
 
-**Quizzes** — one block can hold several questions:
+**Quizzes**: one block can hold several questions:
 
 ```markdown
 :::quiz
-Q: What is $P(A \mid B)$ if $P(A \cap B) = 0.12$ and $P(B) = 0.3$?
-= 0.4
-E: By definition, $0.12/0.3 = 0.4$.
+Q: Token probabilities are 0.6, 0.25, 0.1 and 0.05. How many tokens does top-p = 0.8 keep?
+= 2
+E: 0.6 alone is below 0.8; 0.6 + 0.25 = 0.85 reaches it.
 
-Q: Which are martingales? (Select all that apply.)
-+ A symmetric random walk
-- A random walk with drift
-+ Wealth in a fair game
-H: Think about fair games.
-E: Fair games are martingales; drifting walks are not.
+Q: Which reduce overfitting? (Select all that apply.)
++ More training data
++ Weight decay
+- A larger learning rate
+H: Think about variance.
+E: More data and regularisation reduce variance.
 :::
 ```
 
@@ -79,57 +80,42 @@ E: Fair games are martingales; drifting walks are not.
 |---|---|
 | `Q:` | Starts a question (the prompt may continue on following lines) |
 | `+ ` / `- ` | Correct / incorrect choice (several `+` lines make it multi-select) |
-| `= value` | Numeric answer. Accepts expressions like `1/6`, `e^-1`, `sqrt(2)`. Optional tolerance: `= 0.155 ~ 0.001` (absolute) or `= 9.53 ~ 1%` (relative). Default tolerance is 0.5% relative. |
+| `= value` | Numeric answer. Accepts expressions like `1/6`, `e^-1`, `sqrt(2)`, `12*1024^2`. Optional tolerance: `= 0.155 ~ 0.001` (absolute) or `= 9.53 ~ 1%` (relative). Default tolerance is 0.5% relative. |
 | `H:` | Optional hint |
 | `E:` | Explanation shown after answering |
 
 Choices are displayed in a stable shuffled order (numeric choices are sorted; "…of the above" stays last).
 
-**Coding exercises** (Python, run in Pyodide). NumPy and pandas are preloaded; other bundled packages such as `sqlite3` and `matplotlib` load automatically when imported. Figures shown with `plt.show()` appear under the output:
+**Coding exercises** (Python, run in Pyodide). NumPy and pandas are preloaded; other bundled packages such as scikit-learn, SciPy, `sqlite3` and matplotlib load automatically when imported. PyTorch isn't available in the browser: link a Colab notebook in `notebooks/` instead. Figures shown with `plt.show()` appear under the output.
 
 ```markdown
 :::exercise
-id: py-log-returns
-title: Log returns
+id: nn-relu
+title: ReLU and its gradient
 --- prompt
-Write `log_returns(prices)` …
+Write `relu(x)` and `relu_grad(x)` for NumPy arrays.
 --- starter
 import numpy as np
-def log_returns(prices):
+def relu(x):
+    pass
+def relu_grad(x):
     pass
 --- solution
 import numpy as np
-def log_returns(prices):
-    return np.diff(np.log(np.asarray(prices, dtype=float)))
+def relu(x):
+    return np.maximum(x, 0)
+def relu_grad(x):
+    return (np.asarray(x) > 0).astype(float)
 --- tests
-r = log_returns([100, 110, 99])
-assert len(r) == 2, "There should be one fewer return than prices"
+import numpy as np
+assert np.allclose(relu([-1.0, 2.0]), [0.0, 2.0]), "Negative inputs become 0"
+assert np.allclose(relu_grad([-1.0, 2.0]), [0.0, 1.0]), "The gradient is 1 where the input is positive"
 --- hint
-`np.diff` and `np.log` are your friends.
+`np.maximum` works element-wise.
 :::
 ```
 
-Tests are plain Python `assert`s with helpful messages; the learner sees the message of the first failing assert. Make sure the **starter fails** and the **solution passes** — `npm run check:exercises` verifies both.
-
-**C++ exercises** add `lang: cpp` to the header. They run on [Compiler Explorer](https://godbolt.org) (GCC 15, `-std=c++23 -O2`) once the learner has opted in. The `tests` section holds plain statements: the app wraps them in `int main()` after the learner's code and provides two macros, `QV_CHECK(condition, "message")` and `QV_CLOSE(a, b, tolerance, "message")`. A test passes when every check holds. Put every `#include` the tests need in the starter and solution, since tests run inside `main`. `npm run check:exercises` compiles each C++ solution and starter on Compiler Explorer (pass `--skip-cpp` to skip them when offline).
-
-```markdown
-:::exercise
-id: cpp-clamp
-title: Clamp a value
-lang: cpp
---- prompt
-Implement `clamp01(x)`.
---- starter
-double clamp01(double x) { return x; }
---- solution
-#include <algorithm>
-double clamp01(double x) { return std::min(std::max(x, 0.0), 1.0); }
---- tests
-    QV_CLOSE(clamp01(-2.0), 0.0, 1e-12, "negative values clamp to 0");
-    QV_CLOSE(clamp01(0.25), 0.25, 1e-12, "values inside the range are unchanged");
-:::
-```
+Tests are plain Python `assert`s with helpful messages; the learner sees the message of the first failing assert. Make sure the **starter fails** and the **solution passes**: `npm run check:exercises` verifies both. Use fixed random seeds so tests are deterministic, and keep runtimes to a few seconds.
 
 ## Practice problems
 
@@ -137,27 +123,27 @@ Problems live in `src/content/problems/NN-topic.md` (topics are listed in `PROBL
 
 ```markdown
 :::problem
-id: two-heads-in-a-row
-title: Waiting for Two Heads
-difficulty: 2                 # 1 Easy · 2 Medium · 3 Hard · 4 Expert
-tags: markov chains, coins
-answer: 6                     # numeric answer (expression allowed); omit for open-ended problems
-tolerance: 0                  # optional: absolute, or relative like 1%
-source: Classic
+id: napkin-70b-weights
+title: Weights of a 70B Model
+difficulty: 1                 # 1 Easy · 2 Medium · 3 Hard · 4 Expert
+tags: memory, inference
+answer: 140                   # numeric answer (expression allowed); omit for open-ended problems
+tolerance: 1%                 # optional: absolute, or relative like 1%
+source: AIMLify
 --- prompt
-You flip a fair coin…
+How many gigabytes do the weights of a 70-billion-parameter model take in 16-bit precision?
 --- hint
-Define states by your progress.
---- hint
-A second, stronger hint.
+16 bits is 2 bytes per parameter.
 --- solution
 Full worked solution.
 :::
 ```
 
 - **Multiple choice:** add a `--- choices` section with `+`/`-` lines (exactly one `+`).
-- **Open-ended** (Fermi, explain-your-reasoning): omit `answer`; learners reveal the solution and self-grade.
+- **Open-ended** (explain your reasoning): omit `answer`; learners reveal the solution and self-grade.
 - **Coding challenges:** add `--- starter`, `--- reference` (the reference solution code) and `--- tests` sections.
+
+Mock interviews draw from numeric and multiple-choice problems of difficulty 1 to 3, so keep each topic stocked with gradable questions.
 
 ## Flashcards
 
@@ -165,14 +151,14 @@ Decks live in `src/content/flashcards/NN-name.md`:
 
 ```markdown
 ---
-id: options
-title: Options & Greeks
-description: Payoffs, parity, Black–Scholes and the Greeks.
-icon: Scale
+id: transformers-llms
+title: Transformers & LLMs
+description: Attention, positions, scaling and post-training.
+icon: MessagesSquare
 ---
 
-Q: Put–call parity
-A: $C - P = S_0e^{-qT} - Ke^{-rT}$.
+Q: Scaled dot-product attention
+A: $\text{softmax}(QK^\top/\sqrt{d_k})\,V$.
 ```
 
 Card progress is keyed on the deck id and the question text, so rewording a question resets that card's schedule.
@@ -180,10 +166,14 @@ Card progress is keyed on the deck id and the question text, so rewording a ques
 ## Labs
 
 1. Add metadata (id, title, description, category, experiments, related lesson ids) to `src/widgets/registry.ts`.
-2. Implement the component in the appropriate `src/widgets/labs/*.tsx` file using `LabFrame`, `Plot` and the chart layers in `src/components/charts.tsx`. Accept a `compact` prop for lesson embedding.
+2. Put any maths in `src/lib/ml/` with unit tests in `tests/`, then implement the component in the appropriate `src/widgets/labs/*.tsx` file using `LabFrame`, `Plot` and the chart layers in `src/components/charts.tsx`. Accept a `compact` prop for lesson embedding.
 3. Register it in `src/widgets/index.tsx`.
 
-Charts use the categorical palette `SERIES` in fixed order (colour-blind validated), 2px lines, a legend whenever there are two or more series, and a crosshair readout via the `crosshair` prop.
+Charts use the categorical palette `SERIES` in fixed order (colour-blind validated), 2px lines, a legend whenever there are two or more series, and a crosshair readout via the `crosshair` prop. Labs must stay honest: if a simplification changes what the learner would see in a real system, say so in the lab's note.
+
+## Notebooks
+
+Colab notebooks in `notebooks/` run real PyTorch. Keep them free of saved outputs, make them work on a CPU, and respect `AIML_QUICK=1` (smaller models, no downloads) so CI can run them quickly. See [notebooks/README.md](notebooks/README.md).
 
 ## Before you open a pull request
 

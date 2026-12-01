@@ -1,16 +1,17 @@
-## What's new in 0.5.0: Signal & Noise 📡
+## What's new in 0.1.0: First Epoch 🌱
 
-- **12 hands-on lessons** in three new modules: **Research Data Engineering** (cleaning market data, bars from ticks, storing ticks), **Financial ML, Hands-On** (fractional differentiation, sample weights, purged and combinatorial cross-validation, feature importance and bet sizing) and **Rates & Credit in Code** (SOFR curves, normal-vol options, Bermudan swaptions by Monte Carlo, CDS survival curves, cross-currency swaps).
-- **4 new labs:** Bars from Ticks, Fractional Differentiation, Cross-Validation Leakage and a SOFR Curve Builder.
-- **18 new coding exercises** in the lessons (one in C++) and **27 new practice problems**, plus two flashcard decks.
-- **On phones and tablets:** a row of code keys above the on-screen keyboard (Tab, brackets, operators, cursor keys, undo) while you write code.
-- After updating, a short card shows what's new and takes you straight to it; new labs and problems carry a **NEW** badge.
+The first release of AIMLify, a free app for becoming an AI or machine learning engineer.
+
+- **116 interactive lessons** in five tracks: **Input Layer** (foundations), **Hidden Layers** (core ML and deep learning), **The Forge** (PyTorch internals, training at scale, inference, LLM apps, MLOps, system design), **Latent Space** (research: transformers, generative models, RL, post-training, interpretability) and **Output Layer** (careers and interviews).
+- **42 hands-on labs:** neural networks, optimisers, attention, tokenizers, diffusion, RAG, GPU memory, the roofline, scaling laws, calibration, Q-learning and more.
+- **123 Python exercises** with hidden tests (NumPy, pandas, scikit-learn), plus **three Colab notebooks** with real PyTorch on a free GPU, including a tiny GPT you train yourself.
+- **165 practice problems**, **184 flashcards**, interview drills (Napkin Math, Training Run Doctor, Metrics & Probability Gauntlet, Tensor Shape Sprint) and mock interviews for every ML role.
 
 ## Download
 
 | Platform | File |
 |---|---|
-| **macOS (Apple Silicon — M1/M2/M3/M4)** | `AIMLify-<version>-mac-arm64.dmg` |
+| **macOS (Apple Silicon, M1 and later)** | `AIMLify-<version>-mac-arm64.dmg` |
 | **macOS (Intel)** | `AIMLify-<version>-mac-x64.dmg` |
 | **Windows 10/11 (64-bit)** | `AIMLify-Setup-<version>.exe` |
 | **Android phones and tablets** | `AIMLify-<version>-android.apk` |
@@ -18,7 +19,7 @@
 
 ### First launch
 
-The builds are not yet signed with paid Apple/Microsoft certificates, so your OS will ask you to confirm:
+The builds are not yet signed with paid Apple or Microsoft certificates, so your OS will ask you to confirm:
 
 - **macOS:** open the `.dmg`, drag AIMLify to Applications, then **right-click → Open** the first time (on macOS 15+, use *System Settings → Privacy & Security → Open Anyway*). If macOS says the app is "damaged", run `xattr -cr /Applications/AIMLify.app` in Terminal.
 - **Windows:** if SmartScreen appears, click **More info → Run anyway**.
@@ -27,4 +28,4 @@ The builds are not yet signed with paid Apple/Microsoft certificates, so your OS
 
 Windows installs update themselves automatically; on macOS, Android, iPhone and iPad the app shows a banner with a download link when a new version is out.
 
-See the [changelog](https://github.com/DeanTerrizzi/AIMLify/blob/main/src/content/changelog.md) for what's new.
+See the [changelog](https://github.com/DeanTerrizzi/AIMLify/blob/main/src/content/changelog.md) for the full list.
