@@ -1,50 +1,26 @@
 # Roadmap
 
-AIMLify grows with every release. This is the current plan; suggestions and contributions are welcome via GitHub issues.
+AIMLify grows with every release, on the road to 1.0: a complete, job-ready path for every AI and ML role. This is the current plan; suggestions and contributions are welcome via GitHub issues.
 
-## Shipped in 0.1.0: First Epoch
+## Shipped in 0.1.0: First Epoch 🌱
 
-Five tracks and 116 lessons (Input Layer, Hidden Layers, The Forge, Latent Space and Output Layer), 42 interactive labs, 123 Python exercises, three PyTorch notebooks on Colab, 165 practice problems, 184 flashcards, four interview drills and mock interviews for six roles, on macOS, Windows, Android, iPhone and iPad.
+All five tracks (Input Layer, Hidden Layers, The Forge, Latent Space and Output Layer) with 116 lessons, 42 interactive labs, 123 Python exercises, three PyTorch notebooks on Colab, 165 practice problems, 184 flashcards, four interview drills and mock interviews for six roles, on macOS, Windows, Android, iPhone and iPad.
 
-## The five pillars
+## The road to 1.0
 
-Every release moves at least one of these forward.
+| Version | What it adds |
+|---|---|
+| **0.2.0 Proof of skill** | Portfolio projects that export as GitHub repositories: your own mini-PyTorch, a small GPT trained from scratch, a RAG app with real evaluations, and an end-to-end ML service with monitoring. Plus a readiness score for each role and an exam for each track. |
+| **0.3.0 Interview conditions** | Timed assessments, a coding judge with a clock, full interview loops for each role, and practice for AI-assisted coding rounds. |
+| **0.4.0 Research training** | Paper replications, research methods, and an open-ended research project that ends in a written report. |
+| **0.5.0 Graduate depth** | Full-length courses, plus causal inference, optimisation theory, graph neural networks, computer vision in depth, recommender systems and GPU programming (with C++ and CUDA concepts). |
+| **1.0 Job-ready** | Every area above in place for every role. |
 
-### 1. Depth: more of the field
+## Along the way
 
-- Computer vision in depth: detection, segmentation and vision transformers
-- Multimodal models: CLIP-style contrastive learning, vision–language models, speech
-- Graph neural networks and recommendation deep dives
-- Time-series forecasting and causal inference for ML
-- Privacy and federated learning; AI safety evaluations and red-teaming
-- Agents in depth: planning, memory, multi-agent systems and their evaluation
+**More labs**: backpropagation step by step through a computation graph, beam search versus sampling, LoRA rank and quality, speculative decoding, mixture-of-experts routing, a reward-model and DPO playground, and sparse-autoencoder features on a toy model.
 
-### 2. Labs: see it move
-
-- Backpropagation step by step through a computation graph
-- Beam search versus sampling, side by side
-- LoRA rank and quality trade-offs; speculative decoding acceptance
-- Mixture-of-experts routing and load balancing
-- A reward-model and DPO playground
-- Sparse-autoencoder features on a toy model
-
-### 3. Practice: interview-ready
-
-- A timed coding track with an in-app judge and difficulty ladders
-- A guided ML system design simulator that asks follow-up questions
-- More problem sets for every mock-interview role
-- A behavioural story builder for the STAR method
-
-### 4. Projects: proof of skill
-
-Guided, portfolio-grade capstones with Colab notebooks, rubrics and write-up templates:
-
-- Fine-tune a small open model with LoRA and evaluate it honestly
-- Build, measure and improve a RAG system with a golden dataset
-- Train a small diffusion model from scratch
-- Deploy a model with monitoring, drift alerts and a rollback plan
-
-### 5. The app: everywhere, smoothly
+**App features**:
 
 - Downloadable content packs so new lessons arrive without reinstalling
 - Optional progress sync between devices (desktop and phone)
