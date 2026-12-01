@@ -387,6 +387,29 @@ export function BatchingLab(props: WidgetProps) {
 
 /* ------------------------------- Scaling laws ------------------------------- */
 
+/**
+ * Cuts a curve where it rises above the chart's top: the parts above become gaps, and the exact
+ * crossing point is added so the line visibly leaves the plot instead of running along its edge.
+ */
+function clipTop(xs: number[], ys: number[], top: number): { xs: number[]; ys: number[] } {
+  const ox: number[] = [];
+  const oy: number[] = [];
+  for (let i = 0; i < xs.length; i++) {
+    if (i > 0 && ys[i - 1] <= top !== ys[i] <= top) {
+      const t = (top - ys[i - 1]) / (ys[i] - ys[i - 1]);
+      ox.push(xs[i - 1] + t * (xs[i] - xs[i - 1]));
+      oy.push(top);
+    }
+    ox.push(xs[i]);
+    oy.push(ys[i] <= top ? ys[i] : NaN);
+  }
+  return { xs: ox, ys: oy };
+}
+
+function lossCurve(ns: number[], compute: number) {
+  return clipTop(ns, ns.map((n) => chinchillaLoss(10 ** n, compute / (6 * 10 ** n))), 4.2);
+}
+
 export function ScalingLawsLab(props: WidgetProps) {
   const [logC, setLogC] = useState(num(props, 'logC', 22));
   const [logN, setLogN] = useState(9.5);
@@ -420,7 +443,7 @@ export function ScalingLawsLab(props: WidgetProps) {
         <Plot
           height={props.compact ? 260 : 320}
           xDomain={[7, 13]}
-          yDomain={[1.8, 4.2]}
+          yDomain={[1.6, 4.2]}
           xLabel="Parameters"
           xFormat={(v) => compactNum(10 ** v)}
           legend={budgets.map((b, i) => ({ label: `10^${b} FLOPs`, color: SERIES[i] }))}
@@ -428,9 +451,9 @@ export function ScalingLawsLab(props: WidgetProps) {
           {(s) => (
             <>
               {budgets.map((b, i) => (
-                <Line key={b} s={s} xs={ns} ys={ns.map((n) => Math.min(4.2, chinchillaLoss(10 ** n, 10 ** b / (6 * 10 ** n))))} color={SERIES[i]} width={1.8} />
+                <Line key={b} s={s} {...lossCurve(ns, 10 ** b)} color={SERIES[i]} width={1.8} />
               ))}
-              <Line s={s} xs={ns} ys={ns.map((n) => Math.min(4.2, chinchillaLoss(10 ** n, C0 / (6 * 10 ** n))))} color="var(--am-ink)" width={2.6} />
+              <Line s={s} {...lossCurve(ns, C0)} color="var(--am-ink)" width={2.6} />
               <Dots s={s} points={[[Math.log10(opt.N), opt.loss]]} color={C.green} r={6} />
               <Dots s={s} points={[[logN, Math.min(4.2, loss)]]} color={C.red} r={5} />
               <HLine s={s} y={1.69} label="irreducible loss E" />
