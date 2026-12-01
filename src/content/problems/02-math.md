@@ -191,3 +191,22 @@ $f'(x) = 2x - 4$ and $f''(x) = 2$.
 --- solution
 $x_1 = 10 - (2 \cdot 10 - 4)/2 = 10 - 8 = 2$, which is the exact minimiser. Newton's method solves any quadratic in one step because it uses the curvature. For neural networks the Hessian is far too large to invert, so optimisers like Adam use cheap diagonal approximations of curvature instead.
 :::
+
+:::problem
+id: math-logdet-gradient
+title: Gradient of the Log-Determinant
+difficulty: 4
+tags: matrix calculus, gaussians, likelihood
+source: Classic
+--- prompt
+For an invertible matrix $X$ with positive determinant, what is $\nabla_X \log\det X$? (It appears whenever you fit a Gaussian's covariance by maximum likelihood.)
+--- choices
++ $X^{-\top}$, the inverse transpose (just $X^{-1}$ when $X$ is symmetric)
+- $\det X \cdot X$
+- $\operatorname{tr}(X)\,I$
+- $X^\top$
+--- hint
+Use Jacobi's formula: $d(\det X) = \det X \cdot \operatorname{tr}(X^{-1}\,dX)$.
+--- solution
+By Jacobi's formula, $d \log\det X = \operatorname{tr}(X^{-1}\,dX)$, and $\operatorname{tr}(A^\top dX)$ corresponds to the gradient $A$, so $\nabla_X \log\det X = X^{-\top}$. In the Gaussian log-likelihood, combining this with the gradient of the quadratic term gives the familiar result that the MLE of the covariance is the sample covariance.
+:::

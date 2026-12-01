@@ -199,3 +199,19 @@ Which kind of retrieval matches rare exact strings well?
 --- solution
 Dense embeddings capture meaning but blur rare identifiers; keyword search matches them exactly. Hybrid retrieval gets the best of both, and a cross-encoder re-ranker on the merged top results usually improves things further.
 :::
+
+:::problem
+id: aie-required-recall
+title: How Good Must Retrieval Be?
+difficulty: 3
+tags: rag, retrieval, evaluation
+answer: 0.875
+tolerance: 0.5%
+source: AIMLify
+--- prompt
+In your RAG system, the generator answers correctly 90% of the time when the right chunk is retrieved, and only 10% of the time when it isn't. What retrieval recall (the fraction of questions where the right chunk is retrieved) do you need for 80% end-to-end accuracy?
+--- hint
+End-to-end accuracy $= 0.9r + 0.1(1 - r)$ for recall $r$.
+--- solution
+$0.9r + 0.1(1 - r) = 0.8$ gives $0.8r = 0.7$, so $r = 0.875$. Retrieval sets a hard ceiling on the whole system, so measure it separately, and improve it first when it's the bottleneck.
+:::

@@ -189,3 +189,23 @@ Multiply the number of elements by 2 bytes.
 --- solution
 $32 \times 2048 \times 4096 \times 2 = 2^{29}$ bytes $= 0.5$ GiB. A layer saves several such tensors for the backward pass, and a model has dozens of layers, which is why activation memory dominates long-context training and why activation checkpointing exists.
 :::
+
+:::problem
+id: dl-llama-style-params
+title: Count a 7B Model's Parameters
+difficulty: 4
+tags: parameters, transformers, architecture
+answer: 32*(4*4096^2 + 3*4096*11008 + 2*4096) + 2*32000*4096 + 4096
+tolerance: 0.1%
+source: AIMLify
+--- prompt
+A Llama-style decoder has 32 layers and model dimension 4,096. Each layer has four $4096 \times 4096$ attention projections (no biases), a SwiGLU MLP with three matrices of size $4096 \times 11008$, and two RMSNorm weight vectors of length 4,096. There's one more RMSNorm at the end, and a 32,000-token vocabulary with **separate** (untied) input embedding and output matrices. How many parameters does it have in total?
+--- hint
+Per layer: attention $4d^2$, MLP $3 \times d \times 11008$, norms $2d$. Then add both $V \times d$ matrices and the final norm.
+--- hint
+Per layer that's $67{,}108{,}864 + 135{,}266{,}304 + 8{,}192$.
+--- solution
+Per layer: $4 \times 4096^2 = 67{,}108{,}864$ (attention) $+ 3 \times 4096 \times 11008 = 135{,}266{,}304$ (MLP) $+ 8{,}192$ (norms) $= 202{,}383{,}360$. Times 32 layers: $6{,}476{,}267{,}520$. The two vocabulary matrices add $2 \times 32{,}000 \times 4{,}096 = 262{,}144{,}000$, and the final norm 4,096.
+
+**Total: 6,738,415,616**, the "7B" of a 7B model. The SwiGLU MLP's hidden size of about $\tfrac83 d$ (rounded up) keeps its three matrices at roughly the cost of a classic $4d$ two-matrix MLP, and two thirds of the parameters sit in the MLPs.
+:::

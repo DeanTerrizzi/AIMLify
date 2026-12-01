@@ -4,7 +4,7 @@ AIMLify grows with every release, on the road to 1.0: a complete, job-ready path
 
 ## Shipped in 0.1.0: First Epoch 🌱
 
-All five tracks (Input Layer, Hidden Layers, The Forge, Latent Space and Output Layer) with 116 lessons, 42 interactive labs, 123 Python exercises, three PyTorch notebooks on Colab, 165 practice problems, 184 flashcards, four interview drills and mock interviews for six roles, on macOS, Windows, Android, iPhone and iPad.
+All five tracks (Input Layer, Hidden Layers, The Forge, Latent Space and Output Layer) with 116 lessons, 42 interactive labs, 123 Python exercises, three PyTorch notebooks on Colab, 175 practice problems, 184 flashcards, four interview drills and mock interviews for six roles, on macOS, Windows, Android, iPhone and iPad.
 
 ## The road to 1.0
 

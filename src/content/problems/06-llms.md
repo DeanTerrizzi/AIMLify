@@ -208,3 +208,21 @@ Rotating $q$ by angle $m\theta$ and $k$ by $n\theta$ and taking a dot product...
 --- solution
 $\langle R_m q, R_n k\rangle = \langle q, R_{n-m}k\rangle$, so scores depend only on $n - m$. RoPE adds no parameters and is used by most open LLMs; rescaling its frequencies is the usual way to extend context length.
 :::
+
+:::problem
+id: llm-kv-cache-70b
+title: KV Cache for a 70B Model at Scale
+difficulty: 4
+tags: kv cache, serving, memory, gqa
+answer: 2*80*8*128*2*8192*32/2^30
+tolerance: 1%
+source: AIMLify
+--- prompt
+A 70B model has 80 layers and uses grouped-query attention with 8 key–value heads of dimension 128, caching keys and values in 16-bit precision. You want to serve 32 concurrent conversations, each with an 8,192-token context. How many GiB ($2^{30}$ bytes) of KV cache is that?
+--- hint
+Per token: $2 \times \text{layers} \times \text{KV heads} \times \text{head dim} \times 2$ bytes.
+--- solution
+Per token: $2 \times 80 \times 8 \times 128 \times 2 = 327{,}680$ bytes (320 KiB). For $8{,}192 \times 32 = 262{,}144$ tokens: $327{,}680 \times 262{,}144 = 80 \times 2^{30}$ bytes, exactly **80 GiB**.
+
+Add about 140 GB of 16-bit weights and you need well over 200 GB of GPU memory, so at least three or four 80 GB GPUs. Without grouped-query attention (64 KV heads instead of 8), the cache would be 640 GiB, which is why GQA, paged KV caches and KV quantisation matter so much for serving.
+:::

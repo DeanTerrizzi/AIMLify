@@ -177,3 +177,21 @@ Divide daily requests by 86,400.
 --- solution
 $5 \times 10^6 / 86{,}400 \approx 58$ requests per second on average. Traffic is uneven through the day, so provision for a peak several times higher, and remember each request may run for many seconds while streaming.
 :::
+
+:::problem
+id: napkin-70b-training-days
+title: How Long to Train a 70B Model?
+difficulty: 4
+tags: training, compute, mfu, cluster
+answer: 6*70e9*2e12/(2048*312e12*0.5)/86400
+tolerance: 3%
+source: AIMLify
+--- prompt
+You train a 70-billion-parameter model on 2 trillion tokens using 2,048 A100 GPUs, each with a peak of 312 TFLOP/s in BF16, at 50% model FLOPs utilisation. Using $C \approx 6ND$, roughly how many **days** does training take?
+--- hint
+Total FLOPs $= 6 \times 70 \times 10^9 \times 2 \times 10^{12}$. Cluster throughput $= 2048 \times 312 \times 10^{12} \times 0.5$ FLOP/s.
+--- solution
+$C = 6 \times 7 \times 10^{10} \times 2 \times 10^{12} = 8.4 \times 10^{23}$ FLOPs. The cluster delivers $2048 \times 3.12 \times 10^{14} \times 0.5 \approx 3.19 \times 10^{17}$ FLOP/s, so training takes $8.4 \times 10^{23} / 3.19 \times 10^{17} \approx 2.63 \times 10^6$ seconds, about **30 days**.
+
+That's about 1.5 million GPU-hours. Meta reported roughly 1.7 million A100 GPU-hours for its 70B Llama 2 model, consistent with this estimate at slightly lower utilisation. Estimates like this, before any code is written, are a staple of research and infrastructure interviews.
+:::

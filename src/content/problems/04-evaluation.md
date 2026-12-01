@@ -194,3 +194,19 @@ The two models' errors on the same examples are not independent.
 --- solution
 Because both models see the same examples, their results are paired. McNemar's test uses only the examples where exactly one model is right; a paired bootstrap resamples examples and recomputes the difference. Both account for the pairing, which makes them far more sensitive than unpaired tests.
 :::
+
+:::problem
+id: eval-mcnemar-statistic
+title: McNemar's Test by Hand
+difficulty: 3
+tags: significance, paired tests, mcnemar
+answer: (60 - 40)^2/(60 + 40)
+tolerance: 0.5%
+source: Classic
+--- prompt
+Two classifiers are evaluated on the same 1,000 examples. They disagree on 100: model A is right and B wrong on 60, and B is right and A wrong on 40. What is McNemar's chi-squared statistic $\frac{(b - c)^2}{b + c}$ (without continuity correction)?
+--- hint
+Only the disagreements matter: $b = 60$, $c = 40$.
+--- solution
+$\frac{(60 - 40)^2}{60 + 40} = \frac{400}{100} = 4$. With one degree of freedom, that's $p \approx 0.046$: just significant at 5%. With the continuity correction, $\frac{(|b - c| - 1)^2}{b + c} = 3.61$ and $p \approx 0.057$, just **not** significant. When a conclusion flips on a correction like that, the honest summary is "weak evidence of a difference".
+:::

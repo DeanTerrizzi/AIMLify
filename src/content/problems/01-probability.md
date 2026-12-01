@@ -193,3 +193,21 @@ A p-value is computed assuming the null hypothesis is true.
 --- solution
 The p-value is the probability, **under the null hypothesis** of no difference, of observing a result at least as extreme as the one seen. It is not the probability that the null is true, and it says nothing about the size of the effect. Report the effect size with a confidence interval alongside it.
 :::
+
+:::problem
+id: prob-distinct-classes-batch
+title: Classes in a Mini-Batch
+difficulty: 3
+tags: expectation, indicators, batching
+answer: 10*(1 - 0.9^32)
+tolerance: 0.5%
+source: AIMLify
+--- prompt
+A mini-batch of 32 examples is drawn uniformly at random, with replacement, from a dataset with 10 equally common classes. What is the expected number of **distinct** classes in the batch?
+--- hint
+Use an indicator for each class: what's the probability a given class is missing from the batch?
+--- solution
+A given class is missing with probability $0.9^{32} \approx 0.034$, so it appears with probability $1 - 0.9^{32}$. By linearity of expectation, the expected number of distinct classes is
+$$10\left(1 - 0.9^{32}\right) \approx 9.66.$$
+Most batches contain nearly every class, but about one batch in three misses at least one, which matters for losses or metrics computed per batch.
+:::

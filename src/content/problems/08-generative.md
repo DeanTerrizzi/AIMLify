@@ -174,3 +174,19 @@ Apply the softmax.
 $$\frac{e^2}{e^2 + e^1 + e^0} = \frac{7.389}{11.107} \approx 0.665.$$
 At temperature 0.5 the logits double to 4, 2 and 0, and the top token's probability rises to about 0.87.
 :::
+
+:::problem
+id: gen-gan-jsd-value
+title: The GAN Objective at the Optimal Discriminator
+difficulty: 4
+tags: gan, theory, divergences
+answer: -ln(4) + 2*0.1
+tolerance: 0.5%
+source: Goodfellow et al. (2014)
+--- prompt
+With the discriminator at its optimum, the GAN minimax objective (in nats) equals $-\log 4 + 2\,\text{JSD}(p_{\text{data}} \Vert p_g)$. If the Jensen–Shannon divergence between the data and the generator is 0.1 nats, what is the objective's value?
+--- hint
+$\log 4 \approx 1.386$.
+--- solution
+$-\log 4 + 2 \times 0.1 \approx -1.386 + 0.2 = -1.186$. The objective reaches its minimum, $-\log 4$, exactly when $p_g = p_{\text{data}}$. When the two distributions barely overlap, the JSD saturates at $\log 2$ and its gradients vanish, one motivation for Wasserstein GANs.
+:::

@@ -194,3 +194,20 @@ Variance explained is each eigenvalue's share of the eigenvalue sum.
 --- solution
 The total variance is $5 + 3 + 1 + 0.5 + 0.5 = 10$, and the first two components carry $5 + 3 = 8$, so they explain 80%.
 :::
+
+:::problem
+id: mlf-ridge-dof
+title: Effective Degrees of Freedom in Ridge Regression
+difficulty: 4
+tags: ridge, regularisation, svd, model complexity
+answer: 9/10 + 1/2
+tolerance: 0.5%
+source: Classic
+--- prompt
+The effective degrees of freedom of ridge regression with penalty $\lambda$ is $\text{df}(\lambda) = \sum_j \frac{d_j^2}{d_j^2 + \lambda}$, where $d_j$ are the singular values of the design matrix. A two-feature design matrix has singular values 3 and 1. What is $\text{df}(\lambda)$ at $\lambda = 1$?
+--- hint
+Compute each term separately: $\frac{9}{9 + 1}$ and $\frac{1}{1 + 1}$.
+--- solution
+$$\text{df}(1) = \frac{9}{10} + \frac{1}{2} = 1.4.$$
+With $\lambda = 0$ it would be 2 (ordinary least squares uses both parameters fully); as $\lambda \to \infty$ it falls to 0. Ridge shrinks the directions with small singular values (low-variance directions of the data) the most, which is exactly where least squares is noisiest.
+:::

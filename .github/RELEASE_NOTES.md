@@ -5,7 +5,7 @@ The first release of AIMLify, a free app for becoming an AI or machine learning 
 - **116 interactive lessons** in five tracks: **Input Layer** (foundations), **Hidden Layers** (core ML and deep learning), **The Forge** (PyTorch internals, training at scale, inference, LLM apps, MLOps, system design), **Latent Space** (research: transformers, generative models, RL, post-training, interpretability) and **Output Layer** (careers and interviews).
 - **42 hands-on labs:** neural networks, optimisers, attention, tokenizers, diffusion, RAG, GPU memory, the roofline, scaling laws, calibration, Q-learning and more.
 - **123 Python exercises** with hidden tests (NumPy, pandas, scikit-learn), plus **three Colab notebooks** with real PyTorch on a free GPU, including a tiny GPT you train yourself.
-- **165 practice problems**, **184 flashcards**, interview drills (Napkin Math, Training Run Doctor, Metrics & Probability Gauntlet, Tensor Shape Sprint) and mock interviews for every ML role.
+- **175 practice problems**, **184 flashcards**, interview drills (Napkin Math, Training Run Doctor, Metrics & Probability Gauntlet, Tensor Shape Sprint) and mock interviews for every ML role.
 
 ## Download
 

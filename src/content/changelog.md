@@ -21,7 +21,7 @@ Train a neural network and watch its decision boundary form; step through gradie
 
 **Practice and interviews**
 
-- 165 practice problems in 15 topics, including 22 coding challenges, with hints and full solutions, plus a daily challenge.
+- 175 practice problems in 15 topics, from easy to expert, including 22 coding challenges, with hints and full solutions, plus a daily challenge.
 - Drills: the Napkin Math Sprint, the Training Run Doctor, the Metrics & Probability Gauntlet and the Tensor Shape Sprint.
 - Timed mock interviews for ML engineers, AI engineers, infrastructure, research, data science and system design.
 - 184 flashcards in 12 spaced-repetition decks, including numbers every ML engineer should know and landmark papers.
