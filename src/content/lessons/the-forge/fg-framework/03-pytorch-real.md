@@ -73,7 +73,7 @@ for epoch in range(5):
 PyTorch doesn't run inside this app, so AIMLify comes with ready-made notebooks you can open in **Google Colab**, which gives you a free GPU in the browser. You'll need a free Google account, and the code runs on Google's servers, not on your device.
 
 :::callout tip Open the notebook
-[**PyTorch basics: train your first network on a GPU**](https://colab.research.google.com/github/DeanTerrizzi/AIMLify/blob/main/notebooks/pytorch-basics.ipynb). It walks through tensors, autograd, an `nn.Module` and a full training loop on handwritten digits, then times the same model on CPU and GPU. In Colab, choose *Runtime → Change runtime type → GPU* first.
+[**PyTorch basics: train your first network on a GPU**](https://colab.research.google.com/github/DeanTerrizzi/AIMLify/blob/main/notebooks/pytorch-basics.ipynb). It walks through tensors, autograd, an `nn.Module` and a full training loop on handwritten digits (an MLP and a small CNN), then times the same matrix multiply on the CPU and the GPU. In Colab, choose *Runtime → Change runtime type → GPU* first. Two more notebooks continue from there: [**Tiny GPT**](https://colab.research.google.com/github/DeanTerrizzi/AIMLify/blob/main/notebooks/tiny-gpt.ipynb) and [**GPU Speed**](https://colab.research.google.com/github/DeanTerrizzi/AIMLify/blob/main/notebooks/gpu-speed.ipynb).
 :::
 
 :::quiz

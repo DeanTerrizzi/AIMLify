@@ -33,3 +33,21 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check:exercises
+
+  notebooks:
+    # Runs the Colab notebooks end to end on a CPU in quick mode (small models, no downloads)
+    # so the real-PyTorch notebooks linked from the lessons keep working.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install CPU PyTorch and notebook dependencies
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install numpy scikit-learn matplotlib
+      - name: Run notebooks
+        env:
+          AIML_QUICK: "1"
+        run: python scripts/run-notebooks.py notebooks/*.ipynb

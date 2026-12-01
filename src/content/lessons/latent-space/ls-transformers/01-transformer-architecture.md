@@ -60,6 +60,10 @@ A forward pass costs about $2N$ FLOPs per token for a model with $N$ parameters 
 
 Most open LLMs since 2023 share a recipe: decoder-only, pre-norm with RMSNorm, **SwiGLU** MLPs (a gated variant with three matrices and a hidden size of about $\tfrac83 d$ to keep the parameter count unchanged), **rotary position embeddings** (next lesson), no biases, and **grouped-query attention** to shrink the KV cache. The differences between frontier models lie mostly in data, scale and post-training rather than in the block itself.
 
+:::callout tip Train one yourself
+The [**Tiny GPT** Colab notebook](https://colab.research.google.com/github/DeanTerrizzi/AIMLify/blob/main/notebooks/tiny-gpt.ipynb) builds exactly this architecture in PyTorch (embeddings, causal multi-head attention, pre-norm blocks, tied weights) and trains it on Shakespeare in a few minutes on a free GPU.
+:::
+
 :::exercise
 id: tf-multi-head
 title: Causal multi-head self-attention

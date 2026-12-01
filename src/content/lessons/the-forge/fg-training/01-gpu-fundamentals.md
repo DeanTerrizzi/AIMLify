@@ -50,6 +50,10 @@ Below the **ridge point** ($I^* = \text{peak} / \text{bandwidth}$, roughly 150â€
 
 The same reasoning applies at every scale: find which resource is saturated (compute, memory bandwidth, memory capacity, network) and attack that one.
 
+:::callout tip Measure a real GPU
+The [**GPU Speed** Colab notebook](https://colab.research.google.com/github/DeanTerrizzi/AIMLify/blob/main/notebooks/gpu-speed.ipynb) runs these experiments on a free cloud GPU: matrix-multiply throughput at different sizes and precisions, memory bandwidth, your GPU's machine balance, mixed-precision speed-ups and batching.
+:::
+
 :::exercise
 id: gpu-roofline-time
 title: Is it compute-bound or memory-bound?
