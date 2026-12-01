@@ -41,7 +41,7 @@ typically with $\epsilon = 0.2$. Once the policy has moved far enough in the dir
 
 ## Policy gradients for language models
 
-Map the pieces: the **state** is the prompt plus the tokens generated so far, each **action** is a token, the **episode** is a full response, and the **reward** typically arrives at the end, from a reward model or an automatic checker. A **KL penalty** to the starting model keeps the policy from drifting into degenerate text that games the reward. The post-training module builds on exactly this.
+Map the pieces: the **state** is the prompt plus the tokens generated so far, each **action** is a token, the **episode** is a full response, and the **reward** typically arrives at the end, from a reward model or an automatic checker. A **KL penalty** to the starting model keeps the policy from drifting into degenerate text that games the reward. The Post-training & Alignment module builds on exactly this.
 
 :::exercise
 id: rl-reinforce

@@ -16,7 +16,7 @@ An **encoder** maps an input $x$ to a low-dimensional code $z$, a **decoder** ma
 - A **linear** autoencoder trained with squared error learns the same subspace as PCA. Nonlinear layers let it capture curved structure that PCA can't.
 - **Denoising** autoencoders reconstruct clean inputs from corrupted ones, which makes them learn robust features (and foreshadows diffusion models).
 - **Anomaly detection**: inputs unlike the training data reconstruct poorly, so the reconstruction error is an anomaly score.
-- **Sparse** autoencoders, which allow a large code but only a few active units, are now a key tool for interpreting the internals of language models (see the Interpretability module).
+- **Sparse** autoencoders, which allow a large code but only a few active units, are now a key tool for interpreting the internals of language models (see the Interpretability & Robustness module).
 
 :::widget pca
 {"angle": 30, "ratio": 0.3}

@@ -51,7 +51,7 @@ Some abilities, such as multi-step arithmetic, seem to appear abruptly once mode
 
 - **Fit on small runs, extrapolate to big ones**: model size, token count and even the expected final loss are chosen this way.
 - **Hyperparameters shift with scale**: the best learning rate usually falls as models grow. Parameterisations such as μP (maximal update parameterisation) let hyperparameters tuned on a small model transfer to a large one.
-- **Test-time compute** is a second axis: reasoning models improve as they spend more inference compute on longer chains of thought or more samples (see the post-training module).
+- **Test-time compute** is a second axis: reasoning models improve as they spend more inference compute on longer chains of thought or more samples (see the Post-training & Alignment module).
 
 :::exercise
 id: scaling-compute-optimal

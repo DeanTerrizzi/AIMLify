@@ -29,7 +29,7 @@ For open-ended chat, there's no answer key. **Chatbot Arena** shows users two an
 
 ## LLM judges
 
-Using a strong model to grade outputs scales cheaply, but judges are biased towards the first-shown answer, towards longer answers, and towards outputs resembling their own. Mitigations: swap answer order and average, use clear rubrics and reference answers, calibrate the judge against human labels, and report the agreement rate (the AI Engineering track's evals lesson covers this in depth).
+Using a strong model to grade outputs scales cheaply, but judges are biased towards the first-shown answer, towards longer answers, and towards outputs resembling their own. Mitigations: swap answer order and average, use clear rubrics and reference answers, calibrate the judge against human labels, and report the agreement rate (the LLM evals lesson in The Forge covers this in depth).
 
 ## Evaluation hygiene
 

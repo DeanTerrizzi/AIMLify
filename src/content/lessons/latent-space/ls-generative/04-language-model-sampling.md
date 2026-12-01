@@ -45,7 +45,7 @@ The kept probabilities are renormalised before sampling. A typical pipeline appl
 
 - **Best-of-n**: sample $n$ candidates and pick the best by a reward model, a verifier, or unit tests for code.
 - **Self-consistency** (Wang et al., 2022): sample several reasoning chains at moderate temperature and take the majority answer. It reliably improves maths and logic accuracy.
-- These are forms of **test-time compute**: more inference spending buys better answers, a theme the post-training module develops.
+- These are forms of **test-time compute**: more inference spending buys better answers, a theme the Post-training & Alignment module develops.
 
 :::callout tip Practical defaults
 Low temperature (0 to 0.3) for extraction, classification, code and anything graded; moderate (0.7 to 1.0) with top-p around 0.9 to 0.95 for open-ended writing; several samples plus voting or verification when correctness matters and you can afford it. Note that temperature 0 isn't always perfectly reproducible on GPUs, because floating-point results can depend on how requests are batched.
