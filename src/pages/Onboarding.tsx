@@ -131,7 +131,7 @@ export function Onboarding() {
                   type="button"
                   onClick={() => setExperience(e.value)}
                   aria-pressed={experience === e.value}
-                  className={cn('card relative flex items-start gap-4 p-5 text-left transition-all', experience === e.value ? 'border-brand bg-violet-500/10 ring-2 ring-violet-400/40' : 'hover:-translate-y-0.5')}
+                  className={cn('card relative flex items-start gap-4 p-5 text-left transition-all', experience === e.value ? 'border-brand bg-brand/10 ring-2 ring-brand/40' : 'hover:-translate-y-0.5')}
                 >
                   {experience === e.value && <CircleCheck className="absolute top-3 right-3 h-5 w-5 text-brand-ink" aria-hidden />}
                   <span className="text-3xl">{e.emoji}</span>
@@ -154,7 +154,7 @@ export function Onboarding() {
                     type="button"
                     onClick={() => setRole(r.value)}
                     aria-pressed={role === r.value}
-                    className={cn('card relative flex items-center gap-4 p-4 pr-10 text-left transition-all', role === r.value ? 'border-brand bg-violet-500/10 ring-2 ring-violet-400/40' : 'hover:-translate-y-0.5')}
+                    className={cn('card relative flex items-center gap-4 p-4 pr-10 text-left transition-all', role === r.value ? 'border-brand bg-brand/10 ring-2 ring-brand/40' : 'hover:-translate-y-0.5')}
                   >
                     {role === r.value && <CircleCheck className="absolute top-1/2 right-3 h-5 w-5 -translate-y-1/2 text-brand-ink" aria-hidden />}
                     <span className="text-3xl">{r.emoji}</span>
@@ -177,7 +177,7 @@ export function Onboarding() {
                     type="button"
                     onClick={() => setDailyGoal(g.xp)}
                     aria-pressed={dailyGoal === g.xp}
-                    className={cn('card relative p-5 text-center transition-all', dailyGoal === g.xp ? 'border-brand bg-violet-500/10 ring-2 ring-violet-400/40' : 'hover:-translate-y-0.5')}
+                    className={cn('card relative p-5 text-center transition-all', dailyGoal === g.xp ? 'border-brand bg-brand/10 ring-2 ring-brand/40' : 'hover:-translate-y-0.5')}
                   >
                     {dailyGoal === g.xp && <CircleCheck className="absolute top-3 right-3 h-5 w-5 text-brand-ink" aria-hidden />}
                     <div className="font-display text-3xl font-bold text-gradient">{g.xp}</div>

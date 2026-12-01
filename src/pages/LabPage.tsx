@@ -31,7 +31,7 @@ export function LabPage() {
         <ArrowLeft className="h-4 w-4" /> All labs
       </Link>
       <div className="mb-6 flex items-start gap-3 sm:items-center sm:gap-4">
-        <div className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-brand-gradient text-white shadow-lg shadow-violet-500/30 sm:h-14 sm:w-14">
+        <div className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-brand-gradient text-white shadow-lg shadow-brand/30 sm:h-14 sm:w-14">
           <Icon name={lab.icon} className="h-6 w-6 sm:h-7 sm:w-7" />
         </div>
         <div className="min-w-0 flex-1">

@@ -118,7 +118,7 @@ export function CodeExercise({ exercise, onPass, compactHeader }: { exercise: Ex
   return (
     <div data-am="exercise" className="my-8 rounded-3xl border border-line bg-surface p-5">
       <div className="mb-3 flex flex-wrap items-center gap-3">
-        <div className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-sky-400 to-violet-500 text-white">
+        <div className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-cyan-400 to-indigo-500 text-white">
           <Code2 className="h-5 w-5" />
         </div>
         <div className="min-w-0 flex-1 basis-[calc(100%-3rem)] sm:basis-auto">

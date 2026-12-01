@@ -22,7 +22,7 @@
     clearInterval(timer);
     console.error('[boot-guard] ' + (errors.join(' | ') || 'the app did not render'));
     root.innerHTML =
-      '<div style="padding:calc(24px + env(safe-area-inset-top)) 24px 24px;font:15px system-ui,sans-serif;color:#e9e5ff">' +
+      '<div style="padding:calc(24px + env(safe-area-inset-top)) 24px 24px;font:15px system-ui,sans-serif;color:#e6ebff">' +
       '<h2 style="margin:0 0 8px">AIMLify could not start</h2>' +
       '<p style="margin:0 0 12px;opacity:.8">Please report this on GitHub with the details below.</p>' +
       '<pre style="white-space:pre-wrap;font-size:12px;opacity:.85"></pre></div>';

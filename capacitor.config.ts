@@ -8,7 +8,7 @@ const config: CapacitorConfig = {
   appId: 'io.github.aimlify.app',
   appName: 'AIMLify',
   webDir: 'dist',
-  backgroundColor: '#0c0a1d',
+  backgroundColor: '#070b1a',
   android: {
     // Debugging the WebView is only allowed in debug builds.
     webContentsDebuggingEnabled: false,
@@ -16,7 +16,7 @@ const config: CapacitorConfig = {
   ios: {
     // Safe areas are handled in CSS (env() / injected --safe-area-inset-* variables).
     contentInset: 'never',
-    backgroundColor: '#0c0a1d',
+    backgroundColor: '#070b1a',
   },
   plugins: {
     SystemBars: {

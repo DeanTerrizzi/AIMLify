@@ -20,7 +20,7 @@ export function Profile() {
   const start = addDays(today, -(weeks * 7 - 1) - new Date().getDay());
   const cells = Array.from({ length: weeks * 7 + new Date().getDay() + 1 }, (_, i) => addDays(start, i)).filter((d) => d <= today);
   const maxXp = Math.max(1, ...cells.map((d) => s.dailyXp[d] ?? 0));
-  const shade = (v: number) => (v === 0 ? 'bg-surface-2 dark:bg-line/60' : v < maxXp * 0.25 ? 'bg-violet-400/35' : v < maxXp * 0.5 ? 'bg-violet-400/60' : v < maxXp * 0.75 ? 'bg-violet-500/80' : 'bg-fuchsia-500');
+  const shade = (v: number) => (v === 0 ? 'bg-surface-2 dark:bg-line/60' : v < maxXp * 0.25 ? 'bg-brand/30' : v < maxXp * 0.5 ? 'bg-brand/55' : v < maxXp * 0.75 ? 'bg-brand/80' : 'bg-brand-2');
   const columns: string[][] = [];
   cells.forEach((d, i) => {
     const c = Math.floor(i / 7);

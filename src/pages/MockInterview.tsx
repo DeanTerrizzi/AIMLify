@@ -148,7 +148,7 @@ export function MockInterview() {
           ) : (
             <div className="mt-4 grid gap-2">
               {orderChoices(p.choices, p.id).map((c, i) => (
-                <button key={i} type="button" onClick={() => update({ choice: i })} className={cn('flex items-center gap-3 rounded-xl border px-4 py-3 text-left', a.choice === i ? 'border-brand bg-violet-500/10' : 'border-line hover:border-line-strong')}>
+                <button key={i} type="button" onClick={() => update({ choice: i })} className={cn('flex items-center gap-3 rounded-xl border px-4 py-3 text-left', a.choice === i ? 'border-brand bg-brand/10' : 'border-line hover:border-line-strong')}>
                   <span className={cn('h-4 w-4 rounded-full border-2', a.choice === i ? 'border-brand bg-brand' : 'border-line-strong')} />
                   <InlineMarkdown>{c.text}</InlineMarkdown>
                 </button>

@@ -457,7 +457,7 @@ export function MiniColumns({ data, height = 120, highlightLast = true, format =
           <div key={d.label + i} className="group flex flex-1 flex-col items-center gap-1" title={`${d.label}: ${format(d.value)}`}>
             <span className={cn('tabular text-[11px] font-semibold', d.value ? 'text-muted' : 'text-transparent')}>{format(d.value)}</span>
             <div
-              className={cn('w-full max-w-6 rounded-t-[4px] transition-all duration-500', last ? 'bg-brand-gradient' : 'bg-violet-400/45 group-hover:bg-violet-400/70')}
+              className={cn('w-full max-w-6 rounded-t-[4px] transition-all duration-500', last ? 'bg-brand-gradient' : 'bg-brand/45 group-hover:bg-brand/70')}
               style={{ height: Math.max(d.value ? 4 : 2, hgt), opacity: d.value ? 1 : 0.35 }}
             />
             <span className={cn('text-[11px]', last ? 'font-bold text-ink' : 'text-faint')}>{d.label}</span>

@@ -9,7 +9,7 @@ type Variant = 'primary' | 'secondary' | 'ghost' | 'outline' | 'success' | 'dang
 type Size = 'sm' | 'md' | 'lg';
 
 const VARIANTS: Record<Variant, string> = {
-  primary: 'bg-brand-gradient text-white shadow-lg shadow-violet-500/25 hover:brightness-110 hover:shadow-violet-500/40',
+  primary: 'bg-brand-gradient text-white shadow-lg shadow-brand/25 hover:brightness-110 hover:shadow-brand/40',
   secondary: 'bg-surface-2 text-ink border border-line hover:border-line-strong hover:bg-surface',
   ghost: 'text-muted hover:text-ink hover:bg-surface-2',
   outline: 'border border-line-strong text-ink hover:bg-surface-2',
@@ -69,7 +69,7 @@ export function NewBadge({ className }: { className?: string }) {
 export function Badge({ children, className, tone = 'neutral' }: { children: ReactNode; className?: string; tone?: 'neutral' | 'brand' | 'good' | 'bad' | 'warn' | 'info' }) {
   const tones = {
     neutral: 'bg-surface-2 text-muted border-line',
-    brand: 'bg-violet-500/12 text-brand-ink border-violet-400/25',
+    brand: 'bg-brand/12 text-brand-ink border-brand/25',
     good: 'bg-emerald-500/12 text-good-ink border-emerald-400/25',
     bad: 'bg-rose-500/12 text-bad-ink border-rose-400/25',
     warn: 'bg-amber-500/12 text-amber-700 dark:text-amber-300 border-amber-400/25',
@@ -108,7 +108,7 @@ export function ProgressRing({
   size = 64,
   stroke = 7,
   children,
-  colors = ['#8b5cf6', '#d946ef'],
+  colors = ['#6366f1', '#22d3ee'],
   track = 'var(--am-line)',
 }: {
   value: number;
@@ -327,7 +327,7 @@ export function PageHeader({ title, subtitle, icon, right, eyebrow }: { title: R
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4 sm:mb-8">
       <div className="flex min-w-0 items-start gap-3 sm:items-center sm:gap-4">
         {icon && (
-          <div className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-brand-gradient text-white shadow-lg shadow-violet-500/30 sm:h-14 sm:w-14 [&_svg]:h-6 [&_svg]:w-6 sm:[&_svg]:h-7 sm:[&_svg]:w-7">
+          <div className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-brand-gradient text-white shadow-lg shadow-brand/30 sm:h-14 sm:w-14 [&_svg]:h-6 [&_svg]:w-6 sm:[&_svg]:h-7 sm:[&_svg]:w-7">
             {icon}
           </div>
         )}

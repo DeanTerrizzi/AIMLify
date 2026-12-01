@@ -130,7 +130,7 @@ export function ProblemPage() {
                 }}
                 className={cn(
                   'flex items-center gap-3 rounded-xl border px-4 py-3 text-left transition-all',
-                  solved && c.correct ? 'border-emerald-400/60 bg-emerald-500/10' : selected === i ? (feedback === 'wrong' ? 'border-rose-400/60 bg-rose-500/10' : 'border-brand bg-violet-500/10') : 'border-line bg-surface-2/50 hover:border-line-strong',
+                  solved && c.correct ? 'border-emerald-400/60 bg-emerald-500/10' : selected === i ? (feedback === 'wrong' ? 'border-rose-400/60 bg-rose-500/10' : 'border-brand bg-brand/10') : 'border-line bg-surface-2/50 hover:border-line-strong',
                 )}
               >
                 <span className={cn('h-4 w-4 shrink-0 rounded-full border-2', selected === i || (solved && c.correct) ? 'border-brand bg-brand' : 'border-line-strong')} />

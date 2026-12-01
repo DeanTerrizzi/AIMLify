@@ -53,9 +53,9 @@ export function Home() {
   return (
     <div className="space-y-8">
       {/* Hero */}
-      <div className="relative overflow-hidden rounded-[28px] border border-line bg-gradient-to-br from-violet-600 via-fuchsia-600 to-orange-500 p-5 text-white shadow-2xl shadow-violet-500/20 sm:p-8">
+      <div className="relative overflow-hidden rounded-[28px] border border-line bg-gradient-to-br from-indigo-700 via-blue-700 to-cyan-600 p-5 text-white shadow-2xl shadow-brand/20 sm:p-8">
         <div className="pointer-events-none absolute -top-24 -right-16 h-72 w-72 rounded-full bg-white/10 blur-2xl" />
-        <div className="pointer-events-none absolute -bottom-28 left-1/3 h-72 w-72 rounded-full bg-fuchsia-300/20 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-28 left-1/3 h-72 w-72 rounded-full bg-cyan-300/20 blur-3xl" />
         <div className="relative flex flex-col gap-6 sm:flex-row sm:flex-wrap sm:items-center sm:gap-8">
           <div className="min-w-0 flex-1">
             <div className="text-sm font-semibold text-white/80">
@@ -72,7 +72,7 @@ export function Home() {
             </div>
             {continueLesson && (
               <Link to={`/lesson/${continueLesson.id}`}>
-                <Button size="lg" className="mt-6 bg-white text-violet-700 shadow-lg hover:bg-white/90">
+                <Button size="lg" className="mt-6 border-transparent! bg-white! text-indigo-700! shadow-lg hover:bg-white/90!">
                   {s.lastLessonId ? 'Continue learning' : 'Start your first lesson'} <ArrowRight className="h-5 w-5" />
                 </Button>
               </Link>

@@ -73,7 +73,7 @@ export function QuestionCard({ q, index, onAnswered }: { q: Question; index?: nu
         <div
           className={cn(
             'grid h-7 w-7 shrink-0 place-items-center rounded-lg text-xs font-bold',
-            solved ? 'bg-emerald-500 text-white' : 'bg-violet-500/15 text-brand-ink',
+            solved ? 'bg-emerald-500 text-white' : 'bg-brand/15 text-brand-ink',
           )}
         >
           {solved ? <CircleCheck className="h-4 w-4" /> : (index ?? 0) + 1}
@@ -122,7 +122,7 @@ export function QuestionCard({ q, index, onAnswered }: { q: Question; index?: nu
                     : showWrong
                       ? 'border-rose-400/60 bg-rose-500/10 text-ink'
                       : isSel
-                        ? 'border-brand bg-violet-500/10 text-ink ring-2 ring-violet-400/25'
+                        ? 'border-brand bg-brand/10 text-ink ring-2 ring-brand/25'
                         : 'border-line bg-surface-2/50 text-ink-soft hover:border-line-strong hover:bg-surface-2',
                   locked && !showRight && 'opacity-60',
                 )}

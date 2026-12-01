@@ -36,7 +36,7 @@ export function AvatarPicker({ value, onChange }: { value: string; onChange: (av
               aria-label={`Avatar ${emoji}`}
               className={cn(
                 'grid aspect-square place-items-center rounded-2xl border text-3xl transition-all',
-                selected ? 'scale-105 border-brand bg-violet-500/15 ring-2 ring-violet-400/40' : 'border-line bg-surface hover:-translate-y-0.5',
+                selected ? 'scale-105 border-brand bg-brand/15 ring-2 ring-brand/40' : 'border-line bg-surface hover:-translate-y-0.5',
               )}
             >
               {emoji}
@@ -53,7 +53,7 @@ export function AvatarPicker({ value, onChange }: { value: string; onChange: (av
               onClick={() => pickTone(t)}
               aria-pressed={tone === t}
               aria-label={`${SKIN_TONE_NAMES[i]} skin tone`}
-              className={cn('grid h-10 w-10 place-items-center rounded-full border text-xl transition-all', tone === t ? 'border-brand bg-violet-500/15 ring-2 ring-violet-400/40' : 'border-line bg-surface')}
+              className={cn('grid h-10 w-10 place-items-center rounded-full border text-xl transition-all', tone === t ? 'border-brand bg-brand/15 ring-2 ring-brand/40' : 'border-line bg-surface')}
             >
               {withTone('✋', t)}
             </button>

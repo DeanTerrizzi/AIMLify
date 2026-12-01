@@ -35,7 +35,7 @@ export function WhatsNewCard({ release, onClose }: { release: ReleaseHighlights;
       >
         <div className="mx-auto mb-4 h-1.5 w-10 rounded-full bg-line-strong sm:hidden" />
         <div className="flex items-center gap-3">
-          <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-brand-gradient text-white shadow-lg shadow-violet-500/25">
+          <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-brand-gradient text-white shadow-lg shadow-brand/25">
             <Sparkles className="h-6 w-6" />
           </div>
           <div className="min-w-0">

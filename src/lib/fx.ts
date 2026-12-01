@@ -70,7 +70,7 @@ export function playSound(sound: Sound) {
   }
 }
 
-const COLORS = ['#a78bfa', '#e879f9', '#fbbf24', '#34d399', '#38bdf8', '#fb7185'];
+const COLORS = ['#818cf8', '#22d3ee', '#fbbf24', '#34d399', '#38bdf8', '#f472b6'];
 
 export function celebrate(intensity: 'small' | 'big' = 'small') {
   if (!confettiOn || !motionOn) return;

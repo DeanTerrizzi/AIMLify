@@ -32,7 +32,7 @@ export function useApplyTheme() {
   const theme = useTheme();
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark');
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#0c0a1d' : '#f6f4ff');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#070b1a' : '#f3f6fd');
     setNativeTheme(theme);
   }, [theme]);
   useEffect(() => {

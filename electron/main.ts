@@ -238,7 +238,7 @@ function createWindow() {
     minHeight: VIEWPORT ? VIEWPORT.height : 680,
     show: false,
     title: 'AIMLify',
-    backgroundColor: '#0c0a1d',
+    backgroundColor: '#070b1a',
     titleBarStyle: isMac ? 'hiddenInset' : 'default',
     trafficLightPosition: isMac ? { x: 18, y: 20 } : undefined,
     autoHideMenuBar: !isMac,

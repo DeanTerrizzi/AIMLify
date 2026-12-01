@@ -106,7 +106,7 @@ export function Practice() {
             return (
               <Link key={p.id} to={`/practice/${p.id}${topic !== 'all' ? `?topic=${topic}` : ''}`} className={cn('card group flex flex-col p-4 transition-all hover:-translate-y-0.5 hover:border-line-strong', rec?.status === 'solved' && 'border-emerald-400/35')}>
                 <div className="flex items-start gap-3">
-                  <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-violet-500/12 text-brand-ink">
+                  <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand/12 text-brand-ink">
                     <Icon name={t?.icon ?? 'Target'} className="h-4.5 w-4.5" />
                   </div>
                   <div className="min-w-0 flex-1">
@@ -138,7 +138,7 @@ function TopicChip({ active, onClick, icon, label }: { active: boolean; onClick:
     <button
       type="button"
       onClick={onClick}
-      className={cn('inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-semibold whitespace-nowrap transition-all', active ? 'border-transparent bg-brand-gradient text-white shadow-md shadow-violet-500/25' : 'border-line bg-surface text-muted hover:text-ink')}
+      className={cn('inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-semibold whitespace-nowrap transition-all', active ? 'border-transparent bg-brand-gradient text-white shadow-md shadow-brand/25' : 'border-line bg-surface text-muted hover:text-ink')}
     >
       <Icon name={icon} className="h-3.5 w-3.5" /> {label}
     </button>

@@ -40,7 +40,7 @@ export function Labs() {
             key={c}
             type="button"
             onClick={() => setCat(c)}
-            className={cn('shrink-0 rounded-full border px-3 py-1.5 text-sm font-semibold whitespace-nowrap transition-all', cat === c ? 'border-transparent bg-brand-gradient text-white shadow-md shadow-violet-500/25' : 'border-line bg-surface text-muted hover:text-ink')}
+            className={cn('shrink-0 rounded-full border px-3 py-1.5 text-sm font-semibold whitespace-nowrap transition-all', cat === c ? 'border-transparent bg-brand-gradient text-white shadow-md shadow-brand/25' : 'border-line bg-surface text-muted hover:text-ink')}
           >
             {c === 'all' ? `All (${LABS.length})` : c}
           </button>

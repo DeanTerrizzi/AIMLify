@@ -25,7 +25,7 @@ export function Toasts() {
           <div
             className={cn(
               'grid h-9 w-9 shrink-0 place-items-center rounded-xl',
-              t.kind === 'xp' && 'bg-violet-500/15 text-brand-ink',
+              t.kind === 'xp' && 'bg-brand/15 text-brand-ink',
               t.kind === 'goal' && 'bg-emerald-500/15 text-good-ink',
               t.kind === 'streak' && 'bg-orange-500/15 text-orange-500',
               t.kind === 'error' && 'bg-rose-500/15 text-bad-ink',

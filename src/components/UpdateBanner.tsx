@@ -11,7 +11,7 @@ export function UpdateBanner() {
   if (update.state !== 'available' && update.state !== 'downloaded' && update.state !== 'downloading') return null;
 
   return (
-    <div className="relative z-10 mx-4 mt-3 flex items-center gap-3 rounded-2xl border border-violet-400/40 bg-gradient-to-r from-violet-500/15 to-fuchsia-500/15 px-4 py-2.5 text-sm sm:mx-8 sm:mt-4">
+    <div className="relative z-10 mx-4 mt-3 flex items-center gap-3 rounded-2xl border border-brand/40 bg-gradient-to-r from-brand/15 to-brand-2/15 px-4 py-2.5 text-sm sm:mx-8 sm:mt-4">
       <Sparkles className="h-5 w-5 shrink-0 text-brand-ink" />
       <div className="min-w-0 flex-1 text-ink">
         {update.state === 'downloaded' ? (
