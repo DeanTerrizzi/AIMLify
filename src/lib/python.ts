@@ -1,0 +1,132 @@
+import { useSyncExternalStore } from 'react';
+
+export type PythonStatus = 'idle' | 'loading' | 'ready' | 'error';
+
+export interface RunResult {
+  ok: boolean;
+  phase: 'load' | 'code' | 'tests' | 'timeout' | 'stopped';
+  error?: string;
+  ms?: number;
+  output: string;
+  /** Base64 PNGs of matplotlib figures the program created. */
+  figures?: string[];
+}
+
+interface Pending {
+  resolve(r: RunResult): void;
+  onOutput?(text: string, stream: 'stdout' | 'stderr'): void;
+  output: string;
+  figures: string[];
+  timeoutMs: number;
+  timer?: ReturnType<typeof setTimeout>;
+}
+
+type WorkerMsg =
+  | { type: 'status'; status: PythonStatus; detail?: string }
+  | { type: 'out'; id: number; stream: 'stdout' | 'stderr'; text: string }
+  | { type: 'started'; id: number }
+  | { type: 'figures'; id: number; images: string[] }
+  | { type: 'result'; id: number; ok: boolean; phase: RunResult['phase']; error?: string; ms?: number };
+
+class PythonRuntime {
+  private worker: Worker | null = null;
+  private listeners = new Set<() => void>();
+  private pending = new Map<number, Pending>();
+  private nextId = 1;
+  snapshot: { status: PythonStatus; detail: string } = { status: 'idle', detail: '' };
+
+  subscribe = (fn: () => void) => {
+    this.listeners.add(fn);
+    return () => {
+      this.listeners.delete(fn);
+    };
+  };
+
+  private set(status: PythonStatus, detail = '') {
+    this.snapshot = { status, detail };
+    this.listeners.forEach((f) => f());
+  }
+
+  private ensureWorker(): Worker {
+    if (this.worker) return this.worker;
+    const w = new Worker(new URL('../workers/python.worker.ts', import.meta.url), { type: 'module' });
+    w.onmessage = (e: MessageEvent<WorkerMsg>) => this.onMessage(e.data);
+    w.onerror = () => this.set('error', 'The Python worker crashed. Try again.');
+    this.worker = w;
+    return w;
+  }
+
+  /** Start downloading/initialising Python in the background. */
+  warmUp() {
+    if (this.snapshot.status === 'idle' || this.snapshot.status === 'error') {
+      this.set('loading', 'Starting Python…');
+      this.ensureWorker().postMessage({ type: 'init' });
+    }
+  }
+
+  run(code: string, opts: { tests?: string; onOutput?: Pending['onOutput']; timeoutMs?: number } = {}): Promise<RunResult> {
+    this.warmUp();
+    const id = this.nextId++;
+    return new Promise((resolve) => {
+      this.pending.set(id, { resolve, onOutput: opts.onOutput, output: '', figures: [], timeoutMs: opts.timeoutMs ?? 20000 });
+      this.ensureWorker().postMessage({ type: 'run', id, code, tests: opts.tests });
+    });
+  }
+
+  /** Kill the running program (and the worker — it is restarted on the next run). */
+  stop(reason: 'timeout' | 'stopped' = 'stopped') {
+    this.worker?.terminate();
+    this.worker = null;
+    for (const p of this.pending.values()) {
+      clearTimeout(p.timer);
+      p.resolve({
+        ok: false,
+        phase: reason,
+        error: reason === 'timeout' ? 'Your code ran for too long (an infinite loop?). Python was restarted.' : 'Execution stopped. Python was restarted.',
+        output: p.output,
+      });
+    }
+    this.pending.clear();
+    this.set('idle');
+  }
+
+  private onMessage(m: WorkerMsg) {
+    switch (m.type) {
+      case 'status':
+        this.set(m.status, m.detail);
+        break;
+      case 'out': {
+        const p = this.pending.get(m.id);
+        if (p) {
+          p.output += `${m.text}\n`;
+          p.onOutput?.(`${m.text}\n`, m.stream);
+        }
+        break;
+      }
+      case 'figures': {
+        const p = this.pending.get(m.id);
+        if (p) p.figures.push(...m.images);
+        break;
+      }
+      case 'started': {
+        const p = this.pending.get(m.id);
+        if (p) p.timer = setTimeout(() => this.stop('timeout'), p.timeoutMs);
+        break;
+      }
+      case 'result': {
+        const p = this.pending.get(m.id);
+        if (!p) break;
+        clearTimeout(p.timer);
+        this.pending.delete(m.id);
+        p.resolve({ ok: m.ok, phase: m.phase, error: m.error, ms: m.ms, output: p.output, figures: p.figures });
+        break;
+      }
+    }
+  }
+}
+
+export const python = new PythonRuntime();
+
+export function usePythonStatus() {
+  return useSyncExternalStore(python.subscribe, () => python.snapshot);
+}

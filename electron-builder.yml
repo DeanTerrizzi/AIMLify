@@ -1,0 +1,49 @@
+appId: io.github.aimlify.app
+productName: AIMLify
+copyright: Copyright © 2026 AIMLify contributors
+
+directories:
+  output: release
+  buildResources: build
+
+files:
+  - dist/**/*
+  - dist-electron/**/*
+  - "!**/*.map"
+  - package.json
+
+mac:
+  category: public.app-category.education
+  icon: build/icon.png
+  # Ad-hoc signature (no paid Apple certificate needed). See README for first-launch instructions.
+  identity: "-"
+  hardenedRuntime: false
+  minimumSystemVersion: "12.0"
+  target:
+    - target: dmg
+      arch: [arm64, x64]
+  artifactName: "${productName}-${version}-mac-${arch}.${ext}"
+
+dmg:
+  title: "${productName} ${version}"
+
+win:
+  icon: build/icon.png
+  target:
+    - target: nsis
+      arch: [x64]
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: AIMLify
+  artifactName: "${productName}-Setup-${version}.${ext}"
+
+publish:
+  provider: github
+  owner: DeanTerrizzi
+  repo: AIMLify
+  releaseType: release

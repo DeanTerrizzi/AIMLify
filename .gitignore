@@ -1,0 +1,23 @@
+node_modules/
+dist/
+dist-electron/
+release/
+*.log
+.DS_Store
+.vscode/
+.idea/
+*.tsbuildinfo
+.env
+.env.*
+
+# Mobile build outputs (CI)
+build/ios-sim/
+build/ios-device/
+build/ipa/
+build/*.ipa
+mobile-shots/
+
+# Signing keys must never be committed (the Android release key lives outside the repo)
+*.jks
+*.keystore
+*.p12

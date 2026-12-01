@@ -1,0 +1,94 @@
+/**
+ * Self-test for the mobile smoke builds only (built with VITE_AIML_SELFTEST=1 in mobile.yml; release
+ * builds never include it). Runs real Python (Pyodide + NumPy from the CDN) and a real scikit-learn
+ * model inside the app, and logs the outcome for the emulator scripts to check.
+ */
+import { python } from './python';
+
+const SKLEARN_CHECK = `import numpy as np
+from sklearn.linear_model import LogisticRegression
+X = np.array([[0.0], [1.0], [2.0], [3.0]])
+y = np.array([0, 0, 1, 1])
+print(LogisticRegression().fit(X, y).predict([[0.2], [2.8]]).tolist())`;
+
+export async function runSelfTest(): Promise<void> {
+  try {
+    const r = await python.run('import numpy as np\nprint(int(np.arange(10).sum()))', { timeoutMs: 90_000 });
+    console.info(r.ok && r.output.includes('45') ? '[aimlify] python ok' : `[aimlify] python failed: ${r.phase} ${r.error ?? r.output}`);
+  } catch (e) {
+    console.info(`[aimlify] python failed: ${String(e)}`);
+  }
+  try {
+    const r = await python.run(SKLEARN_CHECK, { timeoutMs: 240_000 });
+    console.info(r.ok && r.output.includes('[0, 1]') ? '[aimlify] sklearn ok' : `[aimlify] sklearn failed: ${r.phase} ${r.error ?? r.output}`);
+  } catch (e) {
+    console.info(`[aimlify] sklearn failed: ${String(e)}`);
+  }
+  await checkOnboardingSelection();
+  await checkLabNeedsInteraction();
+  await openCodeEditor();
+}
+
+const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const buttonWith = (re: RegExp) => [...document.querySelectorAll('button')].find((b) => re.test(b.textContent ?? ''));
+
+/**
+ * On a fresh install, step through onboarding and check that a chosen option looks different from the
+ * others (a stylesheet bug once made selections invisible on every platform).
+ */
+async function checkOnboardingSelection(): Promise<void> {
+  const { useProgress } = await import('@/store/progress');
+  if (useProgress.getState().profile.onboarded) return;
+  try {
+    buttonWith(/Let.s go/)?.click();
+    await pause(500);
+    const input = document.querySelector('input');
+    if (input) {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(input, 'Test');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    await pause(300);
+    buttonWith(/Continue/)?.click();
+    await pause(600);
+    const options = [...document.querySelectorAll<HTMLButtonElement>('button[aria-pressed]')];
+    options[2]?.click();
+    await pause(500);
+    const look = (b: HTMLElement | undefined) => (b ? `${getComputedStyle(b).borderTopColor}|${getComputedStyle(b).boxShadow}` : '');
+    const visible = options.length >= 3 && options[2].getAttribute('aria-pressed') === 'true' && look(options[2]) !== look(options[0]);
+    console.info(visible ? '[aimlify] onboarding selection visible' : `[aimlify] onboarding selection invisible (${options.length} options)`);
+  } catch (e) {
+    console.info(`[aimlify] onboarding selection invisible: ${String(e)}`);
+  }
+}
+
+/** Opening a lesson with a lab inside must not award the lab's XP until the learner uses the lab. */
+async function checkLabNeedsInteraction(): Promise<void> {
+  const { useProgress } = await import('@/store/progress');
+  if (!useProgress.getState().profile.onboarded) {
+    useProgress.getState().completeOnboarding({ name: 'Test', avatar: '🧑‍🚀', experience: 'some', role: 'ml-engineer', dailyGoal: 50 });
+  }
+  const before = useProgress.getState().xp;
+  window.location.hash = '#/lesson/gradient-descent';
+  await pause(4000);
+  const s = useProgress.getState();
+  console.info(!s.labs['gradient-descent'] && s.xp === before ? '[aimlify] lab xp ok' : '[aimlify] lab xp awarded without interaction');
+}
+
+/**
+ * Opens the Python sandbox with its editor centred on screen, so the Android script can tap the middle
+ * of the screen to bring up the real on-screen keyboard and check the row of code keys.
+ */
+async function openCodeEditor(): Promise<void> {
+  window.location.hash = '#/labs/python-sandbox';
+  for (let i = 0; i < 60; i++) {
+    await new Promise((r) => setTimeout(r, 500));
+    const editor = document.querySelector('.cm-editor');
+    if (!editor) continue;
+    editor.scrollIntoView({ block: 'center' });
+    await new Promise((r) => setTimeout(r, 800));
+    const r = editor.getBoundingClientRect();
+    console.info(`[aimlify] editor ready ${Math.round(r.top)}-${Math.round(r.bottom)} of ${window.innerHeight}`);
+    return;
+  }
+  console.info('[aimlify] editor not found');
+}
