@@ -146,7 +146,7 @@ export const PROBLEM_TOPICS: ProblemTopic[] = [
   { id: 'deep-learning', title: 'Deep Learning', icon: 'Network', description: 'Backpropagation, architectures, initialisation, normalisation and training dynamics.' },
   { id: 'llms', title: 'Transformers & LLMs', icon: 'MessagesSquare', description: 'Attention, tokenisation, decoding, scaling and fine-tuning.' },
   { id: 'ai-engineering', title: 'LLM Apps & Agents', icon: 'Bot', description: 'RAG, agents, tool use, evals and guardrails.' },
-  { id: 'generative', title: 'Generative Models', icon: 'Palette', description: 'VAEs, GANs, normalising flows and diffusion.' },
+  { id: 'generative', title: 'Generative Models', icon: 'Palette', description: 'Autoencoders, VAEs, GANs, diffusion and decoding strategies.' },
   { id: 'rl', title: 'Reinforcement Learning', icon: 'Gamepad2', description: 'MDPs, Q-learning, policy gradients and bandits.' },
   { id: 'system-design', title: 'ML System Design', icon: 'Workflow', description: 'Design recommenders, search, ranking and fraud systems end to end.' },
   { id: 'napkin', title: 'Napkin Math', icon: 'NotebookPen', description: 'Estimate memory, compute, latency and cost on the back of an envelope.' },
