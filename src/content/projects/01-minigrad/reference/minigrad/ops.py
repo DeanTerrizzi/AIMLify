@@ -10,10 +10,9 @@ def matmul(a, b):
         raise ValueError('matmul needs tensors with at least two dimensions')
     out = Tensor.result(a.data @ b.data, (a, b), '@')
 
-    def _backward():
-        g = out.grad
-        a.accumulate(unbroadcast(g @ np.swapaxes(b.data, -1, -2), a.shape))
-        b.accumulate(unbroadcast(np.swapaxes(a.data, -1, -2) @ g, b.shape))
+    def _backward(grad):
+        a.accumulate(unbroadcast(grad @ np.swapaxes(b.data, -1, -2), a.shape))
+        b.accumulate(unbroadcast(np.swapaxes(a.data, -1, -2) @ grad, b.shape))
 
     out._backward = _backward
     return out
@@ -25,8 +24,8 @@ def power(x, exponent):
         raise TypeError('power only supports a plain number as the exponent')
     out = Tensor.result(x.data**exponent, (x,), f'**{exponent}')
 
-    def _backward():
-        x.accumulate(out.grad * exponent * x.data ** (exponent - 1))
+    def _backward(grad):
+        x.accumulate(grad * exponent * x.data ** (exponent - 1))
 
     out._backward = _backward
     return out
@@ -36,10 +35,9 @@ def divide(a, b):
     a, b = Tensor.ensure(a), Tensor.ensure(b)
     out = Tensor.result(a.data / b.data, (a, b), '/')
 
-    def _backward():
-        g = out.grad
-        a.accumulate(unbroadcast(g / b.data, a.shape))
-        b.accumulate(unbroadcast(-g * a.data / b.data**2, b.shape))
+    def _backward(grad):
+        a.accumulate(unbroadcast(grad / b.data, a.shape))
+        b.accumulate(unbroadcast(-grad * a.data / b.data**2, b.shape))
 
     out._backward = _backward
     return out
@@ -47,10 +45,11 @@ def divide(a, b):
 
 def exp(x):
     x = Tensor.ensure(x)
-    out = Tensor.result(np.exp(x.data), (x,), 'exp')
+    e = np.exp(x.data)
+    out = Tensor.result(e, (x,), 'exp')
 
-    def _backward():
-        x.accumulate(out.grad * out.data)
+    def _backward(grad):
+        x.accumulate(grad * e)
 
     out._backward = _backward
     return out
@@ -60,8 +59,8 @@ def log(x):
     x = Tensor.ensure(x)
     out = Tensor.result(np.log(x.data), (x,), 'log')
 
-    def _backward():
-        x.accumulate(out.grad / x.data)
+    def _backward(grad):
+        x.accumulate(grad / x.data)
 
     out._backward = _backward
     return out
@@ -71,8 +70,8 @@ def relu(x):
     x = Tensor.ensure(x)
     out = Tensor.result(np.maximum(x.data, 0.0), (x,), 'relu')
 
-    def _backward():
-        x.accumulate(out.grad * (x.data > 0))
+    def _backward(grad):
+        x.accumulate(grad * (x.data > 0))
 
     out._backward = _backward
     return out
@@ -80,10 +79,11 @@ def relu(x):
 
 def tanh(x):
     x = Tensor.ensure(x)
-    out = Tensor.result(np.tanh(x.data), (x,), 'tanh')
+    t = np.tanh(x.data)
+    out = Tensor.result(t, (x,), 'tanh')
 
-    def _backward():
-        x.accumulate(out.grad * (1.0 - out.data**2))
+    def _backward(grad):
+        x.accumulate(grad * (1.0 - t**2))
 
     out._backward = _backward
     return out
@@ -101,8 +101,8 @@ def max(x, axis=None, keepdims=False):
     data = kept if keepdims else (kept.reshape(()) if axis is None else np.squeeze(kept, axis=axis))
     out = Tensor.result(data, (x,), 'max')
 
-    def _backward():
-        g = out.grad if keepdims else (np.reshape(out.grad, kept.shape))
+    def _backward(grad):
+        g = np.reshape(grad, kept.shape)
         mask = (x.data == kept).astype(np.float64)
         mask /= mask.sum(axis=axis, keepdims=True)  # ties share the gradient
         x.accumulate(mask * g)
@@ -115,8 +115,8 @@ def reshape(x, shape):
     x = Tensor.ensure(x)
     out = Tensor.result(x.data.reshape(shape), (x,), 'reshape')
 
-    def _backward():
-        x.accumulate(out.grad.reshape(x.shape))
+    def _backward(grad):
+        x.accumulate(grad.reshape(x.shape))
 
     out._backward = _backward
     return out
@@ -127,8 +127,8 @@ def transpose(x, axes=None):
     axes = tuple(range(x.ndim))[::-1] if axes is None else tuple(a % x.ndim for a in axes)
     out = Tensor.result(np.transpose(x.data, axes), (x,), 'transpose')
 
-    def _backward():
-        x.accumulate(np.transpose(out.grad, np.argsort(axes)))
+    def _backward(grad):
+        x.accumulate(np.transpose(grad, np.argsort(axes)))
 
     out._backward = _backward
     return out
@@ -149,9 +149,9 @@ def getitem(x, index):
     index = _plain_index(index)
     out = Tensor.result(x.data[index], (x,), 'getitem')
 
-    def _backward():
+    def _backward(grad):
         full = np.zeros_like(x.data)
-        np.add.at(full, index, out.grad)  # repeated indices add up
+        np.add.at(full, index, grad)  # repeated indices add up
         x.accumulate(full)
 
     out._backward = _backward

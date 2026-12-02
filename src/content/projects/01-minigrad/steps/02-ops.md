@@ -6,7 +6,7 @@ xp: 80
 minutes: 75
 ---
 --- prompt
-With `+`, `*` and `backward()` working, every other operation follows the same recipe: **compute the result with NumPy, then write a closure that turns `out.grad` into each input's gradient.** `exp` is done for you as a worked example: its derivative is itself, so `x.accumulate(out.grad * out.data)`.
+With `+`, `*` and `backward()` working, every other operation follows the same recipe: **compute the result with NumPy, then write a `_backward(grad)` closure that turns the incoming gradient into each input's gradient.** `exp` is done for you as a worked example: its derivative is itself, so it keeps the result array `e` and calls `x.accumulate(grad * e)`.
 
 Write the rest in `minigrad/ops.py`. The `Tensor` shortcuts from step 1 already call them, so `a @ b`, `x ** 2`, `x.mean()` and `x[idx]` will work as soon as you finish.
 
@@ -43,10 +43,11 @@ from .tensor import Tensor, unbroadcast
 def exp(x):
     """e ** x. Worked example: the derivative of exp is exp itself."""
     x = Tensor.ensure(x)
-    out = Tensor.result(np.exp(x.data), (x,), 'exp')
+    e = np.exp(x.data)
+    out = Tensor.result(e, (x,), 'exp')
 
-    def _backward():
-        x.accumulate(out.grad * out.data)
+    def _backward(grad):
+        x.accumulate(grad * e)  # keep the array e, not the tensor out: no reference cycle
 
     out._backward = _backward
     return out
@@ -121,16 +122,16 @@ def getitem(x, index):
     raise NotImplementedError('getitem')
 
 --- hint
-Most of these are the `exp` example with a different forward line and a different gradient line. For `matmul`: `a.accumulate(unbroadcast(g @ np.swapaxes(b.data, -1, -2), a.shape))` and `b.accumulate(unbroadcast(np.swapaxes(a.data, -1, -2) @ g, b.shape))`.
+Most of these are the `exp` example with a different forward line and a different gradient line. For `matmul`: `a.accumulate(unbroadcast(grad @ np.swapaxes(b.data, -1, -2), a.shape))` and `b.accumulate(unbroadcast(np.swapaxes(a.data, -1, -2) @ grad, b.shape))`. For `tanh`, keep `t = np.tanh(x.data)` and use `1 - t**2`, like `exp` keeps `e`.
 
 --- hint
 `mean` needs no closure: `total = x.sum(axis=axis, keepdims=keepdims)` then `return total * (total.data.size / x.data.size)`. The sum and the multiplication already know their gradients.
 
 --- hint
-For `max`, compute `kept = x.data.max(axis=axis, keepdims=True)` once. In the forward pass, return `kept` with the axis squeezed away unless `keepdims` (and a 0-d array for `axis=None`). In the backward pass, reshape `out.grad` to `kept.shape`, build `mask = (x.data == kept)`, divide it by `mask.sum(axis=axis, keepdims=True)` so ties split evenly, and accumulate `mask * grad`.
+For `max`, compute `kept = x.data.max(axis=axis, keepdims=True)` once. In the forward pass, return `kept` with the axis squeezed away unless `keepdims` (and a 0-d array for `axis=None`). In the backward pass, reshape `grad` to `kept.shape`, build `mask = (x.data == kept)`, divide it by `mask.sum(axis=axis, keepdims=True)` so ties split evenly, and accumulate `mask * grad`.
 
 --- hint
-`transpose` backward uses the inverse permutation, `np.argsort(axes)`. When `axes` is `None`, set `axes = tuple(range(x.ndim))[::-1]` first so you always have an explicit tuple. For `getitem`, the gradient is `full = np.zeros_like(x.data)` followed by `np.add.at(full, index, out.grad)`.
+`transpose` backward uses the inverse permutation, `np.argsort(axes)`. When `axes` is `None`, set `axes = tuple(range(x.ndim))[::-1]` first so you always have an explicit tuple. For `getitem`, the gradient is `full = np.zeros_like(x.data)` followed by `np.add.at(full, index, grad)`.
 
 --- tests
 import numpy as np

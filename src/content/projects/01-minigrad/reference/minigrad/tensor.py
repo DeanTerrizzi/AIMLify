@@ -41,6 +41,10 @@ def unbroadcast(grad, shape):
     return grad
 
 
+def _no_backward(grad):
+    pass
+
+
 def _ops():
     # The extra operations live in ops.py; importing lazily avoids a circular import.
     from . import ops
@@ -56,7 +60,7 @@ class Tensor:
         self.grad = None
         self.requires_grad = bool(requires_grad)
         self._parents = tuple(_parents)
-        self._backward = lambda: None
+        self._backward = _no_backward
         self._op = _op
 
     # ------------------------------------------------------------------ helpers (given)
@@ -118,9 +122,9 @@ class Tensor:
         other = Tensor.ensure(other)
         out = Tensor.result(self.data + other.data, (self, other), '+')
 
-        def _backward():
-            self.accumulate(unbroadcast(out.grad, self.shape))
-            other.accumulate(unbroadcast(out.grad, other.shape))
+        def _backward(grad):
+            self.accumulate(unbroadcast(grad, self.shape))
+            other.accumulate(unbroadcast(grad, other.shape))
 
         out._backward = _backward
         return out
@@ -129,9 +133,9 @@ class Tensor:
         other = Tensor.ensure(other)
         out = Tensor.result(self.data * other.data, (self, other), '*')
 
-        def _backward():
-            self.accumulate(unbroadcast(out.grad * other.data, self.shape))
-            other.accumulate(unbroadcast(out.grad * self.data, other.shape))
+        def _backward(grad):
+            self.accumulate(unbroadcast(grad * other.data, self.shape))
+            other.accumulate(unbroadcast(grad * self.data, other.shape))
 
         out._backward = _backward
         return out
@@ -139,8 +143,8 @@ class Tensor:
     def __neg__(self):
         out = Tensor.result(-self.data, (self,), 'neg')
 
-        def _backward():
-            self.accumulate(-out.grad)
+        def _backward(grad):
+            self.accumulate(-grad)
 
         out._backward = _backward
         return out
@@ -151,8 +155,7 @@ class Tensor:
     def sum(self, axis=None, keepdims=False):
         out = Tensor.result(self.data.sum(axis=axis, keepdims=keepdims), (self,), 'sum')
 
-        def _backward():
-            grad = out.grad
+        def _backward(grad):
             if axis is not None and not keepdims:
                 axes = axis if isinstance(axis, tuple) else (axis,)
                 for a in sorted(a % self.ndim for a in axes):
@@ -187,7 +190,12 @@ class Tensor:
         self.accumulate(np.broadcast_to(np.asarray(grad, dtype=np.float64), self.shape))
         for node in reversed(order):
             if node.grad is not None:
-                node._backward()
+                node._backward(node.grad)
+        # Free the graph, like PyTorch: a loss you keep around (say, in a list) no longer holds every
+        # intermediate array of its forward pass in memory.
+        for node in order:
+            node._backward = _no_backward
+            node._parents = ()
 
     # ------------------------------------------------------------------ shortcuts (given)
     def __radd__(self, other):

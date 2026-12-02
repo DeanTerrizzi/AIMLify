@@ -13,14 +13,15 @@ Every deep-learning library is built on one idea: **a tensor that remembers how 
 - `self.data` holds a float64 NumPy array; `self.grad` starts as `None`.
 - `Tensor.result(data, parents, op)` creates a new tensor from its parents. It only records the parents when a gradient is needed (gradients switched on, and some parent has `requires_grad=True`).
 - `t.accumulate(g)` adds `g` into `t.grad`. Gradients **add up**: if `x` feeds into the loss along two paths, both contributions count. It quietly ignores tensors that don't need gradients.
-- Each operation sets `out._backward` to a closure that reads `out.grad` and accumulates into its parents.
+- Each operation sets `out._backward` to a small function that **receives the gradient flowing into `out`** and accumulates each parent's share. It takes that gradient as an argument instead of reading `out.grad`, so it never refers back to its own tensor. That means no reference cycles, and Python frees a graph the moment you're done with it.
 
 **Your job** is the core:
 
 1. `unbroadcast(grad, shape)`: NumPy broadcasting lets you add a `(3,)` bias to a `(2, 3)` matrix. The result's gradient has shape `(2, 3)`, but the bias's gradient must have shape `(3,)`. Every row used the same bias, so **sum** over the rows. In general: sum away extra leading axes, then sum (with `keepdims=True`) over any axis that was stretched from size 1.
-2. `__add__`, `__mul__`, `__neg__` and `__sub__`. For `out = a * b`, the local derivatives are `d out/d a = b` and `d out/d b = a`, so `a` receives `out.grad * b.data` (unbroadcast to `a`'s shape).
+2. `__add__`, `__mul__`, `__neg__` and `__sub__`. For `out = a * b`, the local derivatives are `d out/d a = b` and `d out/d b = a`, so `a` receives `grad * b.data` (unbroadcast to `a`'s shape).
 3. `sum(axis=None, keepdims=False)`: every input element contributes once, so the upstream gradient is copied back to every element. If the summed axes were dropped, put them back with `np.expand_dims` before broadcasting.
-4. `backward(grad=None)`: build a **topological order** (each tensor after everything it was made from), seed `self.grad` (ones for a single number; otherwise the caller must pass a gradient), then call every node's `_backward` in **reverse** order.
+4. `backward(grad=None)`: build a **topological order** (each tensor after everything it was made from), seed `self.grad` (ones for a single number; otherwise the caller must pass a gradient), then call every node's `_backward(node.grad)` in **reverse** order.
+5. Finally, **free the graph**, as PyTorch does. After the reverse pass, set each node's `_backward` to a do-nothing function and its `_parents` to `()`. Then a loss you keep around (say, in a list of losses) no longer holds every intermediate array of its forward pass in memory. That's also why PyTorch complains if you call `backward()` twice on the same graph.
 
 ```python
 x = Tensor([3.0], requires_grad=True)
@@ -69,6 +70,10 @@ def unbroadcast(grad, shape):
     raise NotImplementedError('unbroadcast')
 
 
+def _no_backward(grad):
+    pass
+
+
 def _ops():
     # The extra operations live in ops.py; importing lazily avoids a circular import.
     from . import ops
@@ -84,7 +89,7 @@ class Tensor:
         self.grad = None
         self.requires_grad = bool(requires_grad)
         self._parents = tuple(_parents)
-        self._backward = lambda: None
+        self._backward = _no_backward  # called as _backward(grad) with the gradient flowing into this tensor
         self._op = _op
 
     # ------------------------------------------------------------------ helpers (given)
@@ -147,8 +152,8 @@ class Tensor:
         other = Tensor.ensure(other)
         out = Tensor.result(self.data + other.data, (self, other), '+')
 
-        def _backward():
-            # TODO: accumulate out.grad into self and into other, each unbroadcast to its own shape.
+        def _backward(grad):
+            # TODO: accumulate grad into self and into other, each unbroadcast to its own shape.
             raise NotImplementedError('__add__ backward')
 
         out._backward = _backward
@@ -156,7 +161,7 @@ class Tensor:
 
     def __mul__(self, other):
         """self * other (elementwise, with broadcasting)."""
-        # TODO: like __add__, but each input's gradient is out.grad times the *other* input's data.
+        # TODO: like __add__, but each input's gradient is grad times the *other* input's data.
         raise NotImplementedError('__mul__')
 
     def __neg__(self):
@@ -171,7 +176,7 @@ class Tensor:
 
     def sum(self, axis=None, keepdims=False):
         """Sum over all elements (axis=None), one axis, or a tuple of axes."""
-        # TODO: forward with self.data.sum(...); backward copies out.grad back to every element.
+        # TODO: forward with self.data.sum(...); backward copies grad back to every element.
         raise NotImplementedError('sum')
 
     def backward(self, grad=None):
@@ -180,7 +185,8 @@ class Tensor:
         # TODO 2. If grad is None: allowed only for a single number (seed with ones); otherwise raise ValueError.
         # TODO 3. Build a topological order of the graph (parents before children). Use a loop
         #         with an explicit stack rather than recursion, so deep graphs can't overflow the stack.
-        # TODO 4. Accumulate the seed gradient into self, then call _backward() on every node in reverse order.
+        # TODO 4. Accumulate the seed gradient into self, then call node._backward(node.grad) in reverse order.
+        # TODO 5. Free the graph: give every node a do-nothing _backward and empty _parents.
         raise NotImplementedError('backward')
 
     # ------------------------------------------------------------------ shortcuts (given)
@@ -246,10 +252,13 @@ class Tensor:
 `unbroadcast` is two small loops. First `while grad.ndim > len(shape): grad = grad.sum(axis=0)`. Then, for each `axis, size` in `enumerate(shape)`, if `size == 1` but `grad.shape[axis] != 1`, sum that axis with `keepdims=True`.
 
 --- hint
-Inside a `_backward` closure, `out.grad` is the gradient flowing in from above. For multiplication: `self.accumulate(unbroadcast(out.grad * other.data, self.shape))`, and the mirror image for `other`. `__neg__` sends back `-out.grad`, and `__sub__` is one line: `return self + (-Tensor.ensure(other))`.
+Inside a `_backward(grad)` closure, `grad` is the gradient flowing in from above. For multiplication: `self.accumulate(unbroadcast(grad * other.data, self.shape))`, and the mirror image for `other`. `__neg__` sends back `-grad`, and `__sub__` is one line: `return self + (-Tensor.ensure(other))`.
 
 --- hint
-For `backward`, a classic iterative topological sort pushes `(node, expanded)` pairs onto a stack. When you pop a node for the first time, push `(node, True)` and then its unvisited parents. When you pop `(node, True)`, append it to `order`. Reversing `order` gives the output first and the leaves last. Skip nodes whose `grad` is still `None` when you reach them.
+For `backward`, a classic iterative topological sort pushes `(node, expanded)` pairs onto a stack. When you pop a node for the first time, push `(node, True)` and then its unvisited parents. When you pop `(node, True)`, append it to `order`. Reversing `order` gives the output first and the leaves last. Call `node._backward(node.grad)` on each, skipping nodes whose `grad` is still `None`.
+
+--- hint
+To free the graph, loop over your topological order once more after the reverse pass: `node._backward = _no_backward` (or `lambda grad: None`) and `node._parents = ()`.
 
 --- hint
 For `sum` with `axis` set and `keepdims=False`, the gradient has fewer dimensions than the input. Re-insert each summed axis with `np.expand_dims(grad, a)` (axes sorted, negatives turned positive with `a % self.ndim`), then `np.broadcast_to(grad, self.shape)`.
@@ -357,6 +366,25 @@ def test_backward_needs_a_number_or_a_gradient():
     assert np.allclose(x.grad, [2, 20])
     with pytest.raises(RuntimeError):
         Tensor([1.0]).backward()
+
+
+def test_backward_frees_the_graph():
+    import gc
+    import weakref
+
+    gc.disable()  # prove the graph frees itself without Python's cycle collector
+    try:
+        x = Tensor(np.ones(3), requires_grad=True)
+        middle = x * 2
+        alive = weakref.ref(middle)
+        loss = (middle * middle).sum()
+        loss.backward()
+        assert loss._parents == (), 'after backward() the graph should be freed: set every node’s _parents to ()'
+        del middle, loss
+        assert alive() is None, 'intermediate tensors must be freed once the loss is dropped (a _backward closure must not refer to its own tensor)'
+        assert np.allclose(x.grad, [8, 8, 8])
+    finally:
+        gc.enable()
 
 
 def test_no_grad_and_constants():
