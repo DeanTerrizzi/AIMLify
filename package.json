@@ -27,7 +27,8 @@
     "dist:win": "npm run build && electron-builder --win",
     "check:exercises": "node scripts/check-exercises.mjs src/content",
     "build:web": "vite build",
-    "cap:sync": "vite build && node scripts/sync-mobile-version.mjs && cap sync"
+    "cap:sync": "vite build && node scripts/sync-mobile-version.mjs && cap sync",
+    "check:projects": "node scripts/check-projects.mjs"
   },
   "dependencies": {
     "electron-updater": "^6.8.11"
@@ -59,6 +60,7 @@
     "electron": "^43.8.13",
     "electron-builder": "^26.18.0",
     "esbuild": "^0.28.2",
+    "fflate": "0.8.2",
     "katex": "^0.19.1",
     "lucide-react": "^1.84.0",
     "motion": "^14.14.0",

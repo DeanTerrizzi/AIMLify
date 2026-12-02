@@ -34,6 +34,10 @@ const Gauntlet = lazy(() => import('./pages/Gauntlet').then((m) => ({ default: m
 const ShapeSprint = lazy(() => import('./pages/ShapeSprint').then((m) => ({ default: m.ShapeSprint })));
 const Flashcards = lazy(() => import('./pages/Flashcards').then((m) => ({ default: m.Flashcards })));
 const FlashcardReview = lazy(() => import('./pages/FlashcardReview').then((m) => ({ default: m.FlashcardReview })));
+const Projects = lazy(() => import('./pages/Projects').then((m) => ({ default: m.Projects })));
+const ProjectPage = lazy(() => import('./pages/ProjectPage').then((m) => ({ default: m.ProjectPage })));
+const ProjectStep = lazy(() => import('./pages/ProjectStep').then((m) => ({ default: m.ProjectStep })));
+const ProjectFinish = lazy(() => import('./pages/ProjectFinish').then((m) => ({ default: m.ProjectFinish })));
 const Profile = lazy(() => import('./pages/Profile').then((m) => ({ default: m.Profile })));
 const Settings = lazy(() => import('./pages/Settings').then((m) => ({ default: m.Settings })));
 const WhatsNew = lazy(() => import('./pages/WhatsNew').then((m) => ({ default: m.WhatsNew })));
@@ -159,6 +163,10 @@ export function App() {
                 <Route path="/interview/mock" element={<MockInterview />} />
                 <Route path="/interview/gauntlet" element={<Gauntlet />} />
                 <Route path="/interview/shapes" element={<ShapeSprint />} />
+                <Route path="/projects" element={<Projects />} />
+                <Route path="/projects/:projectId" element={<ProjectPage />} />
+                <Route path="/projects/:projectId/step/:stepId" element={<ProjectStep />} />
+                <Route path="/projects/:projectId/finish" element={<ProjectFinish />} />
                 <Route path="/flashcards" element={<Flashcards />} />
                 <Route path="/flashcards/review" element={<FlashcardReview />} />
                 <Route path="/profile" element={<Profile />} />

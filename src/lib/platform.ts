@@ -35,6 +35,7 @@ interface Bridge {
   };
   openExternal(url: string): Promise<void>;
   showDataFolder(): Promise<string>;
+  exportProject(folderName: string, files: Record<string, string>): Promise<{ ok: boolean; canceled?: boolean; path?: string; error?: string }>;
   checkForUpdates(): Promise<UpdateStatus>;
   installUpdate(): Promise<boolean>;
   onUpdateStatus(cb: (s: UpdateStatus) => void): () => void;
@@ -75,6 +76,11 @@ export function openExternal(url: string) {
 
 export function showDataFolder() {
   if (bridge) void bridge.showDataFolder();
+}
+
+/** Desktop only: write a project into a new folder the learner picks. Returns null elsewhere. */
+export function exportProjectToFolder(folderName: string, files: Record<string, string>) {
+  return bridge ? bridge.exportProject(folderName, files) : null;
 }
 
 const RELEASES_API = 'https://api.github.com/repos/DeanTerrizzi/AIMLify/releases/latest';

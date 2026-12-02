@@ -13,7 +13,7 @@ export const isNativeApp = Capacitor.isNativePlatform();
 export const nativePlatform = Capacitor.getPlatform() as 'ios' | 'android' | 'web';
 
 /** Keys whose values must survive WebView storage eviction. */
-const MIRRORED = ['aimlify-progress'];
+const MIRRORED = ['aimlify-progress', 'aimlify-projects'];
 const pending = new Map<string, string>();
 let timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -94,6 +94,19 @@ export async function initNativeShell(onBack: () => boolean): Promise<void> {
     void App.addListener('pause', () => void flushMirror());
   } catch {
     /* plugin unavailable */
+  }
+}
+
+/** Share a binary file (base64) through the system share sheet, e.g. an exported project's zip. */
+export async function shareBinaryFile(fileName: string, base64: string, title: string): Promise<boolean> {
+  if (!isNativeApp) return false;
+  try {
+    const [{ Filesystem, Directory }, { Share }] = await Promise.all([import('@capacitor/filesystem'), import('@capacitor/share')]);
+    const written = await Filesystem.writeFile({ path: fileName, data: base64, directory: Directory.Cache });
+    await Share.share({ title, url: written.uri, dialogTitle: title });
+    return true;
+  } catch (e) {
+    return /cancel/i.test(String((e as Error)?.message ?? e));
   }
 }
 

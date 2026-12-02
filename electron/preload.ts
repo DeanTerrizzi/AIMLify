@@ -20,6 +20,7 @@ contextBridge.exposeInMainWorld('aiml', {
   },
   openExternal: (url: string) => ipcRenderer.invoke('shell:openExternal', url),
   showDataFolder: () => ipcRenderer.invoke('shell:showData'),
+  exportProject: (folderName: string, files: Record<string, string>) => ipcRenderer.invoke('project:export', folderName, files),
   checkForUpdates: () => ipcRenderer.invoke('update:check'),
   installUpdate: () => ipcRenderer.invoke('update:install'),
   onUpdateStatus: (cb: (status: unknown) => void) => subscribe('update:status', cb),

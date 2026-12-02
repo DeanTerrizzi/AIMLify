@@ -1,6 +1,7 @@
 import {
   app,
   BrowserWindow,
+  dialog,
   ipcMain,
   Menu,
   net,
@@ -167,8 +168,43 @@ function registerIpc() {
     return undefined;
   });
   ipcMain.handle('shell:showData', () => shell.openPath(dataDir()));
+  ipcMain.handle('project:export', (event, folderName: unknown, files: unknown) => exportProjectFolder(event.sender, folderName, files));
   ipcMain.handle('update:check', () => checkForUpdates(true));
   ipcMain.handle('update:install', () => installUpdate());
+}
+
+/* ------------------------------ Project export ------------------------------ */
+
+/**
+ * Write an exported portfolio project into a new folder the learner chooses. Paths come from the
+ * renderer, so every one is normalised and must stay inside the new folder; values starting with
+ * "b64:" are binary.
+ */
+async function exportProjectFolder(sender: Electron.WebContents, folderName: unknown, files: unknown): Promise<{ ok: boolean; canceled?: boolean; path?: string; error?: string }> {
+  if (typeof folderName !== 'string' || !files || typeof files !== 'object') return { ok: false, error: 'Nothing to export.' };
+  const entries = Object.entries(files as Record<string, unknown>).filter((e): e is [string, string] => typeof e[1] === 'string');
+  const totalBytes = entries.reduce((n, [, v]) => n + v.length, 0);
+  if (!entries.length || entries.length > 2000 || totalBytes > 60_000_000) return { ok: false, error: 'The project is too large to export.' };
+  const win = BrowserWindow.fromWebContents(sender);
+  const options: Electron.OpenDialogOptions = { title: 'Choose where to save your project', buttonLabel: 'Save here', properties: ['openDirectory', 'createDirectory'] };
+  const choice = win ? await dialog.showOpenDialog(win, options) : await dialog.showOpenDialog(options);
+  if (choice.canceled || !choice.filePaths[0]) return { ok: false, canceled: true };
+  const base = folderName.replace(/[^a-zA-Z0-9._-]+/g, '-').replace(/^[-.]+|[-.]+$/g, '').slice(0, 60) || 'project';
+  let target = path.join(choice.filePaths[0], base);
+  for (let n = 2; fs.existsSync(target); n++) target = path.join(choice.filePaths[0], `${base}-${n}`);
+  try {
+    for (const [rel, value] of entries) {
+      const full = path.resolve(target, path.normalize(rel).replace(/^([/\\])+/, ''));
+      if (!full.startsWith(target + path.sep)) continue;
+      fs.mkdirSync(path.dirname(full), { recursive: true });
+      if (value.startsWith('b64:')) fs.writeFileSync(full, Buffer.from(value.slice(4), 'base64'));
+      else fs.writeFileSync(full, value, 'utf8');
+    }
+  } catch (err) {
+    return { ok: false, error: `Could not write the project: ${(err as Error).message}` };
+  }
+  void shell.openPath(target);
+  return { ok: true, path: target };
 }
 
 /* ------------------------------- Window state ------------------------------- */

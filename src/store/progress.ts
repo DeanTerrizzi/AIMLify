@@ -6,6 +6,7 @@ import { levelFromXp } from '@/lib/levels';
 import { lessonById, problemById } from '@/content';
 import { useUI } from './ui';
 import { ACHIEVEMENTS } from './achievements';
+import { useWorkspace, type ProjectWork } from './workspace';
 
 export type Experience = 'new' | 'some' | 'strong' | 'pro';
 export type Role = 'ml-engineer' | 'ai-engineer' | 'infra' | 'researcher' | 'data-scientist' | 'curious';
@@ -64,6 +65,36 @@ export interface NapkinResult {
   wrong: number;
 }
 
+export interface ProjectRecord {
+  /** Step id → when its tests first passed. */
+  steps: Record<string, string>;
+  /** Step id → hints shown. */
+  hints: Record<string, number>;
+  startedAt: string;
+  completedAt?: string;
+  exportedAt?: string;
+}
+
+export interface ExamAttempt {
+  at: string;
+  /** Percentage of points, 0–100. */
+  score: number;
+  points: number;
+  total: number;
+  passed: boolean;
+  seconds: number;
+  /** Topic id → [points earned, points available]. */
+  byTopic: Record<string, [number, number]>;
+}
+
+export interface ExamRecord {
+  attempts: ExamAttempt[];
+  best: number;
+  passedAt?: string;
+  /** Question ids already seen, so retakes draw fresh questions first. */
+  seen: string[];
+}
+
 export interface ProgressData {
   schema: 1;
   profile: Profile;
@@ -81,7 +112,12 @@ export interface ProgressData {
   napkin: { best: Record<string, number>; history: NapkinResult[] };
   /** Training Run Doctor: games played, best score, and games with every diagnosis right. */
   doctor: { games: number; best: number; perfect: number };
-  mock: { sessions: number; best: number; history: { at: string; score: number; total: number }[] };
+  /** Mock interviews; `role` is recorded from 0.2.0 on (older sessions count as "mixed"). */
+  mock: { sessions: number; best: number; history: { at: string; score: number; total: number; role?: string }[] };
+  /** Portfolio projects: step completions, hints and milestones (the code itself lives in the workspace store). */
+  projects: Record<string, ProjectRecord>;
+  /** Track exams, by track id. */
+  exams: Record<string, ExamRecord>;
   drills: { gauntlet: { games: number; best: number; bestStreak: number }; shapes: { games: number; best: number } };
   streak: { current: number; best: number; lastDate: string | null };
   lastLessonId: string | null;
@@ -107,7 +143,13 @@ interface Actions {
   reviewCard(id: string, grade: CardGrade): void;
   recordNapkin(r: Omit<NapkinResult, 'at'>): void;
   recordDoctor(score: number, total: number): void;
-  recordMock(score: number, total: number): void;
+  recordMock(score: number, total: number, role?: string): void;
+  startProject(id: string): void;
+  passProjectStep(projectId: string, stepId: string, xp: number, title: string): void;
+  takeProjectHint(projectId: string, stepId: string): void;
+  completeProject(projectId: string, title: string): void;
+  markProjectExported(projectId: string): void;
+  recordExam(trackId: string, attempt: ExamAttempt, seen: string[]): void;
   recordGauntlet(score: number, bestStreak: number): void;
   recordShapes(correct: number): void;
   markVersionSeen(version: string): void;
@@ -136,6 +178,8 @@ export function initialData(): ProgressData {
     napkin: { best: {}, history: [] },
     doctor: { games: 0, best: 0, perfect: 0 },
     mock: { sessions: 0, best: 0, history: [] },
+    projects: {},
+    exams: {},
     drills: { gauntlet: { games: 0, best: 0, bestStreak: 0 }, shapes: { games: 0, best: 0 } },
     streak: { current: 0, best: 0, lastDate: null },
     lastLessonId: null,
@@ -315,16 +359,75 @@ export const useProgress = create<ProgressState>()(
         get().awardXp(xp, perfect ? 'Every training run diagnosed!' : 'Training Run Doctor');
       },
 
-      recordMock(score, total) {
+      recordMock(score, total, role) {
         const s = get();
         set({
           mock: {
             sessions: s.mock.sessions + 1,
             best: Math.max(s.mock.best, score),
-            history: [...s.mock.history, { at: new Date().toISOString(), score, total }].slice(-50),
+            history: [...s.mock.history, { at: new Date().toISOString(), score, total, role }].slice(-50),
           },
         });
         get().awardXp(10 + score * 8, 'Mock interview completed');
+      },
+
+      startProject(id) {
+        const s = get();
+        if (s.projects[id]) return;
+        set({ projects: { ...s.projects, [id]: { steps: {}, hints: {}, startedAt: new Date().toISOString() } } });
+      },
+
+      passProjectStep(projectId, stepId, xp, title) {
+        const s = get();
+        const rec = s.projects[projectId] ?? { steps: {}, hints: {}, startedAt: new Date().toISOString() };
+        if (rec.steps[stepId]) return;
+        set({ projects: { ...s.projects, [projectId]: { ...rec, steps: { ...rec.steps, [stepId]: new Date().toISOString() } } } });
+        // Hints cost a little XP, never the step itself.
+        const earned = Math.max(Math.round(xp / 2), Math.round(xp * Math.pow(0.85, rec.hints[stepId] ?? 0)));
+        get().awardXp(earned, `Project step done: “${title}”`);
+      },
+
+      takeProjectHint(projectId, stepId) {
+        const s = get();
+        const rec = s.projects[projectId] ?? { steps: {}, hints: {}, startedAt: new Date().toISOString() };
+        set({ projects: { ...s.projects, [projectId]: { ...rec, hints: { ...rec.hints, [stepId]: (rec.hints[stepId] ?? 0) + 1 } } } });
+      },
+
+      completeProject(projectId, title) {
+        const s = get();
+        const rec = s.projects[projectId];
+        if (!rec || rec.completedAt) return;
+        set({ projects: { ...s.projects, [projectId]: { ...rec, completedAt: new Date().toISOString() } } });
+        get().awardXp(250, `Project finished: “${title}”`);
+      },
+
+      markProjectExported(projectId) {
+        const s = get();
+        const rec = s.projects[projectId];
+        if (!rec) return;
+        const first = !rec.exportedAt;
+        set({ projects: { ...s.projects, [projectId]: { ...rec, exportedAt: new Date().toISOString() } } });
+        if (first) get().awardXp(50, 'Project exported for GitHub');
+        else get().checkAchievements();
+      },
+
+      recordExam(trackId, attempt, seen) {
+        const s = get();
+        const prev = s.exams[trackId] ?? { attempts: [], best: 0, seen: [] };
+        const firstPass = attempt.passed && !prev.passedAt;
+        set({
+          exams: {
+            ...s.exams,
+            [trackId]: {
+              attempts: [...prev.attempts, attempt].slice(-20),
+              best: Math.max(prev.best, attempt.score),
+              passedAt: prev.passedAt ?? (attempt.passed ? attempt.at : undefined),
+              seen: [...new Set([...prev.seen, ...seen])],
+            },
+          },
+        });
+        const xp = firstPass ? 200 : 20 + Math.round(attempt.score / 5);
+        get().awardXp(xp, firstPass ? 'Exam passed!' : 'Exam completed');
       },
 
       recordGauntlet(score, bestStreak) {
@@ -368,14 +471,18 @@ export const useProgress = create<ProgressState>()(
         const s = get();
         const data: Record<string, unknown> = {};
         for (const key of Object.keys(initialData()) as (keyof ProgressData)[]) data[key] = s[key];
+        // Project code and write-ups live in their own store; backups carry them too.
+        data.projectWork = useWorkspace.getState().work;
         return JSON.stringify({ app: 'aimlify', exportedAt: new Date().toISOString(), data }, null, 2);
       },
 
       importData(json) {
         try {
-          const parsed = JSON.parse(json) as { app?: string; data?: Partial<ProgressData> };
+          const parsed = JSON.parse(json) as { app?: string; data?: Partial<ProgressData> & { projectWork?: Record<string, ProjectWork> } };
           if (parsed.app !== 'aimlify' || !parsed.data || typeof parsed.data.xp !== 'number') return false;
-          set({ ...initialData(), ...parsed.data, schema: 1 });
+          const { projectWork, ...data } = parsed.data;
+          set({ ...initialData(), ...data, schema: 1 });
+          if (projectWork && typeof projectWork === 'object') useWorkspace.getState().replaceAll(projectWork);
           return true;
         } catch {
           return false;
@@ -384,6 +491,7 @@ export const useProgress = create<ProgressState>()(
 
       resetAll() {
         set({ ...initialData() });
+        useWorkspace.getState().replaceAll({});
       },
     }),
     {
@@ -401,6 +509,8 @@ export const useProgress = create<ProgressState>()(
           napkin: { ...base.napkin, ...p.napkin },
           doctor: { ...base.doctor, ...p.doctor },
           mock: { ...base.mock, ...p.mock },
+          projects: { ...base.projects, ...p.projects },
+          exams: { ...base.exams, ...p.exams },
           drills: {
             gauntlet: { ...base.drills.gauntlet, ...p.drills?.gauntlet },
             shapes: { ...base.drills.shapes, ...p.drills?.shapes },

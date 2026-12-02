@@ -21,3 +21,4 @@ mobile-shots/
 *.jks
 *.keystore
 *.p12
+build/project-exports/

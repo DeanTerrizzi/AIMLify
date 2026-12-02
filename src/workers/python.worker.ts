@@ -1,10 +1,21 @@
 /// <reference lib="webworker" />
+import projectRunner from './project_runner.py?raw';
 /* Runs Python (Pyodide + NumPy/pandas) off the main thread so the UI never freezes. */
 
 const PYODIDE_VERSION = '314.0.8';
 const INDEX_URL = `https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/`;
 
-type InMsg = { type: 'init' } | { type: 'run'; id: number; code: string; tests?: string };
+type InMsg =
+  | { type: 'init' }
+  | { type: 'run'; id: number; code: string; tests?: string }
+  | { type: 'project'; id: number; files: Record<string, string>; mode: 'test' | 'run'; target: string[] };
+
+/**
+ * Multi-file projects: the learner's files are written to a fresh folder, run with real pytest (the same
+ * runner their exported repository uses) or as a script, and anything written to results/ is sent back.
+ * Values in `files` starting with "b64:" are binary (base64); everything else is UTF-8 text.
+ */
+const PROJECT_SETUP = projectRunner;
 
 /** Runs once after start-up: headless matplotlib plus a helper that turns open figures into PNGs. */
 const SETUP = `
@@ -143,11 +154,95 @@ async function run(id: number, code: string, tests?: string) {
   ns.destroy?.();
 }
 
+let projectReady = false;
+
+/** Load the packages a project's files import, announcing first-time downloads as status, not output. */
+async function loadImports(instance: any, source: string) {
+  let announced = false;
+  try {
+    await instance.loadPackagesFromImports(source, {
+      messageCallback: (msg: string) => {
+        if (/^Loading/.test(msg)) {
+          announced = true;
+          post({ type: 'status', status: 'loading', detail: msg.length > 90 ? 'Loading Python packages (first time only)…' : `${msg} (first time only)` });
+        }
+      },
+    });
+  } catch {
+    /* a missing package will surface as an ImportError */
+  }
+  if (announced) post({ type: 'status', status: 'ready', detail: `Python ${instance.version ?? ''}`.trim() });
+}
+
+async function runProject(msg: Extract<InMsg, { type: 'project' }>) {
+  const { id, files, mode, target } = msg;
+  activeId = id;
+  const t0 = performance.now();
+  let instance: any;
+  try {
+    instance = await getPyodide();
+  } catch {
+    post({ type: 'status', status: 'error', detail: 'Could not download Python. An internet connection is needed the first time.' });
+    post({ type: 'result', id, ok: false, phase: 'load', error: 'Could not load the Python runtime. Check your internet connection — it is downloaded once and then cached.' });
+    return;
+  }
+  const sources = Object.entries(files)
+    .filter(([p]) => p.endsWith('.py'))
+    .map(([, v]) => v)
+    .join('\n');
+  await loadImports(instance, `${sources}\n${mode === 'test' ? 'import pytest' : ''}`);
+  if (!projectReady) {
+    instance.runPython(PROJECT_SETUP);
+    projectReady = true;
+  }
+  const call = (name: string, ...args: unknown[]): string => {
+    const fn = instance.globals.get(name);
+    try {
+      const converted = args.map((a) => (typeof a === 'object' && a !== null ? instance.toPy(a) : a));
+      const out = fn(...converted);
+      converted.forEach((c) => (c as { destroy?: () => void })?.destroy?.());
+      return typeof out === 'string' ? out : String(out ?? '');
+    } finally {
+      fn.destroy?.();
+    }
+  };
+  post({ type: 'started', id });
+  try {
+    call('_am_ws_write', files);
+  } catch (err) {
+    post({ type: 'result', id, ok: false, phase: 'code', error: cleanError(err), ms: performance.now() - t0 });
+    return;
+  }
+  if (mode === 'run') {
+    let error = '';
+    try {
+      error = call('_am_ws_run', target[0]);
+    } catch (err) {
+      error = cleanError(err);
+    }
+    captureFigures(instance, id);
+    const produced = JSON.parse(call('_am_ws_results')) as Record<string, string>;
+    post({ type: 'result', id, ok: !error, phase: 'code', error: error || undefined, ms: performance.now() - t0, files: produced });
+    return;
+  }
+  try {
+    const report = JSON.parse(call('_am_ws_test', target)) as { code: number; results: unknown[]; log: string };
+    const produced = JSON.parse(call('_am_ws_results')) as Record<string, string>;
+    // pytest exit codes: 0 all passed, 1 some failed, 5 no tests collected.
+    const ok = report.code === 0;
+    post({ type: 'result', id, ok, phase: 'tests', error: ok ? undefined : report.code === 1 ? undefined : report.log.trim().split('\n').slice(-12).join('\n'), ms: performance.now() - t0, tests: report.results, files: produced });
+  } catch (err) {
+    post({ type: 'result', id, ok: false, phase: 'tests', error: cleanError(err), ms: performance.now() - t0 });
+  }
+}
+
 self.onmessage = (e: MessageEvent<InMsg>) => {
   const msg = e.data;
   if (msg.type === 'init') {
     getPyodide().catch(() => post({ type: 'status', status: 'error', detail: 'Could not download Python. An internet connection is needed the first time.' }));
   } else if (msg.type === 'run') {
     void run(msg.id, msg.code, msg.tests);
+  } else if (msg.type === 'project') {
+    void runProject(msg);
   }
 };

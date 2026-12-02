@@ -10,6 +10,17 @@ export interface RunResult {
   output: string;
   /** Base64 PNGs of matplotlib figures the program created. */
   figures?: string[];
+  /** Project runs with pytest: one entry per test. */
+  tests?: TestOutcome[];
+  /** Project runs: files written under results/ (text, or "b64:" + base64 for binary). */
+  files?: Record<string, string>;
+}
+
+export interface TestOutcome {
+  name: string;
+  outcome: 'passed' | 'failed' | 'skipped';
+  message: string;
+  seconds: number;
 }
 
 interface Pending {
@@ -26,7 +37,7 @@ type WorkerMsg =
   | { type: 'out'; id: number; stream: 'stdout' | 'stderr'; text: string }
   | { type: 'started'; id: number }
   | { type: 'figures'; id: number; images: string[] }
-  | { type: 'result'; id: number; ok: boolean; phase: RunResult['phase']; error?: string; ms?: number };
+  | { type: 'result'; id: number; ok: boolean; phase: RunResult['phase']; error?: string; ms?: number; tests?: TestOutcome[]; files?: Record<string, string> };
 
 class PythonRuntime {
   private worker: Worker | null = null;
@@ -70,6 +81,20 @@ class PythonRuntime {
     return new Promise((resolve) => {
       this.pending.set(id, { resolve, onOutput: opts.onOutput, output: '', figures: [], timeoutMs: opts.timeoutMs ?? 20000 });
       this.ensureWorker().postMessage({ type: 'run', id, code, tests: opts.tests });
+    });
+  }
+
+  /**
+   * Run a multi-file project: either its pytest files (`mode: 'test'`) or one script (`mode: 'run'`).
+   * `files` maps workspace paths to contents; binary values are "b64:" + base64.
+   */
+  runProject(files: Record<string, string>, opts: { mode: 'test' | 'run'; target: string | string[]; onOutput?: Pending['onOutput']; timeoutMs?: number }): Promise<RunResult> {
+    this.warmUp();
+    const id = this.nextId++;
+    const target = Array.isArray(opts.target) ? opts.target : [opts.target];
+    return new Promise((resolve) => {
+      this.pending.set(id, { resolve, onOutput: opts.onOutput, output: '', figures: [], timeoutMs: opts.timeoutMs ?? 120_000 });
+      this.ensureWorker().postMessage({ type: 'project', id, files, mode: opts.mode, target });
     });
   }
 
@@ -118,7 +143,7 @@ class PythonRuntime {
         if (!p) break;
         clearTimeout(p.timer);
         this.pending.delete(m.id);
-        p.resolve({ ok: m.ok, phase: m.phase, error: m.error, ms: m.ms, output: p.output, figures: p.figures });
+        p.resolve({ ok: m.ok, phase: m.phase, error: m.error, ms: m.ms, output: p.output, figures: p.figures, tests: m.tests, files: m.files });
         break;
       }
     }

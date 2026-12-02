@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { BookOpen, Briefcase, Flame, FlaskConical, House, Layers, Search, Settings, Target, Trophy, type LucideIcon } from 'lucide-react';
+import { BookOpen, Briefcase, Flame, FlaskConical, FolderGit2, House, Layers, Search, Settings, Target, Trophy, type LucideIcon } from 'lucide-react';
 import { Mascot } from '@/components/Mascot';
 import { Kbd, ProgressRing } from '@/components/ui';
 import { levelProgress, rankFor } from '@/lib/levels';
@@ -13,6 +13,7 @@ const NAV: { to: string; label: string; icon: LucideIcon; end?: boolean }[] = [
   { to: '/learn', label: 'Learn', icon: BookOpen },
   { to: '/practice', label: 'Practice Arena', icon: Target },
   { to: '/labs', label: 'Labs', icon: FlaskConical },
+  { to: '/projects', label: 'Projects', icon: FolderGit2 },
   { to: '/interview', label: 'Interview Prep', icon: Briefcase },
   { to: '/flashcards', label: 'Flashcards', icon: Layers },
   { to: '/profile', label: 'Profile & Badges', icon: Trophy },
