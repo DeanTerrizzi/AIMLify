@@ -1,8 +1,9 @@
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, CircleCheck, Clock, Code2, Play } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CircleCheck, Clock, Code2, GraduationCap, Play } from 'lucide-react';
 import { Badge, NewBadge, ProgressRing } from '@/components/ui';
 import { Icon } from '@/content/icons';
 import { lessons, trackById } from '@/content';
+import { examByTrack } from '@/content/exams';
 import { cn } from '@/lib/util';
 import { useProgress } from '@/store/progress';
 import { NotFound } from './NotFound';
@@ -14,7 +15,9 @@ export function TrackPage() {
   const { trackId } = useParams();
   const track = trackId ? trackById[trackId] : undefined;
   const done = useProgress((s) => s.lessons);
+  const examRecord = useProgress((s) => (trackId ? s.exams[trackId] : undefined));
   if (!track) return <NotFound />;
+  const exam = examByTrack[track.id];
   const all = track.modules.flatMap((m) => m.lessons);
   const nextId = all.find((l) => !done[l.id])?.id;
   const completed = all.filter((l) => done[l.id]).length;
@@ -109,6 +112,23 @@ export function TrackPage() {
           );
         })}
       </div>
+      {exam && (
+        <Link to={`/exams/${track.id}`} className="card group mt-8 flex flex-wrap items-center gap-4 p-5 transition-colors hover:border-line-strong">
+          <div className={cn('grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br text-white', track.theme.gradient)}>
+            <GraduationCap className="h-6 w-6" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="font-display text-lg font-bold text-ink">{exam.title}</div>
+            <div className="text-sm text-muted">
+              {exam.minutes} minutes · {exam.questionCount} questions{exam.codingCount ? ' + a coding task' : ''} · pass at {exam.passPercent}%
+              {examRecord ? ` · your best: ${examRecord.best}%${examRecord.passedAt ? ' (passed)' : ''}` : ''}
+            </div>
+          </div>
+          <span className="inline-flex items-center gap-1 text-sm font-semibold text-brand-ink">
+            {examRecord?.passedAt ? 'Retake' : 'Take the exam'} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+          </span>
+        </Link>
+      )}
     </div>
   );
 }

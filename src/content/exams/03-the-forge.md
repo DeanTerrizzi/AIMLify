@@ -1,0 +1,521 @@
+---
+track: the-forge
+title: The Forge exam
+minutes: 45
+questions: 27
+coding: 1
+coding_points: 3
+pass: 70
+---
+This exam covers ML engineering: frameworks and autograd, LLM applications, data and features, training at scale, inference and serving, MLOps, and system design. Several questions ask for back-of-the-envelope numbers. Round sensibly; the answers accept a reasonable margin.
+
+:::topic framework fg-framework Frameworks & autograd
+Q: In reverse-mode autodiff, after `loss.backward()`, a tensor used in two places in the computation gets what gradient?
++ The sum of the gradients from both uses
+- The gradient from the first use only
+- The average of the two gradients
+- An error is raised
+E: By the multivariable chain rule, contributions along every path add up. That's why autograd engines accumulate gradients.
+
+Q: In PyTorch, why must you call `optimizer.zero_grad()` (or equivalent) every training step?
++ Gradients accumulate across `backward()` calls, so without zeroing, each step mixes in old gradients
+- To free GPU memory
+- To reset the learning rate
+- Because `backward()` fails otherwise
+E: Accumulation is deliberate (it enables gradient accumulation over micro-batches), so clearing gradients is your job.
+
+Q: Why wrap evaluation in `torch.no_grad()`?
++ It skips recording the computation graph, saving memory and time
+- It makes predictions more accurate
+- It turns off dropout
+- It's required to call the model
+E: No graph is needed when you won't call backward. Dropout and batch norm behaviour is controlled separately, by `model.eval()`.
+
+Q: Your training loss doesn't go down at all, even on a single batch of 8 examples. What's the most useful next step?
++ Try to overfit that one batch; if you can't, look for a bug in the data, loss, gradient flow or optimiser step
+- Train for 100 more epochs
+- Add more layers
+- Use a bigger dataset
+E: A capable model should memorise a tiny batch. Failing to means something is broken (labels misaligned, a missing `step()`, a detached graph), not that it needs more data.
+
+Q: The loss becomes NaN after a few hundred steps. Which is the most likely cause?
++ The learning rate is too high or something overflows (for example, the log of zero or exploding gradients)
+- The dataset is too small
+- Too much regularisation
+- The batch size is a power of two
+E: NaNs usually come from numerical blow-ups. Lower the learning rate, clip gradients, use stable functions like log-softmax, and check the inputs.
+
+Q: A classifier's validation accuracy is stuck at the frequency of the most common class. What's a likely cause?
++ The model collapsed to predicting the majority class, often from a learning-rate, label or loss bug
+- The validation set is too large
+- The model is overfitting
+- Accuracy is the wrong metric for all problems
+E: Predicting a constant is the easiest way to get majority-class accuracy. Check that the labels line up with the inputs, and look at the predicted class distribution.
+
+Q: What does `model.eval()` change in a typical PyTorch model?
++ Layers like dropout and batch norm switch to inference behaviour
+- It disables gradient computation
+- It moves the model to the CPU
+- It freezes the weights permanently
+E: `eval()` changes layer behaviour; `no_grad()` stops graph recording. In evaluation you usually want both.
+
+Q: Moving a model to the GPU but leaving the input batch on the CPU causes what?
++ An error about tensors being on different devices
+- Silent slow training
+- Automatic copying with no error
+- NaN outputs
+E: Frameworks require operands on the same device. Move each batch to the model's device.
+
+Q: Why is gradient checking with finite differences useful when writing a new operation's backward pass?
++ It catches mistakes in hand-written gradient formulas by comparing them with a slow but simple numerical estimate
+- It speeds up training
+- It is how PyTorch computes all gradients
+- It removes the need for unit tests
+E: Numerical gradients are too slow for training but perfect for verifying custom backward code on small inputs.
+:::
+
+:::topic llm-apps fg-llm-apps LLM engineering
+Q: A RAG system gives a wrong answer. The right passage exists in the documents. What should you check first?
++ Whether retrieval actually returned that passage among the chunks given to the model
+- Whether the model is large enough
+- The temperature setting
+- Whether the prompt is in English
+E: Most RAG failures are retrieval failures. Measure retrieval recall separately from answer quality.
+
+Q: Why combine keyword (BM25) and embedding search in a "hybrid" retriever?
++ Keyword search nails exact terms and names; embeddings catch paraphrases, and their failures differ
+- It halves the index size
+- Embeddings can't be computed for short queries
+- BM25 is the only search that supports filters
+E: Fusing the rankings (with reciprocal rank fusion, for example) is robust because each method covers the other's blind spots.
+
+Q: What is the most reliable way to get valid JSON from an LLM API that supports it?
++ Use the provider's structured-output or tool-calling feature with a JSON schema, and validate the result
+- Ask nicely in the prompt
+- Set the temperature to 2
+- Ask for YAML instead
+E: Constrained decoding or tool schemas guarantee the structure. Still validate the content: valid JSON can hold wrong values.
+
+Q: Why should you usually build a fixed, step-by-step workflow before an autonomous agent?
++ Workflows are predictable, cheaper and easier to test; agents add flexibility at the cost of reliability
+- Agents can't call tools
+- Workflows don't need an LLM
+- Agents are always slower to write
+E: Use an agent loop only when the steps truly can't be known in advance, and give it guardrails and limits.
+
+Q: What is a prompt injection attack?
++ Untrusted content (a web page, an email, a document) contains instructions that the model follows as if they came from the developer or user
+- Sending too many prompts per second
+- A bug in the tokenizer
+- Fine-tuning a model on malicious data
+E: Any text the model reads can try to give it orders. Separate trusted from untrusted content, limit tool permissions, and confirm risky actions.
+
+Q: You need to evaluate an LLM feature before launch. What should come first?
++ A golden dataset of real-looking inputs with expected outputs or grading criteria
+- A public leaderboard score for the model
+- A survey of the team's opinions
+- Measuring token latency
+E: Without your own task-specific test set you can't compare prompts, models or retrieval changes. Leaderboards measure someone else's task.
+
+Q: Which is a known weakness of using an LLM as a judge?
++ Biases such as preferring longer answers, answers in the first position, or its own model family's style
+- It can't read the answers
+- It's always slower than human grading
+- It only works for code
+E: Mitigations include swapping positions, length controls, clear rubrics, and checking agreement with human labels on a sample.
+
+Q: LoRA fine-tuning freezes the base weights and learns $\Delta W = BA$ with rank $r$. For a $4096 \times 4096$ matrix with $r = 8$, how many trainable parameters does LoRA add?
+= 2*4096*8 ~ 0
+E: $B$ is $4096 \times 8$ and $A$ is $8 \times 4096$: $65{,}536$ parameters, versus 16.8 million in the full matrix.
+
+Q: When is RAG usually a better choice than fine-tuning for a company's knowledge?
++ When the facts change often or must be traceable to sources
+- When you need the model to adopt a new writing style
+- When you have no documents
+- When latency must be as low as possible
+E: RAG keeps knowledge updatable and citable. Fine-tuning suits behaviour, format and style more than frequently changing facts.
+:::
+
+:::topic data fg-data Data & features
+Q: What is training–serving skew?
++ A feature computed differently at training time and at serving time, so the model sees different inputs in production
+- A difference in class balance between train and test
+- Slower inference than training
+- Using different hardware for training and serving
+E: Different code paths, different data sources or different time windows all cause skew. Sharing one feature definition prevents it.
+
+Q: Why must training features be "point-in-time correct"?
++ Each training example must use only data that existed at the moment its prediction would have been made
+- Features must be computed in real time
+- All features must have the same timestamp
+- Old features must be deleted
+E: Joining today's values onto last year's events leaks the future and inflates offline metrics.
+
+Q: What problem does a feature store mainly solve?
++ Defining features once and serving the same values for training (historical) and inference (low-latency)
+- Storing raw images cheaply
+- Training models faster
+- Replacing the data warehouse
+E: Feature stores pair an offline store for point-in-time training data with an online store for fast lookups, from one definition.
+
+Q: Approximate nearest neighbour (ANN) search trades what for what?
++ A little recall (sometimes missing a true nearest neighbour) for much faster search
+- Accuracy of the embeddings for smaller vectors
+- Memory for exactness
+- Latency for perfect recall
+E: Indexes like HNSW or IVF check only part of the data. Measure recall@k against exact search to tune the trade-off.
+
+Q: 10 million embeddings of dimension 768 are stored as float32. Roughly how many gigabytes is that?
+= 10e6*768*4/1e9 ~ 3%
+E: $10^7 \times 768 \times 4$ bytes $\approx 30.7$ GB. That's why vector databases compress with quantisation.
+
+Q: A training pipeline should validate incoming data. Which check catches an upstream bug that started sending `age` in months instead of years?
++ A range and distribution check on `age` against expected values
+- Checking that the file isn't empty
+- Checking the column order
+- Counting the rows
+E: Schema checks catch type changes; distribution checks catch semantic changes like a change of units.
+
+Q: Why version datasets as well as code?
++ To reproduce any past model exactly and to know which data a model was trained on
+- Because Git requires it
+- To make the data smaller
+- To speed up loading
+E: A model is a function of code, data and configuration. Losing any of them makes results unreproducible.
+
+Q: When is streaming feature computation worth its complexity compared with daily batch jobs?
++ When predictions need very recent behaviour, such as the last few minutes of activity for fraud detection
+- Whenever the dataset exceeds 1 GB
+- For every recommendation system
+- When the model is a neural network
+E: Freshness only matters if the decision depends on it. Many features are fine computed daily.
+:::
+
+:::topic training fg-training Training at scale
+Q: A model with $N = 7 \times 10^9$ parameters is trained on $D = 2 \times 10^{12}$ tokens. Using $6ND$, roughly how many FLOPs is that?
+= 6*7e9*2e12 ~ 1%
+E: $6 \times 7\times10^9 \times 2\times10^{12} = 8.4 \times 10^{22}$ FLOPs.
+
+Q: Training with plain Adam in mixed precision needs about 16 bytes per parameter for weights, gradients and optimiser state. Roughly how much memory is that for a 7-billion-parameter model, in GB?
+= 7e9*16/1e9 ~ 3%
+E: $7 \times 10^9 \times 16 = 112$ GB, before activations. That's why a 7B model doesn't train on a single 80 GB GPU without sharding.
+
+Q: Which technique splits optimiser states, gradients and parameters across data-parallel GPUs to save memory?
++ ZeRO / fully sharded data parallel (FSDP)
+- Gradient clipping
+- Pipeline parallelism
+- Mixed precision
+E: Plain data parallelism keeps a full copy of everything on every GPU. Sharding removes the redundancy at the cost of extra communication.
+
+Q: Why does bf16 usually need no loss scaling, unlike fp16?
++ bf16 has the same exponent range as fp32, so small gradients don't underflow
+- bf16 has more mantissa bits than fp16
+- bf16 is only used for inference
+- bf16 is slower, so errors average out
+E: fp16's narrow range makes small gradients round to zero, which loss scaling works around. bf16 trades mantissa precision for range.
+
+Q: In the roofline model, a kernel with low arithmetic intensity (few FLOPs per byte moved) is limited by what?
++ Memory bandwidth
+- Peak compute
+- The number of layers
+- Disk speed
+E: If each byte loaded supports only a few operations, the GPU waits on memory. Fusing operations raises intensity.
+
+Q: What does activation checkpointing (rematerialisation) trade?
++ Extra compute (recomputing activations in the backward pass) for much less activation memory
+- Accuracy for speed
+- Memory for faster convergence
+- Communication for compute
+E: Storing only some activations and recomputing the rest during backward lets bigger models or batches fit.
+
+Q: You double the batch size. A common heuristic for SGD-like optimisers is to change the learning rate how?
++ Increase it, roughly in proportion (with warm-up), up to a point
+- Halve it
+- Leave it unchanged
+- Set it to zero for the first epoch
+E: Larger batches give less noisy gradients and fewer steps per epoch. Scaling the learning rate up, with warm-up, often keeps the training dynamics similar, until returns diminish.
+
+Q: Tensor parallelism splits what across GPUs?
++ The individual weight matrices within each layer
+- Different layers onto different GPUs
+- Different batches of data
+- The optimiser state only
+E: Each GPU holds a slice of every big matrix and they communicate inside each layer, which needs fast links. Pipeline parallelism splits by layer instead.
+
+Q: A GPU delivers $10^{15}$ FLOP/s at 40% utilisation. How many days does $8.4 \times 10^{22}$ FLOPs take on 512 such GPUs?
+= 8.4e22/(512*0.4e15)/86400 ~ 3%
+E: $8.4\times10^{22} / (512 \times 4\times10^{14}) \approx 4.1\times10^5$ seconds, about 4.7 days.
+:::
+
+:::topic inference fg-inference Inference & serving
+Q: In LLM inference, what is the prefill phase?
++ Processing the whole prompt in one parallel pass to build the KV cache and produce the first token
+- Generating tokens one at a time
+- Loading the weights from disk
+- Tokenising the output
+E: Prefill is compute-bound and parallel. Decoding then produces one token per step, and is usually memory-bandwidth-bound.
+
+Q: A model has 32 layers, 8 KV heads of dimension 128, and stores the cache in fp16 (2 bytes). How many bytes of KV cache does one token need?
+= 2*32*8*128*2 ~ 0
+E: Keys and values (2) × 32 layers × 8 heads × 128 dims × 2 bytes = 131,072 bytes, about 128 KiB per token.
+
+Q: At about 128 KiB per token, roughly how many GiB of KV cache does a 32,768-token context need?
+= 32768*131072/2^30 ~ 1%
+E: $32{,}768 \times 128$ KiB $= 4$ GiB, for a single sequence. Long contexts are expensive, which is why grouped-query attention and cache quantisation matter.
+
+Q: Why does batching many requests together raise decode throughput so much?
++ Each decode step must read all the weights anyway; serving more sequences per read spreads that memory cost
+- It makes each request faster
+- It reduces the model size
+- It avoids computing attention
+E: Decoding is memory-bound, so a larger batch adds compute nearly for free, up to the compute limit. The cost is a little extra latency per request.
+
+Q: What does continuous (in-flight) batching improve over static batching?
++ New requests join and finished ones leave between decode steps, so the GPU isn't held up by the longest sequence
+- It makes every request finish at the same time
+- It removes the need for a KV cache
+- It only helps prefill
+E: Static batches waste slots on finished sequences. Continuous batching keeps the batch full.
+
+Q: Speculative decoding speeds up generation by doing what?
++ A small draft model proposes several tokens, and the big model checks them all in one parallel pass, accepting the prefix it agrees with
+- Skipping every other token
+- Lowering the temperature
+- Running the big model on a CPU
+E: When the draft model is often right, several tokens are accepted per big-model pass, and the output distribution is preserved.
+
+Q: Weights of a 70-billion-parameter model in int4 take roughly how many GB?
+= 70e9*0.5/1e9 ~ 3%
+E: Half a byte per parameter: about 35 GB, versus 140 GB in fp16. Quality usually drops a little; measure it on your own task.
+
+Q: Why does quantising weights to int8 usually need per-channel (or per-group) scales rather than one scale for the whole tensor?
++ Different channels have different ranges, and a few outliers would otherwise waste the precision available to everything else
+- int8 can't represent negative numbers
+- Per-tensor scales are slower
+- Per-channel scales remove the need for calibration
+E: One large outlier forces a coarse scale on the whole tensor. Finer-grained scales keep most values precise.
+
+Q: Which metric best captures how responsive a chat product feels?
++ Time to first token, plus a steady tokens-per-second stream
+- Total tokens served per day
+- GPU utilisation
+- Model parameter count
+E: Users feel the wait before anything appears, then the reading speed. Throughput matters for cost, not perceived speed.
+:::
+
+:::topic mlops fg-mlops MLOps & production
+Q: What is the main purpose of a shadow deployment?
++ Running a new model on real traffic without acting on its predictions, to compare it safely with the current model
+- Hiding the model from competitors
+- Deploying to a backup region
+- Training on production data
+E: Shadow mode reveals real-world behaviour and errors before any user is affected.
+
+Q: A churn model's inputs drift, but labels only arrive two months later. What can you monitor in the meantime?
++ Input distributions (for example with PSI), prediction distributions, and data quality, as early warning signs
+- Nothing until the labels arrive
+- Only GPU utilisation
+- The training loss
+E: Drift in inputs or predictions doesn't prove accuracy dropped, but it's the earliest available signal to investigate.
+
+Q: What does a population stability index (PSI) of 0.4 on a feature usually indicate?
++ A large shift in that feature's distribution compared with training
+- No change
+- The model's accuracy is 40%
+- A small, harmless change
+E: Common rules of thumb: under 0.1 stable, 0.1 to 0.25 moderate, over 0.25 a significant shift worth investigating.
+
+Q: Which is the best example of a release gate for a new model version?
++ Automatically block deployment unless it beats the current model on a fixed evaluation set and passes latency and fairness checks
+- Deploy on Fridays only
+- Deploy if the training loss went down
+- Ask the author whether it's ready
+E: Gates turn "is it better?" into checks that run every time, against an evaluation set you keep fixed.
+
+Q: Why use a canary release for a new model?
++ Route a small share of traffic to it first, watch the metrics, and roll back quickly if something's wrong
+- To test it on synthetic data only
+- To speed up training
+- To deploy it to every region at once
+E: Limiting the blast radius makes mistakes cheap to undo.
+
+Q: Feedback loops are a risk for which kind of system?
++ Recommenders, whose own recommendations shape the clicks they later train on
+- Weather forecasts
+- Image compression
+- Spell checkers with fixed dictionaries
+E: When predictions influence future training data, the model can reinforce its own biases. Exploration and logging propensities help.
+
+Q: An ML service must answer within 100 ms at the 99th percentile. Why monitor p99, not the average?
++ The average hides slow tails; the users hitting the slowest 1% of requests are the ones who notice
+- Averages can't be computed for latency
+- p99 is always lower than the average
+- The SLO mentions percentiles only for compliance reasons
+E: A good average can coexist with painful tail latency, and tails grow under load.
+
+Q: Why save a model as a plain format (weights plus JSON or safetensors) rather than a pickle in production?
++ Loading a pickle can run arbitrary code, so a tampered file can compromise the server
+- Pickles are always larger
+- Pickles can't store NumPy arrays
+- JSON is faster to train
+E: Treat model files as untrusted input. Safe formats contain data only.
+:::
+
+:::topic system-design fg-system-design ML system design
+Q: In an ML system design interview, what should you do first?
++ Clarify the goal, users, scale, latency budget and how success will be measured
+- Choose the model architecture
+- Draw the database schema
+- Estimate the GPU count
+E: Requirements drive every later choice. Jumping to a model before defining success is the most common mistake.
+
+Q: Why do large recommender systems use a two-stage design: candidate generation, then ranking?
++ Scoring millions of items with a heavy model is too slow, so a cheap stage narrows them to hundreds for an expensive ranker
+- Ranking models can't handle more than 100 items
+- It removes the need for features
+- Candidate generation is more accurate than ranking
+E: Retrieval favours speed and recall; ranking favours precision with rich features on a few candidates.
+
+Q: A search ranking model is trained on clicks. What bias must you account for?
++ Position bias: higher-ranked results get more clicks regardless of how relevant they are
+- Users never click
+- Clicks are always perfectly reliable labels
+- Clicks only measure latency
+E: Clicks reflect where results were shown as much as their quality. Use randomisation, propensity weighting or click models.
+
+Q: For a ranked list with binary relevance $[1, 0, 1]$, what is DCG@3 using $\mathrm{DCG} = \sum_i \frac{rel_i}{\log_2(i + 1)}$?
+= 1 + 1/log2(4) ~ 0.001
+E: $\frac{1}{\log_2 2} + 0 + \frac{1}{\log_2 4} = 1 + 0.5 = 1.5$.
+
+Q: In fraud detection, why is "the model's accuracy" a poor headline metric?
++ Fraud is rare and the costs are asymmetric; you care about losses prevented and customers falsely blocked
+- Accuracy can't be computed for fraud
+- Fraud models don't make predictions
+- Accuracy is always 50%
+E: Choose thresholds by business cost: the value of caught fraud against the cost of false declines and manual reviews.
+
+Q: Fraud labels (chargebacks) arrive weeks after the transaction. What does this mean for training and evaluation?
++ Recent data has incomplete labels, so you must wait or correct for label delay to avoid treating unconfirmed fraud as legitimate
+- Labels can be ignored
+- Only use the oldest data
+- Train on predictions instead of labels
+E: Fresh transactions look clean only because their chargebacks haven't arrived yet. Training on them would teach the model that fraud is normal.
+
+Q: A design needs 5,000 predictions per second, and each model replica handles 250 per second at the latency target. Allowing 2× headroom, how many replicas do you need?
+= 2*5000/250 ~ 0
+E: 5,000 / 250 = 20 replicas, doubled for headroom: 40.
+
+Q: Which is a strong way to end an ML system design answer?
++ Explain how you'd evaluate offline and online, monitor in production, and iterate, and name the main risks
+- List every model you know
+- Say the system is finished
+- Ask the interviewer for the answer
+E: Interviewers look for an engineer who will own the system after launch, not just pick a model.
+:::
+
+:::exercise
+id: exam-fg-topk
+title: Top-k vector search
+--- prompt
+Write `top_k(query, matrix, k)`. `query` is a 1-D vector and `matrix` holds one document vector per row. Return the indices of the `k` rows with the highest **cosine similarity** to the query, best first. Break ties by lower index. Return a Python list of ints.
+--- starter
+import numpy as np
+
+
+def top_k(query, matrix, k):
+    # TODO
+    return []
+--- solution
+import numpy as np
+
+
+def top_k(query, matrix, k):
+    q = np.asarray(query, dtype=float)
+    m = np.asarray(matrix, dtype=float)
+    sims = (m @ q) / (np.linalg.norm(m, axis=1) * np.linalg.norm(q))
+    return [int(i) for i in np.argsort(-sims, kind='stable')[:k]]
+--- tests
+import numpy as np
+
+docs = np.array([[1.0, 0.0], [0.0, 1.0], [1.0, 1.0], [10.0, 0.1], [-1.0, 0.0]])
+assert top_k([1.0, 0.0], docs, 2) == [0, 3], 'cosine ignores length: [10, 0.1] is nearly as aligned as [1, 0]'
+assert top_k([0.0, 2.0], docs, 3) == [1, 2, 3]
+assert top_k([1.0, 1.0], docs, 1) == [2]
+assert top_k([1.0, 0.0], np.array([[2.0, 0.0], [3.0, 0.0]]), 2) == [0, 1]
+:::
+
+:::exercise
+id: exam-fg-int8
+title: Symmetric int8 quantisation
+--- prompt
+Write `quantize(w)` and `dequantize(q, scale)`. `quantize` returns `(q, scale)` with `scale = max(|w|) / 127` and `q = round(w / scale)` as an `int8` array, so the largest magnitude maps to ±127. If `w` is all zeros, use `scale = 1.0`. `dequantize` returns `q * scale` as floats.
+--- starter
+import numpy as np
+
+
+def quantize(w):
+    # TODO
+    return np.zeros_like(w, dtype=np.int8), 1.0
+
+
+def dequantize(q, scale):
+    # TODO
+    return q.astype(float)
+--- solution
+import numpy as np
+
+
+def quantize(w):
+    w = np.asarray(w, dtype=float)
+    m = np.abs(w).max()
+    scale = m / 127 if m > 0 else 1.0
+    return np.round(w / scale).astype(np.int8), float(scale)
+
+
+def dequantize(q, scale):
+    return q.astype(float) * scale
+--- tests
+import numpy as np
+
+w = np.array([0.5, -1.27, 0.0, 1.0])
+q, s = quantize(w)
+assert q.dtype == np.int8 and np.isclose(s, 0.01)
+assert list(q) == [50, -127, 0, 100]
+assert np.allclose(dequantize(q, s), w, atol=s / 2 + 1e-12)
+q0, s0 = quantize(np.zeros(3))
+assert s0 == 1.0 and not q0.any()
+rng = np.random.default_rng(0)
+big = rng.normal(size=1000)
+qb, sb = quantize(big)
+assert np.abs(dequantize(qb, sb) - big).max() <= sb / 2 + 1e-12, 'rounding error is at most half a step'
+:::
+
+:::exercise
+id: exam-fg-psi
+title: Population stability index
+--- prompt
+Write `psi(expected, actual, eps=1e-4)` for two lists of bin shares (each sums to 1). Clip every share to at least `eps`, then return $\sum_i (a_i - e_i)\ln(a_i / e_i)$ as a float.
+--- starter
+import numpy as np
+
+
+def psi(expected, actual, eps=1e-4):
+    # TODO
+    return 0.0
+--- solution
+import numpy as np
+
+
+def psi(expected, actual, eps=1e-4):
+    e = np.clip(np.asarray(expected, dtype=float), eps, None)
+    a = np.clip(np.asarray(actual, dtype=float), eps, None)
+    return float(np.sum((a - e) * np.log(a / e)))
+--- tests
+import math
+
+assert psi([0.25, 0.25, 0.5], [0.25, 0.25, 0.5]) == 0.0
+assert math.isclose(psi([0.5, 0.5], [0.9, 0.1]), 0.4 * math.log(1.8) + 0.4 * math.log(5))
+value = psi([1.0, 0.0], [0.5, 0.5])
+assert math.isfinite(value) and value > 1
+assert psi([0.2, 0.8], [0.8, 0.2]) == psi([0.8, 0.2], [0.2, 0.8]), 'PSI is symmetric in its two arguments'
+:::

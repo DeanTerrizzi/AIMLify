@@ -38,6 +38,8 @@ const Projects = lazy(() => import('./pages/Projects').then((m) => ({ default: m
 const ProjectPage = lazy(() => import('./pages/ProjectPage').then((m) => ({ default: m.ProjectPage })));
 const ProjectStep = lazy(() => import('./pages/ProjectStep').then((m) => ({ default: m.ProjectStep })));
 const ProjectFinish = lazy(() => import('./pages/ProjectFinish').then((m) => ({ default: m.ProjectFinish })));
+const Exams = lazy(() => import('./pages/Exams').then((m) => ({ default: m.Exams })));
+const ExamPage = lazy(() => import('./pages/ExamPage').then((m) => ({ default: m.ExamPage })));
 const Profile = lazy(() => import('./pages/Profile').then((m) => ({ default: m.Profile })));
 const Settings = lazy(() => import('./pages/Settings').then((m) => ({ default: m.Settings })));
 const WhatsNew = lazy(() => import('./pages/WhatsNew').then((m) => ({ default: m.WhatsNew })));
@@ -163,6 +165,8 @@ export function App() {
                 <Route path="/interview/mock" element={<MockInterview />} />
                 <Route path="/interview/gauntlet" element={<Gauntlet />} />
                 <Route path="/interview/shapes" element={<ShapeSprint />} />
+                <Route path="/exams" element={<Exams />} />
+                <Route path="/exams/:trackId" element={<ExamPage />} />
                 <Route path="/projects" element={<Projects />} />
                 <Route path="/projects/:projectId" element={<ProjectPage />} />
                 <Route path="/projects/:projectId/step/:stepId" element={<ProjectStep />} />
