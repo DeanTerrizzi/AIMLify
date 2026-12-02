@@ -3,6 +3,7 @@ import { ArrowRight, Brain, CircleCheck, Flame, FlaskConical, Layers, NotebookPe
 import { Mascot, SpeechBubble } from '@/components/Mascot';
 import { MiniColumns } from '@/components/charts';
 import { Badge, Button, Card, DifficultyBadge, ProgressBar, ProgressRing, SectionTitle } from '@/components/ui';
+import { ReadinessCard } from '@/components/Readiness';
 import { ROLE_FOCUS } from '@/content/curriculum';
 import { Icon } from '@/content/icons';
 import { allCards, lessonById, lessons, moduleById, nextLesson, problems, tracks } from '@/content';
@@ -178,6 +179,8 @@ export function Home() {
           )}
         </Card>
       </div>
+
+      <ReadinessCard />
 
       <div className="grid gap-6 lg:grid-cols-3">
         <Card className="p-6">

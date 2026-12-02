@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, CircleCheck, CircleX, Mic, Play, RotateCcw, Timer } from 'lucide-react';
 import { InlineMarkdown, Markdown } from '@/components/Markdown';
 import { Mascot } from '@/components/Mascot';
@@ -47,8 +47,12 @@ function gradable(p: Problem) {
 export function MockInterview() {
   const recordMock = useProgress((s) => s.recordMock);
   const role = useProgress((s) => s.profile.role);
-  // Start on the flavour that matches the learner's target role.
-  const [track, setTrack] = useState<Track>(() => (role in TOPICS ? (role as Track) : 'mixed'));
+  const [params] = useSearchParams();
+  // Start on the flavour in the link (readiness next steps use ?role=), else the learner's target role.
+  const [track, setTrack] = useState<Track>(() => {
+    const wanted = params.get('role') ?? role;
+    return wanted in TOPICS ? (wanted as Track) : 'mixed';
+  });
   const [phase, setPhase] = useState<'ready' | 'play' | 'done'>('ready');
   const [set, setSet] = useState<Problem[]>([]);
   const [idx, setIdx] = useState(0);
@@ -81,7 +85,7 @@ export function MockInterview() {
 
   const finish = () => {
     const score = set.filter((p, i) => correctness(p, answers[i])).length;
-    recordMock(score, set.length);
+    recordMock(score, set.length, track);
     playSound('complete');
     setPhase('done');
   };

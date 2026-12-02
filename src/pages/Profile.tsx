@@ -1,5 +1,6 @@
 import { Trophy } from 'lucide-react';
 import { Badge, Card, PageHeader, ProgressBar, ProgressRing, SectionTitle, Stat } from '@/components/ui';
+import { ReadinessPanel } from '@/components/Readiness';
 import { contentStats, problems } from '@/content';
 import { ALL_RANKS, levelProgress, rankFor } from '@/lib/levels';
 import { addDays, cn, dayKey } from '@/lib/util';
@@ -67,6 +68,8 @@ export function Profile() {
             <Stat label="Best Napkin Math sprint" value={s.napkin.best.sprint ?? '—'} />
             <Stat label="Training Run Doctor" value={`${s.doctor.games} shifts`} sub={`best ${s.doctor.best}/8`} />
           </div>
+
+          <ReadinessPanel />
 
           <Card className="p-6">
             <SectionTitle right={<span className="text-xs text-muted">last {weeks} weeks</span>}>Activity</SectionTitle>
