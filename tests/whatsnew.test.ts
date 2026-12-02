@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import pkg from '../package.json?raw';
 import { lessons } from '@/content';
+import { examByTrack } from '@/content/exams';
+import { projectById } from '@/content/projects';
 import { compareVersions, newestAdded, RELEASES, whatsNewStep, type ReleaseHighlights } from '@/content/releases';
 
 const note = (version: string): ReleaseHighlights => ({ version, name: version, summary: '', highlights: [], start: { default: '/' } });
@@ -48,14 +50,18 @@ describe('release highlights', () => {
     if (/^\d+\.\d+\.0$/.test(version)) expect(RELEASES.map((r) => r.version)).toContain(version);
   });
 
-  it('highlights are short and "Show me" opens a real lesson', () => {
+  it('highlights are short and "Show me" opens a real page', () => {
     const ids = new Set(lessons.map((l) => l.id));
     for (const r of RELEASES) {
       expect(r.highlights.length).toBeGreaterThanOrEqual(3);
       expect(r.highlights.length).toBeLessThanOrEqual(4);
       for (const to of Object.values(r.start)) {
-        const m = /^\/lesson\/(.+)$/.exec(to ?? '');
-        if (m) expect(ids.has(m[1]), to).toBe(true);
+        const lesson = /^\/lesson\/(.+)$/.exec(to ?? '');
+        if (lesson) expect(ids.has(lesson[1]), to).toBe(true);
+        const project = /^\/projects\/([^/]+)/.exec(to ?? '');
+        if (project) expect(projectById[project[1]], to).toBeDefined();
+        const exam = /^\/exams\/([^/]+)/.exec(to ?? '');
+        if (exam) expect(examByTrack[exam[1]], to).toBeDefined();
       }
     }
   });

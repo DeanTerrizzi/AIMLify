@@ -2,7 +2,8 @@
 """Run every code cell of the given notebooks in order, like Colab's "Run all".
 
 CI runs this with AIML_QUICK=1 on a CPU so the Colab notebooks in notebooks/ keep working:
-quick mode shrinks models and step counts and skips downloads. Needs torch, numpy,
+quick mode shrinks models and step counts and skips downloads. The project notebooks also read
+AIML_TINY_GPT_DIR and AIML_ASK_DOCS_DIR: a learner's exported repo to use instead of a GitHub URL. Needs torch, numpy,
 scikit-learn and matplotlib. Usage: AIML_QUICK=1 python scripts/run-notebooks.py notebooks/*.ipynb
 """
 import json
@@ -45,6 +46,9 @@ def run(path: str) -> bool:
 
 def main() -> int:
     paths = [os.path.abspath(p) for p in sys.argv[1:]]
+    # Notebooks that need files from this repo (lessons, project data) read them from here instead of
+    # downloading them, so tests run offline and against the current checkout.
+    os.environ.setdefault("AIML_REPO_ROOT", os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     if not paths:
         print(__doc__)
         return 2

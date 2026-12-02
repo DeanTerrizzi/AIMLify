@@ -5,7 +5,7 @@ import { PARTS, readinessFor, type PartId, type Readiness } from '@/lib/readines
 import { readinessRoleFor, roleById, ROLES, type ReadinessRoleId } from '@/lib/roles';
 import { cn } from '@/lib/util';
 import { useProgress } from '@/store/progress';
-import { Card, ProgressBar, ProgressRing, SectionTitle, Segmented } from './ui';
+import { Card, ProgressBar, ProgressRing, SectionTitle } from './ui';
 
 const PART_ICON: Record<PartId, LucideIcon> = { knowledge: BookOpen, practice: Target, exams: GraduationCap, projects: FolderGit2, interviews: Mic };
 
@@ -128,21 +128,22 @@ export function ReadinessPanel() {
           <Gauge className="h-5 w-5 text-brand-ink" /> Readiness by role
         </span>
       </SectionTitle>
-      <div className="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-5">
+      <div className="mb-5 grid grid-cols-3 gap-2 sm:grid-cols-5">
         {all.map((x) => (
           <button
             key={x.role}
             type="button"
+            aria-pressed={x.role === role}
             onClick={() => setRole(x.role)}
             className={cn('flex flex-col items-center gap-1.5 rounded-2xl border p-3 transition-colors', x.role === role ? 'border-brand/60 bg-brand/10' : 'border-line hover:border-line-strong')}
           >
             <ScoreRing r={x} size={56} />
-            <span className="text-xs font-semibold text-ink">{roleById[x.role].title}</span>
+            <span className="text-xs font-semibold text-ink">
+              <span className="sm:hidden">{roleById[x.role].short}</span>
+              <span className="hidden sm:inline">{roleById[x.role].title}</span>
+            </span>
           </button>
         ))}
-      </div>
-      <div className="mb-4 sm:hidden">
-        <Segmented size="sm" value={role} onChange={setRole} options={ROLES.map((x) => ({ value: x.id, label: x.short }))} />
       </div>
       <div className="mb-3">
         <div className="font-display text-lg font-bold text-ink">

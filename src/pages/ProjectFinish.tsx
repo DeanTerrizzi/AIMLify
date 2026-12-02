@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
-import { ArrowLeft, CircleCheck, CircleDashed, Download, FolderOpen, GitBranch, ListChecks, LoaderCircle, PartyPopper, Share2, Square } from 'lucide-react';
+import { ArrowLeft, CircleCheck, CircleDashed, Download, FolderOpen, GitBranch, ListChecks, LoaderCircle, PartyPopper, Rocket, Share2, Square } from 'lucide-react';
 import { Markdown } from '@/components/Markdown';
 import { Badge, Button, Card, SectionTitle } from '@/components/ui';
 import { projectById } from '@/content/projects';
-import { countWords, safeFolderName, testFiles } from '@/content/projectFormat';
+import { countWords, safeFolderName, testFiles, type ProjectMeta } from '@/content/projectFormat';
 import { celebrate, playSound } from '@/lib/fx';
-import { isElectron, isMobileApp } from '@/lib/platform';
+import { isElectron, isMobileApp, REPO_URL } from '@/lib/platform';
 import { assembleWorkspace, editableStarters, exportProject, exportReadiness, type ExportOutcome } from '@/lib/projects';
 import { python, type RunResult } from '@/lib/python';
 import { cn } from '@/lib/util';
@@ -210,7 +210,27 @@ export function ProjectFinish() {
       </Card>
 
       <GitHubGuide repo={repoName} />
+      <NotebookCard project={project} />
     </div>
+  );
+}
+
+/** The optional Colab notebook that takes a project further on a free GPU. */
+function NotebookCard({ project }: { project: ProjectMeta }) {
+  if (!project.notebook) return null;
+  const colab = `https://colab.research.google.com/github/${REPO_URL.replace('https://github.com/', '')}/blob/main/notebooks/${project.notebook}.ipynb`;
+  return (
+    <Card className="mt-6 p-5">
+      <div className="mb-2 flex items-center gap-2 font-display font-bold text-ink">
+        <Rocket className="h-5 w-5 text-brand-ink" /> Take it further on a GPU
+        <Badge>Optional</Badge>
+      </div>
+      <div className="text-sm text-muted">
+        <Markdown small>{`${project.notebookBlurb ?? ''} [**Open the notebook in Colab**](${colab})
+
+Publish your repository on GitHub first, then paste its address into \`MY_REPO\` at the top of the notebook. Colab needs a free Google account, and the code runs on Google’s servers, not on your device.`}</Markdown>
+      </div>
+    </Card>
   );
 }
 

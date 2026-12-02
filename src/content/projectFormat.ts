@@ -4,7 +4,8 @@
  *
  * A project lives in src/content/projects/NN-<id>/:
  *
- *   project.md        front matter (id, title, tagline, icon, gradient, hours, roles, requires, repo, added),
+ *   project.md        front matter (id, title, tagline, icon, gradient, hours, roles, requires, repo, added, and
+ *                     optionally notebook + notebook_blurb for a Colab notebook in notebooks/ that goes further),
  *                     an introduction in Markdown, and :::writeup sections for the README
  *   steps/NN-*.md     one step each: front matter (id, title, file, kind, run, xp, minutes, timeout) and
  *                     "--- prompt", "--- starter", "--- hint" (repeatable) and "--- tests" sections
@@ -69,6 +70,9 @@ export interface ProjectMeta {
   /** Default name for the exported folder and GitHub repository. */
   repo: string;
   added: string;
+  /** An optional Colab notebook (notebooks/<name>.ipynb) that takes the project further, and one line about it. */
+  notebook?: string;
+  notebookBlurb?: string;
   intro: string;
   writeup: WriteupSection[];
 }
@@ -142,6 +146,7 @@ export function parseProjectMeta(raw: string, dirName: string, issues: ProjectIs
   for (const r of roles) if (!READINESS_ROLE_IDS.includes(r)) issues.push({ file, message: `Unknown role "${r}"` });
   for (const key of ['id', 'title', 'tagline', 'repo']) if (!meta[key]) issues.push({ file, message: `Missing "${key}" in front matter` });
   if (!writeup.length) issues.push({ file, message: 'A project needs at least one :::writeup section' });
+  if (meta.notebook && !meta.notebook_blurb) issues.push({ file, message: 'A notebook needs a notebook_blurb' });
   return {
     id: meta.id ?? dirName.replace(/^\d+-/, ''),
     order: parseInt(dirName, 10) || 0,
@@ -154,6 +159,8 @@ export function parseProjectMeta(raw: string, dirName: string, issues: ProjectIs
     requires: meta.requires || undefined,
     repo: meta.repo ?? dirName,
     added: meta.added ?? '0.2.0',
+    notebook: meta.notebook || undefined,
+    notebookBlurb: meta.notebook_blurb || undefined,
     intro,
     writeup,
   };

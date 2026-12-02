@@ -1,14 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
-import { BookOpen, CornerDownLeft, FlaskConical, Gamepad2, Search, Target } from 'lucide-react';
-import { lessons, moduleById, problems } from '@/content';
+import { BookOpen, CornerDownLeft, FlaskConical, FolderGit2, Gamepad2, GraduationCap, Search, Target } from 'lucide-react';
+import { lessons, moduleById, problems, trackById } from '@/content';
+import { exams } from '@/content/exams';
+import { projects } from '@/content/projects';
 import { LABS } from '@/widgets/registry';
 import { cn } from '@/lib/util';
 import { useUI } from '@/store/ui';
 
 interface Item {
-  kind: 'Lesson' | 'Problem' | 'Lab' | 'Page';
+  kind: 'Lesson' | 'Problem' | 'Lab' | 'Project' | 'Exam' | 'Page';
   title: string;
   sub: string;
   to: string;
@@ -16,6 +18,8 @@ interface Item {
 }
 
 const PAGES: Item[] = [
+  { kind: 'Page', title: 'Portfolio projects', sub: 'Build real repos you can put on GitHub', to: '/projects', haystack: 'projects portfolio github repo build export resume' },
+  { kind: 'Page', title: 'Track exams', sub: 'Timed exams, one per track', to: '/exams', haystack: 'exams exam test timed certificate pass score' },
   { kind: 'Page', title: 'Napkin Math Sprint', sub: 'Estimate memory, FLOPs, latency and cost', to: '/interview/napkin-math', haystack: 'napkin math estimation back of envelope flops memory gpu cost latency' },
   { kind: 'Page', title: 'Training Run Doctor', sub: 'Diagnose broken training runs from loss curves', to: '/interview/training-doctor', haystack: 'training doctor debug loss curves overfitting learning rate leakage' },
   { kind: 'Page', title: 'Mock Interview', sub: 'Timed problems in the style of your role', to: '/interview/mock', haystack: 'mock interview timed practice ml engineer ai engineer research' },
@@ -50,6 +54,8 @@ export function SearchPalette() {
     () => [
       ...lessons.map((l) => ({ kind: 'Lesson' as const, title: l.title, sub: moduleById[l.moduleId]?.title ?? '', to: `/lesson/${l.id}`, haystack: `${l.title} ${l.summary} ${l.tags.join(' ')}`.toLowerCase() })),
       ...LABS.map((l) => ({ kind: 'Lab' as const, title: l.title, sub: l.category, to: `/labs/${l.id}`, haystack: `${l.title} ${l.description} ${l.category}`.toLowerCase() })),
+      ...projects.map((p) => ({ kind: 'Project' as const, title: p.title, sub: p.tagline, to: `/projects/${p.id}`, haystack: `${p.title} ${p.tagline} ${p.repo} ${p.steps.map((x) => x.title).join(' ')} project portfolio`.toLowerCase() })),
+      ...exams.map((e) => ({ kind: 'Exam' as const, title: e.title, sub: `${e.minutes} minutes · ${trackById[e.trackId]?.title ?? ''}`, to: `/exams/${e.trackId}`, haystack: `${e.title} ${e.topics.map((t) => t.title).join(' ')} exam test`.toLowerCase() })),
       ...problems.map((p) => ({ kind: 'Problem' as const, title: p.title, sub: p.tags.slice(0, 3).join(' · '), to: `/practice/${p.id}`, haystack: `${p.title} ${p.tags.join(' ')} ${p.topic}`.toLowerCase() })),
       ...PAGES,
     ],
@@ -82,7 +88,7 @@ export function SearchPalette() {
     setOpen(false);
     navigate(item.to);
   };
-  const icon = { Lesson: BookOpen, Problem: Target, Lab: FlaskConical, Page: Gamepad2 };
+  const icon = { Lesson: BookOpen, Problem: Target, Lab: FlaskConical, Project: FolderGit2, Exam: GraduationCap, Page: Gamepad2 };
 
   return createPortal(
     <div className="fixed inset-0 z-[70] flex items-start justify-center p-6 pt-[12vh]" onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}>
@@ -103,7 +109,7 @@ export function SearchPalette() {
                 setActive((a) => Math.max(0, a - 1));
               } else if (e.key === 'Enter') go(results[active]);
             }}
-            placeholder="Search lessons, labs, problems…"
+            placeholder="Search lessons, labs, projects, problems…"
             className="h-14 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-faint"
           />
         </div>

@@ -1,4 +1,8 @@
 import { tracks } from '@/content';
+import { exams } from '@/content/exams';
+import { projects } from '@/content/projects';
+import { readinessFor } from '@/lib/readiness';
+import { ROLES } from '@/lib/roles';
 import { LABS } from '@/widgets/registry';
 import type { ProgressData } from './progress';
 
@@ -19,6 +23,12 @@ export interface AchievementDef {
 const count = (o: Record<string, unknown>) => Object.keys(o).length;
 const solved = (s: ProgressData) => Object.values(s.problems).filter((p) => p.status === 'solved').length;
 const perfect = (s: ProgressData) => Object.values(s.lessons).filter((l) => l.total > 0 && l.score === l.total).length;
+const projectSteps = (s: ProgressData) => Object.values(s.projects).reduce((n, p) => n + Object.keys(p.steps).length, 0);
+const projectsDone = (s: ProgressData) => Object.values(s.projects).filter((p) => p.completedAt).length;
+const projectsExported = (s: ProgressData) => Object.values(s.projects).filter((p) => p.exportedAt).length;
+const examsPassed = (s: ProgressData) => Object.values(s.exams).filter((e) => e.passedAt).length;
+const bestExam = (s: ProgressData) => Math.max(0, ...Object.values(s.exams).map((e) => e.best));
+const bestReadiness = (s: ProgressData) => Math.max(0, ...ROLES.map((r) => readinessFor(s, r.id).score));
 const trackDone = (s: ProgressData, id: string): [number, number] => {
   const t = tracks.find((x) => x.id === id);
   if (!t) return [0, 1];
@@ -97,6 +107,15 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   milestone('mock-1', 'Interview Ready', 'Complete a mock interview', '🎤', 'bronze', (s) => s.mock.sessions, 1),
   milestone('gauntlet-10', 'Unbreakable', 'Answer 10 in a row in the Metrics & Probability Gauntlet', '🛡️', 'silver', (s) => s.drills.gauntlet.bestStreak, 10),
   milestone('shapes-15', 'Shape Shifter', 'Get 15 tensor shapes right in one sprint', '🔷', 'silver', (s) => s.drills.shapes.best, 15),
+  milestone('project-step-1', 'First Commit', 'Pass the tests on your first project step', '🔨', 'bronze', projectSteps, 1),
+  milestone('project-1', 'Portfolio Piece', 'Finish a portfolio project', '📦', 'gold', projectsDone, 1),
+  milestone('project-all', 'Full Portfolio', 'Finish every portfolio project', '🗂️', 'platinum', projectsDone, projects.length),
+  milestone('export-1', 'Pushed to Main', 'Export a project as a GitHub-ready repo', '🚢', 'silver', projectsExported, 1),
+  milestone('exam-1', 'Held-Out Set', 'Pass a track exam', '📝', 'silver', examsPassed, 1),
+  milestone('exam-90', 'Top Marks', 'Score 90% or more on a track exam', '🏅', 'gold', bestExam, 90),
+  milestone('exam-all', 'Generalizes Well', 'Pass every track exam', '🏆', 'platinum', examsPassed, exams.length),
+  milestone('ready-40', 'Real Progress', 'Reach 40 readiness for any role', '🧭', 'silver', bestReadiness, 40),
+  milestone('ready-80', 'Interview Season', 'Reach 80 readiness for any role', '💼', 'platinum', bestReadiness, 80),
   milestone('xp-1000', 'Rising Star', 'Earn 1,000 XP', '⭐', 'silver', (s) => s.xp, 1000),
   milestone('xp-5000', 'Scaling Up', 'Earn 5,000 XP', '🚀', 'gold', (s) => s.xp, 5000),
   milestone('xp-10000', 'Frontier', 'Earn 10,000 XP', '🌠', 'platinum', (s) => s.xp, 10000),

@@ -8,6 +8,8 @@ hours: 6
 roles: ai-engineer, ml-engineer, data-scientist
 repo: ask-the-docs
 added: 0.2.0
+notebook: ask-the-docs-llm
+notebook_blurb: Put a free open-source language model behind your retriever, running on a free GPU, and measure whether its answers can be trusted: citations, refusals and how much the passages support.
 ---
 Retrieval-augmented generation (RAG) is the most common way companies put LLMs to work: find the right passages in your own documents, then answer from them. The part that decides whether it works is **retrieval**, and the part that separates professionals from tutorials is **evaluation**. This project is about both, using a real corpus: every lesson in AIMLify.
 
@@ -23,7 +25,7 @@ You'll build:
 
 **Why it impresses.** "How would you evaluate a RAG system?" is one of the most common AI-engineer interview questions, and most candidates can only answer in theory. You'll have numbers, a labelled dataset, a list of real failures and an explanation of each, plus a measured trade-off between answering too much and refusing too much.
 
-The exported repository also includes `generate.py`, an optional extra that has an LLM write fluent answers from your retrieved, cited passages. It works with any OpenAI-compatible endpoint, including a free local model.
+The exported repository also includes `generate.py`, an optional extra that has an LLM write fluent answers from your retrieved, cited passages. It works with any OpenAI-compatible endpoint, including a free local model. At the end there's also an optional Colab notebook that runs a free open-source model on a GPU and measures how far its answers can be trusted.
 
 :::writeup
 id: overview

@@ -1,11 +1,13 @@
-## What's new in 0.1.0: First Epoch 🌱
+## What's new in 0.2.0: Proof of Skill 🛠️
 
-The first release of AIMLify, a free app for becoming an AI or machine learning engineer.
+AIMLify, the free app for becoming an AI or machine learning engineer, now helps you prove what you can do.
 
-- **116 interactive lessons** in five tracks: **Input Layer** (foundations), **Hidden Layers** (core ML and deep learning), **The Forge** (PyTorch internals, training at scale, inference, LLM apps, MLOps, system design), **Latent Space** (research: transformers, generative models, RL, post-training, interpretability) and **Output Layer** (careers and interviews).
-- **42 hands-on labs:** neural networks, optimisers, attention, tokenizers, diffusion, RAG, GPU memory, the roofline, scaling laws, calibration, Q-learning and more.
-- **123 Python exercises** with hidden tests (NumPy, pandas, scikit-learn), plus **three Colab notebooks** with real PyTorch on a free GPU, including a tiny GPT you train yourself.
-- **175 practice problems**, **184 flashcards**, interview drills (Napkin Math, Training Run Doctor, Metrics & Probability Gauntlet, Tensor Shape Sprint) and mock interviews for every ML role.
+- **Four portfolio projects** you build step by step, checked by real pytest tests in the app, then export as GitHub-ready repositories: **Your own PyTorch** (an autograd library that learns to read digits), **Tiny GPT** (a transformer trained on Shakespeare, running on your own library), **Ask the Docs** (search and cited answers over AIMLify's lessons, with an honest evaluation) and **Ship It** (a churn model with validation, a Docker web service and drift monitoring).
+- **Five timed track exams** drawn from 301 questions and 12 coding tasks. Pass at 70%, retake with fresh questions, and review every answer with a score for each topic.
+- **Readiness scores** for ML Engineer, AI Engineer, Infrastructure, Research and Data Science, with the three best next steps on Home. A guide to what to do next, not a job guarantee.
+- **9 new achievements**, search for projects and exams, and two optional Colab notebooks that take Tiny GPT and Ask the Docs further on a free GPU.
+
+Updating keeps all your progress.
 
 ## Download
 

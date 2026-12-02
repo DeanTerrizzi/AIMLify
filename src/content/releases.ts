@@ -35,6 +35,25 @@ export const RELEASES: ReleaseHighlights[] = [
       'data-scientist': '/lesson/classification-metrics',
     },
   },
+  {
+    version: '0.2.0',
+    name: 'Proof of Skill 🛠️',
+    summary: 'Show what you can do: build portfolio projects you can put on GitHub, sit a timed exam for each track, and see how ready you are for five roles.',
+    highlights: [
+      { icon: 'GitBranch', text: '4 portfolio projects in 26 tested steps, each exported as a GitHub-ready repo' },
+      { icon: 'GraduationCap', text: '5 timed track exams with 301 questions and 12 coding tasks' },
+      { icon: 'Gauge', text: 'Readiness scores for five roles, with your best next steps on Home' },
+      { icon: 'Trophy', text: '9 new achievements for projects, exams and readiness' },
+    ],
+    start: {
+      default: '/projects',
+      'ml-engineer': '/projects/minigrad',
+      'ai-engineer': '/projects/ask-the-docs',
+      infra: '/projects/ship-it',
+      researcher: '/projects/minigrad',
+      'data-scientist': '/projects/ship-it',
+    },
+  },
 ];
 
 /** Compare dotted version numbers: negative if a < b, 0 if equal, positive if a > b. */

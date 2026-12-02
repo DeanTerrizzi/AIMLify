@@ -9,6 +9,8 @@ roles: researcher, ml-engineer, ai-engineer
 requires: minigrad
 repo: tiny-gpt
 added: 0.2.0
+notebook: tiny-gpt-port
+notebook_blurb: Load the weights you trained into a PyTorch version of your model, check that both make exactly the same predictions, measure the speed-up, then train a model 50 times bigger on a free GPU.
 ---
 Every large language model, from GPT-2 to today's assistants, is the same few ideas stacked many times: tokens, embeddings, attention, residual blocks and a next-token objective. In this project you build all of them yourself, **on top of the minigrad library from your first project**, and train a small GPT on Shakespeare.
 

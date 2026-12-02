@@ -58,6 +58,15 @@ describe('portfolio projects', () => {
     }
   });
 
+  it('link only to notebooks that exist, with no saved outputs', () => {
+    for (const p of projects.filter((x) => x.notebook)) {
+      const file = path.resolve(__dirname, '../notebooks', `${p.notebook}.ipynb`);
+      expect(fs.existsSync(file), file).toBe(true);
+      const nb = JSON.parse(fs.readFileSync(file, 'utf8')) as { cells: { cell_type: string; outputs?: unknown[] }[] };
+      expect(nb.cells.every((c) => c.cell_type !== 'code' || !c.outputs?.length), file).toBe(true);
+    }
+  });
+
   it('never import reference solutions into the app', () => {
     const loaders = ['src/content/projects.ts', 'src/lib/projects.ts'].map((f) => fs.readFileSync(path.resolve(__dirname, '..', f), 'utf8'));
     for (const src of loaders) expect(src).not.toMatch(/reference\//);

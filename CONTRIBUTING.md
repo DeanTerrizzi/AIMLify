@@ -163,6 +163,73 @@ A: $\text{softmax}(QK^\top/\sqrt{d_k})\,V$.
 
 Card progress is keyed on the deck id and the question text, so rewording a question resets that card's schedule.
 
+## Portfolio projects
+
+A project is a folder, `src/content/projects/NN-<id>/`, that becomes a GitHub-ready repository. The learner writes real Python files, and real pytest tests check them in the app.
+
+```
+project.md          front matter, an introduction, and :::writeup sections for the README
+steps/NN-name.md    one step each (6 to 8 per project)
+given/              files the learner starts with and doesn't change (package __init__.py, helpers)
+data/               data files, loaded only when the project runs
+export/             extra files for the exported repo: README, LICENSE, requirements, CI workflow
+reference/          a complete reference solution, used only by scripts/check-projects.mjs
+```
+
+`project.md` front matter: `id`, `title`, `tagline`, `icon`, `gradient`, `hours`, `roles` (readiness roles it counts for), `requires` (a project whose files are copied in first), `repo` (the default repository name) and `added`, plus an optional `notebook` and `notebook_blurb` for a Colab notebook in `notebooks/` that goes further. Each `:::writeup` section (`id`, `title`, `words`, then `--- prompt`) becomes a part of the learner's README.
+
+A step file:
+
+```markdown
+---
+id: ops
+title: The operations that matter
+file: minigrad/ops.py
+xp: 80
+minutes: 75
+---
+--- prompt
+What to build, in Markdown.
+--- starter
+The file the learner starts from, with TODOs.
+--- hint
+A nudge. Repeat "--- hint" for more; the last can be stronger, but never the answer.
+--- tests
+pytest tests, saved as tests/test_<step id>.py.
+```
+
+Steps that produce results add `kind: run`, `run: train.py` and a `timeout` in seconds: the learner runs the script, and the tests check what it wrote to `results/`. Scripts should honour `AIML_QUICK=1` with a shorter run.
+
+In `export/`, a path segment written `dot-github` becomes `.github`, and placeholders are filled in: `{{name}}`, `{{year}}`, `{{date}}`, `{{title}}`, `{{repo}}`, `{{writeup:id}}`, `{{result:path}}`, `{{metric:path:dotted.key}}` and `{{percent:path:key}}`.
+
+**Projects give hints, never answers.** Nothing in `reference/` is ever imported by the app. `npm run check:projects` runs every reference solution against its tests in Pyodide, checks that each starter fails, and writes the reference exports to `build/project-exports/`, where CI runs each repo's own tests with regular Python.
+
+## Exams
+
+Each track has one exam in `src/content/exams/NN-track.md`:
+
+```markdown
+---
+track: input-layer
+title: Input Layer exam
+minutes: 45
+questions: 27
+coding: 1
+coding_points: 3
+pass: 70
+---
+What the exam covers.
+
+:::topic foundations il-welcome ML foundations
+Q: A question in the quiz format used by lessons.
++ The right answer
+- A wrong one
+E: Why.
+:::
+```
+
+The `:::topic` line takes a topic id, the module to revisit, and a title. Papers draw from every topic in proportion to its size, so keep the bank at least twice the paper size, with at least 5 questions per topic and, for exams with coding, at least 3 `:::exercise` tasks in the lesson exercise format, so retakes can vary. Question ids come from their position, so add new questions at the end of a topic.
+
 ## Labs
 
 1. Add metadata (id, title, description, category, experiments, related lesson ids) to `src/widgets/registry.ts`.
@@ -173,7 +240,7 @@ Charts use the categorical palette `SERIES` in fixed order (colour-blind validat
 
 ## Notebooks
 
-Colab notebooks in `notebooks/` run real PyTorch. Keep them free of saved outputs, make them work on a CPU, and respect `AIML_QUICK=1` (smaller models, no downloads) so CI can run them quickly. See [notebooks/README.md](notebooks/README.md).
+Colab notebooks in `notebooks/` run real PyTorch. Keep them free of saved outputs, make them work on a CPU, and respect `AIML_QUICK=1` (smaller models, no downloads) so CI can run them quickly. When run by `scripts/run-notebooks.py`, `AIML_REPO_ROOT` points at the repository, so notebooks can read lessons or project data from it instead of downloading them. See [notebooks/README.md](notebooks/README.md).
 
 ## Before you open a pull request
 
@@ -181,6 +248,7 @@ Colab notebooks in `notebooks/` run real PyTorch. Keep them free of saved output
 npm run typecheck
 npm test                    # parses all content, compiles every LaTeX expression, checks quizzes and references
 npm run check:exercises     # runs coding exercises in Pyodide
+npm run check:projects      # runs every project's reference solution and tests in Pyodide
 npm run dev                 # look at your lesson in the app
 ```
 

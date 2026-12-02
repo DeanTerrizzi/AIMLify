@@ -1,7 +1,7 @@
 {
   "name": "aimlify",
   "productName": "AIMLify",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Learn AI and machine learning from first principles to research level, with interactive lessons, labs, Python exercises and interview prep.",
   "main": "dist-electron/main.cjs",
   "author": "AIMLify",

@@ -12,8 +12,12 @@ const root = args.find((a) => !a.startsWith('--')) ?? 'src/content';
 // Packages fetched from the CDN are cached here, so repeated local runs don't download them again.
 const cacheDir = path.resolve('node_modules/.cache/pyodide-packages');
 
+// Portfolio projects have their own checker (check-projects.mjs); their test data can contain sample
+// :::exercise blocks that aren't real exercises.
 function walk(dir) {
-  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((d) => (d.isDirectory() ? walk(path.join(dir, d.name)) : d.name.endsWith('.md') ? [path.join(dir, d.name)] : []));
+  return fs
+    .readdirSync(dir, { withFileTypes: true })
+    .flatMap((d) => (d.isDirectory() ? (d.name === 'projects' ? [] : walk(path.join(dir, d.name))) : d.name.endsWith('.md') ? [path.join(dir, d.name)] : []));
 }
 
 function sections(text) {

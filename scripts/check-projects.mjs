@@ -65,7 +65,7 @@ async function python() {
   py = await loadPyodide({ packageCacheDir: cacheDir, env: { AIML_QUICK: process.env.AIML_QUICK ?? '' } });
   await py.loadPackage(['numpy', 'pytest'], { messageCallback: () => {} });
   // The same warning filters as the app's worker (Pyodide's matplotlib warns about float sizes).
-  py.runPython("import warnings, os\nos.environ['MPLBACKEND'] = 'Agg'\nwarnings.filterwarnings('ignore', message=r'The [xy] parameter as float')");
+  py.runPython("import warnings, os\nos.environ['MPLBACKEND'] = 'Agg'\nwarnings.filterwarnings('ignore', message=r'The (x|y|width|height) parameter as float')");
   py.runPython(fs.readFileSync('src/workers/project_runner.py', 'utf8'));
   return py;
 }

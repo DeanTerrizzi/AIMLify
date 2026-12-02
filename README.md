@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>Learn AI and machine learning by building it, from your first line of NumPy to transformers, GPUs and research.</b><br/>
-  Interactive lessons · hands-on labs · real Python · interview prep · desktop, Android and iPhone/iPad.
+  Interactive lessons · hands-on labs · real Python · portfolio projects · exams · interview prep · desktop, Android and iPhone/iPad.
 </p>
 
 <p align="center">
@@ -24,7 +24,7 @@
 
 AIMLify is a free, open-source app for becoming an **AI or machine learning engineer**. It starts at "what is a model?" and goes all the way to training transformers, serving LLMs, post-training with RLHF and DPO, and reading research, with the interview preparation to get hired at the end. Every concept comes with something to **do**: a quiz, a simulation to play with, a problem to crack, or Python to write and test.
 
-It's built to make you job-ready. It can't promise you a job, but it covers what employers test, and it makes you practise it.
+It's built to make you job-ready. It can't promise you a job, but it covers what employers test, makes you practise it, and helps you prove it: portfolio projects that end up on your GitHub, a timed exam for each track, and a readiness score for the role you want.
 
 ## What's inside
 
@@ -33,11 +33,14 @@ It's built to make you job-ready. It can't promise you a job, but it covers what
 | 📚 **116 interactive lessons** | Five tracks: **Input Layer** (foundations), **Hidden Layers** (core ML and deep learning), **The Forge** (engineering: PyTorch internals, training at scale, inference, LLM apps, MLOps, system design), **Latent Space** (research: theory, transformers, generative models, RL, post-training, interpretability) and **Output Layer** (careers). About 39 hours of material with 459 quiz questions. |
 | 🧪 **42 interactive labs** | Train a neural network and watch its decision boundary form, step through gradient descent and optimisers, see vanishing gradients, convolutions, attention heads, a BPE tokenizer, temperature sampling, a 2-D diffusion model, RAG retrieval, GPU memory, the roofline model, parallelism, quantisation, batching, scaling laws, ROC curves, leakage, calibration, drift, Q-learning and bandits. |
 | 🐍 **123 Python exercises** | Implement the real thing (backprop, Adam, attention, k-means, BM25, KV caching, LoRA, DPO, GRPO and more) and get instant feedback from hidden tests. Python runs locally via [Pyodide](https://pyodide.org), with NumPy, pandas, scikit-learn, SciPy and matplotlib. |
-| 🔥 **Real PyTorch on a GPU** | Three Colab notebooks: PyTorch basics, a tiny GPT you train yourself, and a hands-on GPU speed lab. Free GPU, one click from the lessons. See [notebooks/](notebooks/). |
+| 🛠️ **4 portfolio projects** | **Your own PyTorch** (an autograd library that learns to read handwritten digits), **Tiny GPT** (a transformer trained on Shakespeare, running on your library), **Ask the Docs** (search and cited answers over AIMLify's lessons, with an honest evaluation) and **Ship It** (a churn model taken to production with request validation, a Docker web service and drift monitoring). 26 steps checked by real pytest tests, hints that never give the answer away, and a GitHub-ready repository at the end with your README, results, tests and CI. |
+| 📝 **5 track exams** | Timed exams drawn from 301 questions and 12 coding tasks. Pass at 70%, retake with questions you haven't seen, and review every answer with a score for each topic. |
+| 📈 **Readiness scores** | A score from 0 to 100 for ML Engineer, AI Engineer, Infrastructure, Research and Data Science, built from your lessons, practice, exams, projects and interview practice, with the next steps worth most. A guide to what to do next, not a guarantee. |
+| 🔥 **Real PyTorch on a GPU** | Five Colab notebooks: PyTorch basics, a tiny GPT you train yourself, a hands-on GPU speed lab, and two that take the projects further (port your Tiny GPT to PyTorch, and put an open-source LLM behind Ask the Docs). Free GPU, one click away. See [notebooks/](notebooks/). |
 | 🎯 **175 practice problems** | Probability, maths, ML fundamentals, evaluation, deep learning, transformers and LLMs, LLM apps, generative models, RL, system design, napkin maths, ML coding, algorithms, data and MLOps, with hints and full solutions, plus a daily challenge. |
 | 🎤 **Interview prep** | A **Napkin Math Sprint** (memory, FLOPs, latency and cost estimates), the **Training Run Doctor** (diagnose sick loss curves), a **Metrics & Probability Gauntlet**, a **Tensor Shape Sprint**, and timed **Mock Interviews** for ML engineer, AI engineer, infrastructure, research, data science and system design roles. |
 | 🧠 **Spaced repetition** | 184 flashcards in 12 decks, including "numbers every ML engineer should know" and landmark papers, on a Leitner schedule. |
-| 🌟 **Motivation that works** | XP, levels and ranks, daily goals, streaks, 34 achievements and a friendly robot guide named Aimi. Light and dark themes. |
+| 🌟 **Motivation that works** | XP, levels and ranks, daily goals, streaks, 43 achievements and a friendly robot guide named Aimi. Light and dark themes. |
 
 ### The curriculum
 
@@ -59,6 +62,8 @@ It's built to make you job-ready. It can't promise you a job, but it covers what
 | **Python exercises** checked by hidden tests | **Training Run Doctor**: diagnose the loss curve |
 | ![Practice problem](docs/screenshots/practice.png) | ![Light theme](docs/screenshots/light.png) |
 | **Practice Arena** with hints and solutions | Light theme, with the 2-D diffusion lab |
+| ![Portfolio project step](docs/screenshots/project.png) | ![Readiness by role](docs/screenshots/readiness.png) |
+| **Portfolio projects**: real files, real tests | **Readiness** for five roles, with next steps |
 
 ## Download
 
@@ -99,8 +104,9 @@ npm run dev          # Vite dev server + Electron with hot reload
 | Command | What it does |
 |---|---|
 | `npm run dev` | Run the app in development mode |
-| `npm test` | Unit tests for the ML library and drills, plus validation of every lesson, problem and flashcard (including compiling every LaTeX expression) |
+| `npm test` | Unit tests for the ML library and drills, plus validation of every lesson, problem, flashcard, project and exam (including compiling every LaTeX expression) |
 | `npm run check:exercises` | Run every coding exercise's reference solution against its hidden tests in Pyodide, and check each starter fails |
+| `npm run check:projects` | Run every portfolio project's reference solution against its tests in Pyodide, check each starter fails, and write the reference exports to `build/project-exports/` |
 | `npm run typecheck` | TypeScript checks for the renderer and the Electron main process |
 | `npm run dist:mac` / `npm run dist:win` | Build installers into `release/` |
 | `npm run screenshots` | Capture screenshots of every main screen with a demo profile |
@@ -123,6 +129,8 @@ src/
     lessons/<track>/<module>/NN-slug.md
     problems/*.md
     flashcards/*.md
+    projects/NN-id/    portfolio projects: steps, data, export templates
+    exams/*.md         one question bank per track
     curriculum.ts    tracks & modules
     changelog.md     shown in-app as "What's new"
   widgets/           the interactive labs
@@ -142,7 +150,7 @@ Lessons, problems and flashcards are **plain Markdown files** with a few small e
 ## Releasing an update
 
 1. Add content or features, update `src/content/changelog.md` and the highlights in `src/content/releases.ts`, and bump `version` in `package.json`.
-2. Commit, then tag and push: `git tag v0.2.0 && git push origin main --tags`.
+2. Commit, then tag and push: `git tag v0.3.0 && git push origin main --tags`.
 3. GitHub Actions builds the macOS, Windows, Android and iOS apps and publishes a GitHub Release. Installed apps detect the new version automatically.
 
 ## Disclaimer

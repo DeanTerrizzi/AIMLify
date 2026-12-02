@@ -51,3 +51,50 @@ jobs:
         env:
           AIML_QUICK: "1"
         run: python scripts/run-notebooks.py notebooks/*.ipynb
+
+  projects:
+    # Every portfolio project in Pyodide (reference solutions pass, starters fail), then the repos exported
+    # from the reference solutions: their own tests in regular Python, the churn service's Docker image, and
+    # the two project notebooks run against them.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Check projects in Pyodide
+        env:
+          AIML_QUICK: "1"
+        run: npm run check:projects
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install the exported repos' requirements
+        run: |
+          for repo in build/project-exports/*/; do
+            pip install -r "$repo/requirements.txt"
+            if [ -f "$repo/requirements-dev.txt" ]; then pip install -r "$repo/requirements-dev.txt"; fi
+          done
+      - name: Run each exported repo's tests
+        run: |
+          for repo in build/project-exports/*/; do
+            echo "::group::$repo"
+            (cd "$repo" && python -m pytest -q)
+            echo "::endgroup::"
+          done
+      - name: Build the churn service image and check it starts
+        run: |
+          docker build -t churn-service build/project-exports/churn-service
+          docker run -d --name churn -p 8000:8000 churn-service
+          for i in $(seq 1 30); do curl -fs localhost:8000/health && break; sleep 1; done
+          curl -fs localhost:8000/health
+          docker rm -f churn
+      - name: Run the project notebooks against the exported repos
+        env:
+          AIML_QUICK: "1"
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          export AIML_TINY_GPT_DIR="$PWD/build/project-exports/tiny-gpt" AIML_ASK_DOCS_DIR="$PWD/build/project-exports/ask-the-docs"
+          python scripts/run-notebooks.py notebooks/tiny-gpt-port.ipynb notebooks/ask-the-docs-llm.ipynb

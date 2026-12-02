@@ -21,6 +21,12 @@ export function seedDemoProfile() {
   for (const l of done) for (const q of l.questions) quiz[q.id] = { correct: true, firstTry: true, attempts: 1 };
   const solved = problems.filter((_, i) => i % 3 === 0).slice(0, 14);
   const problemRecords = Object.fromEntries(solved.map((p) => [p.id, { status: 'solved' as const, attempts: 1, hints: 0, solvedAt: new Date().toISOString(), xp: p.xp }]));
+  const ago = (days: number) => new Date(Date.now() - days * 86400000).toISOString();
+  // Half-way through the first portfolio project, with one exam passed and one mock interview done.
+  const projects = { minigrad: { steps: { tensor: ago(4), ops: ago(3), functional: ago(2) }, hints: { ops: 1 }, startedAt: ago(5) } };
+  const examAttempt = { at: ago(1), score: 84, points: 25.2, total: 30, passed: true, seconds: 2290, byTopic: {} };
+  const exams = { 'input-layer': { attempts: [examAttempt], best: 84, passedAt: ago(1), seen: [] } };
+  const mock = { sessions: 1, best: 4, history: [{ at: ago(2), score: 4, total: 6, role: 'ml-engineer' }] };
 
   useProgress.setState({
     profile: { name: 'Alex', avatar: '🤖', experience: 'strong', role: 'ml-engineer', dailyGoal: 60, onboarded: true, createdAt: new Date(Date.now() - 20 * 86400000).toISOString() },
@@ -35,6 +41,9 @@ export function seedDemoProfile() {
     lastSeenVersion: __APP_VERSION__,
     napkin: { best: { sprint: 11 }, history: [] },
     doctor: { games: 4, best: 7, perfect: 1 },
+    mock,
+    projects,
+    exams,
     cardReviews: 64,
     settings: { theme: 'dark', sound: false, reduceMotion: false, confetti: false },
   });

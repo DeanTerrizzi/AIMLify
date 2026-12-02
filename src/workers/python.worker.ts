@@ -22,7 +22,7 @@ const SETUP = `
 import os, warnings
 os.environ['MPLBACKEND'] = 'Agg'
 warnings.filterwarnings('ignore', message='.*non-interactive.*')
-warnings.filterwarnings('ignore', message=r'The [xy] parameter as float')
+warnings.filterwarnings('ignore', message=r'The (x|y|width|height) parameter as float')
 
 def _am_capture_figures(limit=6):
     import sys
