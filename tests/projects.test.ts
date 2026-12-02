@@ -99,6 +99,9 @@ describe('project format helpers', () => {
     const ctx = { name: 'Ada', year: 2026, date: '2026-12-02', writeup: { overview: 'I built it.' }, results: { 'results/m.json': '{"acc": 0.98123, "n": 9610, "pct": 98.1}' } };
     const out = fillTemplate('{{name}} {{year}} {{writeup:overview}} {{writeup:missing}} {{metric:results/m.json:acc}} {{metric:results/m.json:n}} {{metric:results/m.json:pct}} {{metric:results/m.json:nope}} {{unknown}}', sample, ctx);
     expect(out).toBe('Ada 2026 I built it. _(not written yet)_ 0.9812 9,610 98.1 ? {{unknown}}');
+    const nested = { ...ctx, results: { 'm.json': '{"r": {"hybrid": {"all": {"hit@5": 0.8897}}}, "n": 3}' } };
+    expect(fillTemplate('{{metric:m.json:r.hybrid.all.hit@5}} {{metric:m.json:r.hybrid}} {{metric:m.json:n.x}}', sample, nested)).toBe('0.8897 ? ?');
+    expect(fillTemplate('{{percent:m.json:r.hybrid.all.hit@5}} {{percent:m.json:r}}', sample, nested)).toBe('89% ?');
   });
 
   it('builds an export with tests, templates and the learner’s files', () => {

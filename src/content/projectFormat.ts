@@ -229,7 +229,9 @@ export interface ExportContext {
 
 /**
  * Fill "{{placeholders}}": {{name}}, {{year}}, {{date}}, {{title}}, {{repo}}, {{writeup:<id>}},
- * {{result:<path>}} (a text result, verbatim) and {{metric:<path>:<key>}} (one value from a JSON result).
+ * {{result:<path>}} (a text result, verbatim), {{metric:<path>:<key>}} (one number or string from a
+ * JSON result; the key may be a dotted path such as retrievers.hybrid.all.hit@5) and {{percent:<path>:<key>}}
+ * (a 0–1 share shown as a whole percentage).
  */
 export function fillTemplate(template: string, project: ProjectMeta, ctx: ExportContext): string {
   return template.replace(/\{\{\s*([a-z]+)(?::([^}]+?))?\s*\}\}/g, (all, key: string, arg?: string) => {
@@ -248,12 +250,17 @@ export function fillTemplate(template: string, project: ProjectMeta, ctx: Export
         return (ctx.writeup[arg ?? ''] ?? '').trim() || '_(not written yet)_';
       case 'result':
         return (ctx.results[arg ?? ''] ?? '').trim();
-      case 'metric': {
-        const [path, field] = (arg ?? '').split(':');
+      case 'metric':
+      case 'percent': {
+        // {{metric:results/metrics.json:retrievers.hybrid.all.hit@5}}: a dotted path into the JSON.
+        // {{percent:…}} shows a 0–1 share as a whole percentage ("89%").
+        const [path, field = ''] = (arg ?? '').split(':');
         try {
-          const value = (JSON.parse(ctx.results[path] ?? '{}') as Record<string, unknown>)[field];
+          let value: unknown = JSON.parse(ctx.results[path] ?? '{}');
+          for (const k of field.split('.')) value = value && typeof value === 'object' ? (value as Record<string, unknown>)[k] : undefined;
+          if (typeof value === 'number' && key === 'percent') return `${Math.round(value * 100)}%`;
           if (typeof value === 'number') return Number.isInteger(value) ? value.toLocaleString('en-US') : String(Number(value.toPrecision(4)));
-          return value === undefined ? '?' : String(value);
+          return value === undefined || (typeof value === 'object' && value !== null) ? '?' : String(value);
         } catch {
           return '?';
         }

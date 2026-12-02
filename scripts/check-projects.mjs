@@ -117,6 +117,12 @@ for (const dir of dirs) {
   if (only && project.id !== only) continue;
   console.log(`\n=== ${project.title} (${project.id}): ${project.steps.length} steps`);
   for (const i of issues) fail(`${i.file}: ${i.message}`);
+  const sectionNames = ['prompt', 'starter', 'hint', 'tests'];
+  for (const step of project.steps) {
+    const text = fs.readFileSync(path.join(root, dir, 'steps', fs.readdirSync(path.join(root, dir, 'steps')).sort()[step.index]), 'utf8');
+    const stray = [...text.matchAll(/^---\s*([a-z][\w-]*)\s*$/gim)].map((m) => m[1].toLowerCase()).filter((n) => !sectionNames.includes(n));
+    if (stray.length) fail(`${project.id}/${step.id}: a line "--- ${stray[0]}" starts an unknown section (inside a code sample?)`);
+  }
   const editable = [...new Set(project.steps.map((s) => s.file))];
   for (const f of editable) if (!(f in reference)) fail(`${project.id}: no reference for ${f}`);
   const dep = project.requires ? byId[project.requires] : null;

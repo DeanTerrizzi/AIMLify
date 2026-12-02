@@ -1,0 +1,159 @@
+{"id": "q001", "question": "What three ingredients does every machine learning system need?", "lessons": ["what-is-ml"], "answerable": true, "style": "direct"}
+{"id": "q002", "question": "How does an AI engineer's job differ from an ML engineer's?", "lessons": ["ai-ml-roles"], "answerable": true, "style": "direct"}
+{"id": "q003", "question": "What caused the AI winters of the 1970s and 1980s?", "lessons": ["brief-history-of-ai"], "answerable": true, "style": "direct"}
+{"id": "q004", "question": "How does broadcasting decide whether two array shapes are compatible?", "lessons": ["numpy-arrays"], "answerable": true, "style": "direct"}
+{"id": "q005", "question": "How do I fill in or drop missing values in a DataFrame?", "lessons": ["pandas-data", "data-cleaning"], "answerable": true, "style": "direct"}
+{"id": "q006", "question": "Why use a generator instead of building a whole list in memory?", "lessons": ["python-essentials"], "answerable": true, "style": "direct"}
+{"id": "q007", "question": "How do you fit a model from scratch by minimising a loss?", "lessons": ["first-model"], "answerable": true, "style": "direct"}
+{"id": "q008", "question": "Why compare embeddings with cosine similarity rather than raw distance?", "lessons": ["vectors-dot-products", "vector-search"], "answerable": true, "style": "direct"}
+{"id": "q009", "question": "What does the determinant of a matrix tell you geometrically?", "lessons": ["matrices-transformations"], "answerable": true, "style": "direct"}
+{"id": "q010", "question": "How does the SVD give the best low-rank approximation of a matrix?", "lessons": ["eigen-svd"], "answerable": true, "style": "direct"}
+{"id": "q011", "question": "How can I check an analytic gradient with finite differences?", "lessons": ["derivatives-chain-rule", "tensors-autograd"], "answerable": true, "style": "direct"}
+{"id": "q012", "question": "What goes wrong when the learning rate is too high?", "lessons": ["gradient-descent"], "answerable": true, "style": "direct"}
+{"id": "q013", "question": "Why are saddle points more of a problem than local minima in high dimensions?", "lessons": ["convexity-optimization"], "answerable": true, "style": "direct"}
+{"id": "q014", "question": "Why does a positive result from an accurate medical test often still mean you are probably healthy?", "lessons": ["probability-basics"], "answerable": true, "style": "direct"}
+{"id": "q015", "question": "Why does the normal distribution appear everywhere?", "lessons": ["distributions"], "answerable": true, "style": "direct"}
+{"id": "q016", "question": "Why is minimising squared error the same as maximum likelihood?", "lessons": ["maximum-likelihood"], "answerable": true, "style": "direct"}
+{"id": "q017", "question": "What is perplexity and how is it related to cross-entropy?", "lessons": ["entropy-cross-entropy"], "answerable": true, "style": "direct"}
+{"id": "q018", "question": "How does the bootstrap estimate uncertainty without collecting new data?", "lessons": ["estimation-uncertainty"], "answerable": true, "style": "direct"}
+{"id": "q019", "question": "What do people commonly get wrong about p-values?", "lessons": ["hypothesis-testing"], "answerable": true, "style": "direct"}
+{"id": "q020", "question": "Why shouldn't you stop an A/B test the moment it looks significant?", "lessons": ["ab-testing"], "answerable": true, "style": "direct"}
+{"id": "q021", "question": "How do window functions help build features in SQL?", "lessons": ["sql-for-ml"], "answerable": true, "style": "direct"}
+{"id": "q022", "question": "How should I clean up inconsistent spellings of the same category?", "lessons": ["data-cleaning"], "answerable": true, "style": "direct"}
+{"id": "q023", "question": "How do random seeds make machine learning experiments reproducible?", "lessons": ["engineering-habits", "experiments-ablations"], "answerable": true, "style": "direct"}
+{"id": "q024", "question": "What does R squared measure for a regression model?", "lessons": ["linear-regression"], "answerable": true, "style": "direct"}
+{"id": "q025", "question": "Why do logistic regression weights grow without bound on perfectly separable data?", "lessons": ["logistic-regression", "implicit-regularization"], "answerable": true, "style": "direct"}
+{"id": "q026", "question": "Why compute cross-entropy from logits rather than from probabilities?", "lessons": ["loss-functions", "entropy-cross-entropy"], "answerable": true, "style": "direct"}
+{"id": "q027", "question": "How do learning curves show whether a model is overfitting or underfitting?", "lessons": ["bias-variance"], "answerable": true, "style": "direct"}
+{"id": "q028", "question": "Why does L1 regularisation give sparse weights when L2 does not?", "lessons": ["regularization"], "answerable": true, "style": "direct"}
+{"id": "q029", "question": "Why can accuracy be misleading when one class is rare?", "lessons": ["classification-metrics", "calibration-imbalance"], "answerable": true, "style": "direct"}
+{"id": "q030", "question": "Why can an ROC curve flatter a model on a rare-class problem?", "lessons": ["roc-pr-curves"], "answerable": true, "style": "direct"}
+{"id": "q031", "question": "Why must scaling be fitted inside each cross-validation fold?", "lessons": ["cross-validation", "data-leakage"], "answerable": true, "style": "direct"}
+{"id": "q032", "question": "What are the warning signs that a model's score is too good to be true?", "lessons": ["data-leakage"], "answerable": true, "style": "direct"}
+{"id": "q033", "question": "How do I fix a classifier whose predicted probabilities are poorly calibrated?", "lessons": ["calibration-imbalance"], "answerable": true, "style": "direct"}
+{"id": "q034", "question": "Why does nearest-neighbour search break down when there are many features?", "lessons": ["knn-naive-bayes"], "answerable": true, "style": "direct"}
+{"id": "q035", "question": "How does a decision tree choose which feature to split on?", "lessons": ["decision-trees"], "answerable": true, "style": "direct"}
+{"id": "q036", "question": "What is out-of-bag error in a random forest?", "lessons": ["random-forests"], "answerable": true, "style": "direct"}
+{"id": "q037", "question": "Why is gradient boosting called gradient boosting?", "lessons": ["gradient-boosting"], "answerable": true, "style": "direct"}
+{"id": "q038", "question": "What is the kernel trick in support vector machines?", "lessons": ["svm-kernels"], "answerable": true, "style": "direct"}
+{"id": "q039", "question": "How do I choose the number of clusters for k-means?", "lessons": ["kmeans-gmm"], "answerable": true, "style": "direct"}
+{"id": "q040", "question": "How does principal component analysis reduce the number of dimensions?", "lessons": ["pca", "eigen-svd"], "answerable": true, "style": "direct"}
+{"id": "q041", "question": "How can I flag outliers robustly using the median?", "lessons": ["tsne-umap-anomalies", "data-cleaning"], "answerable": true, "style": "direct"}
+{"id": "q042", "question": "Why does a neural network need nonlinear activation functions?", "lessons": ["perceptron-mlp"], "answerable": true, "style": "direct"}
+{"id": "q043", "question": "Why is backpropagation so much cheaper than computing each gradient separately?", "lessons": ["backpropagation"], "answerable": true, "style": "direct"}
+{"id": "q044", "question": "What causes vanishing gradients, and how does initialisation help?", "lessons": ["activations-initialization"], "answerable": true, "style": "direct"}
+{"id": "q045", "question": "How is AdamW different from Adam with L2 regularisation?", "lessons": ["optimizers"], "answerable": true, "style": "direct"}
+{"id": "q046", "question": "What does dropout do during training and at test time?", "lessons": ["training-tricks"], "answerable": true, "style": "direct"}
+{"id": "q047", "question": "How do stride and padding change the output size of a convolution?", "lessons": ["cnns"], "answerable": true, "style": "direct"}
+{"id": "q048", "question": "How do LSTMs fix the vanishing gradient problem of plain RNNs?", "lessons": ["rnns-sequences"], "answerable": true, "style": "direct"}
+{"id": "q049", "question": "How are word embeddings learned from the context words appear in?", "lessons": ["embeddings"], "answerable": true, "style": "direct"}
+{"id": "q050", "question": "Why divide attention scores by the square root of the key dimension?", "lessons": ["attention-intro", "transformer-architecture"], "answerable": true, "style": "direct"}
+{"id": "q051", "question": "What is catastrophic forgetting when fine-tuning a pretrained model?", "lessons": ["transfer-learning"], "answerable": true, "style": "direct"}
+{"id": "q052", "question": "How does an autograd engine record operations so it can compute gradients later?", "lessons": ["tensors-autograd", "backpropagation"], "answerable": true, "style": "direct"}
+{"id": "q053", "question": "What sanity checks should I run before training a neural network?", "lessons": ["debugging-training"], "answerable": true, "style": "direct"}
+{"id": "q054", "question": "What mistakes commonly trip people up when they move to PyTorch?", "lessons": ["pytorch-real"], "answerable": true, "style": "direct"}
+{"id": "q055", "question": "How can I make a language model return valid JSON?", "lessons": ["prompting-structured-output"], "answerable": true, "style": "direct"}
+{"id": "q056", "question": "What are the stages of a retrieval-augmented generation pipeline?", "lessons": ["rag"], "answerable": true, "style": "direct"}
+{"id": "q057", "question": "Why build a fixed workflow before an autonomous agent?", "lessons": ["tool-use-agents"], "answerable": true, "style": "direct"}
+{"id": "q058", "question": "What are the risks of using an LLM as a judge?", "lessons": ["llm-evals", "benchmarks-contamination"], "answerable": true, "style": "direct"}
+{"id": "q059", "question": "How does LoRA fine-tune only a small fraction of the weights?", "lessons": ["fine-tuning-lora"], "answerable": true, "style": "direct"}
+{"id": "q060", "question": "Why should training data be validated the way code is tested?", "lessons": ["data-pipelines-quality"], "answerable": true, "style": "direct"}
+{"id": "q061", "question": "What is training-serving skew?", "lessons": ["feature-stores"], "answerable": true, "style": "direct"}
+{"id": "q062", "question": "How do approximate nearest neighbour indexes trade accuracy for speed?", "lessons": ["vector-search"], "answerable": true, "style": "direct"}
+{"id": "q063", "question": "What does the roofline model say about whether a kernel is compute-bound or memory-bound?", "lessons": ["gpu-fundamentals"], "answerable": true, "style": "direct"}
+{"id": "q064", "question": "Where does GPU memory go during training?", "lessons": ["memory-mixed-precision"], "answerable": true, "style": "direct"}
+{"id": "q065", "question": "How does FSDP use less memory than plain data parallelism?", "lessons": ["distributed-training"], "answerable": true, "style": "direct"}
+{"id": "q066", "question": "How do you estimate how many FLOPs it takes to train a transformer?", "lessons": ["training-cost", "transformer-architecture"], "answerable": true, "style": "direct"}
+{"id": "q067", "question": "What is the difference between the prefill and decode phases of LLM inference?", "lessons": ["latency-throughput-batching", "kv-cache"], "answerable": true, "style": "direct"}
+{"id": "q068", "question": "How big does the KV cache get for long contexts?", "lessons": ["kv-cache"], "answerable": true, "style": "direct"}
+{"id": "q069", "question": "How does quantisation shrink a model's weights?", "lessons": ["quantization-distillation"], "answerable": true, "style": "direct"}
+{"id": "q070", "question": "How does speculative decoding speed up text generation?", "lessons": ["fast-decoding"], "answerable": true, "style": "direct"}
+{"id": "q071", "question": "When should predictions be computed in batch instead of online?", "lessons": ["deploying-models"], "answerable": true, "style": "direct"}
+{"id": "q072", "question": "How do you detect data drift in production?", "lessons": ["monitoring-drift"], "answerable": true, "style": "direct"}
+{"id": "q073", "question": "What tests belong in a CI pipeline for machine learning?", "lessons": ["ml-cicd"], "answerable": true, "style": "direct"}
+{"id": "q074", "question": "What steps should a machine learning system design answer follow?", "lessons": ["ml-design-framework", "system-design-rounds"], "answerable": true, "style": "direct"}
+{"id": "q075", "question": "Why do recommenders split candidate generation from ranking?", "lessons": ["recommender-systems"], "answerable": true, "style": "direct"}
+{"id": "q076", "question": "How is NDCG calculated for a ranked list?", "lessons": ["search-ranking"], "answerable": true, "style": "direct"}
+{"id": "q077", "question": "How does fraudsters adapting to the model affect a fraud detection system?", "lessons": ["fraud-detection-design"], "answerable": true, "style": "direct"}
+{"id": "q078", "question": "What is the VC dimension of a hypothesis class?", "lessons": ["generalization-theory"], "answerable": true, "style": "direct"}
+{"id": "q079", "question": "Why does test error fall again after the interpolation threshold?", "lessons": ["double-descent"], "answerable": true, "style": "direct"}
+{"id": "q080", "question": "Why does gradient descent end up at minimum-norm solutions?", "lessons": ["implicit-regularization"], "answerable": true, "style": "direct"}
+{"id": "q081", "question": "What is the difference between aleatoric and epistemic uncertainty?", "lessons": ["bayesian-inference"], "answerable": true, "style": "direct"}
+{"id": "q082", "question": "What is the reparameterisation trick?", "lessons": ["mcmc-variational", "autoencoders-vaes"], "answerable": true, "style": "direct"}
+{"id": "q083", "question": "How does Bayesian optimisation choose the next hyperparameters to try?", "lessons": ["gaussian-processes"], "answerable": true, "style": "direct"}
+{"id": "q084", "question": "How many parameters does a transformer block have?", "lessons": ["transformer-architecture"], "answerable": true, "style": "direct"}
+{"id": "q085", "question": "How do rotary position embeddings encode where a token is?", "lessons": ["tokens-positions"], "answerable": true, "style": "direct"}
+{"id": "q086", "question": "What did the Chinchilla paper change about how big models should be?", "lessons": ["scaling-laws"], "answerable": true, "style": "direct"}
+{"id": "q087", "question": "How does a mixture-of-experts layer decide where to send each token?", "lessons": ["efficient-architectures"], "answerable": true, "style": "direct"}
+{"id": "q088", "question": "Why can't you generate new samples from a plain autoencoder?", "lessons": ["autoencoders-vaes"], "answerable": true, "style": "direct"}
+{"id": "q089", "question": "Why are GANs so hard to train?", "lessons": ["gans"], "answerable": true, "style": "direct"}
+{"id": "q090", "question": "How does classifier-free guidance steer a diffusion model towards the prompt?", "lessons": ["diffusion-models"], "answerable": true, "style": "direct"}
+{"id": "q091", "question": "What is nucleus or top-p sampling?", "lessons": ["language-model-sampling"], "answerable": true, "style": "direct"}
+{"id": "q092", "question": "What does the Bellman equation say about the value of a state?", "lessons": ["mdps-bellman"], "answerable": true, "style": "direct"}
+{"id": "q093", "question": "What is the deadly triad in reinforcement learning?", "lessons": ["q-learning"], "answerable": true, "style": "direct"}
+{"id": "q094", "question": "How does PPO stop policy updates from being too large?", "lessons": ["policy-gradients"], "answerable": true, "style": "direct"}
+{"id": "q095", "question": "When is a bandit better than a classic A/B test?", "lessons": ["bandits"], "answerable": true, "style": "direct"}
+{"id": "q096", "question": "What is a chat template?", "lessons": ["instruction-tuning"], "answerable": true, "style": "direct"}
+{"id": "q097", "question": "What is reward hacking in RLHF?", "lessons": ["rlhf"], "answerable": true, "style": "direct"}
+{"id": "q098", "question": "How does DPO avoid training a separate reward model?", "lessons": ["dpo"], "answerable": true, "style": "direct"}
+{"id": "q099", "question": "How does GRPO estimate advantages without a value network?", "lessons": ["reasoning-rl"], "answerable": true, "style": "direct"}
+{"id": "q100", "question": "How do Shapley values divide a prediction among the features?", "lessons": ["feature-attribution"], "answerable": true, "style": "direct"}
+{"id": "q101", "question": "What is superposition in neural networks?", "lessons": ["mechanistic-interpretability"], "answerable": true, "style": "direct"}
+{"id": "q102", "question": "What is a prompt injection attack?", "lessons": ["adversarial-robustness", "tool-use-agents"], "answerable": true, "style": "direct"}
+{"id": "q103", "question": "What is the three-pass method for reading a paper?", "lessons": ["reading-papers"], "answerable": true, "style": "direct"}
+{"id": "q104", "question": "What is an ablation study?", "lessons": ["experiments-ablations"], "answerable": true, "style": "direct"}
+{"id": "q105", "question": "What is benchmark contamination?", "lessons": ["benchmarks-contamination"], "answerable": true, "style": "direct"}
+{"id": "q106", "question": "How should I negotiate a job offer?", "lessons": ["hiring-process"], "answerable": true, "style": "direct"}
+{"id": "q107", "question": "Do I need a PhD to become a research scientist?", "lessons": ["degree-or-not"], "answerable": true, "style": "direct"}
+{"id": "q108", "question": "What makes a portfolio project impressive to employers?", "lessons": ["portfolio-projects"], "answerable": true, "style": "direct"}
+{"id": "q109", "question": "How should I write impact bullets on my resume?", "lessons": ["resume-network"], "answerable": true, "style": "direct"}
+{"id": "q110", "question": "Which patterns come up most often in coding interviews?", "lessons": ["coding-rounds"], "answerable": true, "style": "direct"}
+{"id": "q111", "question": "How should I spend the 45 minutes of a system design interview?", "lessons": ["system-design-rounds"], "answerable": true, "style": "direct"}
+{"id": "q112", "question": "How do I prepare a research talk for an interview?", "lessons": ["behavioral-research-talks"], "answerable": true, "style": "direct"}
+{"id": "q113", "question": "How is working at a frontier AI lab different from working at a startup?", "lessons": ["roles-and-companies"], "answerable": true, "style": "direct"}
+{"id": "q114", "question": "What should I study in the first four weeks of the plan?", "lessons": ["study-plan"], "answerable": true, "style": "direct"}
+{"id": "p001", "question": "Why does my model score brilliantly on the data it learned from but poorly on new examples?", "lessons": ["bias-variance"], "answerable": true, "style": "paraphrase"}
+{"id": "p002", "question": "My loss turned into NaN halfway through training. What could cause that?", "lessons": ["debugging-training", "activations-initialization", "training-tricks"], "answerable": true, "style": "paraphrase"}
+{"id": "p003", "question": "How can I tell whether a coin is unfair after flipping it 100 times?", "lessons": ["hypothesis-testing", "maximum-likelihood"], "answerable": true, "style": "paraphrase"}
+{"id": "p004", "question": "How do I make a big language model fit on a smaller graphics card?", "lessons": ["quantization-distillation", "memory-mixed-precision"], "answerable": true, "style": "paraphrase"}
+{"id": "p005", "question": "Why do chatbots sometimes confidently make things up, and how does looking things up first help?", "lessons": ["rag"], "answerable": true, "style": "paraphrase"}
+{"id": "p006", "question": "How do streaming services decide which shows to suggest to me?", "lessons": ["recommender-systems"], "answerable": true, "style": "paraphrase"}
+{"id": "p007", "question": "How can a website find out which of two button colours works better?", "lessons": ["ab-testing"], "answerable": true, "style": "paraphrase"}
+{"id": "p008", "question": "What's a sensible way to split time-ordered data so the test score is honest?", "lessons": ["cross-validation", "data-leakage"], "answerable": true, "style": "paraphrase"}
+{"id": "p009", "question": "How do I make a model's confidence scores mean what they say?", "lessons": ["calibration-imbalance"], "answerable": true, "style": "paraphrase"}
+{"id": "p010", "question": "How can a small model learn to copy a much bigger model?", "lessons": ["quantization-distillation", "fine-tuning-lora"], "answerable": true, "style": "paraphrase"}
+{"id": "p011", "question": "Why does adding more training data sometimes not help a very simple model?", "lessons": ["bias-variance"], "answerable": true, "style": "paraphrase"}
+{"id": "p012", "question": "How can a computer quickly find pictures that look similar to each other?", "lessons": ["vector-search", "embeddings"], "answerable": true, "style": "paraphrase"}
+{"id": "p013", "question": "What stops an agent that learns by trial and error from always doing the same thing?", "lessons": ["q-learning", "bandits"], "answerable": true, "style": "paraphrase"}
+{"id": "p014", "question": "How does a picture generator turn random static into an image?", "lessons": ["diffusion-models"], "answerable": true, "style": "paraphrase"}
+{"id": "p015", "question": "Why do assistants answer politely instead of just continuing my text?", "lessons": ["instruction-tuning", "rlhf"], "answerable": true, "style": "paraphrase"}
+{"id": "p016", "question": "How can I see which inputs pushed a loan model to say no?", "lessons": ["feature-attribution"], "answerable": true, "style": "paraphrase"}
+{"id": "p017", "question": "How many graphics cards and how much time does it take to train a big model?", "lessons": ["training-cost", "distributed-training"], "answerable": true, "style": "paraphrase"}
+{"id": "p018", "question": "Why do my results change every time I rerun the same notebook?", "lessons": ["engineering-habits", "experiments-ablations"], "answerable": true, "style": "paraphrase"}
+{"id": "p019", "question": "How should I spread one huge model across several machines?", "lessons": ["distributed-training"], "answerable": true, "style": "paraphrase"}
+{"id": "p020", "question": "Why does a chatbot's reply appear word by word instead of all at once?", "lessons": ["latency-throughput-batching", "kv-cache", "fast-decoding"], "answerable": true, "style": "paraphrase"}
+{"id": "p021", "question": "How do I group customers who behave alike when I have no labels?", "lessons": ["kmeans-gmm"], "answerable": true, "style": "paraphrase"}
+{"id": "p022", "question": "How can I squeeze hundreds of measurements into a few that keep most of the information?", "lessons": ["pca", "eigen-svd"], "answerable": true, "style": "paraphrase"}
+{"id": "p023", "question": "My model was great at launch but got worse months later. Why?", "lessons": ["monitoring-drift"], "answerable": true, "style": "paraphrase"}
+{"id": "p024", "question": "How can a language model use a calculator or search the web?", "lessons": ["tool-use-agents"], "answerable": true, "style": "paraphrase"}
+{"id": "p025", "question": "How do I convince myself a new model is really better and not just lucky?", "lessons": ["hypothesis-testing", "experiments-ablations"], "answerable": true, "style": "paraphrase"}
+{"id": "p026", "question": "Which jobs exist for people who want to build AI products?", "lessons": ["ai-ml-roles", "roles-and-companies"], "answerable": true, "style": "paraphrase"}
+{"id": "p027", "question": "How do I get a hiring manager's attention without a degree?", "lessons": ["degree-or-not", "portfolio-projects", "resume-network"], "answerable": true, "style": "paraphrase"}
+{"id": "p028", "question": "Why do models trained on the internet sometimes ace tests they have already seen?", "lessons": ["benchmarks-contamination"], "answerable": true, "style": "paraphrase"}
+{"id": "p029", "question": "How do neural networks pick out edges and shapes in photos?", "lessons": ["cnns"], "answerable": true, "style": "paraphrase"}
+{"id": "p030", "question": "How can a model read sentences of different lengths one word at a time?", "lessons": ["rnns-sequences"], "answerable": true, "style": "paraphrase"}
+{"id": "p031", "question": "Why do bigger models keep getting better, and when does that stop?", "lessons": ["scaling-laws"], "answerable": true, "style": "paraphrase"}
+{"id": "u01", "question": "What is the boiling point of mercury?", "lessons": [], "answerable": false, "style": "off-topic"}
+{"id": "u02", "question": "Who won the 1966 football World Cup?", "lessons": [], "answerable": false, "style": "off-topic"}
+{"id": "u03", "question": "How do I bake a sourdough loaf at home?", "lessons": [], "answerable": false, "style": "off-topic"}
+{"id": "u04", "question": "What is the tallest mountain in Africa?", "lessons": [], "answerable": false, "style": "off-topic"}
+{"id": "u05", "question": "How many moons does Jupiter have?", "lessons": [], "answerable": false, "style": "off-topic"}
+{"id": "u06", "question": "When was the Eiffel Tower built?", "lessons": [], "answerable": false, "style": "off-topic"}
+{"id": "u07", "question": "How do I change a flat tyre on a bicycle?", "lessons": [], "answerable": false, "style": "off-topic"}
+{"id": "u08", "question": "What is the capital city of Australia?", "lessons": [], "answerable": false, "style": "off-topic"}
+{"id": "u09", "question": "Who painted the Mona Lisa?", "lessons": [], "answerable": false, "style": "off-topic"}
+{"id": "u10", "question": "How do you knit a scarf for beginners?", "lessons": [], "answerable": false, "style": "off-topic"}
+{"id": "u11", "question": "What is the plot of Hamlet?", "lessons": [], "answerable": false, "style": "off-topic"}
+{"id": "u12", "question": "Which wine goes well with grilled salmon?", "lessons": [], "answerable": false, "style": "off-topic"}
+{"id": "u13", "question": "How long should I boil an egg for a runny yolk?", "lessons": [], "answerable": false, "style": "off-topic"}
+{"id": "u14", "question": "What year did the Berlin Wall fall?", "lessons": [], "answerable": false, "style": "off-topic"}
