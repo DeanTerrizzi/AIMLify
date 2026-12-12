@@ -54,6 +54,25 @@ export const RELEASES: ReleaseHighlights[] = [
       'data-scientist': '/projects/ship-it',
     },
   },
+  {
+    version: '0.5.0',
+    name: 'Convergence 🎓',
+    summary: 'From zero to PhD: three new tracks take you from your first line of maths and code to specialist topics, ML systems and doctoral-level theory and research.',
+    highlights: [
+      { icon: 'Layers', text: '173 new lessons in 8 tracks, from Maths from Zero to a PhD qualifying exam' },
+      { icon: 'FlaskConical', text: '34 new labs, from LSM-trees and all-reduce to sparse autoencoders' },
+      { icon: 'GitBranch', text: '10 new projects: agents, recommenders, FlashAttention, 6 paper replications and your first paper' },
+      { icon: 'Briefcase', text: '273 new problems, interview loops, timed coding rounds and a 454-term glossary' },
+    ],
+    start: {
+      default: '/path',
+      'ml-engineer': '/projects/recommender',
+      'ai-engineer': '/projects/agent-harness',
+      infra: '/learn/compute-graph',
+      researcher: '/learn/backward-pass',
+      'data-scientist': '/learn/attention-heads',
+    },
+  },
 ];
 
 /** Compare dotted version numbers: negative if a < b, 0 if equal, positive if a > b. */

@@ -34,7 +34,7 @@ The VAE (Kingma and Welling, 2013) makes the model probabilistic:
 - The decoder defines $p_\theta(x \mid z)$, and the prior over codes is $p(z) = \mathcal N(0, I)$.
 - Training maximises the **evidence lower bound** from the approximate inference lesson:
 
-$$\text{ELBO} = \underbrace{\mathbb E_{q_\phi(z \mid x)}\big[\log p_\theta(x \mid z)\big]}_{\text{reconstruction}} - \underbrace{\text{KL}\big(q_\phi(z \mid x)\,\Vert\,p(z)\big)}_{\text{stay close to the prior}}.$$
+$$\begin{aligned} \text{ELBO} &= \underbrace{\mathbb E_{q_\phi(z \mid x)}\big[\log p_\theta(x \mid z)\big]}_{\text{reconstruction}} \\[0.8em] &\quad - \underbrace{\text{KL}\big(q_\phi(z \mid x)\,\Vert\,p(z)\big)}_{\text{stay close to the prior}} \end{aligned}$$
 
 The KL term pulls every encoding towards the standard normal, so codes overlap and fill the space smoothly. To generate, sample $z \sim \mathcal N(0, I)$ and decode. For diagonal Gaussians the KL has a closed form:
 

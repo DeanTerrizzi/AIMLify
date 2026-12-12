@@ -19,20 +19,11 @@
  *   …                         reference solution is shown only in the review after the exam)
  *   :::
  */
+import type { ExamQuestion, ExamTopic, ParsedExam } from './examFormat';
 import { moduleById, trackById } from './index';
-import { checkMath, parseExercise, parseFrontmatter, parseQuiz, scanDirectives } from './parser';
-import type { CodeExercise, ContentIssue, Question, TrackId } from './types';
+import type { CodeExercise, ContentIssue, TrackId } from './types';
 
-export interface ExamQuestion extends Question {
-  topicId: string;
-}
-
-export interface ExamTopic {
-  id: string;
-  moduleId: string;
-  title: string;
-  questions: ExamQuestion[];
-}
+export type { ExamQuestion, ExamTopic } from './examFormat';
 
 export interface ExamDef {
   trackId: TrackId;
@@ -48,42 +39,24 @@ export interface ExamDef {
   source: string;
 }
 
-const sources = import.meta.glob('./exams/*.md', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+/** Exams parsed at build time by the content plugin (see examFormat.ts); only the id checks happen here. */
+const sources = import.meta.glob('./exams/*.md', { query: '?exam', import: 'default', eager: true }) as Record<string, ParsedExam>;
 
 export const examIssues: ContentIssue[] = [];
 
-function parseExam(path: string, raw: string): ExamDef | null {
-  const { meta, body } = parseFrontmatter(raw);
-  const ctx = { file: path, issues: examIssues };
+function buildExam(path: string, parsed: ParsedExam): ExamDef | null {
+  const { meta, topics, coding } = parsed;
+  examIssues.push(...parsed.issues);
   const trackId = meta.track as TrackId;
   if (!trackById[trackId]) {
     examIssues.push({ file: path, message: `Unknown track "${meta.track}"` });
     return null;
   }
-  checkMath(body, path, examIssues);
-  const topics: ExamTopic[] = [];
-  const coding: CodeExercise[] = [];
-  const intro: string[] = [];
-  for (const seg of scanDirectives(body)) {
-    if (seg.kind === 'md') {
-      intro.push(seg.text.trim());
-      continue;
-    }
-    if (seg.name === 'topic') {
-      const [id, moduleId, ...title] = seg.arg.split(/\s+/);
-      if (!id || !moduleById[moduleId]) examIssues.push({ file: path, message: `Topic "${seg.arg}" (line ${seg.line}) needs an id and a known module` });
-      const questions = parseQuiz(seg.inner, `exam-${trackId}:${id}:`, 0, ctx).map((q) => ({ ...q, topicId: id }));
-      topics.push({ id, moduleId, title: title.join(' ') || id, questions });
-    } else if (seg.name === 'exercise') {
-      coding.push(parseExercise(seg.inner, `exam-${trackId}:code${coding.length + 1}`, ctx));
-    } else {
-      examIssues.push({ file: path, message: `Unknown directive ":::${seg.name}" (line ${seg.line})` });
-    }
-  }
+  for (const t of topics) if (t.moduleId && !moduleById[t.moduleId]) examIssues.push({ file: path, message: `Topic "${t.id}" names an unknown module "${t.moduleId}"` });
   const exam: ExamDef = {
     trackId,
     title: meta.title || `${trackById[trackId].title} exam`,
-    intro: intro.filter(Boolean).join('\n\n'),
+    intro: parsed.intro,
     minutes: Number(meta.minutes) || 45,
     questionCount: Number(meta.questions) || 30,
     codingCount: Number(meta.coding) || 0,
@@ -101,7 +74,7 @@ function parseExam(path: string, raw: string): ExamDef | null {
 
 export const exams: ExamDef[] = Object.entries(sources)
   .sort(([a], [b]) => a.localeCompare(b))
-  .map(([path, raw]) => parseExam(path, raw))
+  .map(([path, parsed]) => buildExam(path, parsed))
   .filter((e): e is ExamDef => e !== null);
 
 export const examByTrack: Record<string, ExamDef> = Object.fromEntries(exams.map((e) => [e.trackId, e]));

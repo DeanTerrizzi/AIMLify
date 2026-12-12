@@ -95,6 +95,40 @@ export interface ExamRecord {
   seen: string[];
 }
 
+/** A learner's own note on a lesson (Markdown). */
+export interface NoteRecord {
+  text: string;
+  updatedAt: string;
+}
+
+/** The placement quiz on the Path page: where it suggested starting. */
+export interface PlacementResult {
+  at: string;
+  correct: number;
+  total: number;
+  /** Index of the first band the learner didn't pass (bands.length if they passed them all). */
+  band: number;
+  /** Module the quiz suggested starting with. */
+  startModule: string;
+}
+
+/** A timed coding round (the coding judge). */
+export interface RoundResult {
+  at: string;
+  format: string;
+  solved: number;
+  total: number;
+  seconds: number;
+}
+
+/** A full interview loop: several timed rounds for one role. Scores are percentages. */
+export interface LoopResult {
+  at: string;
+  role: string;
+  score: number;
+  rounds: { kind: string; title: string; score: number }[];
+}
+
 export interface ProgressData {
   schema: 1;
   profile: Profile;
@@ -119,6 +153,14 @@ export interface ProgressData {
   /** Track exams, by track id. */
   exams: Record<string, ExamRecord>;
   drills: { gauntlet: { games: number; best: number; bestStreak: number }; shapes: { games: number; best: number } };
+  /** Lesson id → the learner's note (0.5.0). */
+  notes: Record<string, NoteRecord>;
+  /** The latest placement-quiz result (0.5.0). */
+  placement: PlacementResult | null;
+  /** Timed coding rounds; `seen` holds problem ids already drawn, so new rounds bring fresh problems (0.5.0). */
+  rounds: { history: RoundResult[]; seen: string[] };
+  /** Full interview loops (0.5.0). */
+  loops: { history: LoopResult[] };
   streak: { current: number; best: number; lastDate: string | null };
   lastLessonId: string | null;
   lastSeenVersion: string | null;
@@ -152,6 +194,10 @@ interface Actions {
   recordExam(trackId: string, attempt: ExamAttempt, seen: string[]): void;
   recordGauntlet(score: number, bestStreak: number): void;
   recordShapes(correct: number): void;
+  setNote(lessonId: string, text: string): void;
+  recordPlacement(r: Omit<PlacementResult, 'at'>): void;
+  recordRound(r: Omit<RoundResult, 'at'>, seen: string[]): void;
+  recordLoop(r: Omit<LoopResult, 'at'>): void;
   markVersionSeen(version: string): void;
   checkAchievements(): void;
   exportData(): string;
@@ -181,6 +227,10 @@ export function initialData(): ProgressData {
     projects: {},
     exams: {},
     drills: { gauntlet: { games: 0, best: 0, bestStreak: 0 }, shapes: { games: 0, best: 0 } },
+    notes: {},
+    placement: null,
+    rounds: { history: [], seen: [] },
+    loops: { history: [] },
     streak: { current: 0, best: 0, lastDate: null },
     lastLessonId: null,
     lastSeenVersion: null,
@@ -255,8 +305,8 @@ export const useProgress = create<ProgressState>()(
         const s = get();
         const lesson = lessonById[id];
         if (!lesson || s.lessons[id]) return false;
-        const score = lesson.questions.filter((q) => s.quiz[q.id]?.firstTry).length;
-        set({ lessons: { ...s.lessons, [id]: { completedAt: new Date().toISOString(), score, total: lesson.questions.length } } });
+        const score = lesson.questionIds.filter((q) => s.quiz[q]?.firstTry).length;
+        set({ lessons: { ...s.lessons, [id]: { completedAt: new Date().toISOString(), score, total: lesson.questionIds.length } } });
         get().awardXp(lesson.xp, `Completed “${lesson.title}”`);
         return true;
       },
@@ -451,6 +501,38 @@ export const useProgress = create<ProgressState>()(
         else get().checkAchievements();
       },
 
+      setNote(lessonId, text) {
+        const notes = { ...get().notes };
+        if (text.trim()) notes[lessonId] = { text, updatedAt: new Date().toISOString() };
+        else delete notes[lessonId];
+        set({ notes });
+        get().checkAchievements();
+      },
+
+      recordPlacement(r) {
+        const first = !get().placement;
+        set({ placement: { ...r, at: new Date().toISOString() } });
+        if (first) get().awardXp(25, 'Placement quiz finished');
+        else get().checkAchievements();
+      },
+
+      recordRound(r, seen) {
+        const s = get();
+        set({
+          rounds: {
+            history: [...s.rounds.history, { ...r, at: new Date().toISOString() }].slice(-50),
+            seen: [...new Set([...s.rounds.seen, ...seen])],
+          },
+        });
+        get().awardXp(10 + 30 * r.solved, r.solved === r.total && r.total > 0 ? 'Coding round cleared!' : 'Coding round completed');
+      },
+
+      recordLoop(r) {
+        const s = get();
+        set({ loops: { history: [...s.loops.history, { ...r, at: new Date().toISOString() }].slice(-30) } });
+        get().awardXp(50 + Math.round(r.score), 'Interview loop completed');
+      },
+
       markVersionSeen(version) {
         set({ lastSeenVersion: version });
       },
@@ -515,6 +597,10 @@ export const useProgress = create<ProgressState>()(
             gauntlet: { ...base.drills.gauntlet, ...p.drills?.gauntlet },
             shapes: { ...base.drills.shapes, ...p.drills?.shapes },
           },
+          notes: { ...base.notes, ...p.notes },
+          placement: p.placement ?? base.placement,
+          rounds: { ...base.rounds, ...p.rounds },
+          loops: { ...base.loops, ...p.loops },
           streak: { ...base.streak, ...p.streak },
         };
       },

@@ -1,6 +1,6 @@
 import type { Tolerance } from '@/lib/expr';
 
-export type TrackId = 'input-layer' | 'hidden-layers' | 'the-forge' | 'latent-space' | 'output-layer';
+export type TrackId = 'input-layer' | 'hidden-layers' | 'the-forge' | 'attention-heads' | 'compute-graph' | 'latent-space' | 'output-layer' | 'backward-pass';
 
 export interface TrackTheme {
   /** Tailwind gradient stops, e.g. "from-emerald-400 to-teal-500". */
@@ -18,6 +18,8 @@ export interface TrackMeta {
   level: string;
   tagline: string;
   description: string;
+  /** What a learner can do after the track (shown on the Path page). */
+  outcome: string;
   icon: string;
   theme: TrackTheme;
 }
@@ -93,11 +95,20 @@ export interface Lesson {
   order: number;
   /** Position in the whole curriculum (0-based). */
   globalIndex: number;
+  /** Quiz question ids, in order (`<lesson id>:q1`, …). The questions themselves are in the lesson body. */
+  questionIds: string[];
+  /** Coding exercise ids, in order. */
+  exerciseIds: string[];
+  headings: { id: string; text: string }[];
+  /** Path of the Markdown file, relative to src/content (`./lessons/<track>/<module>/<file>.md`). */
+  source: string;
+}
+
+/** A lesson's parsed content, loaded on demand (see `loadLessonBody`). */
+export interface LessonBody {
   blocks: Block[];
   questions: Question[];
   exercises: CodeExercise[];
-  headings: { id: string; text: string }[];
-  source: string;
 }
 
 export type ProblemKind = 'numeric' | 'choice' | 'open' | 'code';
@@ -121,6 +132,8 @@ export interface Problem {
   added: string;
   /** Present when kind === 'code'. */
   exercise?: CodeExercise;
+  /** AI-assisted problems: the starter is an "AI assistant's" plausible but buggy draft to test and fix. */
+  assisted?: boolean;
 }
 
 export interface Flashcard {

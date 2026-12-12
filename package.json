@@ -1,12 +1,14 @@
 {
   "name": "aimlify",
   "productName": "AIMLify",
-  "version": "0.2.0",
+  "version": "0.5.0",
   "description": "Learn AI and machine learning from first principles to research level, with interactive lessons, labs, Python exercises and interview prep.",
   "main": "dist-electron/main.cjs",
+  "type": "module",
   "author": "AIMLify",
   "license": "MIT",
   "homepage": "https://github.com/DeanTerrizzi/AIMLify",
+  "desktopName": "aimlify.desktop",
   "repository": {
     "type": "git",
     "url": "https://github.com/DeanTerrizzi/AIMLify.git"
@@ -25,10 +27,12 @@
     "dist": "npm run build && electron-builder",
     "dist:mac": "npm run build && electron-builder --mac",
     "dist:win": "npm run build && electron-builder --win",
+    "dist:linux": "npm run build && electron-builder --linux",
     "check:exercises": "node scripts/check-exercises.mjs src/content",
     "build:web": "vite build",
     "cap:sync": "vite build && node scripts/sync-mobile-version.mjs && cap sync",
-    "check:projects": "node scripts/check-projects.mjs"
+    "check:projects": "node scripts/check-projects.mjs",
+    "check:phone": "npm run build && node scripts/check-phone-layout.mjs"
   },
   "dependencies": {
     "electron-updater": "^6.8.11"

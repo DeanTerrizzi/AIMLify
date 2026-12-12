@@ -1,13 +1,14 @@
 import { useMemo, useState } from 'react';
-import { Pause, Play, RotateCcw } from 'lucide-react';
+import { Flag, Pause, Play, RotateCcw } from 'lucide-react';
 import { Bars, C, Dots, Plot, SERIES } from '@/components/charts';
 import { Button, Segmented, Slider, Stat, Toggle } from '@/components/ui';
 import { fmt, pct } from '@/lib/format';
 import { useInterval, useSeed } from '@/lib/hooks';
-import { attention, bpeEncode, bpeTrain, cooccurrence, cosine, crossEntropy, nextDist, ppmi, sampleToken, shapeDist, topEigen, trainNgram } from '@/lib/ml/language';
+import { attention, beamSearch, bpeEncode, bpeTrain, cooccurrence, cosine, crossEntropy, EOS, exhaustiveBest, nextDist, ppmi, sampleToken, shapeDist, tableModel, topEigen, trainNgram, TRANSLATION_TABLE, type BeamCandidate, type ScoredHypothesis } from '@/lib/ml/language';
 import { alphaBar, ddimSample, makeShape, noisy, type Shape2D } from '@/lib/ml/generative';
 import type { Vec2 } from '@/lib/ml/models';
 import { Random } from '@/lib/random';
+import { cn } from '@/lib/util';
 import { ChartCard, LabFrame, Note, RerollButton, num, str, type WidgetProps } from '../common';
 import { CellGrid } from './viz';
 import { EMBEDDING_SENTENCES, EMBEDDING_WORDS, HELD_OUT, STORY } from './corpora';
@@ -436,5 +437,163 @@ export function DiffusionLab(props: WidgetProps) {
       </div>
       <Note>Training teaches a network to predict the clean point from a noisy one at every noise level. Here we skip the network and use the mathematically perfect denoiser for these 160 points, so sampling is exact, and it reproduces the training points almost one for one. A real model's imperfect, smoother denoiser is what lets it generalise; raise the blur to see samples fill in the shape instead of copying it.</Note>
     </LabFrame>
+  );
+}
+
+/* -------------------------------- Beam search -------------------------------- */
+
+const TRANSLATION = tableModel(TRANSLATION_TABLE);
+const BEAM_MAX_LEN = 8;
+const SHOWN_PRUNED = 3;
+
+const words = (tokens: readonly string[]) => tokens.filter((t) => t !== EOS).join(' ');
+
+function verdict(tokens: readonly string[]): { label: string; good: boolean } {
+  const text = words(tokens);
+  if (text === 'the black cat sleeps') return { label: 'matches reference', good: true };
+  if (text === 'the black cat is sleeping') return { label: 'also correct', good: true };
+  if (text === '') return { label: 'empty output', good: false };
+  if (!tokens.includes('black')) return { label: 'dropped “black”', good: false };
+  if (tokens[0] === 'a') return { label: 'wrong article', good: false };
+  return { label: 'not quite right', good: false };
+}
+
+function Sentence({ tokens }: { tokens?: readonly string[] }) {
+  if (!tokens) return <span className="text-faint">no finished output</span>;
+  const text = words(tokens);
+  return text ? <span className="font-semibold text-ink">“{text}”</span> : <span className="font-semibold text-bad-ink italic">(empty translation)</span>;
+}
+
+function EndToken({ muted }: { muted?: boolean }) {
+  return <span className={cn('rounded px-1 font-mono text-[11px]', muted ? 'bg-surface-2' : 'bg-brand/15 text-brand-ink')}>end</span>;
+}
+
+function CandidateRow({ c }: { c: BeamCandidate }) {
+  const last = c.tokens[c.tokens.length - 1];
+  const pruned = c.status === 'pruned';
+  return (
+    <li className={cn('flex items-center gap-2 rounded-lg px-2 py-1 text-sm', pruned ? 'text-faint' : 'bg-surface-2 text-ink-soft')}>
+      {c.status === 'finished' ? (
+        <Flag className="h-3.5 w-3.5 shrink-0 text-brand" aria-label="finished" />
+      ) : (
+        <span className={cn('h-2 w-2 shrink-0 rounded-full', pruned ? 'border border-current' : 'bg-brand')} aria-label={pruned ? 'pruned' : 'kept'} />
+      )}
+      <span className={cn('min-w-0 flex-1 truncate', pruned && 'line-through decoration-1')}>
+        {c.tokens.slice(0, -1).join(' ')} {last === EOS ? <EndToken muted={pruned} /> : <strong className={pruned ? 'font-medium' : 'text-ink'}>{last}</strong>}
+      </span>
+      <span className="shrink-0 text-xs tabular">{fmt(c.logp, 2)}</span>
+    </li>
+  );
+}
+
+function OutputRow({ label, h, highlight }: { label: string; h?: ScoredHypothesis; highlight?: boolean }) {
+  return (
+    <div className={cn('flex items-center justify-between gap-3 rounded-xl px-3 py-2', highlight ? 'bg-brand/10 ring-1 ring-brand/30' : 'bg-surface-2')}>
+      <div className="min-w-0">
+        <div className="text-xs text-muted">{label}</div>
+        <div className="truncate">
+          <Sentence tokens={h?.tokens} />
+        </div>
+      </div>
+      {h && (
+        <div className="shrink-0 text-right text-xs text-muted tabular">
+          <div>
+            log P <span className="text-ink-soft">{fmt(h.logp, 2)}</span>
+          </div>
+          <div>
+            score <span className="text-ink-soft">{fmt(h.score, 3)}</span>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function BeamSearchLab(props: WidgetProps) {
+  const [width, setWidth] = useState(num(props, 'width', 2));
+  const [alpha, setAlpha] = useState(num(props, 'alpha', 0));
+  const result = useMemo(() => beamSearch(TRANSLATION, width, BEAM_MAX_LEN, alpha), [width, alpha]);
+  const greedy = useMemo(() => beamSearch(TRANSLATION, 1, BEAM_MAX_LEN, alpha).best, [alpha]);
+  const exact = useMemo(() => exhaustiveBest(TRANSLATION, BEAM_MAX_LEN, alpha), [alpha]);
+  const best = result.best;
+  const searchError = Boolean(best && exact && best.score < exact.score - 1e-12);
+  const v = best ? verdict(best.tokens) : { label: 'no output', good: false };
+  const length = best?.tokens.length ?? 0;
+
+  // The step-by-step card sits below the frame, so on a phone the sliders come before the long list.
+  return (
+    <div className="space-y-6">
+      <LabFrame
+        compact={props.compact}
+        stats={
+          <>
+            <Stat label="Translation" value={v.good ? 'right' : 'wrong'} sub={v.label} tone={v.good ? 'good' : 'bad'} />
+            <Stat label="Search error" value={searchError ? 'yes' : 'no'} sub={searchError ? 'missed best score' : 'found best score'} tone={searchError ? 'bad' : 'good'} />
+            <Stat label="Output log P" value={best ? fmt(best.logp, 2) : '—'} sub={best ? `${length} token${length === 1 ? '' : 's'} incl. end` : undefined} />
+            <Stat label="Candidates scored" value={result.scored} sub="cost of the search" />
+          </>
+        }
+        controls={
+          <>
+            <div className="rounded-xl bg-surface-2 px-3 py-2 text-sm">
+              <div className="text-xs text-muted">Translate from French</div>
+              <div className="font-semibold text-ink">« le chat noir dort »</div>
+              <div className="mt-1 text-xs text-muted">
+                Reference: <span className="text-ink-soft">the black cat sleeps</span>
+              </div>
+            </div>
+            <Slider label="Beam width b" value={width} min={1} max={5} onChange={setWidth} hint="How many partial translations survive each step. 1 is greedy decoding." />
+            <Slider label="Length penalty α" value={alpha} min={0} max={1.5} step={0.1} onChange={setAlpha} format={(x) => fmt(x, 1)} hint="Finished translations are ranked by log P divided by length to the power α." />
+          </>
+        }
+      >
+        <ChartCard title="Outputs">
+          <div className="grid gap-2">
+            <OutputRow label={`Beam search, b = ${width}`} h={best} highlight />
+            <OutputRow label="Greedy, b = 1" h={greedy} />
+            <OutputRow label="Best possible, trying every sequence" h={exact} />
+          </div>
+        </ChartCard>
+      </LabFrame>
+      <ChartCard title="The search, step by step">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {result.steps.map((step, t) => {
+            const kept = step.candidates.filter((c) => c.status !== 'pruned');
+            const pruned = step.candidates.filter((c) => c.status === 'pruned');
+            return (
+              <div key={t} className="rounded-xl border border-line p-2">
+                <div className="mb-1.5 flex items-baseline justify-between px-1 text-xs text-muted">
+                  <span className="font-semibold text-ink-soft">Step {t + 1}</span>
+                  <span>
+                    keeps {step.slots} of {step.candidates.length}
+                  </span>
+                </div>
+                <ul className="grid gap-1">
+                  {[...kept, ...pruned.slice(0, SHOWN_PRUNED)].map((c) => (
+                    <CandidateRow key={c.tokens.join(' ')} c={c} />
+                  ))}
+                </ul>
+                {pruned.length > SHOWN_PRUNED && <div className="mt-1 px-2 text-xs text-faint">+ {pruned.length - SHOWN_PRUNED} more pruned</div>}
+              </div>
+            );
+          })}
+        </div>
+        <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2 w-2 rounded-full bg-brand" /> kept
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <Flag className="h-3.5 w-3.5 text-brand" /> finished
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2 w-2 rounded-full border border-current" /> pruned
+          </span>
+          <span>numbers: total log-probability so far</span>
+        </div>
+      </ChartCard>
+      <Note>
+        The model is a small table of next-word probabilities. At every step, beam search extends each surviving partial translation by every possible next word, ranks the candidates by total log-probability, and keeps the best. A candidate that ends is finished and gives up its place, so the beam shrinks. The finished translations are then ranked by log P divided by length<sup>α</sup>. Every word multiplies in a probability below 1, so without the length penalty, shorter outputs win, and this model, like real translation models, gives the empty translation more probability than any full sentence.
+      </Note>
+    </div>
   );
 }

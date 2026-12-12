@@ -259,7 +259,7 @@ export function Bayes(props: WidgetProps) {
         </div>
       </ChartCard>
       <div className="rounded-2xl border border-line bg-surface-2/50 px-4 py-3">
-        <Markdown small>{String.raw`$$P(\text{sick}\mid +) = \frac{P(+\mid\text{sick})\,P(\text{sick})}{P(+)} = \frac{${fmt(sens, 3)} \times ${fmt(prev, 3)}}{${fmt(sens, 3)} \times ${fmt(prev, 3)} + ${fmt(1 - spec, 3)} \times ${fmt(1 - prev, 3)}} = ${fmt(ppv, 3)}$$`}</Markdown>
+        <Markdown small>{String.raw`$$\begin{aligned} P(\text{sick}\mid +) &= \frac{P(+\mid\text{sick})\,P(\text{sick})}{P(+)} \\[0.8em] &= \frac{${fmt(sens, 3)} \times ${fmt(prev, 3)}}{${fmt(sens, 3)} \times ${fmt(prev, 3)} + ${fmt(1 - spec, 3)} \times ${fmt(1 - prev, 3)}} \\[0.8em] &= ${fmt(ppv, 3)} \end{aligned}$$`}</Markdown>
       </div>
     </LabFrame>
   );

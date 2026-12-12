@@ -1,6 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import katex from 'katex';
-import { contentIssues, decks, lessons, problems, tracks } from '../src/content';
+import { cachedLessonBody, contentIssues, decks, lessons, loadLessonBodies, problems, tracks } from '../src/content';
+import { extractHeadings } from '../src/content/parser';
+import type { Lesson, LessonBody } from '../src/content/types';
 import { KATEX_MACROS_PLAIN } from './katex-macros';
 import { LABS, labById } from '../src/widgets/registry';
 
@@ -32,10 +34,16 @@ function extractMath(md: string): string[] {
   return out;
 }
 
+beforeAll(async () => {
+  await loadLessonBodies(lessons.map((l) => l.id));
+});
+
+const bodyOf = (l: Lesson): LessonBody => cachedLessonBody(l.id)!;
+
 function allMarkdown(): { where: string; text: string }[] {
   const items: { where: string; text: string }[] = [];
   for (const l of lessons) {
-    for (const b of l.blocks) {
+    for (const b of bodyOf(l).blocks) {
       if (b.type === 'md' || b.type === 'callout' || b.type === 'reveal') items.push({ where: l.source, text: b.text });
       if (b.type === 'quiz')
         for (const q of b.questions) {
@@ -64,8 +72,8 @@ describe('content', () => {
     for (const l of lessons) {
       expect(ids.has(l.id), `duplicate ${l.id}`).toBe(false);
       ids.add(l.id);
-      expect(l.questions.length, `${l.id} should have a quiz`).toBeGreaterThan(0);
-      for (const q of l.questions) {
+      expect(bodyOf(l).questions.length, `${l.id} should have a quiz`).toBeGreaterThan(0);
+      for (const q of bodyOf(l).questions) {
         if (q.kind === 'numeric') expect(Number.isFinite(q.answer), `${q.id} answer`).toBe(true);
         else {
           expect(q.choices.length, `${q.id} choices`).toBeGreaterThanOrEqual(2);
@@ -77,7 +85,17 @@ describe('content', () => {
 
   it('only embeds known widgets', () => {
     for (const l of lessons)
-      for (const b of l.blocks) if (b.type === 'widget') expect(labById[b.id], `${l.id} embeds unknown widget ${b.id}`).toBeTruthy();
+      for (const b of bodyOf(l).blocks) if (b.type === 'widget') expect(labById[b.id], `${l.id} embeds unknown widget ${b.id}`).toBeTruthy();
+  });
+
+  it('compile-time lesson summaries match the lessons as parsed at runtime', () => {
+    // Progress, badges and the table of contents use the summary; the page renders the parsed body.
+    for (const l of lessons) {
+      const body = bodyOf(l);
+      expect(l.questionIds, l.id).toEqual(body.questions.map((q) => q.id));
+      expect(l.exerciseIds, l.id).toEqual(body.exercises.map((e) => e.id));
+      expect(l.headings, l.id).toEqual(extractHeadings(body.blocks));
+    }
   });
 
   it('labs reference real lessons', () => {

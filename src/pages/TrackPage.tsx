@@ -1,9 +1,11 @@
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, CircleCheck, Clock, Code2, GraduationCap, Play } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CircleCheck, Clock, Code2, FileText, GraduationCap, Play } from 'lucide-react';
+import { GoDeeper } from '@/components/GoDeeper';
 import { Badge, NewBadge, ProgressRing } from '@/components/ui';
 import { Icon } from '@/content/icons';
 import { lessons, trackById } from '@/content';
 import { examByTrack } from '@/content/exams';
+import { readingsFor } from '@/content/readings';
 import { cn } from '@/lib/util';
 import { useProgress } from '@/store/progress';
 import { NotFound } from './NotFound';
@@ -62,6 +64,9 @@ export function TrackPage() {
                 <span className="text-sm text-faint tabular">
                   {mDone}/{m.lessons.length} lessons
                 </span>
+                <Link to={`/cheatsheet/${m.id}`} className="inline-flex items-center gap-1 text-sm font-semibold text-brand-ink hover:underline">
+                  <FileText className="h-3.5 w-3.5" /> Cheat sheet
+                </Link>
               </div>
               <p className="mb-4 max-w-2xl text-muted">{m.description}</p>
               <div className="grid grid-cols-1 gap-2.5">
@@ -94,9 +99,9 @@ export function TrackPage() {
                         <div className="truncate text-sm text-muted">{l.summary}</div>
                       </div>
                       <div className="hidden shrink-0 items-center gap-3 text-xs text-faint sm:flex">
-                        {l.exercises.length > 0 && (
+                        {l.exerciseIds.length > 0 && (
                           <span className="inline-flex items-center gap-1" title="Coding exercises">
-                            <Code2 className="h-3.5 w-3.5" /> {l.exercises.length}
+                            <Code2 className="h-3.5 w-3.5" /> {l.exerciseIds.length}
                           </span>
                         )}
                         <span className="inline-flex items-center gap-1">
@@ -108,6 +113,7 @@ export function TrackPage() {
                   );
                 })}
               </div>
+              <GoDeeper readings={readingsFor(m.id)} className="mt-3" />
             </section>
           );
         })}

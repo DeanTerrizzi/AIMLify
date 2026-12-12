@@ -55,7 +55,7 @@ jobs:
   projects:
     # Every portfolio project in Pyodide (reference solutions pass, starters fail), then the repos exported
     # from the reference solutions: their own tests in regular Python, the churn service's Docker image, and
-    # the two project notebooks run against them.
+    # the project notebooks run against them.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -97,4 +97,5 @@ jobs:
         run: |
           pip install torch --index-url https://download.pytorch.org/whl/cpu
           export AIML_TINY_GPT_DIR="$PWD/build/project-exports/tiny-gpt" AIML_ASK_DOCS_DIR="$PWD/build/project-exports/ask-the-docs"
-          python scripts/run-notebooks.py notebooks/tiny-gpt-port.ipynb notebooks/ask-the-docs-llm.ipynb
+          export AIML_FLASH_DIR="$PWD/build/project-exports/flash-attention-from-scratch"
+          python scripts/run-notebooks.py notebooks/tiny-gpt-port.ipynb notebooks/ask-the-docs-llm.ipynb notebooks/flash-attention-gpu.ipynb

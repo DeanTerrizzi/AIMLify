@@ -16,6 +16,20 @@ const systems: Loader = () => import('./labs/systems');
 const evaluation: Loader = () => import('./labs/evaluation');
 const rl: Loader = () => import('./labs/rl');
 const sandbox: Loader = () => import('./labs/sandbox');
+const foundations: Loader = () => import('./labs/foundations');
+const statlearn: Loader = () => import('./labs/statlearn');
+const agents: Loader = () => import('./labs/agents');
+const finetune: Loader = () => import('./labs/finetune');
+const responsible: Loader = () => import('./labs/responsible');
+const vision: Loader = () => import('./labs/vision');
+const timeseries: Loader = () => import('./labs/timeseries');
+const recsys: Loader = () => import('./labs/recsys');
+const graphs: Loader = () => import('./labs/graphs');
+const causal: Loader = () => import('./labs/causal');
+const datasystems: Loader = () => import('./labs/datasystems');
+const compute: Loader = () => import('./labs/compute');
+const frontier: Loader = () => import('./labs/frontier');
+const theory: Loader = () => import('./labs/theory');
 
 function from(loader: Loader, name: string): LazyExoticComponent<ComponentType<WidgetProps>> {
   return lazy(async () => {
@@ -52,6 +66,7 @@ export const WIDGETS: Record<string, LazyExoticComponent<ComponentType<WidgetPro
   embeddings: from(language, 'EmbeddingsLab'),
   attention: from(language, 'AttentionLab'),
   sampling: from(language, 'SamplingLab'),
+  'beam-search': from(language, 'BeamSearchLab'),
   diffusion: from(language, 'DiffusionLab'),
   'gpu-memory': from(systems, 'GpuMemoryLab'),
   roofline: from(systems, 'RooflineLab'),
@@ -67,6 +82,39 @@ export const WIDGETS: Record<string, LazyExoticComponent<ComponentType<WidgetPro
   gridworld: from(rl, 'GridworldLab'),
   bandits: from(rl, 'BanditsLab'),
   'python-sandbox': from(sandbox, 'PythonSandbox'),
+  'function-plot': from(foundations, 'FunctionPlotLab'),
+  'gaussian-2d': from(foundations, 'Gaussian2DLab'),
+  'monte-carlo': from(foundations, 'MonteCarloLab'),
+  'multiple-testing': from(foundations, 'MultipleTestingLab'),
+  splines: from(statlearn, 'SplinesLab'),
+  survival: from(statlearn, 'SurvivalLab'),
+  'prompt-injection': from(agents, 'PromptInjectionLab'),
+  'agent-loop': from(agents, 'AgentLoopLab'),
+  lora: from(finetune, 'LoraLab'),
+  fairness: from(responsible, 'FairnessLab'),
+  privacy: from(responsible, 'PrivacyLab'),
+  detection: from(vision, 'DetectionLab'),
+  contrastive: from(vision, 'ContrastiveLab'),
+  forecasting: from(timeseries, 'ForecastingLab'),
+  'matrix-factorization': from(recsys, 'MatrixFactorizationLab'),
+  'message-passing': from(graphs, 'MessagePassingLab'),
+  'causal-dag': from(causal, 'CausalDagLab'),
+  'tail-latency': from(datasystems, 'TailLatencyLab'),
+  'storage-engines': from(datasystems, 'StorageEnginesLab'),
+  replication: from(datasystems, 'ReplicationLab'),
+  'consistent-hashing': from(datasystems, 'ShardingLab'),
+  'stream-windows': from(datasystems, 'StreamWindowsLab'),
+  checkpointing: from(compute, 'CheckpointingLab'),
+  'tiled-matmul': from(compute, 'TiledMatmulLab'),
+  pruning: from(compute, 'PruningLab'),
+  'all-reduce': from(compute, 'AllReduceLab'),
+  moe: from(frontier, 'MoELab'),
+  sae: from(frontier, 'SAELab'),
+  dpo: from(frontier, 'DPOLab'),
+  speculative: from(frontier, 'SpeculativeLab'),
+  convergence: from(theory, 'ConvergenceLab'),
+  concentration: from(theory, 'ConcentrationLab'),
+  kernels: from(theory, 'KernelsLab'),
 };
 
 export function WidgetLoading() {

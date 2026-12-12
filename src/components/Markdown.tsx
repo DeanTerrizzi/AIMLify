@@ -1,4 +1,4 @@
-import { memo, useMemo, useState, type ReactNode } from 'react';
+import { memo, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
@@ -81,10 +81,63 @@ const components: Components = {
   ),
 };
 
+/** The smallest a display formula is shrunk to fit its column; anything wider scrolls sideways instead. */
+const MIN_MATH_SCALE = 0.75;
+
+/**
+ * Shrinks display formulas that are a little too wide for their column (phones, callouts) so they fit
+ * without sideways scrolling. KaTeX sizes everything in em, so one font size scales a whole formula.
+ * Resets, measures and resizes in three passes so a page costs one layout, not one per formula.
+ */
+function fitDisplayMath(root: HTMLElement) {
+  const maths = [...root.querySelectorAll<HTMLElement>('.katex-display')].flatMap((display) => {
+    const math = display.firstElementChild;
+    return math instanceof HTMLElement ? [{ display, math }] : [];
+  });
+  for (const { math } of maths) math.style.fontSize = '';
+  const sizes = maths.map(({ display, math }) => {
+    const style = getComputedStyle(display);
+    const padding = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+    const available = display.clientWidth - padding - 2;
+    const natural = display.scrollWidth - padding;
+    if (available <= 0 || natural <= available) return '';
+    return `${parseFloat(getComputedStyle(math).fontSize) * Math.max(MIN_MATH_SCALE, available / natural)}px`;
+  });
+  maths.forEach(({ math }, i) => {
+    if (sizes[i]) math.style.fontSize = sizes[i];
+  });
+}
+
+function useFittedMath(ref: React.RefObject<HTMLDivElement | null>, source: string, enabled: boolean) {
+  useLayoutEffect(() => {
+    const root = ref.current;
+    if (!enabled || !root || !root.querySelector('.katex-display')) return;
+    let width = -1;
+    const fit = () => {
+      width = root.clientWidth;
+      fitDisplayMath(root);
+    };
+    fit();
+    let live = true;
+    // KaTeX's fonts may still be loading on first paint, and they change every formula's width.
+    void document.fonts?.ready.then(() => live && fit());
+    const observer = new ResizeObserver(() => {
+      if (root.clientWidth !== width) fit();
+    });
+    observer.observe(root);
+    return () => {
+      live = false;
+      observer.disconnect();
+    };
+  }, [ref, source, enabled]);
+}
+
 function MarkdownInner({ children, className, small, inline }: { children: string; className?: string; small?: boolean; inline?: boolean }) {
   const source = useMemo(() => (inline ? children : expandDisplayMath(children)), [children, inline]);
+  const ref = useRef<HTMLDivElement>(null);
+  useFittedMath(ref, source, !inline);
   return (
-    <div className={cn('prose-am', small && 'prose-sm', className)}>
+    <div ref={ref} className={cn('prose-am', small && 'prose-sm', className)}>
       <ReactMarkdown remarkPlugins={remarkPlugins} rehypePlugins={rehypePlugins as never} components={components}>
         {source}
       </ReactMarkdown>

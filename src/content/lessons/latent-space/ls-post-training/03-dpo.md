@@ -21,9 +21,9 @@ $$r(x, y) = \beta \log\frac{\pi^*(y \mid x)}{\pi_{\text{ref}}(y \mid x)} + \beta
 
 Substitute this into the Bradley–Terry preference model. The reward only ever appears as a **difference** between two responses to the same prompt, so the troublesome $\beta \log Z(x)$ **cancels**. The result is a loss on the policy directly:
 
-$$\mathcal L_{\text{DPO}} = -\log\sigma\Big(\beta\Big[\log\frac{\pi_\theta(y_w \mid x)}{\pi_{\text{ref}}(y_w \mid x)} - \log\frac{\pi_\theta(y_l \mid x)}{\pi_{\text{ref}}(y_l \mid x)}\Big]\Big).$$
+$$\begin{aligned} \mathcal L_{\text{DPO}} &= -\log\sigma\big(\hat r(x, y_w) - \hat r(x, y_l)\big) \\[0.8em] \hat r(x, y) &= \beta\log\frac{\pi_\theta(y \mid x)}{\pi_{\text{ref}}(y \mid x)} \end{aligned}$$
 
-Each $\log\pi(y \mid x)$ is the sum of the log-probabilities of the response's tokens. The quantity $\beta\log(\pi_\theta/\pi_{\text{ref}})$ acts as an **implicit reward**: the language model is secretly its own reward model.
+Here $y_w$ is the preferred response and $y_l$ the rejected one. Each $\log\pi(y \mid x)$ is the sum of the log-probabilities of the response's tokens. The quantity $\hat r(x, y)$ acts as an **implicit reward**: the language model is secretly its own reward model.
 
 ## Why it caught on
 
@@ -38,6 +38,11 @@ Each $\log\pi(y \mid x)$ is the sum of the log-probabilities of the response's t
 - **Both likelihoods can fall**: DPO only cares about the *margin*, so it can lower the probability of the chosen response too, as long as the rejected one drops faster. This can hurt quality and output formatting.
 - **Over-fitting deterministic preferences**: when one response always wins, the loss pushes the margin towards infinity, weakening the effective KL constraint.
 - **Length exploitation**: chosen responses are often longer, and DPO happily learns verbosity.
+
+The lab trains a policy on preference pairs for a single prompt with ten possible responses, so you can watch these effects happen. With plenty of noisy labels, DPO lands close to $\pi^*$, the policy RLHF aims for. With labels that always agree, or only a few pairs, the margins keep growing, the chosen responses lose probability along with the rejected ones, and $\beta$ no longer holds the policy back. IPO, from the table below, stops at its target margin instead.
+
+:::widget dpo
+:::
 
 ## The variant zoo
 

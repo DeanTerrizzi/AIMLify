@@ -54,6 +54,7 @@ function setupAutoUpdater() {
  * Checks GitHub Releases for a newer version.
  * - Windows: also downloads it in the background via electron-updater (NSIS supports silent updates).
  * - macOS: unsigned apps cannot self-update, so we surface a download link to the release page instead.
+ * - Linux: the AppImage gets the same download link.
  */
 export async function checkForUpdates(manual: boolean): Promise<UpdateStatus> {
   if (!app.isPackaged) {

@@ -17,13 +17,16 @@ import { useProgress } from '@/store/progress';
 
 type Track = 'ml-engineer' | 'ai-engineer' | 'infra' | 'researcher' | 'data-scientist' | 'system-design' | 'mixed';
 const TOPICS: Record<Track, string[]> = {
-  'ml-engineer': ['ml-fundamentals', 'evaluation', 'deep-learning', 'mlops', 'algorithms'],
-  'ai-engineer': ['llms', 'ai-engineering', 'evaluation', 'mlops'],
-  infra: ['napkin', 'mlops', 'deep-learning', 'llms', 'algorithms'],
-  researcher: ['math', 'probability', 'deep-learning', 'generative', 'rl', 'llms'],
-  'data-scientist': ['probability', 'data', 'evaluation', 'ml-fundamentals'],
-  'system-design': ['system-design', 'mlops', 'napkin', 'evaluation'],
-  mixed: ['probability', 'math', 'ml-fundamentals', 'evaluation', 'deep-learning', 'llms', 'ai-engineering', 'generative', 'rl', 'system-design', 'napkin', 'algorithms', 'data', 'mlops'],
+  'ml-engineer': ['ml-fundamentals', 'evaluation', 'deep-learning', 'mlops', 'algorithms', 'recsys', 'vision', 'language'],
+  'ai-engineer': ['llms', 'ai-engineering', 'evaluation', 'mlops', 'safety', 'language'],
+  infra: ['napkin', 'mlops', 'deep-learning', 'llms', 'algorithms', 'gpu-efficiency', 'data-systems'],
+  researcher: ['math', 'probability', 'deep-learning', 'generative', 'rl', 'llms', 'theory', 'research'],
+  'data-scientist': ['probability', 'data', 'evaluation', 'ml-fundamentals', 'causal', 'stat-learning', 'time-series'],
+  'system-design': ['system-design', 'mlops', 'napkin', 'evaluation', 'data-systems', 'recsys'],
+  mixed: [
+    'probability', 'stat-learning', 'math', 'theory', 'ml-fundamentals', 'evaluation', 'deep-learning', 'vision', 'language', 'llms', 'ai-engineering', 'generative', 'rl',
+    'recsys', 'time-series', 'graphs', 'system-design', 'data-systems', 'gpu-efficiency', 'napkin', 'algorithms', 'data', 'causal', 'mlops', 'research', 'safety',
+  ],
 };
 const TRACKS: { value: Track; label: string }[] = [
   { value: 'ml-engineer', label: 'ML Engineer' },
@@ -110,9 +113,9 @@ export function MockInterview() {
       <PageHeader title="Mock Interview" subtitle="Five problems, twenty minutes. No hints. Answers are revealed at the end — just like a real online assessment." icon={<Mic className="h-7 w-7" />} />
 
       {phase === 'ready' && (
-        <Card className="flex flex-wrap items-center gap-8 p-8">
+        <Card className="flex flex-wrap items-center gap-6 p-5 sm:gap-8 sm:p-8">
           <Mascot size={130} mood="think" />
-          <div className="min-w-0 flex-1 space-y-4">
+          <div className="min-w-64 flex-1 space-y-4">
             <div>
               <div className="mb-2 text-sm font-semibold text-ink-soft">Interview flavour</div>
               <Segmented value={track} onChange={setTrack} options={TRACKS} />
@@ -147,7 +150,7 @@ export function MockInterview() {
               onChange={(e) => update({ value: e.target.value })}
               onKeyDown={(e) => e.key === 'Enter' && idx < set.length - 1 && setIdx(idx + 1)}
               placeholder="Your answer"
-              className="tabular mt-4 w-80 rounded-xl border border-line bg-surface-2 px-4 py-3 font-mono text-ink outline-none focus:border-brand"
+              className="tabular mt-4 w-full max-w-80 rounded-xl border border-line bg-surface-2 px-4 py-3 font-mono text-ink outline-none focus:border-brand"
             />
           ) : (
             <div className="mt-4 grid gap-2">

@@ -4,7 +4,7 @@
  *
  * A project lives in src/content/projects/NN-<id>/:
  *
- *   project.md        front matter (id, title, tagline, icon, gradient, hours, roles, requires, repo, added, and
+ *   project.md        front matter (id, kind, paper, title, tagline, icon, gradient, hours, roles, requires, repo, added, and
  *                     optionally notebook + notebook_blurb for a Colab notebook in notebooks/ that goes further),
  *                     an introduction in Markdown, and :::writeup sections for the README
  *   steps/NN-*.md     one step each: front matter (id, title, file, kind, run, xp, minutes, timeout) and
@@ -56,8 +56,15 @@ export interface WriteupSection {
   minWords: number;
 }
 
+/** Portfolio projects build something to show; replications re-run a published result; research is open-ended. */
+export type ProjectKind = 'portfolio' | 'replication' | 'research';
+export const PROJECT_KINDS: ProjectKind[] = ['portfolio', 'replication', 'research'];
+
 export interface ProjectMeta {
   id: string;
+  kind: ProjectKind;
+  /** Replications: the paper being replicated, e.g. "Zhang et al., 2017". */
+  paper?: string;
   order: number;
   title: string;
   tagline: string;
@@ -147,8 +154,13 @@ export function parseProjectMeta(raw: string, dirName: string, issues: ProjectIs
   for (const key of ['id', 'title', 'tagline', 'repo']) if (!meta[key]) issues.push({ file, message: `Missing "${key}" in front matter` });
   if (!writeup.length) issues.push({ file, message: 'A project needs at least one :::writeup section' });
   if (meta.notebook && !meta.notebook_blurb) issues.push({ file, message: 'A notebook needs a notebook_blurb' });
+  const kind = (meta.kind || 'portfolio') as ProjectKind;
+  if (!PROJECT_KINDS.includes(kind)) issues.push({ file, message: `Unknown kind "${meta.kind}"` });
+  if (kind === 'replication' && !meta.paper) issues.push({ file, message: 'A replication needs a "paper" in front matter' });
   return {
     id: meta.id ?? dirName.replace(/^\d+-/, ''),
+    kind,
+    paper: meta.paper || undefined,
     order: parseInt(dirName, 10) || 0,
     title: meta.title ?? dirName,
     tagline: meta.tagline ?? '',
@@ -238,7 +250,8 @@ export interface ExportContext {
  * Fill "{{placeholders}}": {{name}}, {{year}}, {{date}}, {{title}}, {{repo}}, {{writeup:<id>}},
  * {{result:<path>}} (a text result, verbatim), {{metric:<path>:<key>}} (one number or string from a
  * JSON result; the key may be a dotted path such as retrievers.hybrid.all.hit@5) and {{percent:<path>:<key>}}
- * (a 0–1 share shown as a whole percentage).
+ * (a 0–1 share shown as a whole percentage). Either may end in ":<digits>" for a fixed number of decimal
+ * places, e.g. {{metric:results/verdict.json:slowdown:1}} → "6.1".
  */
 export function fillTemplate(template: string, project: ProjectMeta, ctx: ExportContext): string {
   return template.replace(/\{\{\s*([a-z]+)(?::([^}]+?))?\s*\}\}/g, (all, key: string, arg?: string) => {
@@ -261,11 +274,14 @@ export function fillTemplate(template: string, project: ProjectMeta, ctx: Export
       case 'percent': {
         // {{metric:results/metrics.json:retrievers.hybrid.all.hit@5}}: a dotted path into the JSON.
         // {{percent:…}} shows a 0–1 share as a whole percentage ("89%").
-        const [path, field = ''] = (arg ?? '').split(':');
+        const [path, field = '', digits] = (arg ?? '').split(':');
+        const places = digits !== undefined && /^\d$/.test(digits) ? Number(digits) : undefined;
+        const fixed = (x: number) => x.toLocaleString('en-US', { minimumFractionDigits: places, maximumFractionDigits: places });
         try {
           let value: unknown = JSON.parse(ctx.results[path] ?? '{}');
           for (const k of field.split('.')) value = value && typeof value === 'object' ? (value as Record<string, unknown>)[k] : undefined;
-          if (typeof value === 'number' && key === 'percent') return `${Math.round(value * 100)}%`;
+          if (typeof value === 'number' && key === 'percent') return places === undefined ? `${Math.round(value * 100)}%` : `${fixed(value * 100)}%`;
+          if (typeof value === 'number' && places !== undefined) return fixed(value);
           if (typeof value === 'number') return Number.isInteger(value) ? value.toLocaleString('en-US') : String(Number(value.toPrecision(4)));
           return value === undefined || (typeof value === 'object' && value !== null) ? '?' : String(value);
         } catch {

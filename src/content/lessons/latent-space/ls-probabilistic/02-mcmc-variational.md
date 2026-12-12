@@ -36,7 +36,7 @@ Random walks scale badly with dimension. **HMC** treats $-\log\tilde p$ as a pot
 
 VI turns inference into optimisation. Choose a tractable family $q_\phi(\theta)$, such as independent Gaussians (**mean-field**), and make it as close as possible to the posterior. The key identity:
 
-$$\log p(D) = \underbrace{\mathbb E_{q}\big[\log p(D, \theta)\big] - \mathbb E_{q}\big[\log q(\theta)\big]}_{\text{ELBO}(q)} + \text{KL}\big(q(\theta)\,\Vert\,p(\theta \mid D)\big).$$
+$$\begin{aligned} \log p(D) &= \underbrace{\mathbb E_{q}\big[\log p(D, \theta)\big] - \mathbb E_{q}\big[\log q(\theta)\big]}_{\text{ELBO}(q)} \\[0.8em] &\quad + \text{KL}\big(q(\theta)\,\Vert\,p(\theta \mid D)\big) \end{aligned}$$
 
 Since $\log p(D)$ is fixed and KL is non-negative, maximising the **evidence lower bound** (ELBO) minimises the KL to the true posterior, and needs only the unnormalised joint.
 

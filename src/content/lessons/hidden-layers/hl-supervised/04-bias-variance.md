@@ -21,7 +21,7 @@ Training error measures how well the model fits data it has already seen. Make t
 
 Imagine retraining your model many times on different random training sets drawn from the same source. For squared error, the expected test error at a point decomposes into three parts:
 
-$$\E\big[(y - \hat f(x))^2\big] = \underbrace{\big(\E[\hat f(x)] - f(x)\big)^2}_{\text{bias}^2} + \underbrace{\E\Big[\big(\hat f(x) - \E[\hat f(x)]\big)^2\Big]}_{\text{variance}} + \underbrace{\sigma^2}_{\text{noise}}.$$
+$$\begin{aligned} \E\big[(y - \hat f(x))^2\big] &= \underbrace{\big(\E[\hat f(x)] - f(x)\big)^2}_{\text{bias}^2} \\[0.8em] &\quad + \underbrace{\E\Big[\big(\hat f(x) - \E[\hat f(x)]\big)^2\Big]}_{\text{variance}} \\[0.8em] &\quad + \underbrace{\sigma^2}_{\text{noise}} \end{aligned}$$
 
 - **Bias**: error from the model being too simple to capture the truth, even on average. A straight line fitted to a sine wave is biased however much data you have.
 - **Variance**: error from the model being so flexible that it changes a lot with the particular training sample, chasing noise.

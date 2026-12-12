@@ -1,7 +1,9 @@
 import { defineConfig } from 'vitest/config';
 import { fileURLToPath } from 'node:url';
+import { lessonMetaPlugin } from './content-plugin.mts';
 
 export default defineConfig({
+  plugins: [lessonMetaPlugin()],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),

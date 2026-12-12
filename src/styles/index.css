@@ -615,3 +615,48 @@ input[type='number']::-webkit-outer-spin-button {
 .flip-back {
   transform: rotateY(180deg);
 }
+
+/* ---------------------------------- Print ---------------------------------- */
+
+/* Cheat sheets (and any page) print as plain dark-on-white pages: no navigation, no scroll containers. */
+@media print {
+  :root,
+  .dark {
+    color-scheme: light;
+    --am-bg: #ffffff;
+    --am-bg-soft: #ffffff;
+    --am-surface: #ffffff;
+    --am-surface-2: #f5f6fa;
+    --am-elevated: #ffffff;
+    --am-line: #d9dde8;
+    --am-line-strong: #b9c0d4;
+    --am-ink: #0b1020;
+    --am-ink-soft: #1d2438;
+    --am-muted: #3f4760;
+    --am-faint: #6b7390;
+    --am-brand-ink: #3730a3;
+    --am-code-bg: #f7f8fb;
+    --am-shadow: none;
+  }
+  html,
+  body,
+  #root,
+  #root > div,
+  main {
+    height: auto !important;
+    overflow: visible !important;
+  }
+  #root > div {
+    display: block !important;
+  }
+  body::before,
+  aside,
+  nav,
+  header,
+  .no-print {
+    display: none !important;
+  }
+  .print-avoid-break {
+    break-inside: avoid;
+  }
+}

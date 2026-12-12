@@ -50,17 +50,24 @@ export async function runScreenshotTour(win: BrowserWindow, outDir: string) {
   });
   await sleep(1500);
   // AIML_TOUCH=1 emulates a touch screen (pointer: coarse), for checking phone-only UI such as the code keys.
-  if (process.env.AIML_TOUCH === '1') {
+  // AIML_CPU_THROTTLE=4 slows the CPU about as much as a mid-range phone (6 for a low-end one), for timing start-up;
+  // a shot's `js` can then read `performance` and print it with console.warn.
+  const touch = process.env.AIML_TOUCH === '1';
+  const throttle = Number(process.env.AIML_CPU_THROTTLE ?? 0);
+  if (touch || throttle > 1) {
     try {
       win.webContents.debugger.attach('1.3');
-      await win.webContents.debugger.sendCommand('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
-      await win.webContents.debugger.sendCommand('Emulation.setEmitTouchEventsForMouse', { enabled: true, configuration: 'mobile' });
-      // The tour window usually isn't the focused app; emulate focus so focus events fire.
-      await win.webContents.debugger.sendCommand('Emulation.setFocusEmulationEnabled', { enabled: true });
+      if (touch) {
+        await win.webContents.debugger.sendCommand('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+        await win.webContents.debugger.sendCommand('Emulation.setEmitTouchEventsForMouse', { enabled: true, configuration: 'mobile' });
+        // The tour window usually isn't the focused app; emulate focus so focus events fire.
+        await win.webContents.debugger.sendCommand('Emulation.setFocusEmulationEnabled', { enabled: true });
+      }
+      if (throttle > 1) await win.webContents.debugger.sendCommand('Emulation.setCPUThrottlingRate', { rate: throttle });
       win.webContents.reload();
-      await sleep(2500);
+      await sleep(2500 * Math.max(1, throttle / 2));
     } catch (err) {
-      console.error('touch emulation failed:', err);
+      console.error('emulation failed:', err);
     }
   }
   for (const shot of shots) {

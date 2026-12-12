@@ -21,7 +21,7 @@ A decoder-only language model, like the GPT and Llama families:
 
 The modern **pre-norm** block:
 
-$$x \leftarrow x + \text{Attention}(\text{Norm}(x)), \qquad x \leftarrow x + \text{MLP}(\text{Norm}(x)).$$
+$$\begin{aligned} x &\leftarrow x + \text{Attention}(\text{Norm}(x)) \\ x &\leftarrow x + \text{MLP}(\text{Norm}(x)) \end{aligned}$$
 
 - **Multi-head attention** lets positions exchange information. Each of $h$ heads projects the input to queries, keys and values of size $d_{\text{model}}/h$, attends with a **causal mask** (no peeking at future tokens), and the concatenated heads go through an output projection $W_O$. Different heads learn different relations: the previous token, the subject of a verb, a matching bracket.
 - **The MLP** (feed-forward network) processes each position independently: expand to a hidden size (classically $4d_{\text{model}}$), apply a nonlinearity, project back. Roughly two thirds of a model's parameters live here, and interpretability research suggests much of its factual knowledge does too.

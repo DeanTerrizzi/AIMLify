@@ -1,9 +1,9 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, CircleCheck, Clock, FolderGit2, GitBranch, Lightbulb, Lock, PencilLine, Upload } from 'lucide-react';
+import { ArrowRight, CircleCheck, Clock, FileSearch, FlaskConical, FolderGit2, GitBranch, Lightbulb, Lock, PencilLine, Upload } from 'lucide-react';
 import { Badge, Card, PageHeader, ProgressBar, SectionTitle } from '@/components/ui';
 import { Icon } from '@/content/icons';
 import { projectById, projects } from '@/content/projects';
-import type { Project } from '@/content/projectFormat';
+import type { Project, ProjectKind } from '@/content/projectFormat';
 import { roleById } from '@/lib/roles';
 import { cn } from '@/lib/util';
 import { useProgress, type ProjectRecord } from '@/store/progress';
@@ -16,15 +16,22 @@ export function projectStatus(project: Project, records: Record<string, ProjectR
   return { rec, done, total: project.steps.length, locked, requires, finished: Boolean(rec?.completedAt), exported: Boolean(rec?.exportedAt) };
 }
 
+const GROUPS: Record<ProjectKind, { title: string; blurb: string; icon: typeof FolderGit2 }> = {
+  portfolio: { title: 'Portfolio projects', blurb: 'Build something real, export it as a GitHub repository, and talk about it in interviews.', icon: FolderGit2 },
+  replication: { title: 'Paper replications', blurb: 'Re-run a famous result at small scale: read the claim, predict, implement, test it, and report honestly whether it held up.', icon: FlaskConical },
+  research: { title: 'Research project', blurb: 'An open question of your choosing, answered with proper experiments and written up as a short paper.', icon: FileSearch },
+};
+
 export function Projects() {
   const records = useProgress((s) => s.projects);
   const finished = projects.filter((p) => records[p.id]?.completedAt).length;
+  const kinds = (Object.keys(GROUPS) as ProjectKind[]).filter((k) => projects.some((p) => p.kind === k));
   return (
     <div>
       <PageHeader
         eyebrow="Portfolio"
         title="Projects that prove it"
-        subtitle="Four real projects, built step by step and checked by tests. Each one exports as a GitHub repository with your code, its tests, your results and your write-up: proof a hiring manager can open and run."
+        subtitle={`${projects.length} projects, built step by step and checked by tests: portfolio pieces, paper replications and a research project. Each one exports as a GitHub repository with your code, its tests, your results and your write-up: proof a hiring manager or an admissions committee can open and run.`}
         icon={<FolderGit2 className="h-7 w-7" />}
         right={
           <Badge tone="brand">
@@ -33,11 +40,30 @@ export function Projects() {
         }
       />
 
-      <div className="grid gap-5 md:grid-cols-2">
-        {projects.map((p) => (
-          <ProjectCard key={p.id} project={p} records={records} />
-        ))}
-      </div>
+      {kinds.map((k) => {
+        const g = GROUPS[k];
+        return (
+          <section key={k} className="mb-10">
+            {kinds.length > 1 && (
+              <div className="mb-4">
+                <SectionTitle className="mb-1">
+                  <span className="inline-flex items-center gap-2">
+                    <g.icon className="h-5 w-5 text-brand-ink" /> {g.title}
+                  </span>
+                </SectionTitle>
+                <p className="text-sm text-muted">{g.blurb}</p>
+              </div>
+            )}
+            <div className="grid gap-5 md:grid-cols-2">
+              {projects
+                .filter((p) => p.kind === k)
+                .map((p) => (
+                  <ProjectCard key={p.id} project={p} records={records} />
+                ))}
+            </div>
+          </section>
+        );
+      })}
 
       <SectionTitle className="mt-10">How projects work</SectionTitle>
       <div className="grid gap-4 md:grid-cols-3">
@@ -72,7 +98,7 @@ function ProjectCard({ project, records }: { project: Project; records: Record<s
             <Icon name={project.icon} className="h-6 w-6" />
           </div>
           <div className="min-w-0">
-            <div className="text-xs font-bold tracking-wide text-white/80 uppercase">Project {project.order}</div>
+            <div className="text-xs font-bold tracking-wide text-white/80 uppercase">{project.kind === 'replication' ? `Replication · ${project.paper}` : project.kind === 'research' ? 'Research project' : `Project ${project.order}`}</div>
             <div className="font-display text-xl leading-tight font-bold">{project.title}</div>
           </div>
         </div>

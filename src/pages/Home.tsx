@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, Brain, CircleCheck, Flame, FlaskConical, Layers, NotebookPen, Sparkles, Stethoscope, Trophy, Zap } from 'lucide-react';
+import { ArrowRight, Brain, CircleCheck, Compass, Flame, FlaskConical, Layers, NotebookPen, Sparkles, Stethoscope, Trophy, Zap } from 'lucide-react';
 import { Mascot, SpeechBubble } from '@/components/Mascot';
 import { MiniColumns } from '@/components/charts';
 import { Badge, Button, Card, DifficultyBadge, ProgressBar, ProgressRing, SectionTitle } from '@/components/ui';
@@ -119,6 +119,16 @@ export function Home() {
               <Trophy className="h-8 w-8 text-amber-500" />
               <div className="text-ink">You’ve completed every lesson. Legendary. New content arrives with each update!</div>
             </div>
+          )}
+
+          {!s.placement && Object.keys(s.lessons).length < 5 && (
+            <Link to="/path" className="group mt-3 flex items-center gap-3 rounded-2xl border border-dashed border-line-strong px-4 py-3 text-sm transition-colors hover:border-brand/60">
+              <Compass className="h-5 w-5 shrink-0 text-brand-ink" />
+              <span className="min-w-0 flex-1 text-muted">
+                <span className="font-semibold text-ink">Know some of this already?</span> A four-minute placement quiz suggests where to start.
+              </span>
+              <ArrowRight className="h-4 w-4 shrink-0 text-faint transition-transform group-hover:translate-x-1" />
+            </Link>
           )}
 
           <div className="mt-6 grid grid-cols-2 gap-3 2xl:grid-cols-4">

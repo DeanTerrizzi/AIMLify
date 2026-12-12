@@ -4,7 +4,7 @@ import { CodeEditor } from '@/components/CodeEditor';
 import { OutputConsole, PythonStatusPill } from '@/components/CodeExercise';
 import { Button, Segmented } from '@/components/ui';
 import { python, type RunResult } from '@/lib/python';
-import type { WidgetProps } from '../common';
+import { str, type WidgetProps } from '../common';
 
 const EXAMPLES: Record<string, { label: string; code: string }> = {
   numpy: {
@@ -108,9 +108,16 @@ print("\\nMissing values:", int(df.isna().sum().sum()))
   },
 };
 
+/**
+ * Props: `code` (a lesson's own starting program, shown first as `label`, default "This lesson") and
+ * `example` (which built-in example to open when there's no `code`).
+ */
 export function PythonSandbox(props: WidgetProps) {
-  const [example, setExample] = useState('numpy');
-  const [code, setCode] = useState(EXAMPLES.numpy.code);
+  const lessonCode = typeof props.code === 'string' ? props.code : undefined;
+  const examples = lessonCode ? { lesson: { label: str(props, 'label', 'This lesson'), code: lessonCode }, ...EXAMPLES } : EXAMPLES;
+  const first = lessonCode ? 'lesson' : str(props, 'example', 'numpy');
+  const [example, setExample] = useState(first in examples ? first : 'numpy');
+  const [code, setCode] = useState(examples[first in examples ? first : 'numpy'].code);
   const [output, setOutput] = useState('');
   const [result, setResult] = useState<RunResult | null>(null);
   const [running, setRunning] = useState(false);
@@ -137,9 +144,9 @@ export function PythonSandbox(props: WidgetProps) {
           value={example}
           onChange={(k) => {
             setExample(k);
-            setCode(EXAMPLES[k].code);
+            setCode(examples[k].code);
           }}
-          options={Object.entries(EXAMPLES).map(([k, v]) => ({ value: k, label: v.label }))}
+          options={Object.entries(examples).map(([k, v]) => ({ value: k, label: v.label }))}
         />
         <div className="ml-auto">
           <PythonStatusPill />

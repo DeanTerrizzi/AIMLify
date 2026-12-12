@@ -18,7 +18,7 @@ Two networks compete:
 
 Goodfellow et al. (2014) framed training as a minimax game:
 
-$$\min_G \max_D \; \mathbb E_{x \sim p_{\text{data}}}\big[\log D(x)\big] + \mathbb E_{z}\big[\log\big(1 - D(G(z))\big)\big].$$
+$$\begin{aligned} \min_G \max_D \; & \mathbb E_{x \sim p_{\text{data}}}\big[\log D(x)\big] \\ & + \mathbb E_{z}\big[\log\big(1 - D(G(z))\big)\big] \end{aligned}$$
 
 $D$ gets better at spotting fakes; $G$ gets better at fooling $D$. Training alternates gradient steps on each.
 

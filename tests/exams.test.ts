@@ -14,6 +14,14 @@ describe('exam content', () => {
     expect(exams.map((e) => e.trackId).sort()).toEqual(tracks.map((t) => t.id).sort());
   });
 
+  it('has a topic for every module of its track', () => {
+    for (const e of exams) {
+      const track = tracks.find((t) => t.id === e.trackId)!;
+      const covered = new Set(e.topics.map((t) => t.moduleId));
+      expect(track.modules.map((m) => m.id).filter((id) => !covered.has(id)), e.trackId).toEqual([]);
+    }
+  });
+
   it('has a bank at least twice the paper size, and enough coding tasks', () => {
     for (const e of exams) {
       const bank = e.topics.reduce((n, t) => n + t.questions.length, 0);

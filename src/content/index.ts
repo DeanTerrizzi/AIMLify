@@ -1,10 +1,15 @@
 import { CURRICULUM, PROBLEM_TOPICS } from './curriculum';
-import { checkMath, extractHeadings, parseBlocks, parseDeck, parseExercise, parseFrontmatter, parseProblems } from './parser';
-import type { ContentIssue, Deck, Flashcard, Lesson, Module, Problem, Track, TrackId } from './types';
+import type { LessonMeta } from './lessonMeta';
+import { parseBlocks, parseExercise, parseFrontmatter } from './parser';
+import type { ContentIssue, Deck, Flashcard, Lesson, LessonBody, Module, Problem, Track, TrackId } from './types';
 
-const lessonSources = import.meta.glob('./lessons/**/*.md', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
-const problemSources = import.meta.glob('./problems/*.md', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
-const deckSources = import.meta.glob('./flashcards/*.md', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+/** Lesson summaries, built at compile time by the lesson-meta plugin (content-plugin.mts). */
+const lessonMetas = import.meta.glob('./lessons/**/*.md', { query: '?lesson-meta', import: 'default', eager: true }) as Record<string, LessonMeta>;
+/** Lesson Markdown, one chunk per lesson, loaded when the lesson is opened. */
+const lessonSources = import.meta.glob('./lessons/**/*.md', { query: '?raw', import: 'default' }) as Record<string, () => Promise<string>>;
+/** Problems and flashcard decks, parsed at build time by the content plugin (parseProblemFile, parseDeckFile). */
+const problemFiles = import.meta.glob('./problems/*.md', { query: '?problems', import: 'default', eager: true }) as Record<string, { problems: Problem[]; issues: ContentIssue[] }>;
+const deckFiles = import.meta.glob('./flashcards/*.md', { query: '?deck', import: 'default', eager: true }) as Record<string, Deck>;
 
 export const contentIssues: ContentIssue[] = [];
 
@@ -13,40 +18,34 @@ export const contentIssues: ContentIssue[] = [];
 function loadLessons(): Map<string, Lesson[]> {
   const byModule = new Map<string, Lesson[]>();
   const seen = new Set<string>();
-  const entries = Object.entries(lessonSources).sort(([a], [b]) => a.localeCompare(b));
-  for (const [path, raw] of entries) {
+  const entries = Object.entries(lessonMetas).sort(([a], [b]) => a.localeCompare(b));
+  for (const [path, meta] of entries) {
     const parts = path.replace(/^\.\/lessons\//, '').split('/');
     if (parts.length !== 3) {
       contentIssues.push({ file: path, message: 'Lessons must live at lessons/<track>/<module>/<file>.md' });
       continue;
     }
-    const [trackId, moduleId, file] = parts;
-    const { meta, body } = parseFrontmatter(raw);
-    const id = meta.id || file.replace(/^\d+-/, '').replace(/\.md$/, '');
-    if (seen.has(id)) contentIssues.push({ file: path, message: `Duplicate lesson id "${id}"` });
-    seen.add(id);
-    const ctx = { file: path, issues: contentIssues };
-    checkMath(body, path, contentIssues);
-    const blocks = parseBlocks(body, id, ctx);
+    const [trackId, moduleId] = parts;
+    if (seen.has(meta.id)) contentIssues.push({ file: path, message: `Duplicate lesson id "${meta.id}"` });
+    seen.add(meta.id);
+    for (const message of meta.issues) contentIssues.push({ file: path, message });
     const lesson: Lesson = {
-      id,
-      title: meta.title ?? id,
-      summary: meta.summary ?? '',
-      minutes: Number(meta.minutes) || 10,
-      xp: Number(meta.xp) || 50,
-      tags: (meta.tags ?? '').split(',').map((t) => t.trim()).filter(Boolean),
-      added: meta.added ?? '0.1.0',
+      id: meta.id,
+      title: meta.title,
+      summary: meta.summary,
+      minutes: meta.minutes,
+      xp: meta.xp,
+      tags: meta.tags,
+      added: meta.added,
       trackId: trackId as TrackId,
       moduleId,
       order: 0,
       globalIndex: 0,
-      blocks,
-      questions: blocks.flatMap((b) => (b.type === 'quiz' ? b.questions : [])),
-      exercises: blocks.flatMap((b) => (b.type === 'exercise' ? [b.exercise] : [])),
-      headings: extractHeadings(blocks),
+      questionIds: meta.questionIds,
+      exerciseIds: meta.exerciseIds,
+      headings: meta.headings,
       source: path,
     };
-    if (!meta.title) contentIssues.push({ file: path, message: 'Missing title in front matter' });
     const list = byModule.get(moduleId) ?? [];
     list.push(lesson);
     byModule.set(moduleId, list);
@@ -95,14 +94,56 @@ export function prevLesson(id: string): Lesson | undefined {
   return l && l.globalIndex > 0 ? lessons[l.globalIndex - 1] : undefined;
 }
 
+/* ------------------------------ Lesson bodies ------------------------------ */
+
+const bodies = new Map<string, LessonBody>();
+const pendingBodies = new Map<string, Promise<LessonBody>>();
+
+/** The lesson's raw Markdown, front matter included. */
+export function loadLessonSource(id: string): Promise<string> {
+  const lesson = lessonById[id];
+  const load = lesson && lessonSources[lesson.source];
+  return load ? load() : Promise.reject(new Error(`Unknown lesson "${id}"`));
+}
+
+/** A lesson body if it has already been loaded. */
+export function cachedLessonBody(id: string): LessonBody | undefined {
+  return bodies.get(id);
+}
+
+/** Loads and parses a lesson's content (cached; concurrent calls share one load). */
+export function loadLessonBody(id: string): Promise<LessonBody> {
+  const done = bodies.get(id);
+  if (done) return Promise.resolve(done);
+  let pending = pendingBodies.get(id);
+  if (!pending) {
+    pending = loadLessonSource(id)
+      .then((raw) => {
+        const blocks = parseBlocks(parseFrontmatter(raw).body, id, { file: lessonById[id].source, issues: [] });
+        const body: LessonBody = {
+          blocks,
+          questions: blocks.flatMap((b) => (b.type === 'quiz' ? b.questions : [])),
+          exercises: blocks.flatMap((b) => (b.type === 'exercise' ? [b.exercise] : [])),
+        };
+        bodies.set(id, body);
+        return body;
+      })
+      .finally(() => pendingBodies.delete(id));
+    pendingBodies.set(id, pending);
+  }
+  return pending;
+}
+
+export function loadLessonBodies(ids: readonly string[]): Promise<LessonBody[]> {
+  return Promise.all(ids.map(loadLessonBody));
+}
+
 /* --------------------------------- Problems -------------------------------- */
 
 export const problems: Problem[] = [];
-for (const [path, raw] of Object.entries(problemSources).sort(([a], [b]) => a.localeCompare(b))) {
-  const topic = path.split('/').pop()!.replace(/\.md$/, '').replace(/^\d+-/, '');
-  const parsed = parseProblems(raw, topic, { file: path, issues: contentIssues });
-  for (const p of parsed) checkMath(`${p.prompt}\n\n${p.solution}`, `${path}#${p.id}`, contentIssues);
-  problems.push(...parsed);
+for (const [, file] of Object.entries(problemFiles).sort(([a], [b]) => a.localeCompare(b))) {
+  contentIssues.push(...file.issues);
+  problems.push(...file.problems);
 }
 const problemIds = new Set<string>();
 for (const p of problems) {
@@ -117,26 +158,17 @@ export { parseExercise };
 
 /* -------------------------------- Flashcards ------------------------------- */
 
-export const decks: Deck[] = [];
-for (const [path, raw] of Object.entries(deckSources).sort(([a], [b]) => a.localeCompare(b))) {
-  const fallbackId = path.split('/').pop()!.replace(/\.md$/, '').replace(/^\d+-/, '');
-  const { meta, cards } = parseDeck(raw, fallbackId);
-  decks.push({
-    id: meta.id || fallbackId,
-    title: meta.title ?? fallbackId,
-    description: meta.description ?? '',
-    icon: meta.icon ?? 'Layers',
-    cards,
-  });
-}
+export const decks: Deck[] = Object.entries(deckFiles)
+  .sort(([a], [b]) => a.localeCompare(b))
+  .map(([, deck]) => deck);
 export const cardById: Record<string, Flashcard> = Object.fromEntries(decks.flatMap((d) => d.cards).map((c) => [c.id, c]));
 export const allCards: Flashcard[] = decks.flatMap((d) => d.cards);
 
 export const contentStats = {
   lessons: lessons.length,
   modules: modules.length,
-  questions: lessons.reduce((n, l) => n + l.questions.length, 0),
-  exercises: lessons.reduce((n, l) => n + l.exercises.length, 0),
+  questions: lessons.reduce((n, l) => n + l.questionIds.length, 0),
+  exercises: lessons.reduce((n, l) => n + l.exerciseIds.length, 0),
   problems: problems.length,
   cards: allCards.length,
 };

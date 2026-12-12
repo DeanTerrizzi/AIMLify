@@ -1,15 +1,16 @@
 # Contributing to AIMLify
 
-Thanks for helping AIMLify grow! Most contributions are **content** (lessons, problems, flashcards and labs), and the formats are designed to be easy to write in plain Markdown.
+Thanks for helping AIMLify grow! Most contributions are **content**: lessons, problems, flashcards, exam questions, glossary terms, reading suggestions and labs. The formats are designed to be easy to write in plain Markdown.
 
 ## Ground rules for content
 
 - **Correct first.** Every formula, number and claim should be checkable. Run the validators (below) and double-check arithmetic in quiz answers. When you cite a paper, name the authors and year.
 - **Teach by doing.** Each lesson should include at least one quiz; most should include a lab or a coding exercise.
 - **Be honest about uncertainty.** AI moves fast. Phrase industry facts (companies, hiring processes, hardware specs, model sizes) as illustrative and approximate, and prefer primary sources. Never promise jobs or outcomes.
-- **Write in your own words.** Don't paste text from papers, books, courses or documentation.
+- **Write in your own words.** Don't paste text from papers, books, courses or documentation. Books and courses can be suggested as further reading (see [Go deeper reading](#go-deeper-reading)), but their text, figures, exercises and code stay out. Use synthetic or openly licensed data.
 - **Escape dollar signs** used as currency: write `\$100`, not `$100` (an unescaped `$` starts math). This applies inside exercise test messages too.
 - **No maths in `##` headings** (headings become the table of contents).
+- **Fit a phone screen.** Every display formula must fit a 390-pixel-wide phone, and `npm run check:phone` fails on any that doesn't. Split long ones over rows with `\begin{aligned}`, or move side conditions into the text. A display formula inside a bullet list breaks the list, so write those bullets as paragraphs. Code blocks in an exercise prompt scroll sideways past about 36 characters, so keep those lines short.
 
 ## Lessons
 
@@ -23,7 +24,7 @@ summary: One sentence shown on cards and in search.
 minutes: 15
 xp: 80
 tags: attention, transformers
-added: 0.2.0                 # lessons from the newest version get a NEW badge
+added: 0.5.0                 # lessons from the newest version get a NEW badge
 ---
 
 Markdown with inline math $\text{softmax}(QK^\top/\sqrt{d})$ and display math:
@@ -142,8 +143,12 @@ Full worked solution.
 - **Multiple choice:** add a `--- choices` section with `+`/`-` lines (exactly one `+`).
 - **Open-ended** (explain your reasoning): omit `answer`; learners reveal the solution and self-grade.
 - **Coding challenges:** add `--- starter`, `--- reference` (the reference solution code) and `--- tests` sections.
+- **AI-assisted challenges:** a coding challenge with `--- assistant` instead of `--- starter`. It holds an AI assistant's plausible first draft, with bugs for the learner to find and fix. They can go in any topic; the `ai-assisted` topic holds general ones.
+- **Open design cases:** no `answer` and no `--- choices`. The design rounds of Interview Loops draw them by topic.
 
-Mock interviews draw from numeric and multiple-choice problems of difficulty 1 to 3, so keep each topic stocked with gradable questions.
+Don't put a problem's `title` in quotes: the quotes become part of the title.
+
+Mock interviews draw from numeric and multiple-choice problems of difficulty 1 to 3, so keep each topic stocked with gradable questions. A new topic needs an entry in `PROBLEM_TOPICS`. To make it count towards a readiness score, also add it to that role in `ROLE_SPECS` and give it a label in `TOPIC_TITLES`, both in `src/lib/readiness.ts`.
 
 ## Flashcards
 
@@ -163,20 +168,50 @@ A: $\text{softmax}(QK^\top/\sqrt{d_k})\,V$.
 
 Card progress is keyed on the deck id and the question text, so rewording a question resets that card's schedule.
 
-## Portfolio projects
+## Glossary
 
-A project is a folder, `src/content/projects/NN-<id>/`, that becomes a GitHub-ready repository. The learner writes real Python files, and real pytest tests check them in the app.
+Terms live in `src/content/glossary.md`, one entry per term, separated by blank lines:
+
+```markdown
+term: Cross-entropy
+aka: log loss, negative log-likelihood
+lesson: entropy-cross-entropy
+The average number of nats needed to encode outcomes drawn from $p$ using a code built for $q$.
+```
+
+`aka` (other names, comma-separated, which search also finds) and `lesson` (the id of the lesson that teaches the idea) are optional. Definitions are one short paragraph and may use inline maths. Tests reject duplicate terms and links to lessons that don't exist.
+
+## Go deeper reading
+
+Each module's "Go deeper" list lives in `src/content/readings.ts`, keyed by module id:
+
+```ts
+'hl-supervised': [
+  { ...ISLP, where: 'Chapters 3 and 4' },
+  { title: 'A paper', by: 'Authors (year)', kind: 'paper', url: 'https://arxiv.org/abs/…' },
+],
+```
+
+`kind` is `book`, `paper`, `course` or `site`. `where` says which chapters, sections or lectures to read. Give a `url` only for resources that are free online, and cite books by author, title and chapter. Books used by several modules are constants at the top of the file.
+
+## Projects
+
+A project is a folder, `src/content/projects/NN-<id>/`, that becomes a GitHub-ready repository. The learner writes real Python files, and real pytest tests check them in the app. There are three kinds, set by `kind` in the front matter:
+
+- **`portfolio`**: a system built in 6 to 8 steps.
+- **`replication`**: a published result, re-run at a small scale in 3 to 6 steps. It also needs `paper`, for example `paper: Zhang and others, 2017`. Test each of the paper's claims with checks that could fail, and report honestly when a claim doesn't hold at this scale.
+- **`research`**: an original study from question to written paper, in 5 to 8 steps.
 
 ```
 project.md          front matter, an introduction, and :::writeup sections for the README
-steps/NN-name.md    one step each (6 to 8 per project)
+steps/NN-name.md    one step each
 given/              files the learner starts with and doesn't change (package __init__.py, helpers)
 data/               data files, loaded only when the project runs
 export/             extra files for the exported repo: README, LICENSE, requirements, CI workflow
 reference/          a complete reference solution, used only by scripts/check-projects.mjs
 ```
 
-`project.md` front matter: `id`, `title`, `tagline`, `icon`, `gradient`, `hours`, `roles` (readiness roles it counts for), `requires` (a project whose files are copied in first), `repo` (the default repository name) and `added`, plus an optional `notebook` and `notebook_blurb` for a Colab notebook in `notebooks/` that goes further. Each `:::writeup` section (`id`, `title`, `words`, then `--- prompt`) becomes a part of the learner's README.
+`project.md` front matter: `id`, `kind`, `title`, `tagline`, `icon`, `gradient`, `hours`, `roles` (readiness roles it counts for), `requires` (a project whose files are copied in first), `repo` (the default repository name) and `added`, plus an optional `notebook` and `notebook_blurb` for a Colab notebook in `notebooks/` that goes further. Each `:::writeup` section (`id`, `title`, `words`, then `--- prompt`) becomes a part of the learner's README.
 
 A step file:
 
@@ -200,7 +235,7 @@ pytest tests, saved as tests/test_<step id>.py.
 
 Steps that produce results add `kind: run`, `run: train.py` and a `timeout` in seconds: the learner runs the script, and the tests check what it wrote to `results/`. Scripts should honour `AIML_QUICK=1` with a shorter run.
 
-In `export/`, a path segment written `dot-github` becomes `.github`, and placeholders are filled in: `{{name}}`, `{{year}}`, `{{date}}`, `{{title}}`, `{{repo}}`, `{{writeup:id}}`, `{{result:path}}`, `{{metric:path:dotted.key}}` and `{{percent:path:key}}`.
+In `export/`, a path segment written `dot-github` becomes `.github`, and placeholders are filled in: `{{name}}`, `{{year}}`, `{{date}}`, `{{title}}`, `{{repo}}`, `{{writeup:id}}`, `{{result:path}}`, `{{metric:path:dotted.key}}` and `{{percent:path:key}}`. A metric or percentage may end in `:N` for N decimal places, as in `{{metric:results/verdict.json:slowdown:1}}`.
 
 **Projects give hints, never answers.** Nothing in `reference/` is ever imported by the app. `npm run check:projects` runs every reference solution against its tests in Pyodide, checks that each starter fails, and writes the reference exports to `build/project-exports/`, where CI runs each repo's own tests with regular Python.
 
@@ -228,7 +263,7 @@ E: Why.
 :::
 ```
 
-The `:::topic` line takes a topic id, the module to revisit, and a title. Papers draw from every topic in proportion to its size, so keep the bank at least twice the paper size, with at least 5 questions per topic and, for exams with coding, at least 3 `:::exercise` tasks in the lesson exercise format, so retakes can vary. Question ids come from their position, so add new questions at the end of a topic.
+The `:::topic` line takes a topic id, the module to revisit, and a title. Every module of the track needs a topic. Papers draw from every topic in proportion to its size, so keep the bank at least twice the paper size, with at least 5 questions per topic and, for exams with coding, at least 3 `:::exercise` tasks in the lesson exercise format, so retakes can vary. Question ids come from their position, so add new questions at the end of a topic.
 
 ## Labs
 
@@ -242,6 +277,10 @@ Charts use the categorical palette `SERIES` in fixed order (colour-blind validat
 
 Colab notebooks in `notebooks/` run real PyTorch. Keep them free of saved outputs, make them work on a CPU, and respect `AIML_QUICK=1` (smaller models, no downloads) so CI can run them quickly. When run by `scripts/run-notebooks.py`, `AIML_REPO_ROOT` points at the repository, so notebooks can read lessons or project data from it instead of downloading them. See [notebooks/README.md](notebooks/README.md).
 
+## How content is loaded
+
+Lesson metadata, problems, flashcard decks and exams are parsed when the app is built, by `content-plugin.mts`, so the app starts without parsing them. A format problem in one of these files shows up as a warning in the build output, and `npm test` fails on it. Lesson bodies load only when a lesson is opened.
+
 ## Before you open a pull request
 
 ```bash
@@ -249,6 +288,7 @@ npm run typecheck
 npm test                    # parses all content, compiles every LaTeX expression, checks quizzes and references
 npm run check:exercises     # runs coding exercises in Pyodide
 npm run check:projects      # runs every project's reference solution and tests in Pyodide
+npm run check:phone         # opens every lesson and project page at phone size and checks the formulas fit
 npm run dev                 # look at your lesson in the app
 ```
 

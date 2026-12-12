@@ -6,7 +6,6 @@ import { BottomNav, MobileHeader } from './components/layout/MobileNav';
 import { Toasts } from './components/Toasts';
 import { LevelUpModal } from './components/LevelUpModal';
 import { UpdateBanner } from './components/UpdateBanner';
-import { SearchPalette } from './components/SearchPalette';
 import { WhatsNewCard } from './components/WhatsNewCard';
 import { RELEASES, whatsNewStep } from './content/releases';
 import { configureFx } from './lib/fx';
@@ -43,6 +42,16 @@ const ExamPage = lazy(() => import('./pages/ExamPage').then((m) => ({ default: m
 const Profile = lazy(() => import('./pages/Profile').then((m) => ({ default: m.Profile })));
 const Settings = lazy(() => import('./pages/Settings').then((m) => ({ default: m.Settings })));
 const WhatsNew = lazy(() => import('./pages/WhatsNew').then((m) => ({ default: m.WhatsNew })));
+const CodingRound = lazy(() => import('./pages/CodingRound').then((m) => ({ default: m.CodingRound })));
+const InterviewLoop = lazy(() => import('./pages/InterviewLoop').then((m) => ({ default: m.InterviewLoop })));
+const Path = lazy(() => import('./pages/Path').then((m) => ({ default: m.Path })));
+const Library = lazy(() => import('./pages/Library').then((m) => ({ default: m.Library })));
+const Glossary = lazy(() => import('./pages/Glossary').then((m) => ({ default: m.Glossary })));
+// The search index pulls in the glossary, so the palette loads on first use (and is prefetched shortly after start-up).
+const loadSearchPalette = () => import('./components/SearchPalette');
+const SearchPalette = lazy(() => loadSearchPalette().then((m) => ({ default: m.SearchPalette })));
+const Notes = lazy(() => import('./pages/Notes').then((m) => ({ default: m.Notes })));
+const CheatSheet = lazy(() => import('./pages/CheatSheet').then((m) => ({ default: m.CheatSheet })));
 const NotFound = lazy(() => import('./pages/NotFound').then((m) => ({ default: m.NotFound })));
 
 function PageFallback() {
@@ -59,6 +68,7 @@ export function App() {
   const settings = useProgress((s) => s.settings);
   const lastSeenVersion = useProgress((s) => s.lastSeenVersion);
   const markVersionSeen = useProgress((s) => s.markVersionSeen);
+  const searchOpen = useUI((s) => s.searchOpen);
   const navigate = useNavigate();
   const location = useLocation();
   const mainRef = useRef<HTMLDivElement>(null);
@@ -99,6 +109,7 @@ export function App() {
     const updateTimer = setTimeout(() => {
       void checkForUpdatesQuietly().then((s) => s && useUI.getState().setUpdate(s));
     }, 5000);
+    const searchTimer = setTimeout(() => void loadSearchPalette(), 3000);
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
@@ -111,6 +122,7 @@ export function App() {
       offCmd();
       offUpd();
       clearTimeout(updateTimer);
+      clearTimeout(searchTimer);
       window.removeEventListener('keydown', onKey);
     };
   }, [navigate]);
@@ -154,6 +166,11 @@ export function App() {
                 <Route path="/" element={<Home />} />
                 <Route path="/learn" element={<Learn />} />
                 <Route path="/learn/:trackId" element={<TrackPage />} />
+                <Route path="/path" element={<Path />} />
+                <Route path="/library" element={<Library />} />
+                <Route path="/glossary" element={<Glossary />} />
+                <Route path="/notes" element={<Notes />} />
+                <Route path="/cheatsheet/:moduleId" element={<CheatSheet />} />
                 <Route path="/lesson/:lessonId" element={<LessonPage />} />
                 <Route path="/practice" element={<Practice />} />
                 <Route path="/practice/:problemId" element={<ProblemPage />} />
@@ -165,6 +182,8 @@ export function App() {
                 <Route path="/interview/mock" element={<MockInterview />} />
                 <Route path="/interview/gauntlet" element={<Gauntlet />} />
                 <Route path="/interview/shapes" element={<ShapeSprint />} />
+                <Route path="/interview/coding-round" element={<CodingRound />} />
+                <Route path="/interview/loop" element={<InterviewLoop />} />
                 <Route path="/exams" element={<Exams />} />
                 <Route path="/exams/:trackId" element={<ExamPage />} />
                 <Route path="/projects" element={<Projects />} />
@@ -185,7 +204,11 @@ export function App() {
       </div>
       <Toasts />
       <LevelUpModal />
-      <SearchPalette />
+      {searchOpen && (
+        <Suspense fallback={null}>
+          <SearchPalette />
+        </Suspense>
+      )}
       <WhatsNewHost />
     </div>
   );

@@ -15,9 +15,9 @@ Sweep the threshold from high to low. At each setting, plot the **true positive 
 
 The **area under the ROC curve (AUC)** summarises it in one number with a lovely interpretation:
 
-$$\text{AUC} = P\big(\text{score of a random positive} > \text{score of a random negative}\big).$$
+$$\text{AUC} = P\big(s_+ > s_-\big)$$
 
-AUC 0.5 is random ranking; 1.0 is perfect separation. AUC doesn't depend on any threshold or on class balance, which makes it a good number for comparing models on how well they **rank**.
+Here $s_+$ is the score of a randomly chosen positive and $s_-$ the score of a randomly chosen negative, so AUC is the chance that the model ranks a random positive above a random negative. AUC 0.5 is random ranking; 1.0 is perfect separation. AUC doesn't depend on any threshold or on class balance, which makes it a good number for comparing models on how well they **rank**.
 
 :::widget roc
 {"positiveRate": 0.2, "separation": 1.5}

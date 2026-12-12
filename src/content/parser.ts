@@ -12,9 +12,9 @@
  *
  * Problems and flashcards have their own small formats, documented in CONTRIBUTING.md.
  */
-import { evaluate, type Tolerance } from '@/lib/expr';
-import { hash, slugify } from '@/lib/util';
-import type { Block, CalloutVariant, Choice, CodeExercise, ContentIssue, Flashcard, Problem, Question } from './types';
+import { evaluate, type Tolerance } from '../lib/expr.ts';
+import { hash, slugify } from '../lib/util.ts';
+import type { Block, CalloutVariant, Choice, CodeExercise, ContentIssue, Deck, Flashcard, Problem, Question } from './types.ts';
 
 export interface ParseContext {
   file: string;
@@ -300,6 +300,8 @@ export function extractHeadings(blocks: Block[]): { id: string; text: string }[]
  * Problems file: a sequence of `:::problem` directives. Each has a header
  * (id, title, difficulty 1-4, tags, answer, tolerance, source) followed by sections:
  * --- prompt, --- hint (repeatable), --- solution, --- choices (+/- lines).
+ * Coding problems add --- starter, --- tests (hidden) and --- reference. AI-assisted coding problems use
+ * --- assistant instead of --- starter: an "AI assistant's" plausible draft with bugs for the learner to fix.
  */
 export function parseProblems(raw: string, topic: string, ctx: ParseContext): Problem[] {
   const { body } = parseFrontmatter(raw);
@@ -325,7 +327,8 @@ export function parseProblems(raw: string, topic: string, ctx: ParseContext): Pr
     let answer: number | undefined;
     let answerText: string | undefined;
     let tolerance: Tolerance | undefined;
-    const starter = sections.find((s) => s.name === 'starter')?.text;
+    const assistant = sections.find((s) => s.name === 'assistant')?.text;
+    const starter = assistant ?? sections.find((s) => s.name === 'starter')?.text;
     const tests = sections.find((s) => s.name === 'tests')?.text;
     let exercise: CodeExercise | undefined;
     if (starter !== undefined && tests) {
@@ -372,6 +375,7 @@ export function parseProblems(raw: string, topic: string, ctx: ParseContext): Pr
       xp: [10, 20, 35, 50][difficulty - 1] + (kind === 'code' ? 10 : 0),
       added: header.added ?? '0.1.0',
       exercise,
+      assisted: assistant !== undefined && kind === 'code' ? true : undefined,
     });
   }
   return out;
@@ -410,6 +414,29 @@ export function parseDeck(raw: string, fallbackId: string): { meta: Record<strin
   }
   finish();
   return { meta, cards };
+}
+
+/** The id a numbered content file stands for: "./problems/17-causal.md" is "causal". */
+function fileStem(path: string): string {
+  return path.split('/').pop()!.replace(/\.md$/, '').replace(/^\d+-/, '');
+}
+
+/**
+ * One problems file, parsed and checked. The content plugin (content-plugin.mts) runs this at build time,
+ * so the app doesn't parse hundreds of problems on every start.
+ */
+export function parseProblemFile(path: string, raw: string): { problems: Problem[]; issues: ContentIssue[] } {
+  const issues: ContentIssue[] = [];
+  const problems = parseProblems(raw, fileStem(path), { file: path, issues });
+  for (const p of problems) checkMath(`${p.prompt}\n\n${p.solution}`, `${path}#${p.id}`, issues);
+  return { problems, issues };
+}
+
+/** One flashcard deck file, parsed (at build time, by the content plugin). */
+export function parseDeckFile(path: string, raw: string): Deck {
+  const fallbackId = fileStem(path);
+  const { meta, cards } = parseDeck(raw, fallbackId);
+  return { id: meta.id || fallbackId, title: meta.title ?? fallbackId, description: meta.description ?? '', icon: meta.icon ?? 'Layers', cards };
 }
 
 /** Rough check that inline math delimiters are balanced per paragraph (catches unescaped currency "$"). */

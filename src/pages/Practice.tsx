@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { CircleCheck, Eye, Search, Target } from 'lucide-react';
 import { Badge, DifficultyBadge, NewBadge, PageHeader, Segmented } from '@/components/ui';
@@ -18,6 +18,15 @@ export function Practice() {
   const [status, setStatus] = useState<'all' | 'todo' | 'solved'>('all');
   const [q, setQ] = useState('');
   const records = useProgress((s) => s.problems);
+  const strip = useRef<HTMLDivElement>(null);
+
+  // On phones the topic chips scroll sideways: keep the chosen one in view (a link such as ?topic=safety may pick one far to the right).
+  useEffect(() => {
+    const box = strip.current;
+    const chip = box?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (!box || !chip || box.scrollWidth <= box.clientWidth) return;
+    box.scrollLeft = chip.offsetLeft - (box.clientWidth - chip.offsetWidth) / 2;
+  }, [topic]);
 
   const filtered = useMemo(() => {
     const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
@@ -59,7 +68,7 @@ export function Practice() {
         }
       />
 
-      <div className="mb-5 -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
+      <div ref={strip} className="relative mb-5 -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
         <TopicChip active={topic === 'all'} onClick={() => setParams({})} icon="Sparkles" label={`All (${problems.length})`} />
         {PROBLEM_TOPICS.map((t) => {
           const n = problems.filter((p) => p.topic === t.id).length;
@@ -138,6 +147,7 @@ function TopicChip({ active, onClick, icon, label }: { active: boolean; onClick:
     <button
       type="button"
       onClick={onClick}
+      aria-pressed={active}
       className={cn('inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-semibold whitespace-nowrap transition-all', active ? 'border-transparent bg-brand-gradient text-white shadow-md shadow-brand/25' : 'border-line bg-surface text-muted hover:text-ink')}
     >
       <Icon name={icon} className="h-3.5 w-3.5" /> {label}

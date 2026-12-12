@@ -67,3 +67,12 @@ export function loadExportTemplates(projectId: string): Promise<Record<string, s
 }
 
 export const projectStepCount = projects.reduce((n, p) => n + p.steps.length, 0);
+
+/**
+ * The lessons "Ask the Docs" searches: the 116 that AIMLify launched with (lessons without a later `added`
+ * version). Its labelled questions were written for exactly these lessons, so the corpus stays fixed as the
+ * app grows; a newer lesson that also answers a question would turn a correct retrieval into a "miss".
+ * src/lib/projects.ts builds the corpus with it; scripts/check-projects.mjs and the project's Colab notebook
+ * apply the same rule.
+ */
+export const ASK_THE_DOCS_CORPUS_VERSION = '0.1.0';

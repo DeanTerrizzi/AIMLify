@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, Boxes, Briefcase, Mic, NotebookPen, Stethoscope, Swords } from 'lucide-react';
+import { ArrowRight, Boxes, Briefcase, Building2, Mic, NotebookPen, Stethoscope, Swords, Timer } from 'lucide-react';
 import { Mascot, SpeechBubble } from '@/components/Mascot';
 import { Badge, Button, Card, PageHeader, SectionTitle } from '@/components/ui';
 import { Icon } from '@/content/icons';
@@ -19,11 +19,30 @@ export function Interview() {
   const doctor = useProgress((s) => s.doctor);
   const mock = useProgress((s) => s.mock);
   const drills = useProgress((s) => s.drills);
+  const rounds = useProgress((s) => s.rounds);
+  const loops = useProgress((s) => s.loops);
   const lessonsDone = useProgress((s) => s.lessons);
   const career = trackById['output-layer'];
   const interviewProblems = problems.filter((p) => BANK.some((b) => b.topic === p.topic)).length;
 
+  const bestLoop = loops.history.reduce((m, h) => Math.max(m, h.score), 0);
   const games = [
+    {
+      to: '/interview/loop',
+      title: 'Interview Loop',
+      body: 'A full onsite for your role: coding, knowledge, design and behavioural rounds back to back against the clock, then a report.',
+      icon: <Building2 className="h-7 w-7" />,
+      color: 'from-violet-500 to-indigo-600',
+      stat: loops.history.length ? `${loops.history.length} loops · best ${bestLoop}%` : 'Not attempted yet',
+    },
+    {
+      to: '/interview/coding-round',
+      title: 'Coding Round',
+      body: 'A coding judge with a clock: algorithms, ML coding or AI-assisted rounds, hidden tests, no hints until time is up.',
+      icon: <Timer className="h-7 w-7" />,
+      color: 'from-cyan-400 to-blue-600',
+      stat: rounds.history.length ? `${rounds.history.length} rounds · ${rounds.history.filter((r) => r.solved === r.total).length} cleared` : 'Not attempted yet',
+    },
     {
       to: '/interview/napkin-math',
       title: 'Napkin Math Sprint',

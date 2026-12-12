@@ -15,10 +15,10 @@ export function seedDemoProfile() {
   });
   const done = lessons.slice(0, 17);
   const lessonRecords = Object.fromEntries(
-    done.map((l, i) => [l.id, { completedAt: new Date(Date.now() - (17 - i) * 86400000).toISOString(), score: Math.max(0, l.questions.length - (i % 3 === 0 ? 1 : 0)), total: l.questions.length }]),
+    done.map((l, i) => [l.id, { completedAt: new Date(Date.now() - (17 - i) * 86400000).toISOString(), score: Math.max(0, l.questionIds.length - (i % 3 === 0 ? 1 : 0)), total: l.questionIds.length }]),
   );
   const quiz: Record<string, { correct: boolean; firstTry: boolean; attempts: number }> = {};
-  for (const l of done) for (const q of l.questions) quiz[q.id] = { correct: true, firstTry: true, attempts: 1 };
+  for (const l of done) for (const q of l.questionIds) quiz[q] = { correct: true, firstTry: true, attempts: 1 };
   const solved = problems.filter((_, i) => i % 3 === 0).slice(0, 14);
   const problemRecords = Object.fromEntries(solved.map((p) => [p.id, { status: 'solved' as const, attempts: 1, hints: 0, solvedAt: new Date().toISOString(), xp: p.xp }]));
   const ago = (days: number) => new Date(Date.now() - days * 86400000).toISOString();

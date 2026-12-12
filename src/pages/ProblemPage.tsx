@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, BookOpen, CircleCheck, CircleX, Eye, Lightbulb, ThumbsDown, ThumbsUp } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, Bot, CircleCheck, CircleX, Eye, Lightbulb, ThumbsDown, ThumbsUp } from 'lucide-react';
 import { CodeExercise } from '@/components/CodeExercise';
 import { InlineMarkdown, Markdown } from '@/components/Markdown';
 import { orderChoices } from '@/components/Quiz';
@@ -94,7 +94,8 @@ export function ProblemPage() {
       <div className="card mt-6 p-6">
         <Markdown>{p.prompt}</Markdown>
 
-        {p.kind === 'code' && p.exercise && <CodeExercise exercise={p.exercise} compactHeader onPass={() => attempt(p.id, true)} />}
+        {p.kind === 'code' && p.assisted && <AssistedBanner />}
+        {p.kind === 'code' && p.exercise && <CodeExercise key={p.id} exercise={p.exercise} compactHeader onPass={() => attempt(p.id, true)} />}
 
         {p.kind === 'numeric' && (
           <div className="mt-5 flex flex-wrap items-center gap-3">
@@ -229,6 +230,19 @@ export function ProblemPage() {
             Next problem <ArrowRight className="h-4 w-4" />
           </Button>
         )}
+      </div>
+    </div>
+  );
+}
+
+/** Shown above AI-assisted problems, whose starter code is an assistant's buggy draft. */
+export function AssistedBanner() {
+  return (
+    <div className="mt-6 flex items-start gap-3 rounded-2xl border border-violet-400/40 bg-violet-500/[0.07] px-4 py-3 text-sm">
+      <Bot className="mt-0.5 h-5 w-5 shrink-0 text-violet-500" />
+      <div>
+        <div className="font-bold text-ink">AI-assisted round</div>
+        <div className="text-muted">An AI assistant wrote the code below. It runs and looks plausible, but it has bugs. Read it critically, test the edge cases, and fix it until the hidden tests pass: the same skills interviews that allow AI tools now check.</div>
       </div>
     </div>
   );

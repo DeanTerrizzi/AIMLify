@@ -133,10 +133,16 @@ export function Mascot({ size = 96, mood = 'happy', className, float = true }: {
   );
 }
 
-export function SpeechBubble({ children, className }: { children: React.ReactNode; className?: string }) {
+/** A speech bubble whose tail points at the mascot: to its left (side by side) or above it (stacked). */
+export function SpeechBubble({ children, className, tail = 'left' }: { children: React.ReactNode; className?: string; tail?: 'left' | 'top' }) {
   return (
     <div className={cn('relative rounded-2xl border border-line bg-surface px-4 py-3 text-sm text-ink-soft shadow-sm', className)}>
-      <span className="absolute top-1/2 -left-2 h-4 w-4 -translate-y-1/2 rotate-45 border-b border-l border-line bg-surface" />
+      <span
+        className={cn(
+          'absolute h-4 w-4 rotate-45 border-line bg-surface',
+          tail === 'top' ? '-top-2 left-1/2 -translate-x-1/2 border-t border-l' : 'top-1/2 -left-2 -translate-y-1/2 border-b border-l',
+        )}
+      />
       <div className="relative">{children}</div>
     </div>
   );

@@ -389,6 +389,65 @@ Q: A take-home asks you to train a model, and the data has obvious quality probl
 E: How you handle messy data is often the real test. Write down your judgement calls.
 :::
 
+:::topic conditions ol-conditions Interview conditions
+Q: In an AI-assisted coding round, the assistant writes a function that passes the example in the prompt. What should you do next?
++ Read it critically and test edge cases, such as empty input, duplicates and extreme values, explaining your checks aloud
+- Move straight on to the next part
+- Ask the assistant whether its code is correct
+- Rewrite it from scratch to show you can
+E: These rounds test whether you can judge and verify code you didn't write, as much as whether you can produce it.
+
+Q: What is differential testing?
++ Comparing a fast implementation with a slow but obviously correct one on many random inputs, then shrinking any disagreement to the smallest failing input
+- Testing the same code on different machines
+- Comparing the code's speed before and after a change
+- Asking two interviewers to review the code
+E: It's one of the quickest ways to check AI-written code under time pressure.
+
+Q: A take-home task says it should take about 4 hours. You're near the limit with features left to build. What is the best move?
++ Scope down: deliver a working, well-documented core and write down what you would do next
+- Keep working for as long as it takes
+- Submit an unfinished, ambitious version without comment
+- Ask for a week's extension
+E: Graders look for judgement as much as output, and an honest scope note shows it.
+
+Q: While doing a take-home, you notice the same customers appear in both the training and the test files. What should you do?
++ Deal with it, for example by splitting by customer, and explain it in the write-up
+- Ignore it, because the data was provided
+- Delete the test file
+- Use the overlap, since it raises the score
+E: Take-home data often contains planted problems, and spotting them is part of the test.
+
+Q: Halfway through an interview loop, you think one round went badly. What is the best response?
++ Reset and give the remaining rounds your full effort, because rounds are scored separately and one weak round doesn't necessarily decide the outcome
+- Tell the next interviewer about the bad round
+- Withdraw from the loop
+- Ask to redo the round immediately
+E: Many candidates who get offers believed one of their rounds went poorly.
+
+Q: Suppose a loop required passing every one of 5 rounds, and you pass each independently with probability 0.8. What is the chance of passing them all?
+= 0.328 ~ 0.005
+E: $0.8^5 \approx 0.328$. Real loops are usually decided as a whole, but the arithmetic shows why consistency across rounds matters.
+
+Q: An offer grants 40,000 shares vesting over 4 years, with a one-year cliff and monthly vesting after that. How many shares have vested after 18 months?
+= 15000
+E: At the cliff, a quarter vests: 10,000 shares. Then $40{,}000 / 48 \approx 833$ a month for 6 months adds 5,000.
+
+Q: A startup offers stock options and quotes a valuation. Why might the options be worth much less than that suggests?
++ Investors' liquidation preferences are paid first in a modest sale, and future funding rounds dilute your share, so ordinary shares can get far less
+- Options are always worthless
+- Valuations are always understated
+- Options can only be sold to the founders
+E: Ask about the preferences, the number of shares outstanding and the strike price, and value the options as a risky bet.
+
+Q: You have a competing offer and want to negotiate. What is the best approach?
++ Share it honestly and ask whether they can improve specific parts, such as base pay or a sign-on bonus, politely and with numbers
+- Invent a higher competing offer
+- Accept immediately to avoid seeming difficult
+- Threaten to walk away unless they double the offer
+E: Recruiters expect negotiation. Specific, honest requests are the ones that work.
+:::
+
 :::topic edge ol-edge Portfolio, resume & network
 Q: Which portfolio project is most likely to impress an ML engineering hiring manager?
 + An end-to-end project with a real problem, an honest evaluation, deployment, tests, and a clear write-up of decisions and failures

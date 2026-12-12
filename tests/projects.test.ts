@@ -2,7 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import katex from 'katex';
 import { describe, expect, it } from 'vitest';
-import { projectById, projectIssues, projects } from '../src/content/projects';
+import { lessons } from '../src/content';
+import { ASK_THE_DOCS_CORPUS_VERSION, projectById, projectIssues, projects } from '../src/content/projects';
 import { buildExport, countWords, exportPath, fillTemplate, safeFolderName, starterFiles, testFiles, type Project } from '../src/content/projectFormat';
 import { KATEX_MACROS_PLAIN } from './katex-macros';
 
@@ -15,11 +16,14 @@ describe('portfolio projects', () => {
     expect(projects.length).toBe(dirs.length);
   });
 
-  it('have unique ids, 6 to 8 steps, hints, tests and write-up sections', () => {
+  it('have unique ids, the right number of steps, hints, tests and write-up sections', () => {
     expect(new Set(projects.map((p) => p.id)).size).toBe(projects.length);
+    // Portfolio projects build something sizeable; a replication is a focused afternoon.
+    const range = { portfolio: [6, 8], replication: [3, 6], research: [5, 8] } as const;
     for (const p of projects) {
-      expect(p.steps.length, p.id).toBeGreaterThanOrEqual(6);
-      expect(p.steps.length, p.id).toBeLessThanOrEqual(8);
+      expect(p.steps.length, p.id).toBeGreaterThanOrEqual(range[p.kind][0]);
+      expect(p.steps.length, p.id).toBeLessThanOrEqual(range[p.kind][1]);
+      if (p.kind === 'replication') expect(p.paper, p.id).toBeTruthy();
       expect(new Set(p.steps.map((s) => s.id)).size, p.id).toBe(p.steps.length);
       expect(new Set(p.steps.map((s) => s.testFile)).size, p.id).toBe(p.steps.length);
       expect(p.writeup.length, p.id).toBeGreaterThanOrEqual(3);
@@ -72,6 +76,18 @@ describe('portfolio projects', () => {
     for (const src of loaders) expect(src).not.toMatch(/reference\//);
   });
 
+  it('label Ask the Docs questions only with lessons in its fixed corpus', () => {
+    const corpus = new Set(lessons.filter((l) => l.added === ASK_THE_DOCS_CORPUS_VERSION).map((l) => l.id));
+    expect(corpus.size).toBe(116);
+    const file = path.join(root, '03-ask-the-docs/data/questions.jsonl');
+    const questions = fs.readFileSync(file, 'utf8').split('\n').filter((l) => l.trim()).map((l) => JSON.parse(l) as { id: string; lessons: string[]; answerable: boolean });
+    expect(questions.filter((q) => q.answerable).length).toBe(145);
+    for (const q of questions.filter((x) => x.answerable)) {
+      expect(q.lessons.length, q.id).toBeGreaterThan(0);
+      for (const id of q.lessons) expect(corpus.has(id), `${q.id} names ${id}, which isn't in the corpus`).toBe(true);
+    }
+  });
+
   it('have Markdown math that compiles', () => {
     for (const p of projects) {
       const texts = [p.intro, ...p.writeup.map((w) => w.prompt), ...p.steps.flatMap((s) => [s.prompt, ...s.hints])];
@@ -111,6 +127,7 @@ describe('project format helpers', () => {
     const nested = { ...ctx, results: { 'm.json': '{"r": {"hybrid": {"all": {"hit@5": 0.8897}}}, "n": 3}' } };
     expect(fillTemplate('{{metric:m.json:r.hybrid.all.hit@5}} {{metric:m.json:r.hybrid}} {{metric:m.json:n.x}}', sample, nested)).toBe('0.8897 ? ?');
     expect(fillTemplate('{{percent:m.json:r.hybrid.all.hit@5}} {{percent:m.json:r}}', sample, nested)).toBe('89% ?');
+    expect(fillTemplate('{{metric:m.json:r.hybrid.all.hit@5:1}} {{metric:m.json:n:2}} {{percent:m.json:r.hybrid.all.hit@5:1}} {{metric:m.json:n:x}}', sample, nested)).toBe('0.9 3.00 89.0% 3');
   });
 
   it('builds an export with tests, templates and the learner’s files', () => {

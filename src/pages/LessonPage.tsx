@@ -1,14 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, CircleCheck, Clock, Code2, ListChecks, PartyPopper, Sparkles } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CircleCheck, Clock, Code2, FileText, ListChecks, PartyPopper, RotateCcw, Sparkles } from 'lucide-react';
 import { Callout, Reveal } from '@/components/Callout';
 import { CodeExercise } from '@/components/CodeExercise';
+import { GoDeeper } from '@/components/GoDeeper';
+import { LessonNotes } from '@/components/LessonNotes';
 import { Markdown } from '@/components/Markdown';
 import { Mascot } from '@/components/Mascot';
 import { QuizBlock } from '@/components/Quiz';
 import { Badge, Button } from '@/components/ui';
 import { lessonById, moduleById, nextLesson, prevLesson, trackById } from '@/content';
+import { readingsFor } from '@/content/readings';
 import type { Block } from '@/content/types';
+import { prefetchLessonBody, useLessonBody } from '@/content/useLessonBody';
 import { celebrate, playSound } from '@/lib/fx';
 import { cn } from '@/lib/util';
 import { useProgress } from '@/store/progress';
@@ -30,6 +34,41 @@ function BlockView({ block, qOffset }: { block: Block; qOffset: number }) {
     case 'reveal':
       return <Reveal title={block.title} text={block.text} />;
   }
+}
+
+/**
+ * Holds the lesson's place while its content loads. Loads are usually too quick to notice, so the
+ * skeleton only fades in if the wait passes a fifth of a second; the space is reserved either way so the
+ * completion card below doesn't jump.
+ */
+function LessonLoading({ failed }: { failed: boolean }) {
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    const t = window.setTimeout(() => setShow(true), 200);
+    return () => window.clearTimeout(t);
+  }, []);
+  if (failed) {
+    return (
+      <div className="flex min-h-[40vh] flex-col items-center justify-center gap-4 rounded-3xl border border-line bg-surface p-8 text-center">
+        <Mascot size={80} mood="think" />
+        <div className="text-muted">This lesson didn’t load. Reloading the app usually fixes it.</div>
+        <Button variant="primary" onClick={() => window.location.reload()}>
+          <RotateCcw className="h-4 w-4" /> Reload
+        </Button>
+      </div>
+    );
+  }
+  return (
+    <div className={cn('min-h-[70vh] space-y-3 transition-opacity duration-300', show ? 'opacity-100' : 'opacity-0')} aria-busy="true" aria-label="Loading lesson">
+      {[92, 100, 84, 96, 60].map((w, i) => (
+        <div key={i} className="h-4 animate-pulse rounded-full bg-surface-2" style={{ width: `${w}%` }} />
+      ))}
+      <div className="h-48 animate-pulse rounded-3xl bg-surface-2" />
+      {[100, 88, 72].map((w, i) => (
+        <div key={i} className="h-4 animate-pulse rounded-full bg-surface-2" style={{ width: `${w}%` }} />
+      ))}
+    </div>
+  );
 }
 
 function useScrollProgress(ref: React.RefObject<HTMLElement | null>) {
@@ -59,23 +98,34 @@ export function LessonPage() {
   const completeLesson = useProgress((s) => s.completeLesson);
   const setLastLesson = useProgress((s) => s.setLastLesson);
   const [justCompleted, setJustCompleted] = useState(false);
+  const { body, error } = useLessonBody(lesson?.id);
 
   useEffect(() => {
     if (lesson) setLastLesson(lesson.id);
     setJustCompleted(false);
   }, [lesson, setLastLesson]);
 
+  // Once this lesson is on screen, quietly load the next one so "Next" opens instantly.
+  useEffect(() => {
+    const upcoming = body && lessonId ? nextLesson(lessonId) : undefined;
+    if (!upcoming) return;
+    const t = window.setTimeout(() => prefetchLessonBody(upcoming.id), 1000);
+    return () => window.clearTimeout(t);
+  }, [body, lessonId]);
+
   if (!lesson) return <NotFound />;
   const mod = moduleById[lesson.moduleId];
   const track = trackById[lesson.trackId];
   const next = nextLesson(lesson.id);
   const prev = prevLesson(lesson.id);
-  const resolved = lesson.questions.filter((q) => quiz[q.id]?.correct || quiz[q.id]?.revealed).length;
-  const firstTry = lesson.questions.filter((q) => quiz[q.id]?.firstTry).length;
-  const canComplete = resolved === lesson.questions.length;
+  const questionCount = lesson.questionIds.length;
+  const exerciseCount = lesson.exerciseIds.length;
+  const resolved = lesson.questionIds.filter((q) => quiz[q]?.correct || quiz[q]?.revealed).length;
+  const firstTry = lesson.questionIds.filter((q) => quiz[q]?.firstTry).length;
+  const canComplete = Boolean(body) && resolved === questionCount;
 
   let qOffset = 0;
-  const offsets = lesson.blocks.map((b) => {
+  const offsets = (body?.blocks ?? []).map((b) => {
     const o = qOffset;
     if (b.type === 'quiz') qOffset += b.questions.length;
     return o;
@@ -118,14 +168,14 @@ export function LessonPage() {
             <Badge tone="brand">
               <Sparkles className="h-3 w-3" /> {lesson.xp} XP
             </Badge>
-            {lesson.questions.length > 0 && (
+            {questionCount > 0 && (
               <Badge>
-                <ListChecks className="h-3 w-3" /> {lesson.questions.length} questions
+                <ListChecks className="h-3 w-3" /> {questionCount} {questionCount === 1 ? 'question' : 'questions'}
               </Badge>
             )}
-            {lesson.exercises.length > 0 && (
+            {exerciseCount > 0 && (
               <Badge tone="info">
-                <Code2 className="h-3 w-3" /> {lesson.exercises.length} coding {lesson.exercises.length === 1 ? 'exercise' : 'exercises'}
+                <Code2 className="h-3 w-3" /> {exerciseCount} coding {exerciseCount === 1 ? 'exercise' : 'exercises'}
               </Badge>
             )}
             {record && (
@@ -135,12 +185,14 @@ export function LessonPage() {
             )}
           </div>
 
-          {lesson.blocks.map((b, i) => (
-            <BlockView key={i} block={b} qOffset={offsets[i]} />
-          ))}
+          {/* Keyed by lesson so moving to the next lesson remounts every block: an exercise in the same
+              slot must not inherit (and then save over) the previous lesson's code. */}
+          {body ? body.blocks.map((b, i) => <BlockView key={`${lesson.id}:${i}`} block={b} qOffset={offsets[i]} />) : <LessonLoading failed={Boolean(error)} />}
+
+          <LessonNotes lessonId={lesson.id} />
 
           {/* Completion */}
-          <div className={cn('mt-14 overflow-hidden rounded-3xl border p-6', record ? 'border-emerald-400/40 bg-emerald-500/[0.06]' : 'border-line bg-surface')}>
+          <div className={cn('mt-8 overflow-hidden rounded-3xl border p-6', record ? 'border-emerald-400/40 bg-emerald-500/[0.06]' : 'border-line bg-surface')}>
             {record ? (
               <div className="flex flex-wrap items-center gap-5">
                 <Mascot size={88} mood="cheer" />
@@ -165,8 +217,8 @@ export function LessonPage() {
                   <div className="font-display text-xl font-bold text-ink">{canComplete ? 'Ready to lock it in?' : 'Almost there'}</div>
                   <div className="text-muted">
                     {canComplete
-                      ? `You answered ${firstTry}/${lesson.questions.length} correctly on the first try.`
-                      : `Work through the questions above to finish (${resolved}/${lesson.questions.length} done).`}
+                      ? `You answered ${firstTry}/${questionCount} correctly on the first try.`
+                      : `Work through the questions above to finish (${resolved}/${questionCount} done).`}
                   </div>
                 </div>
                 <Button variant="primary" size="lg" onClick={complete} disabled={!canComplete}>
@@ -190,6 +242,8 @@ export function LessonPage() {
               </Link>
             )}
           </div>
+
+          <GoDeeper readings={readingsFor(mod.id)} title={`Go deeper: ${mod.title}`} className="mt-8" />
         </article>
 
         <aside className="hidden xl:block">
@@ -220,6 +274,9 @@ export function LessonPage() {
                   </Link>
                 ))}
               </div>
+              <Link to={`/cheatsheet/${mod.id}`} className="mt-3 flex items-center gap-2 rounded-lg px-2 py-1 text-sm font-semibold text-brand-ink hover:bg-surface-2">
+                <FileText className="h-4 w-4" /> Module cheat sheet
+              </Link>
             </div>
           </div>
         </aside>

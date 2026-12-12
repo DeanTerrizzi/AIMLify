@@ -1,16 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
-import { BookOpen, CornerDownLeft, FlaskConical, FolderGit2, Gamepad2, GraduationCap, Search, Target } from 'lucide-react';
+import { BookMarked, BookOpen, CornerDownLeft, FlaskConical, FolderGit2, Gamepad2, GraduationCap, Search, Target } from 'lucide-react';
 import { lessons, moduleById, problems, trackById } from '@/content';
 import { exams } from '@/content/exams';
+import { glossary } from '@/content/glossary';
 import { projects } from '@/content/projects';
 import { LABS } from '@/widgets/registry';
 import { cn } from '@/lib/util';
 import { useUI } from '@/store/ui';
 
 interface Item {
-  kind: 'Lesson' | 'Problem' | 'Lab' | 'Project' | 'Exam' | 'Page';
+  kind: 'Lesson' | 'Problem' | 'Lab' | 'Project' | 'Exam' | 'Term' | 'Page';
   title: string;
   sub: string;
   to: string;
@@ -18,6 +19,12 @@ interface Item {
 }
 
 const PAGES: Item[] = [
+  { kind: 'Page', title: 'Your path: from zero to PhD', sub: 'Every stage, and a placement quiz to find where to start', to: '/path', haystack: 'path roadmap start placement quiz beginner phd stages where to start' },
+  { kind: 'Page', title: 'Library', sub: 'Glossary, notes, cheat sheets and books', to: '/library', haystack: 'library glossary notes cheat sheets books reading bookshelf' },
+  { kind: 'Page', title: 'Glossary', sub: 'Terms in plain words', to: '/glossary', haystack: 'glossary terms definitions dictionary jargon' },
+  { kind: 'Page', title: 'My notes', sub: 'Your notes on lessons; export as Markdown', to: '/notes', haystack: 'notes my notes export markdown' },
+  { kind: 'Page', title: 'Coding Round', sub: 'A timed coding judge with hidden tests', to: '/interview/coding-round', haystack: 'coding round judge timed leetcode algorithms hidden tests ai-assisted interview' },
+  { kind: 'Page', title: 'Interview Loop', sub: 'A full onsite, round by round, for your role', to: '/interview/loop', haystack: 'interview loop onsite rounds full day behavioural system design coding' },
   { kind: 'Page', title: 'Portfolio projects', sub: 'Build real repos you can put on GitHub', to: '/projects', haystack: 'projects portfolio github repo build export resume' },
   { kind: 'Page', title: 'Track exams', sub: 'Timed exams, one per track', to: '/exams', haystack: 'exams exam test timed certificate pass score' },
   { kind: 'Page', title: 'Napkin Math Sprint', sub: 'Estimate memory, FLOPs, latency and cost', to: '/interview/napkin-math', haystack: 'napkin math estimation back of envelope flops memory gpu cost latency' },
@@ -56,6 +63,7 @@ export function SearchPalette() {
       ...LABS.map((l) => ({ kind: 'Lab' as const, title: l.title, sub: l.category, to: `/labs/${l.id}`, haystack: `${l.title} ${l.description} ${l.category}`.toLowerCase() })),
       ...projects.map((p) => ({ kind: 'Project' as const, title: p.title, sub: p.tagline, to: `/projects/${p.id}`, haystack: `${p.title} ${p.tagline} ${p.repo} ${p.steps.map((x) => x.title).join(' ')} project portfolio`.toLowerCase() })),
       ...exams.map((e) => ({ kind: 'Exam' as const, title: e.title, sub: `${e.minutes} minutes · ${trackById[e.trackId]?.title ?? ''}`, to: `/exams/${e.trackId}`, haystack: `${e.title} ${e.topics.map((t) => t.title).join(' ')} exam test`.toLowerCase() })),
+      ...glossary.map((g) => ({ kind: 'Term' as const, title: g.term, sub: g.definition.replace(/\$[^$]*\$/g, '…').slice(0, 90), to: `/glossary#g-${g.slug}`, haystack: `${g.term} ${g.aka.join(' ')} glossary definition`.toLowerCase() })),
       ...problems.map((p) => ({ kind: 'Problem' as const, title: p.title, sub: p.tags.slice(0, 3).join(' · '), to: `/practice/${p.id}`, haystack: `${p.title} ${p.tags.join(' ')} ${p.topic}`.toLowerCase() })),
       ...PAGES,
     ],
@@ -88,7 +96,7 @@ export function SearchPalette() {
     setOpen(false);
     navigate(item.to);
   };
-  const icon = { Lesson: BookOpen, Problem: Target, Lab: FlaskConical, Project: FolderGit2, Exam: GraduationCap, Page: Gamepad2 };
+  const icon = { Lesson: BookOpen, Problem: Target, Lab: FlaskConical, Project: FolderGit2, Exam: GraduationCap, Term: BookMarked, Page: Gamepad2 };
 
   return createPortal(
     <div className="fixed inset-0 z-[70] flex items-start justify-center p-6 pt-[12vh]" onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}>
@@ -109,7 +117,7 @@ export function SearchPalette() {
                 setActive((a) => Math.max(0, a - 1));
               } else if (e.key === 'Enter') go(results[active]);
             }}
-            placeholder="Search lessons, labs, projects, problems…"
+            placeholder="Search lessons, labs, projects, terms…"
             className="h-14 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-faint"
           />
         </div>

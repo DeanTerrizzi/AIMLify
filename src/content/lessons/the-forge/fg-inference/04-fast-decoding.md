@@ -24,6 +24,15 @@ The result is mathematically identical to sampling from the target model. It isn
 
 Variants include draft heads attached to the main model (Medusa, EAGLE), lookahead decoding, and n-gram drafts copied from the prompt, which work well for editing and code.
 
+How much does it help? If each drafted token is accepted with probability $\alpha$, a round that drafts $k$ tokens yields on average
+
+$$\frac{1 - \alpha^{k+1}}{1 - \alpha}$$
+
+tokens per pass of the target model (Leviathan and others, 2023). Each round also pays for $k$ draft steps. If one draft step costs a fraction $c$ of a target pass, the speed-up is that number divided by $kc + 1$. A good, cheap draft gives two to three times; a poor or expensive one can make decoding *slower*. Longer drafts help less and less, because each extra token is only reached if all the earlier ones were accepted. Try it in the lab:
+
+:::widget speculative
+:::
+
 ## Anatomy of a serving stack
 
 A production LLM service is a system, not a model:

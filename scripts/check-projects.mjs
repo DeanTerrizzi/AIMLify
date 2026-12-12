@@ -2,7 +2,7 @@
 //   1. the reference solution passes every step's tests (after running each "run" step's script),
 //   2. each step's starter code FAILS that step's tests, so the tests are meaningful,
 //   3. a reference export is written to build/project-exports/<repo>/ so CI can run it with CPython.
-// Usage: npm run check:projects   (or: node scripts/check-projects.mjs [--only=project-id] [--no-export])
+// Usage: npm run check:projects   (or: node scripts/check-projects.mjs [--only=id,id…] [--no-export])
 // Set AIML_QUICK=1 to make training scripts take their quick path (CI does).
 import { loadPyodide } from 'pyodide';
 import { build } from 'esbuild';
@@ -11,7 +11,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const args = process.argv.slice(2);
-const only = args.find((a) => a.startsWith('--only='))?.slice('--only='.length);
+const only = args.find((a) => a.startsWith('--only='))?.slice('--only='.length).split(',').filter(Boolean);
 const writeExports = !args.includes('--no-export');
 const root = path.resolve('src/content/projects');
 const cacheDir = path.resolve('node_modules/.cache/pyodide-packages');
@@ -44,13 +44,18 @@ function loadProject(dir) {
   return { project, issues, data, reference: walk(path.join(pdir, 'reference')), exportTemplates: walk(path.join(pdir, 'export')) };
 }
 
-/** The corpus "Ask the Docs" builds from the app's own lessons (mirrors src/lib/projects.ts). */
+/**
+ * The corpus "Ask the Docs" builds from the app's own lessons: the ones AIMLify launched with, which its
+ * labelled questions were written for (mirrors ASK_THE_DOCS_CORPUS_VERSION in src/content/projects.ts).
+ */
 function generatedData(project) {
   if (project.id !== 'ask-the-docs') return {};
   const lessonsRoot = path.resolve('src/content/lessons');
   const out = {};
   for (const [rel, text] of Object.entries(walk(lessonsRoot))) {
     if (!rel.endsWith('.md')) continue;
+    const front = text.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? '';
+    if ((front.match(/^added:\s*(\S+)/m)?.[1] ?? '0.1.0') !== '0.1.0') continue;
     const [track, mod, file] = rel.split('/');
     const id = (text.match(/^id:\s*(\S+)/m)?.[1] ?? file.replace(/^\d+-/, '').replace(/\.md$/, '')).trim();
     out[`data/lessons/${track}/${mod}/${id}.md`] = text;
@@ -107,6 +112,7 @@ const dirs = fs.readdirSync(root).filter((d) => fs.existsSync(path.join(root, d,
 const loaded = Object.fromEntries(dirs.map((d) => [d, loadProject(d)]));
 const byId = Object.fromEntries(Object.values(loaded).map((l) => [l.project.id, l]));
 let failures = 0;
+let checked = 0;
 const fail = (msg) => {
   failures++;
   console.log(`FAIL  ${msg}`);
@@ -114,7 +120,8 @@ const fail = (msg) => {
 
 for (const dir of dirs) {
   const { project, issues, data, reference, exportTemplates } = loaded[dir];
-  if (only && project.id !== only) continue;
+  if (only && !only.includes(project.id)) continue;
+  checked++;
   console.log(`\n=== ${project.title} (${project.id}): ${project.steps.length} steps`);
   for (const i of issues) fail(`${i.file}: ${i.message}`);
   const sectionNames = ['prompt', 'starter', 'hint', 'tests'];
@@ -179,5 +186,6 @@ for (const dir of dirs) {
   console.log(`      ${project.id} took ${((Date.now() - started) / 1000).toFixed(0)}s`);
 }
 
+if (only && checked < only.length) fail(`--only matched ${checked} of ${only.length} project ids (${only.join(', ')})`);
 console.log(failures ? `\n${failures} problem(s)` : '\nAll projects OK');
 process.exit(failures ? 1 : 0);

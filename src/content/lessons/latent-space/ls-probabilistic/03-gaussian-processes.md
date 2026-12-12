@@ -21,7 +21,7 @@ says nearby inputs have similar outputs. The **length-scale** $\ell$ sets how fa
 
 Observe noisy targets $y$ at training inputs $X$, with noise variance $\sigma^2$. Let $K = k(X, X) + \sigma^2 I$ and $k_*$ be the vector of kernel values between a test input $x_*$ and the training inputs. The posterior at $x_*$ is Gaussian with
 
-$$\mu(x_*) = k_*^\top K^{-1} y, \qquad \text{var}(x_*) = k(x_*, x_*) - k_*^\top K^{-1} k_*.$$
+$$\begin{aligned} \mu(x_*) &= k_*^\top K^{-1} y \\ \text{var}(x_*) &= k(x_*, x_*) - k_*^\top K^{-1} k_* \end{aligned}$$
 
 The behaviour is intuitive: near the data, the mean follows the observations and the variance is small; far away, the mean reverts to the prior (zero) and the variance returns to the prior's $s^2$.
 

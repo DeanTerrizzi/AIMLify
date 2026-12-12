@@ -7,7 +7,7 @@ coding: 1
 coding_points: 3
 pass: 70
 ---
-This exam covers ML engineering: frameworks and autograd, LLM applications, data and features, training at scale, inference and serving, MLOps, and system design. Several questions ask for back-of-the-envelope numbers. Round sensibly; the answers accept a reasonable margin.
+This exam covers ML engineering: frameworks and autograd, LLM applications, AI engineering, agents, fine-tuning, data and features, training at scale, inference and serving, MLOps, production ML, system design, and responsible ML. Several questions ask for back-of-the-envelope numbers. Round sensibly; the answers accept a reasonable margin.
 
 :::topic framework fg-framework Frameworks & autograd
 Q: In reverse-mode autodiff, after `loss.backward()`, a tensor used in two places in the computation gets what gradient?
@@ -134,6 +134,183 @@ Q: When is RAG usually a better choice than fine-tuning for a company's knowledg
 - When you have no documents
 - When latency must be as low as possible
 E: RAG keeps knowledge updatable and citable. Fine-tuning suits behaviour, format and style more than frequently changing facts.
+:::
+
+:::topic ai-engineering fg-ai-engineering AI engineering
+Q: A coding model is sampled 10 times on a task and 2 of the samples pass the tests. Using the unbiased estimator $1 - \binom{n-c}{k} / \binom{n}{k}$, what is pass@5?
+= 0.778 ~ 0.005
+E: $1 - \binom{8}{5} / \binom{10}{5} = 1 - 56/252 \approx 0.778$: the chance that a random set of 5 of the 10 samples contains at least one that passes.
+
+Q: Which is a well-documented bias of using a language model as a judge of two answers?
++ It tends to prefer whichever answer is shown first, so the order should be swapped and the verdicts compared
+- It always prefers the shorter answer
+- It can't compare answers in different languages
+- It gives every answer the same score
+E: Judges also tend to favour longer answers and answers written by themselves. Validate a judge against human labels before trusting it.
+
+Q: In an Elo system, model A is rated 400 points above model B. What is A's expected win rate against B?
+= 0.909 ~ 0.005
+E: $1 / (1 + 10^{-400/400}) = 1 / 1.1 \approx 0.909$.
+
+Q: What is a model cascade?
++ Each request goes to a cheap model first and is passed to an expensive one only when a check says the cheap answer isn't good enough
+- Several models generate answers that are averaged
+- A model is trained on the outputs of a larger model
+- Requests are split randomly between models
+E: If most requests are easy, a cascade gets close to the big model's quality at a fraction of its cost. The check must be reliable.
+
+Q: What is indirect prompt injection?
++ Instructions hidden in content the model reads, such as a web page, email or document, that try to make it act against the user
+- A user typing instructions that override the system prompt
+- Fine-tuning a model on harmful data
+- Guessing a model's system prompt
+E: The model can't reliably tell instructions from data. Anything it reads may be trying to steer it.
+
+Q: An assistant can read your private email, browse the web and send messages. Why is that combination dangerous?
++ A web page can inject instructions that make it read private data and send it out; taking away any one of the three abilities breaks the attack
+- It will be slower than an assistant with fewer tools
+- Email and browsing tools can't be used together
+- It will run out of context
+E: Defences such as filters help, but none is perfect. Limiting what the assistant can do when it has read untrusted content is the reliable fix.
+
+Q: A document ranks 1st in keyword search and 3rd in vector search. With reciprocal rank fusion and $k = 60$, what is its fused score?
+= 0.0323 ~ 0.0005
+E: $1/(60 + 1) + 1/(60 + 3) \approx 0.0164 + 0.0159 = 0.0323$. RRF only uses ranks, so it can combine scores that aren't on the same scale.
+
+Q: Why evaluate retrieval and generation separately in a RAG system?
++ A wrong answer can come from missing documents or from the model misusing good ones, and separate metrics show which part to fix
+- Retrieval can't be evaluated together with generation
+- It halves the cost of evaluation
+- Generation metrics already include retrieval quality
+E: Measure recall of the right passages for retrieval, and faithfulness to the retrieved passages for generation.
+
+Q: Each request uses 1,000 input tokens and 500 output tokens. Input costs 3 dollars and output 15 dollars per million tokens. What do 1,000 requests cost, in dollars?
+= 10.5
+E: Per request: $1000 \times 3 / 10^6 + 500 \times 15 / 10^6 = 0.003 + 0.0075 = 0.0105$ dollars. Output tokens usually cost several times more than input tokens.
+:::
+
+:::topic agents fg-agents Agents
+Q: An agent gets each step right with probability 0.95, independently. What is the chance it completes a 20-step task without any error?
+= 0.358 ~ 0.005
+E: $0.95^{20} \approx 0.358$. Reliability compounds badly over long tasks, which is why agents need ways to notice and recover from errors.
+
+Q: A support agent must work every time a customer uses it. Which measure matters most?
++ pass^k, the chance that all $k$ attempts at a task succeed
+- pass@k, the chance that at least one of $k$ attempts succeeds
+- The average number of steps per task
+- The number of tools it can use
+E: With a 90% success rate per attempt, pass^3 is only $0.9^3 \approx 0.73$. pass@k suits tasks where you can check the answers and keep the best.
+
+Q: A tool call fails because the agent passed a date in the wrong format. What is the best way to report the error to the model?
++ Return a clear message saying what was wrong and what format is expected, so it can correct itself on the next step
+- Stop the whole run
+- Return an empty result
+- Retry the same call automatically until it works
+E: Error messages are part of a tool's interface. Written for the model, they turn failures into feedback.
+
+Q: What is the Model Context Protocol (MCP)?
++ An open protocol for connecting AI applications to tools and data sources through a standard interface, so a server written once works with many clients
+- A compression format for long contexts
+- A way of training models on tool use
+- A rule for how much context an agent may use
+E: Before shared protocols, every application needed its own integration for every tool.
+
+Q: Why not put everything that might be relevant into an agent's long context window?
++ Models use long contexts unevenly and get distracted by irrelevant material, and every extra token adds cost and latency
+- Long contexts are always truncated
+- Models ignore everything after the first page
+- Tool results can't be put in the context
+E: Strategies for long tasks: write notes outside the context, select what's relevant, compress old history, and isolate subtasks in their own contexts.
+
+Q: When does a team of agents tend to beat a single agent?
++ When the task splits into independent parts that can run in parallel, such as broad research, and the extra token cost is worth paying
+- Always, because more agents means more intelligence
+- When the task's steps depend tightly on each other
+- When the budget is small
+E: Coordination costs tokens and adds failure modes. Tightly coupled work, such as most coding, usually goes better with one agent holding the whole picture.
+
+Q: An agent can run shell commands it writes itself. What is the most important safeguard?
++ Run them in an isolated sandbox without access to secrets or production systems, and require approval for risky actions
+- Ask the model to be careful
+- Limit the agent to 10 commands
+- Log the commands after they run
+E: Assume that the model will sometimes do the wrong thing, possibly because of injected instructions, and limit the damage it can do.
+
+Q: An agent runs on a durable execution engine that retries steps after a crash. Why should its actions be idempotent?
++ A step may run twice after a crash, and idempotent actions, for example with an idempotency key, make the repeat harmless
+- Idempotent actions run faster
+- Retries are impossible otherwise
+- It lets the agent skip steps
+E: Charging a card or sending an email twice is the classic failure. Actions that can't be repeated safely need a key or a check before acting.
+
+Q: Why grade an agent on the final state of its environment rather than on whether it followed an expected sequence of steps?
++ Many different paths can complete a task correctly, and what matters is whether it got done
+- Step sequences can't be recorded
+- Final states are always easier to check
+- It hides the agent's mistakes
+E: Traces are still invaluable for finding why failures happen, so collect them, but grade the outcome.
+:::
+
+:::topic fine-tuning fg-fine-tuning Fine-tuning
+Q: LoRA with rank 16 is applied to a 4096 × 4096 weight matrix. How many trainable parameters does that add for this matrix?
+= 131072
+E: Two thin matrices, $4096 \times 16$ and $16 \times 4096$: $2 \times 4096 \times 16 = 131{,}072$, under 1% of the matrix's 16.8 million.
+
+Q: Why does LoRA need so much less memory than full fine-tuning?
++ Only the small adapter matrices need gradients and optimizer states; the base weights stay frozen
+- It trains on fewer examples
+- It removes layers from the model
+- It uses a smaller vocabulary
+E: In full fine-tuning with Adam, the gradients and optimizer states take several times the memory of the weights themselves.
+
+Q: What does QLoRA add to LoRA?
++ The frozen base model is stored in 4 bits, while the adapters are trained in higher precision
+- The adapters are quantised to 1 bit
+- The model is pruned before training
+- Training uses quantised gradients only
+E: That lets a model with tens of billions of parameters be fine-tuned on a single large GPU.
+
+Q: When fine-tuning a chat model, why are the user's prompt tokens usually masked out of the loss?
++ So the model learns to write the assistant's responses, not to predict what users type
+- To make training faster
+- Because prompts contain private data
+- Because prompt tokens have no gradients
+E: The prompt is still in the context; it just doesn't contribute to the loss.
+
+Q: What is decontamination of fine-tuning data?
++ Removing training examples that overlap with evaluation benchmarks, so scores aren't inflated by memorised test items
+- Removing toxic examples
+- Removing duplicated examples
+- Removing examples with wrong labels
+E: It's usually done by matching long overlapping word sequences. Paraphrased test items are much harder to catch.
+
+Q: What is model collapse?
++ Training generation after generation on model-made data, without fresh real data, narrows the distribution, and rare content disappears first
+- A model forgetting everything after one bad update
+- A mixture-of-experts model using only one expert
+- A model refusing every request
+E: Mixing in real data and filtering synthetic data for quality and diversity slow it down.
+
+Q: In task arithmetic, what is a task vector?
++ The fine-tuned weights minus the base model's weights; adding it to the base adds the skill, and subtracting it can remove one
+- The embedding of a task description
+- A vector of hyperparameters for a task
+- The gradient at the last training step
+E: Task vectors from several fine-tunes of the same base can be added together, with some interference between them.
+
+Q: Why does averaging the weights of two fine-tuned models work at all?
++ When both start from the same pretrained model, they usually stay in the same low-loss region, so weights between them also have low loss
+- Any two networks can be averaged
+- Averaging always improves accuracy
+- The weights of fine-tuned models are identical
+E: Averaging two models trained from different random initialisations usually fails, because their hidden units don't line up.
+
+Q: How does TIES-merging reduce interference when combining several fine-tuned models?
++ It keeps only the largest changes from each model, elects a sign for each parameter, and averages only the changes that agree with it
+- It trains a new model on the outputs of all of them
+- It chooses one model at random for each layer
+- It averages the models' outputs instead of their weights
+E: Small changes are mostly noise, and changes with opposite signs cancel out when averaged.
 :::
 
 :::topic data fg-data Data & features
@@ -361,6 +538,68 @@ Q: Why save a model as a plain format (weights plus JSON or safetensors) rather 
 E: Treat model files as untrusted input. Safe formats contain data only.
 :::
 
+:::topic production fg-production Production ML
+Q: A news feed is optimised for click-through rate. How can that hurt the business?
++ Clicks are a proxy: optimising them can favour clickbait that lowers satisfaction and long-term retention
+- Click-through rate can't be measured accurately
+- It makes the model too slow
+- It reduces the number of clicks
+E: Pair a proxy metric with guardrail metrics, such as hides, complaints and retention, and check the long-term effect.
+
+Q: A service promises 99.9% availability over 30 days. How many minutes of downtime does its error budget allow?
+= 43.2
+E: $30 \times 24 \times 60 \times 0.001 = 43.2$ minutes. Teams spend the budget on risky releases and slow down when it runs low.
+
+Q: When is batch prediction, computed ahead of time, a good fit?
++ When the inputs are known in advance and don't need the latest data, such as nightly recommendations for every user
+- When each prediction depends on what the user just did
+- When there are too many possible inputs to compute ahead
+- When predictions must reflect data from the last few seconds
+E: Batch prediction is cheap and simple but stale. Online prediction is fresh but needs low latency.
+
+Q: A feature is computed with a SQL query for training and with separate application code at serving time. What is the risk?
++ Training–serving skew: the two versions drift apart, so the model sees different feature values in production than it learned from
+- The SQL query will be too slow
+- The model can't use features from two sources
+- It makes the model easier to explain
+E: Define each feature once and use the same definition for training and serving, for example through a feature store.
+
+Q: Which is an invariance test for a sentiment model?
++ Changing a person's name in a review shouldn't change the predicted sentiment
+- Adding "not good" should make the sentiment more negative
+- The model should get 90% accuracy on the test set
+- The model should load in under a second
+E: The other kind of behavioural test is a directional expectation, where a change should move the prediction one way.
+
+Q: A model's overall accuracy is good, but users in one region complain. What would have caught this earlier?
++ Evaluating on slices of the data, such as regions, new users and devices, and not only overall
+- A larger test set drawn the same way
+- Training for more epochs
+- Checking the training loss
+E: An average can hide a small group where the model does much worse. Choose slices that matter to the business and to fairness.
+
+Q: What is the trade-off between continuing to train a model on fresh data and retraining it from scratch?
++ Continuing is cheaper and faster but can drift or forget older patterns; retraining from scratch is cleaner but costs more
+- Retraining from scratch is always better
+- Continuing training is impossible for neural networks
+- There is no difference
+E: Many teams continue training often and retrain from scratch now and then, comparing the two.
+
+Q: What does a model registry provide?
++ Versioned models with their metadata, lineage and stage, such as staging or production, so deployments can be traced and rolled back
+- A store of training data
+- A way to train models faster
+- A dashboard of live predictions
+E: Being able to answer "which model made this prediction, trained on what data?" matters for debugging and audits.
+
+Q: A model's predictions are sometimes wrong. How should the product be designed around that?
++ Make predictions easy to check, correct or ignore, show uncertainty where it helps, and keep a human fallback for costly mistakes
+- Hide the fact that a model is involved
+- Only launch once the model is never wrong
+- Ask users to report every error by email
+E: Suggestions that are easy to ignore, such as autocomplete, tolerate errors well. Decisions that are hard to undo need more care.
+:::
+
 :::topic system-design fg-system-design ML system design
 Q: In an ML system design interview, what should you do first?
 + Clarify the goal, users, scale, latency budget and how success will be measured
@@ -411,6 +650,68 @@ Q: Which is a strong way to end an ML system design answer?
 - Say the system is finished
 - Ask the interviewer for the answer
 E: Interviewers look for an engineer who will own the system after launch, not just pick a model.
+:::
+
+:::topic responsible fg-responsible Responsible ML
+Q: Why doesn't removing a protected attribute, such as ethnicity, from the features make a model fair?
++ Other features, such as postcode or purchase history, can stand in for it, and without it you can't even measure the disparities
+- The model will crash without it
+- It always makes the model less accurate for everyone
+- Protected attributes are never in the data anyway
+E: Fairness has to be measured, which usually needs the attribute, even if the model doesn't use it.
+
+Q: When groups have different base rates, which two properties can an imperfect classifier generally not have at the same time?
++ Calibration within each group, and equal false positive and false negative rates across groups
+- High accuracy and fast predictions
+- Equal true positive rates and equal sample sizes
+- Calibration and high accuracy
+E: Kleinberg and others (2016) and Chouldechova (2017) proved this, so choosing a fairness criterion is a choice about values.
+
+Q: What does equal opportunity require of a classifier?
++ Equal true positive rates across groups: qualified people in every group are equally likely to be accepted
+- Equal rates of positive predictions across groups
+- Equal accuracy across groups
+- Equal numbers of people from each group in the training data
+E: Equal rates of positive predictions is demographic parity, a different and often conflicting criterion.
+
+Q: Why does removing names from a dataset often fail to anonymise it?
++ Combinations of ordinary attributes, such as postcode, birth date and sex, identify most people uniquely
+- Names can be recovered from the file's metadata
+- Anonymised data can't be used for training
+- Names are needed to link records
+E: Sweeney showed that ZIP code, birth date and sex alone identify most Americans. Differential privacy offers a guarantee that doesn't depend on guessing what attackers know.
+
+Q: A counting query, whose answer changes by at most 1 when one person is added or removed, is answered with the Laplace mechanism at $\varepsilon = 0.5$. What is the scale $b$ of the noise?
+= 2
+E: $b = \Delta / \varepsilon = 1 / 0.5 = 2$. A smaller $\varepsilon$ means more privacy and more noise.
+
+Q: What does DP-SGD do?
++ It clips each example's gradient to a fixed norm, adds Gaussian noise to their sum, and tracks the total privacy loss over training
+- It trains on encrypted data
+- It removes personal data from the training set
+- It adds noise to the model's outputs only
+E: Clipping limits how much any one example can change the model, and noise hides what's left.
+
+Q: What is a membership inference attack?
++ Working out whether a particular record was in a model's training data, often from the model's unusually confident predictions on it
+- Stealing a model by querying it
+- Adding poisoned examples to the training data
+- Guessing a model's architecture
+E: Overfit models are the most exposed. Membership itself can be sensitive, for example in a model trained on patients with one disease.
+
+Q: What is a backdoor attack on a model?
++ Poisoned training examples teach the model to behave normally except when a secret trigger appears in the input
+- Guessing a password to the training server
+- Querying the model until it reveals its weights
+- Making small changes to an input at test time to fool the model
+E: Backdoors are hard to find by testing, because the model behaves normally on ordinary inputs.
+
+Q: What does contestability mean for an automated decision?
++ People affected can learn that a decision was made, understand its main reasons and challenge it, with a person able to change the outcome
+- The model can be retrained by anyone
+- The decision is made twice by different models
+- Users can see the model's weights
+E: It's a common requirement in regulation and governance frameworks for consequential decisions.
 :::
 
 :::exercise

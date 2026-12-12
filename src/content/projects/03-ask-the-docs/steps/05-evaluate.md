@@ -6,7 +6,7 @@ xp: 60
 minutes: 40
 ---
 --- prompt
-"It seems to work" isn't evidence. Teams that build good RAG systems start from a **labelled evaluation set**: questions paired with the documents that answer them. Then every change (chunk size, a new embedder, hybrid on or off) becomes a measured experiment instead of a vibe. Yours is `data/questions.jsonl`, 145 questions written for AIMLify's lessons. Each has the `lessons` that answer it and a `style`:
+"It seems to work" isn't evidence. Teams that build good RAG systems start from a **labelled evaluation set**: questions paired with the documents that answer them. Then every change (chunk size, a new embedder, hybrid on or off) becomes a measured experiment instead of a vibe. Yours is `data/questions.jsonl`, 145 questions written for the 116 lessons in `data/lessons/`. Each has the `lessons` that answer it and a `style`:
 
 - **direct** questions use the lessons' own words ("What is training-serving skew?");
 - **paraphrase** questions use everyday words ("My model was great at launch but got worse months later. Why?").
@@ -23,6 +23,8 @@ Write the metrics:
    - `details` holds per-question dicts with `id`, `question`, `expected` (its lessons), `rank`, and `retrieved` (the lesson ids, in order).
 
 Keep the details: the questions you *miss* are where all the learning is.
+
+An evaluation set belongs to the corpus it was labelled on. AIMLify has grown well past these 116 lessons, and many newer lessons cover the same ideas. If they were added here, a retriever that found one of them would be scored as a miss. That's why the corpus stays fixed. Real teams version their evaluation sets together with their documents for the same reason, and re-label when the documents change.
 
 --- starter
 """Measure retrieval honestly: did the right lesson come back, and how high up?"""

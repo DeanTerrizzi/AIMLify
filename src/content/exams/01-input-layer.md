@@ -7,7 +7,7 @@ coding: 1
 coding_points: 3
 pass: 70
 ---
-This exam covers the foundations every later track builds on: what machine learning is, Python and NumPy, linear algebra, calculus and optimisation, probability, statistics, and good data habits. Expect to reason and estimate more than recall definitions. A pen and paper will help.
+This exam covers the foundations every later track builds on: what machine learning is, maths and Python from zero, Python and NumPy, linear algebra, calculus and optimisation, probability, statistics, and good data habits. Expect to reason and estimate more than recall definitions. A pen and paper will help.
 
 :::topic foundations il-welcome ML foundations
 Q: A bank wants to flag fraudulent card transactions using two years of transactions labelled "fraud" or "not fraud". What kind of learning problem is this?
@@ -51,6 +51,107 @@ Q: Which period is usually credited with starting the deep-learning revolution i
 - 1997, when Deep Blue beat Kasparov at chess
 - 2017, with the transformer paper
 E: AlexNet's 2012 ImageNet win showed that deep networks trained on GPUs beat hand-engineered features. Transformers came later and took over language first.
+:::
+
+:::topic math-zero il-math-zero Maths from zero
+Q: A model is the function $f(x) = 2x + 1$. What is $f(3)$?
+= 7
+E: Replace $x$ with 3: $2 \times 3 + 1 = 7$. A model is a function like this one, with knobs (here 2 and 1) that training adjusts.
+
+Q: A straight line passes through the points $(1, 2)$ and $(3, 8)$. What is its slope?
+= 3
+E: Slope is rise over run: $(8 - 2) / (3 - 1) = 6 / 2 = 3$.
+
+Q: At the current value of a weight, the loss curve slopes downwards to the right (its slope is negative). Which way should the weight move to lower the loss?
++ Increase it, because the loss falls to the right
+- Decrease it, because the slope is negative
+- Leave it, because a negative slope means it's at the minimum
+- The slope gives no hint about which way to move
+E: Gradient descent moves against the slope: $w \leftarrow w - \eta \cdot \text{slope}$. A negative slope makes that step positive.
+
+Q: Which rule makes logarithms so useful when multiplying many probabilities?
++ $\log(ab) = \log a + \log b$
+- $\log(a + b) = \log a \cdot \log b$
+- $\log(ab) = \log a \cdot \log b$
+- $\log(a / b) = \log a / \log b$
+E: A product of thousands of small probabilities underflows to zero on a computer, but the sum of their logs is a perfectly ordinary number. That's why losses are written with logs.
+
+Q: An amount grows by 10% a year, compounding. About how many years does it take to double?
+= 7.27 ~ 0.35
+E: Solve $1.1^t = 2$: $t = \ln 2 / \ln 1.1 \approx 7.27$. The "rule of 72" gives $72 / 10 = 7.2$.
+
+Q: What is $\sum_{i=1}^{4} i^2$?
+= 30
+E: $1 + 4 + 9 + 16 = 30$. The $\Sigma$ is a loop: in code, `sum(i**2 for i in range(1, 5))`.
+
+Q: What does $\arg\min_x f(x)$ give you?
++ The value of $x$ at which $f$ is smallest
+- The smallest value that $f$ takes
+- The slope of $f$ at its minimum
+- The number of minima of $f$
+E: $\min_x f(x)$ is the lowest value of the function; $\arg\min_x f(x)$ is where that happens. Training a model is an argmin over its weights.
+
+Q: In machine learning papers, what does $\hat{y}$ usually stand for?
++ A prediction or estimate of $y$
+- The largest value of $y$
+- The average of $y$
+- The true value of $y$
+E: The hat marks something estimated from data. $\hat{y}$ is the model's output and $y$ the true label.
+:::
+
+:::topic python-zero il-python-zero Python from zero
+Q: What does `print(7 // 2, 7 % 2)` show?
++ `3 1`
+- `3.5 0`
+- `3 0.5`
+- `4 1`
+E: `//` divides and rounds down; `%` gives the remainder. $7 = 3 \times 2 + 1$.
+
+Q: In Python 3, what type does `3 / 1` produce?
++ `float`, so the result is `3.0`
+- `int`, so the result is `3`
+- `str`
+- `bool`
+E: The `/` operator always gives a float. Use `//` for whole-number division.
+
+Q: A function has no `return` statement. What does calling it give back?
++ `None`
+- `0`
+- An error
+- The last value it computed
+E: A common bug is forgetting `return`: the caller gets `None`, and the error only shows up later.
+
+Q: With `x = [10, 20, 30, 40]`, what is `x[1:3]`?
++ `[20, 30]`
+- `[10, 20, 30]`
+- `[20, 30, 40]`
+- `[10, 20]`
+E: Indexing starts at 0, and a slice includes its start but not its end, so it takes items 1 and 2.
+
+Q: Which structure is the most natural for counting how many times each word appears in a text?
++ A dictionary that maps each word to its count
+- A list of all the words
+- A tuple of the distinct words
+- A set of the words
+E: Looking up a key in a dictionary is fast whatever its size. `collections.Counter` is a dictionary built for exactly this.
+
+Q: What is `len(set([1, 2, 2, 3, 3, 3]))`?
+= 3
+E: A set keeps each value once, so it holds 1, 2 and 3.
+
+Q: Why do machine learning libraries use classes with `fit` and `predict` methods?
++ The object keeps what `fit` learned, such as the weights, so `predict` can use it later, and every model shares the same two methods
+- Classes make code run faster
+- Python functions can't take arrays as inputs
+- It hides the data from the programmer
+E: Because every model shares the same interface, you can swap one for another without changing the rest of your code.
+
+Q: What happens when Python runs `int('seven')`?
++ It raises a `ValueError`, which the program can catch with `try` and `except`
+- It returns 7
+- It returns 0
+- It returns `None`
+E: Read error messages from the bottom: the last line names the error and the lines above show where it happened.
 :::
 
 :::topic python il-python Python & NumPy

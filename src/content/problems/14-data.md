@@ -216,3 +216,128 @@ Sort by user and time, use `groupby("user_id").cumcount()` (which numbers rows 0
 --- solution
 A total count per user would include future orders, leaking information the model won't have at prediction time. `cumcount` on time-sorted data counts only the past. The same idea generalises to time-windowed aggregates, which is what feature stores compute.
 :::
+
+:::problem
+id: data-case-dau-drop
+title: Product Case: Daily Users Fell 8%
+difficulty: 2
+tags: product analytics, metrics, debugging
+source: Design case
+added: 0.5.0
+--- prompt
+You're the data scientist for a messaging app. This morning's dashboard shows daily active users (DAU) fell 8% yesterday compared with the same weekday last week. Your manager asks what happened. Walk through your investigation.
+--- hint
+Before explaining the drop, check whether it's real. What could make the number fall while user behaviour stayed the same?
+--- hint
+Break the drop down. If it all comes from one platform, country or app version, the cause is usually close by.
+--- solution
+Build a tree of hypotheses, and check the most likely and cheapest ones first.
+
+**1. Is it real?** Data problems cause many "drops":
+- a pipeline loaded only part of yesterday's data, or events are arriving late;
+- a new app release broke the event that counts a user as active;
+- the metric's definition changed, or a time-zone or date-boundary bug crept in;
+- a clean-up removed bot or spam accounts, which lowers DAU for good reasons.
+
+Cross-check against an independent source, such as server-side logins or the number of messages sent.
+
+**2. Is it external?** A public holiday, a widespread outage (yours or a provider's), a competitor's launch, a major news event, or seasonality. Compare with the same date last year.
+
+**3. Segment it.** Split by platform (iOS, Android, web), app version, country, new versus returning users, acquisition channel and device. A drop concentrated in one segment, say Android version 5.2 released yesterday, points straight at the cause.
+
+**4. Walk the funnel.** App opens → successful logins → messages sent. Which step fell?
+
+**5. Check internal changes.** Releases, experiments that started (check their assignments), marketing campaigns that ended, notification changes, login or security changes.
+
+**6. Quantify and communicate.** Estimate how much of the drop each segment explains. Then report: what happened, your confidence, the evidence, the next steps, and an alert so it's caught faster next time.
+
+Interviewers look for structure (data issue or real change? internal or external?), sensible priorities and a clear summary, not for a lucky guess.
+:::
+
+:::problem
+id: data-case-conflicting-metrics
+title: Product Case: More Clicks, Fewer Returning Users
+difficulty: 3
+tags: a/b testing, metrics, decision making
+source: Design case
+added: 0.5.0
+--- prompt
+A new home-page layout ran in a two-week A/B test with a million users in each group. Clicks per user rose 3% (highly significant), but 14-day retention fell by 0.4 percentage points ($p = 0.04$). The product manager wants to ship it. What do you recommend, and how do you decide?
+--- hint
+Before interpreting the results, check the experiment itself: assignment, logging, novelty.
+--- hint
+Which metric is closer to long-term value for the business: clicks, or users coming back?
+--- solution
+**1. Check the test is valid.**
+- *Sample ratio:* are the groups the expected sizes? A mismatch means assignment or logging is broken.
+- *Instrumentation:* does the new layout simply have more clickable elements, or log clicks differently? Then "more clicks" may mean nothing.
+- *Novelty:* split the effect by week. Clicks often rise just because something is new.
+- *Multiple testing:* if twenty metrics were tested, one with $p = 0.04$ could be chance. But if retention was a pre-registered guardrail, its drop counts.
+
+**2. Interpret.** Clicks are a proxy; retention is much closer to long-term value. More clicks together with fewer returning users suggests the layout attracts clicks without satisfying people, or makes things harder to find, so people click around more.
+
+**3. Dig deeper.** Split by new and existing users. Look at what happens *after* a click (time spent, conversions, quick bounces back), at how the retention effect moves over time, and at user feedback.
+
+**4. Decide by rules set in advance.** Good teams agree before the test on one primary success metric and on guardrails that must not get worse. A retention guardrail that fails blocks the launch. Note also that a retention drop compounds: losing 0.4 points of users each cohort adds up over a year.
+
+**5. Recommend.** Don't ship as it is. Investigate the cause, revise the design, and test again, possibly for longer and with a long-term holdout. If one segment clearly benefits without the retention loss, consider a targeted rollout, tested in its own right.
+
+**6. Communicate.** Explain the trade-off in business terms (expected users lost against clicks gained), not in p-values.
+:::
+
+:::problem
+id: data-case-marketplace
+title: Product Case: Testing Prices in a Marketplace
+difficulty: 4
+tags: experiments, interference, switchback
+source: Design case
+added: 0.5.0
+--- prompt
+A ride-hailing company wants to test a new surge-pricing algorithm. If you randomly assign riders to control and treatment, they still compete for the same drivers. Why is that a problem, and how would you design the experiment instead?
+--- hint
+Standard A/B analysis assumes one user's treatment doesn't affect another user's outcome. Does that hold here?
+--- hint
+What could you randomise instead of riders, so that everyone competing for the same drivers gets the same treatment?
+--- solution
+**1. The problem: interference.** A/B tests assume that one unit's treatment doesn't change another unit's outcome. Here it does. If treatment prices attract more requests, treatment riders take drivers that control riders would have had, so control gets worse because of the treatment. The measured difference is biased, and often exaggerated. The results also won't hold when the policy runs for everyone.
+
+**2. Better designs.**
+- *Switchback experiments:* randomise time windows within each city (say 30–60 minutes). Everyone in a city during a window gets the same policy, and the window is the unit of analysis. Randomise within time-of-day strata, and drop the first minutes after each switch so the previous policy's effects (*carryover*) die out.
+- *Geographic randomisation:* assign whole cities or regions. There are far fewer units, so power is low; use matched pairs of similar cities or synthetic-control methods.
+- In both, everyone competing for the same drivers is in the same group.
+
+**3. Metrics.** For both sides of the market: completed trips, the share of requests that become rides, rider waiting times, cancellations, driver earnings and hours online, revenue, and longer-term retention of riders and drivers.
+
+**4. Analysis.** Analyse at the level you randomised (windows or regions), with standard errors that account for clustering. Use pre-period data to reduce variance (CUPED or regression adjustment). Do a power analysis, because the effective sample size is the number of windows or regions, not the number of riders.
+
+**5. Pitfalls.** Carryover between windows, drivers learning and adapting to the new policy (short tests miss this), novelty, and effects that only show up when the whole market runs the policy.
+:::
+
+:::problem
+id: data-case-feature-success
+title: Product Case: Is the New Feature Working?
+difficulty: 2
+tags: metrics, causal inference, product analytics
+source: Design case
+added: 0.5.0
+--- prompt
+Your team is launching "saved searches" on a property-listings site: users can save a search and get alerts when matching homes appear. Before launch, the head of product asks how you'll know whether it's working. What metrics and analyses do you propose?
+--- hint
+People who save searches are probably keener buyers anyway. Why does that matter when you compare them with everyone else?
+--- solution
+**1. Purpose.** The feature should help serious buyers find a home faster, leading to more enquiries to estate agents (the business model) and to users coming back.
+
+**2. A hierarchy of metrics.**
+- *Primary:* enquiries per active searcher, attributed to alerts or not.
+- *Adoption:* the share of searchers who save a search, alerts sent, alert open and click rates.
+- *Engagement:* return visits started from alerts; time from saving a search to first enquiry.
+- *Guardrails:* unsubscribes and spam complaints, notification fatigue (app uninstalls, notifications turned off), and total sessions, to check alerts don't simply replace visits that would have happened anyway.
+
+**3. Measure the cause, not the correlation.** People who save searches are more motivated buyers, so comparing them with non-savers mostly measures motivation. Randomise instead: show the feature to a random half (an A/B test) and compare *all* users in each group (intention to treat). If you must launch to everyone, use an encouragement design: randomise prompts that promote the feature.
+
+**4. Instrumentation first.** Before launch, define events for saving a search and for alerts sent, opened and clicked, plus enquiry attribution, with clear time windows.
+
+**5. Analysis plan.** Pre-register the primary metric and the guardrails; run a power calculation to set the test's length; plan segments (buyers versus renters, app versus web); check for novelty effects.
+
+**6. Afterwards.** Follow cohort retention over months, and run follow-up experiments on alert frequency and content.
+:::

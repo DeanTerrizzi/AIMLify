@@ -30,7 +30,7 @@ A **policy** $\pi(a \mid s)$ chooses actions. Two value functions measure how go
 
 Values satisfy a recursive consistency condition: the value now equals the immediate reward plus the discounted value of where you land.
 
-$$V^\pi(s) = \sum_a \pi(a \mid s)\Big[R(s, a) + \gamma \sum_{s'} P(s' \mid s, a)\,V^\pi(s')\Big].$$
+$$\begin{aligned} V^\pi(s) &= \sum_a \pi(a \mid s)\Big[R(s, a) \\ &\qquad + \gamma \sum_{s'} P(s' \mid s, a)\,V^\pi(s')\Big] \end{aligned}$$
 
 The **optimal** value function replaces the average over the policy with the best action:
 

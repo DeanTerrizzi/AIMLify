@@ -29,9 +29,9 @@ Evaluate against a held-out set and against the base model with a good prompt: i
 
 Fully fine-tuning a 7B-parameter model needs memory for its gradients and optimiser states: over 100 GB. **Low-rank adaptation (LoRA)** freezes the original weights and learns a small update for selected weight matrices:
 
-$$W' = W + \Delta W = W + \frac{\alpha}{r}\,BA, \qquad B \in \R^{d \times r},\; A \in \R^{r \times k},\; r \ll \min(d, k).$$
+$$W' = W + \Delta W = W + \frac{\alpha}{r}\,BA$$
 
-For a 4,096 × 4,096 matrix and $r = 16$, the update has $2 \times 4{,}096 \times 16 \approx 131{,}000$ parameters instead of 16.8 million, under 1%. $B$ starts at zero, so training begins exactly at the base model. After training, $BA$ can be **merged** into $W$, so inference costs nothing extra, or kept separate so one base model can serve many adapters.
+Here $B \in \R^{d \times r}$ and $A \in \R^{r \times k}$, with a rank $r \ll \min(d, k)$. For a 4,096 × 4,096 matrix and $r = 16$, the update has $2 \times 4{,}096 \times 16 \approx 131{,}000$ parameters instead of 16.8 million, under 1%. $B$ starts at zero, so training begins exactly at the base model. After training, $BA$ can be **merged** into $W$, so inference costs nothing extra, or kept separate so one base model can serve many adapters.
 
 **QLoRA** goes further: it keeps the frozen base in 4-bit precision and trains LoRA adapters on top, so large models can be fine-tuned on a single GPU. These methods are called **parameter-efficient fine-tuning** (PEFT).
 

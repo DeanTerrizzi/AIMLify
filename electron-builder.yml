@@ -33,6 +33,17 @@ win:
     - target: nsis
       arch: [x64]
 
+linux:
+  icon: build/icon.png
+  category: Education
+  synopsis: Learn AI and machine learning from zero to research level
+  # Lets desktop environments match the running window to its .desktop entry.
+  syncDesktopName: true
+  target:
+    - target: AppImage
+      arch: [x64]
+  artifactName: "${productName}-${version}-linux-${arch}.${ext}"
+
 nsis:
   oneClick: false
   perMachine: false

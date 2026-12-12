@@ -9,7 +9,7 @@ minutes: 45
 timeout: 600
 ---
 --- prompt
-Everything comes together in `report.py`. It chunks every lesson, builds all three retrievers, evaluates them on the 145 labelled questions, checks how well your system refuses off-topic questions, and writes a report you'll put in your README. The report writing, chart and examples are done; you write the two functions that produce the numbers.
+Everything comes together in `report.py`. It chunks all 116 lessons, builds all three retrievers, evaluates them on the 145 labelled questions, checks how well your system refuses off-topic questions, and writes a report you'll put in your README. The report writing, chart and examples are done; you write the two functions that produce the numbers.
 
 **`compare(retrievers, questions, chunks)`** takes a dict of name → retriever (`bm25`, `dense`, `hybrid`) and returns, for each name, a dict with:
 - `'direct'` and `'paraphrase'`: the metrics from `evaluate` on just the questions of that `style`;

@@ -30,7 +30,7 @@ Two patterns cover most of it. An **addition** node copies the incoming gradient
 
 For a batch $X$ ($n \times d$), a dense layer computes $Z = XW + b$ and $A = \phi(Z)$. Given the upstream gradient $\partial L/\partial A$ (same shape as $A$):
 
-$$\frac{\partial L}{\partial Z} = \frac{\partial L}{\partial A} \odot \phi'(Z), \qquad \frac{\partial L}{\partial W} = X^\top \frac{\partial L}{\partial Z}, \qquad \frac{\partial L}{\partial b} = \sum_{\text{rows}} \frac{\partial L}{\partial Z}, \qquad \frac{\partial L}{\partial X} = \frac{\partial L}{\partial Z} W^\top.$$
+$$\begin{aligned} \frac{\partial L}{\partial Z} &= \frac{\partial L}{\partial A} \odot \phi'(Z) \\[0.8em] \frac{\partial L}{\partial W} &= X^\top \frac{\partial L}{\partial Z} \\[0.8em] \frac{\partial L}{\partial b} &= \sum_{\text{rows}} \frac{\partial L}{\partial Z} \\[0.8em] \frac{\partial L}{\partial X} &= \frac{\partial L}{\partial Z}\, W^\top \end{aligned}$$
 
 Check the shapes and the formulas almost write themselves: $\partial L/\partial W$ must have $W$'s shape $(d \times h)$, and $X^\top (d \times n)$ times $\partial L/\partial Z$ $(n \times h)$ is the only product that fits.
 

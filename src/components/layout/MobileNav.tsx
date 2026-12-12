@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { BookOpen, Briefcase, Flame, FlaskConical, FolderGit2, GraduationCap, House, Layers, LayoutGrid, Search, Settings, Sparkles, Target, Trophy, X, type LucideIcon } from 'lucide-react';
+import { BookOpen, Briefcase, Flame, FlaskConical, FolderGit2, GraduationCap, House, Layers, LayoutGrid, Library, Route, Search, Settings, Sparkles, Target, Trophy, X, type LucideIcon } from 'lucide-react';
 import { Mascot } from '@/components/Mascot';
 import { ProgressRing } from '@/components/ui';
 import { levelProgress } from '@/lib/levels';
@@ -52,10 +52,12 @@ const TABS: { to: string; label: string; icon: LucideIcon; end?: boolean }[] = [
 ];
 
 const MORE: { to: string; label: string; icon: LucideIcon; blurb: string }[] = [
+  { to: '/path', label: 'Your Path', icon: Route, blurb: 'From zero to PhD, and where to start' },
   { to: '/projects', label: 'Projects', icon: FolderGit2, blurb: 'Portfolio projects you export to GitHub' },
   { to: '/exams', label: 'Exams', icon: GraduationCap, blurb: 'Timed track exams with fresh questions' },
   { to: '/labs', label: 'Labs', icon: FlaskConical, blurb: 'Interactive simulations' },
   { to: '/flashcards', label: 'Flashcards', icon: Layers, blurb: 'Spaced-repetition review' },
+  { to: '/library', label: 'Library', icon: Library, blurb: 'Glossary, notes, cheat sheets, books' },
   { to: '/profile', label: 'Profile & Badges', icon: Trophy, blurb: 'Your progress and achievements' },
   { to: '/settings', label: 'Settings', icon: Settings, blurb: 'Theme, sound and your data' },
   { to: '/whats-new', label: "What's new", icon: Sparkles, blurb: 'Latest release notes' },
@@ -121,7 +123,7 @@ export function BottomNav() {
       {moreOpen && (
         <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="More">
           <button type="button" className="animate-fade absolute inset-0 bg-black/50" onClick={() => setMoreOpen(false)} aria-label="Close menu" />
-          <div className="animate-rise absolute inset-x-0 bottom-0 rounded-t-3xl border-t border-line bg-elevated px-4 pt-3" style={{ paddingBottom: 'max(var(--safe-area-inset-bottom, env(safe-area-inset-bottom)), 16px)' }}>
+          <div className="animate-rise absolute inset-x-0 bottom-0 flex max-h-[88dvh] flex-col rounded-t-3xl border-t border-line bg-elevated px-4 pt-3" style={{ paddingBottom: 'max(var(--safe-area-inset-bottom, env(safe-area-inset-bottom)), 16px)' }}>
             <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-line-strong" />
             <div className="mb-2 flex items-center justify-between px-1">
               <span className="font-display text-lg font-bold text-ink">More</span>
@@ -129,7 +131,7 @@ export function BottomNav() {
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <div className="grid gap-1.5">
+            <div className="grid gap-1.5 overflow-y-auto overscroll-contain sm:grid-cols-2">
               {MORE.map(({ to, label, icon: IconCmp, blurb }) => (
                 <Link key={to} to={to} className="flex items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-3 active:bg-surface-2">
                   <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-gradient text-white">

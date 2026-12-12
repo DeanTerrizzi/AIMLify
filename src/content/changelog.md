@@ -1,3 +1,96 @@
+## Version 0.5.0 — Convergence 🎓
+
+AIMLify now goes all the way: from your first line of maths and code to the mathematics, systems and research methods of a PhD. This release brings three new tracks, 173 new lessons, 34 new labs and ten new projects. There are also three new exams, full interview loops, a glossary and further reading for every module.
+
+**Eight tracks, 289 lessons, about 112 hours**
+
+- **Start from zero.** Two new Input Layer modules assume nothing but arithmetic:
+  - **Maths from Zero**: functions, graphs and slopes, powers and logarithms, and reading maths notation.
+  - **Python from Zero**: your first programs, decisions and loops, functions, lists and dictionaries, classes and errors.
+- **New lessons in existing Input Layer modules**: norms and projections, multivariable calculus and Taylor series, constrained optimisation, the multivariate Gaussian, Monte Carlo, inference for regression, multiple testing, the command line, Docker and the cloud, and data formats.
+- **Hidden Layers** gains two modules:
+  - **Running an ML Project**: framing a problem and beating a baseline, exploring data, feature engineering, training data, and hyperparameter search without fooling yourself.
+  - **Statistical Learning**: GLMs, LDA and QDA, model selection and shrinkage, splines and GAMs, survival analysis and missing data.
+- **The Forge** gains five modules:
+  - **AI Engineering**: evaluating open-ended outputs, choosing a model, prompt injection, advanced RAG, and the architecture of an AI application.
+  - **Agents**: the agent loop, tool design and MCP, context engineering, planning and multi-agent systems, sandboxes and durable execution, and evaluating agents.
+  - **Fine-Tuning**: memory budgets, LoRA and QLoRA, curating data, synthetic data and distillation, and model merging.
+  - **ML in Production**: objectives and requirements, batch versus online prediction, testing ML systems, continual learning, ML platforms and the human side.
+  - **Responsible AI**: fairness, privacy and differential privacy, attacks on ML systems, and governance.
+- **Attention Heads** (new, Specialist): computer vision, language and speech, multimodal models, time series and forecasting, recommender systems, graph machine learning and causal inference.
+- **Compute Graph** (new, Systems): six modules.
+  - Data-intensive systems: storage engines, replication, sharding, transactions and consensus.
+  - Batch and stream processing.
+  - How ML frameworks work inside.
+  - GPU programming, from the CUDA model to FlashAttention.
+  - Efficient models.
+  - Distributed training and serving.
+- **Latent Space** gains three modules: Building Modern LLMs, Reasoning & Test-Time Compute, and AI Safety Research. Existing modules gain lessons on:
+  - normalising flows and flow matching, and score-based models;
+  - deep Q-networks and their successors, and model-based and offline RL;
+  - activation patching and sparse autoencoders.
+- **Output Layer** gains **Interviews Under Real Conditions**: AI-assisted coding rounds, take-home assignments, the interview day, and offers and negotiation. The study plan is now six plans, one for each of six goals.
+- **Backward Pass** (new, Doctoral): six modules.
+  - Mathematical maturity: proofs, real and matrix analysis, measure-theoretic probability and concentration.
+  - Optimisation theory.
+  - Statistical learning theory: Rademacher complexity, kernels, PAC-Bayes, the neural tangent kernel and μP.
+  - Graphical models and information theory.
+  - Research methods.
+  - The PhD path.
+- **Your Path**: a new page lays out all eight tracks. A 12-question placement quiz suggests where to start.
+
+**34 new labs (76 in all)**
+
+Labs where you can:
+
+- Watch LSM-trees and B-trees store data, replicas lag and quorums vote, keys move under consistent hashing, and late events meet a watermark.
+- Tile a matrix multiplication, step through an all-reduce, save activations or recompute them, and prune a network.
+- Route tokens through a mixture of experts, read a sparse autoencoder's features, train a policy with DPO and speed up decoding speculatively.
+- Break a chain of prompt injections, trade off fairness definitions and add differential-privacy noise.
+- Fit splines, survival curves and forecasts, and see beam search, non-maximum suppression, contrastive collapse and message passing at work.
+- Choose good and bad controls in a causal graph, and compare convergence rates, concentration bounds and kernels.
+
+**Ten new projects (14 in all), in three kinds**
+
+- **Portfolio projects**:
+  - **The Agent Harness** (7 steps): an agent with tools and guards against prompt injection, measured over hundreds of trials.
+  - **The Recommender** (6 steps): from popularity to EASE and implicit ALS, evaluated the honest way.
+  - **FlashAttention from Scratch** (6 steps): tiled attention forward and backward, with exact memory-traffic accounting and an optional GPU notebook.
+- **Paper replications**, small enough to run in the app: Memorising Random Labels, Double Descent, The Lottery Ticket Hypothesis, Label Smoothing and Calibration, Scaling Laws, and Direct Preference Optimisation. Each tests the paper's claims and tells you which ones held up.
+- **Your First Paper** (8 steps): preregister your hypotheses, run a pilot, run a confirmatory study with enough seeds, and write it up.
+
+**Practice, exams and flashcards**
+
+- **273 new practice problems (448 in all)** in 12 new topics:
+  - statistical learning, learning theory, computer vision, language and speech;
+  - recommender systems, time series, graph learning, data systems;
+  - GPUs and efficiency, causal inference, research methods and AI safety.
+- **42 new coding problems**, including 18 AI-assisted ones: an assistant has written a plausible draft, and you find and fix its bugs.
+- **Three new exams**: Attention Heads, Compute Graph, and the 60-minute Backward Pass qualifying exam, modelled on a PhD qualifying exam. The eight exams now hold 655 questions and 21 coding tasks.
+- **255 new flashcards (439 in all)** in 13 new decks.
+
+**Interview practice under real conditions**
+
+- **Coding Round**: a coding judge with a clock, in four formats: algorithms, ML coding, AI-assisted and mixed. You get no hints until time is up.
+- **Interview Loops**: a full onsite in one sitting, with four timed rounds for the role you choose. Coding and knowledge rounds are marked for you. You grade design, research-talk and behavioural rounds against a rubric after seeing a model answer.
+- Mock interviews, readiness scores and role recommendations now cover the new modules, topics, exams and projects. Readiness also counts interview loops and coding rounds.
+
+**Study tools**
+
+- **Glossary**: 454 terms in plain words, each linked to the lesson that teaches it. Search finds them too.
+- **Go deeper**: further reading for every module, with books by chapter, papers and free courses.
+- **Notes**: write notes on any lesson, read them all on the My notes page and export them as Markdown.
+- **Cheat sheets**: one for every module. The new Library page gathers them all, with the bookshelf.
+
+**And also**
+
+- 18 new achievements (61 in all). There is one for each new track, and others for replications, your first paper and passing quals.
+- Linux: an AppImage joins the macOS, Windows, Android and iOS apps.
+- Faster start-up, especially on phones. Lessons load when you open them, and practice problems, flashcards and exams are prepared when the app is built.
+- Wide formulas shrink to fit on phones.
+- Ask the Docs still searches the 116 lessons its labelled questions were written for, so its evaluation stays correct as the app grows. The project explains why.
+- Fixed: moving to the next lesson or problem could show the previous exercise's code, and save it over the new exercise's draft.
+
 ## Version 0.2.0 — Proof of Skill 🛠️
 
 Lessons teach you; this release is about showing what you can do. Build real projects that end up on your GitHub, sit a timed exam for each track, and see how ready you are for the role you want.

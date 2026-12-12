@@ -7,7 +7,7 @@ coding: 1
 coding_points: 3
 pass: 70
 ---
-This exam covers core machine learning and deep learning: supervised learning, honest evaluation, trees and ensembles, unsupervised learning, neural networks from scratch, and the main deep architectures. Many questions are the kind ML interviewers ask, so treat it as practice for those too.
+This exam covers core machine learning and deep learning: supervised learning, honest evaluation, trees and ensembles, running an ML project, unsupervised learning, statistical learning, neural networks from scratch, and the main deep architectures. Many questions are the kind ML interviewers ask, so treat it as practice for those too.
 
 :::topic supervised hl-supervised Supervised learning
 Q: A linear regression on house prices has a coefficient of 2,000 on "square metres". What does that mean?
@@ -217,6 +217,68 @@ Q: Naive Bayes assumes what?
 E: The "naive" assumption is rarely true, but naive Bayes still ranks classes well surprisingly often, especially for text.
 :::
 
+:::topic ml-project hl-ml-project The ML project
+Q: A bank wants to "reduce loan defaults". Which is the best-posed prediction task?
++ When an application is decided, predict whether the borrower will miss three payments within 12 months, using only information available at that moment
+- Predict which customers are bad
+- Predict the default rate of the whole bank next year
+- Cluster customers into risk groups
+E: A good task names the label, the moment of prediction and the information allowed at that moment. Vague goals produce models that can't be evaluated or used.
+
+Q: Why build a simple baseline before a complex model?
++ It shows how much the complex model adds over something trivial, catches pipeline bugs early, and sets the bar every model must beat
+- Baselines are required by most libraries
+- Complex models can't be trained without one
+- A baseline is always good enough to deploy
+E: Predicting the majority class, the last value or a simple rule often gets surprisingly far. If a complex model barely beats it, that's worth knowing.
+
+Q: A `customer_id` column turns out to be one of the most predictive features in validation. What should you suspect?
++ Leakage or an artefact: the ID may encode sign-up order or how the data was collected, so the model is exploiting something that won't hold up
+- That IDs are genuinely good predictors
+- That the model needs more regularisation
+- That the validation set is too small
+E: Features that shouldn't carry information but do are the classic sign of leakage. Find out why before using them.
+
+Q: What is Simpson's paradox?
++ A trend that appears in every subgroup disappears or reverses when the groups are combined, because the groups differ in size and in some other factor
+- Adding more data makes a model worse
+- A model that's accurate overall is inaccurate in every subgroup
+- Correlation between two variables is always zero in large samples
+E: A treatment can look better in every hospital and worse overall if it is given more often in the hospital with the sickest patients.
+
+Q: What does adversarial validation check?
++ Whether a classifier can tell training rows from test rows; if it can, the two sets differ, and its most useful features show how
+- Whether the model resists adversarial examples
+- Whether two models agree on the test set
+- Whether the labels are correct
+E: An area under the ROC curve near 0.5 means the sets look alike. A high one warns you that validation scores may not carry over to the test set.
+
+Q: You target-encode a category with thousands of levels, replacing each level with the mean label for that level. Why compute the encoding out of fold?
++ Otherwise each row's own label goes into its feature, which leaks the answer and makes the model overfit
+- It makes the encoding faster
+- It handles missing values
+- It keeps the number of columns small
+E: Compute each row's encoding from the other folds, and add smoothing towards the overall mean for rare levels.
+
+Q: Why encode the hour of day as $\sin(2\pi h/24)$ and $\cos(2\pi h/24)$ rather than as the number $h$?
++ So that 23:00 and 00:00 end up close together, as they really are
+- To make the feature positive
+- Because models can't use integers
+- To reduce the number of features
+E: Any cyclical feature, such as day of the week or month, has the same problem with a plain number.
+
+Q: Two annotators agree on 90% of items, but 85% agreement would be expected by chance. What is Cohen's kappa?
+= 1/3 ~ 0.01
+E: $\kappa = (0.90 - 0.85) / (1 - 0.85) = 0.05 / 0.15 \approx 0.33$. Raw agreement looks high, but most of it is what chance would give.
+
+Q: With the same number of trials, why does random search usually beat grid search?
++ When only a few hyperparameters matter, random search tries many more distinct values of each, while a grid repeats the same few
+- Random search uses a smarter model of the loss
+- Grid search can't handle continuous hyperparameters
+- Random search needs no validation set
+E: With 9 trials on two hyperparameters, a $3 \times 3$ grid tests only 3 values of the important one; random search tests 9.
+:::
+
 :::topic unsupervised hl-unsupervised Unsupervised learning
 Q: Which assumption makes k-means struggle with elongated or very differently sized clusters?
 + It implicitly assumes roughly spherical clusters of similar size, assigning points to the nearest centroid
@@ -284,6 +346,68 @@ Q: Which method is most natural for anomaly detection when you have almost no la
 - Use accuracy to pick a threshold
 - Cluster with k = 2 and call the smaller cluster anomalous
 E: Unsupervised and one-class methods learn normal behaviour from plentiful normal data. The handful of known anomalies are best kept for evaluation.
+:::
+
+:::topic stat-learning hl-stat-learning Statistical learning
+Q: Which model suits counts of insurance claims per policy, where policies are held for different lengths of time?
++ Poisson regression with a log link and the log of the time held as an offset
+- Linear regression on the raw counts
+- Logistic regression
+- k-means clustering
+E: The offset turns the model into one for the claim rate per unit of time, so policies held for longer are expected to have proportionally more claims.
+
+Q: In a logistic regression, a binary feature has coefficient 0.7. What does that mean?
++ Having the feature multiplies the odds of the outcome by $e^{0.7} \approx 2$, other features held fixed
+- It raises the probability of the outcome by 0.7
+- It raises the probability by 70%
+- The feature explains 70% of the variance
+E: Coefficients act on the log odds. Their effect on the probability depends on where you start.
+
+Q: When does a discriminant analysis classifier have a curved (quadratic) decision boundary rather than a straight one?
++ When each class has its own covariance matrix (QDA), rather than one shared by all the classes (LDA)
+- When the classes have different means
+- When there are more than two classes
+- When the features are standardised
+E: With a shared covariance, the quadratic terms cancel in the log-ratio of the class densities. QDA fits more parameters, so it needs more data.
+
+Q: For large datasets, which criterion penalises extra parameters more heavily, AIC or BIC?
++ BIC, whose penalty is $\ln n$ per parameter, against AIC's 2, so BIC is stricter once $n$ exceeds about 7
+- AIC, always
+- They are the same
+- Neither penalises parameters
+E: BIC tends to pick smaller models. AIC aims at the best predictions, BIC at finding the true model if it's among the candidates.
+
+Q: Why does the lasso set some coefficients exactly to zero when ridge regression doesn't?
++ The L1 penalty has a corner at zero, so small coefficients are pushed exactly to zero; the L2 penalty only shrinks them
+- The lasso uses a larger penalty
+- Ridge regression can't be solved exactly
+- The lasso removes correlated features before fitting
+E: That's why the lasso selects features. With strongly correlated features it tends to pick one of them somewhat arbitrarily.
+
+Q: In a churn study, a customer who joined 3 months ago hasn't churned yet. How should they be treated?
++ As censored: we know they stayed at least 3 months, and survival methods use that partial information
+- Dropped from the data
+- Counted as having churned at 3 months
+- Counted as never churning
+E: Dropping them, or treating them as churned, biases the estimates. Kaplan–Meier curves and Cox models handle censoring correctly.
+
+Q: At the first event time, 50 customers are at risk and 5 churn. At the next, 40 are at risk and 4 churn. What is the Kaplan–Meier estimate of the survival after the second event?
+= 0.81
+E: $(1 - 5/50) \times (1 - 4/40) = 0.9 \times 0.9 = 0.81$. The number at risk falls by more than the churners because of censoring in between.
+
+Q: What does "missing at random" (MAR) mean?
++ Whether a value is missing depends only on data you observed, not on the missing value itself
+- Values are missing completely by chance, unrelated to anything
+- Whether a value is missing depends on the value itself
+- Fewer than 5% of values are missing
+E: With MAR, imputation that uses the observed variables can remove the bias. If missingness depends on the missing value itself (MNAR), no method can fix it without extra assumptions.
+
+Q: Why can filling missing values with the column mean be harmful?
++ It shrinks the variance and weakens correlations, and makes estimates look more precise than they are
+- It's too slow for large datasets
+- It changes the column's mean
+- It only works for categorical columns
+E: Multiple imputation, which fills each missing value several times with plausible draws, carries the uncertainty through to the results.
 :::
 
 :::topic neural-nets hl-neural-nets Neural networks from scratch

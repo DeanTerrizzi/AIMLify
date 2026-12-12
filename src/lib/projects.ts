@@ -1,6 +1,6 @@
 import { strToU8, zipSync } from 'fflate';
-import { lessons } from '@/content';
-import { loadExportTemplates, loadProjectData, projectById } from '@/content/projects';
+import { lessons, loadLessonSource } from '@/content';
+import { ASK_THE_DOCS_CORPUS_VERSION, loadExportTemplates, loadProjectData, projectById } from '@/content/projects';
 import { buildExport, countWords, safeFolderName, starterFiles, testFiles, type Project } from '@/content/projectFormat';
 import { exportProjectToFolder, isMobileApp } from '@/lib/platform';
 import { shareBinaryFile } from '@/lib/native';
@@ -17,29 +17,26 @@ export function editableStarters(project: Project): Record<string, string> {
   return Object.fromEntries(editableFiles(project).map((f) => [f, all[f] ?? '']));
 }
 
-const lessonRaw = import.meta.glob('../content/lessons/**/*.md', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
-
 /**
  * Data some projects build from the app itself. "Ask the Docs" answers questions about AIMLify's own
- * lessons, so its corpus is the lesson Markdown (MIT licensed, like the rest of the app).
+ * lessons, so its corpus is the lesson Markdown (MIT licensed, like the rest of the app), loaded only
+ * when that project needs it. It covers a fixed set of lessons: see ASK_THE_DOCS_CORPUS_VERSION.
  */
-function generatedData(project: Project): Record<string, string> {
+async function generatedData(project: Project): Promise<Record<string, string>> {
   if (project.id !== 'ask-the-docs') return {};
-  const out: Record<string, string> = {};
-  for (const l of lessons) {
-    const raw = lessonRaw[`../content/lessons/${l.source.replace(/^\.\/lessons\//, '')}`];
-    if (raw) out[`data/lessons/${l.trackId}/${l.moduleId}/${l.id}.md`] = raw;
-  }
-  return out;
+  const corpus = lessons.filter((l) => l.added === ASK_THE_DOCS_CORPUS_VERSION);
+  const sources = await Promise.all(corpus.map((l) => loadLessonSource(l.id)));
+  return Object.fromEntries(corpus.map((l, i) => [`data/lessons/${l.trackId}/${l.moduleId}/${l.id}.md`, sources[i]]));
 }
 
 const dataCache = new Map<string, Promise<Record<string, string>>>();
 
-/** Data files for a project (cached after the first load). */
+/** Data files for a project (cached after the first successful load; a failed load is retried next time). */
 export function projectData(project: Project): Promise<Record<string, string>> {
   let p = dataCache.get(project.id);
   if (!p) {
-    p = loadProjectData(project.id).then((files) => ({ ...files, ...generatedData(project) }));
+    p = Promise.all([loadProjectData(project.id), generatedData(project)]).then(([files, generated]) => ({ ...files, ...generated }));
+    p.catch(() => dataCache.delete(project.id));
     dataCache.set(project.id, p);
   }
   return p;

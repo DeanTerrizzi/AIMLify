@@ -8,10 +8,9 @@ import { cn } from '@/lib/util';
 import { useProgress } from '@/store/progress';
 import { useExamSession } from '@/store/examSession';
 
-export function formatClock(ms: number): string {
-  const s = Math.max(0, Math.ceil(ms / 1000));
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-}
+import { formatClock } from '@/lib/format';
+
+export { formatClock };
 
 export function Exams() {
   const records = useProgress((s) => s.exams);

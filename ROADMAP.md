@@ -10,28 +10,49 @@ All five tracks (Input Layer, Hidden Layers, The Forge, Latent Space and Output 
 
 Four portfolio projects that export as GitHub-ready repositories (your own PyTorch, a Tiny GPT trained on Shakespeare, Ask the Docs with an honest retrieval evaluation, and Ship It, a churn model taken to production with Docker and monitoring), five timed track exams drawn from 301 questions and 12 coding tasks, readiness scores for five roles, 9 new achievements, and two Colab notebooks that take the projects further on a GPU.
 
+## Shipped in 0.5.0: Convergence 🎓
+
+Everything planned for 0.3.0, 0.4.0 and 0.5.0, in one release. The goal is to take a learner from knowing nothing to PhD-level work.
+
+- Three new tracks:
+  - **Attention Heads**: computer vision, language and speech, multimodal models, time series, recommenders, graph ML and causal inference.
+  - **Compute Graph**: data-intensive systems, stream processing, framework internals, GPU programming, efficient models, and distributed training and serving.
+  - **Backward Pass**: proofs and analysis, optimisation theory, learning theory, graphical models, research methods and the PhD path.
+- New modules in the original five tracks, from **Maths from Zero** and **Python from Zero** to agents, fine-tuning, responsible AI, modern LLMs, reasoning and AI safety. 173 new lessons, 289 in all.
+- 34 new labs.
+- Ten new projects:
+  - three portfolio projects: an agent harness, a recommender, and FlashAttention from scratch;
+  - six paper replications;
+  - **Your First Paper**.
+- Interviews under real conditions:
+  - a timed Coding Round;
+  - full Interview Loops;
+  - AI-assisted coding problems.
+- Practice: 273 new problems, three new exams (including a qualifying exam) and 255 new flashcards.
+- Study tools: a 454-term glossary, "Go deeper" reading for every module, lesson notes and module cheat sheets.
+- A Linux AppImage.
+
 ## The road to 1.0
 
-| Version | What it adds |
+The curriculum now covers every role from zero to research. What's left before 1.0 is mostly about the app:
+
+| Area | What it adds |
 |---|---|
-| **0.3.0 Interview conditions** | A coding judge with a clock, full interview loops for each role, and practice for AI-assisted coding rounds. |
-| **0.4.0 Research training** | Paper replications, research methods, and an open-ended research project that ends in a written report. |
-| **0.5.0 Graduate depth** | Full-length courses, plus causal inference, optimisation theory, graph neural networks, computer vision in depth, recommender systems and GPU programming (with C++ and CUDA concepts). |
-| **1.0 Job-ready** | Every area above in place for every role. |
+| **Polish from learners** | Fixes and clearer explanations from feedback on the 0.5.0 content, and more exercises where modules are light. |
+| **Distribution** | Signed and notarised macOS builds, a signed Windows installer, and Google Play, TestFlight and App Store listings. |
+| **Content packs** | New lessons arrive without reinstalling the app. |
+| **Sync** | Optional progress sync between devices (desktop and phone). |
+| **Offline** | An offline bundle of the Python runtime. |
+| **1.0 Job-ready** | All of the above, stable on every platform. |
 
 ## Along the way
 
-**More labs**: backpropagation step by step through a computation graph, beam search versus sampling, LoRA rank and quality, speculative decoding, mixture-of-experts routing, a reward-model and DPO playground, and sparse-autoencoder features on a toy model.
+**More labs**: backpropagation through a whole network, node by node, and more labs for the newest tracks.
 
 **App features**:
 
-- Downloadable content packs so new lessons arrive without reinstalling
-- Optional progress sync between devices (desktop and phone)
-- Google Play, TestFlight and App Store listings
-- Signed and notarised macOS builds; a signed Windows installer
-- An offline bundle of the Python runtime
-- Notes and highlights inside lessons
-- Linux builds (AppImage) and localisation
+- Highlights inside lessons, alongside the notes
+- Localisation
 
 ## How releases work
 

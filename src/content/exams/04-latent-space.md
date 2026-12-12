@@ -7,7 +7,7 @@ coding: 1
 coding_points: 3
 pass: 70
 ---
-This exam covers the research frontier: learning theory, Bayesian methods, transformers in depth, generative models, reinforcement learning, post-training and alignment, interpretability, and research practice. It's the hardest of the five. Questions favour understanding *why* methods work over remembering their names.
+This exam covers the research frontier: learning theory, Bayesian methods, transformers in depth, modern LLMs, generative models, reinforcement learning, post-training and alignment, reasoning models, interpretability, safety, and research practice. It's the hardest of the five. Questions favour understanding *why* methods work over remembering their names.
 
 :::topic theory ls-theory Learning theory
 Q: In classical learning theory, what does the VC dimension of a hypothesis class measure?
@@ -175,6 +175,65 @@ Q: State space models like Mamba are attractive for long sequences because of wh
 - They use attention with no softmax
 - They can't be trained on GPUs
 E: They process sequences with a recurrent-style state instead of comparing every pair of positions, avoiding the quadratic cost of attention.
+:::
+
+:::topic modern-llms ls-modern-llms Modern LLMs
+Q: A gated MLP such as SwiGLU usually has a hidden width of about $\frac{8}{3}d$ rather than $4d$. Why?
++ It has three weight matrices instead of two, and $3 \times \frac{8}{3}d^2 = 2 \times 4d^2$, so it keeps the same number of parameters as a standard MLP
+- Gated MLPs can't have a hidden width that's a multiple of 4
+- It makes the model faster at the cost of accuracy
+- 8/3 is the optimal ratio for every architecture
+E: Equal parameter counts make the comparison with a standard MLP fair, and the gated version tends to win it.
+
+Q: A model has 32 query heads and 8 key–value heads (grouped-query attention). By what factor does that shrink the KV cache, compared with 32 key–value heads?
+= 4
+E: Each group of 4 query heads shares one key and value head, so the cache holds a quarter as many keys and values. The quality cost is small.
+
+Q: A mixture-of-experts layer has 64 experts and sends each token to 2 of them. What fraction of the layer's expert parameters does each token use?
+= 1/32 ~ 2%
+E: $2 / 64 = 1/32$. Compute per token stays small while the total parameter count, and with it the model's capacity, grows.
+
+Q: Why do MoE routers tend to collapse without countermeasures?
++ Experts that get more tokens train faster and become better, so the router picks them even more, until a few experts do almost everything
+- Routers can't be trained with gradients
+- Experts run out of memory
+- Every token is sent to every expert
+E: Auxiliary load-balancing losses, capacity limits or adjusting each expert's routing bias keep the load spread out.
+
+Q: What is the main practical advantage of a warmup–stable–decay learning-rate schedule over cosine decay?
++ Decay phases can be branched off from any point of the long stable phase, so one run yields good models for many training lengths
+- It needs no learning rate at all
+- It always gives a lower final loss
+- It removes the need for warmup
+E: With cosine decay the total length must be fixed in advance, because the schedule depends on it.
+
+Q: Why does a model trained with RoPE on 4,000-token sequences usually fail on 32,000-token ones, and what helps?
++ Positions beyond training produce rotation angles it has never seen; interpolation, NTK-aware scaling and YaRN rescale the frequencies so long positions look familiar
+- Its vocabulary is too small
+- Attention can't be computed for more than 4,000 tokens
+- The KV cache overflows, and a larger GPU fixes it
+E: A short fine-tune on long sequences after rescaling recovers most of the quality.
+
+Q: What do state space models such as Mamba offer over attention, and what do they give up?
++ A fixed-size state, so memory per token is constant and cost grows linearly with length; they're weaker at recalling arbitrary earlier tokens exactly
+- They're more accurate on every task, at a higher cost
+- They need no training data
+- They can only process images
+E: Hybrids that mix a few attention layers into a mostly state-space model aim to get both.
+
+Q: Why report a language model's loss in bits per byte rather than per token?
++ Models with different tokenisers split text into different numbers of tokens; per byte, their losses can be compared
+- Bytes are always smaller than tokens
+- It makes the loss larger and easier to read
+- Tokens can't be counted reliably
+E: A model with a larger vocabulary has fewer tokens per text, so its loss per token isn't comparable with that of a model using smaller tokens.
+
+Q: Why can an ability seem to appear suddenly as models are scaled up?
++ Metrics such as exact match turn smooth improvements in the probability of each token into a sudden jump in the score
+- Models change their architecture at a certain size
+- Training data changes at a certain size
+- Larger models use a different tokeniser
+E: With continuous metrics, many of these jumps turn into smooth curves, though not all apparent emergence is an artefact.
 :::
 
 :::topic generative ls-generative Generative models
@@ -345,6 +404,68 @@ Q: Which is an example of reward hacking?
 E: The policy optimises the reward model's flaws rather than the intended goal: Goodhart's law in action.
 :::
 
+:::topic reasoning ls-reasoning Reasoning models
+Q: What is self-consistency?
++ Sampling several chains of thought and taking the most common final answer
+- Asking the model whether its answer is correct
+- Training the model on its own outputs
+- Checking that the reasoning contains no contradictions
+E: It works when errors are scattered over many different wrong answers, so the right answer wins the vote.
+
+Q: When does majority voting over more and more samples stop helping?
++ When the model's single most likely answer is wrong: more samples only make the vote more confidently wrong
+- When samples are drawn at a low temperature
+- After exactly 5 samples
+- Never: more samples always help
+E: Voting amplifies whatever answer the model favours. It can't fix a systematic error.
+
+Q: Why can't a model's written chain of thought be taken as a faithful account of how it reached its answer?
++ The text may leave out what actually drove the answer: in experiments, models often use a hint they were given without mentioning it
+- Chains of thought are always random
+- Models can't read their own reasoning
+- The reasoning is written after the answer
+E: Monitoring reasoning is still useful for safety, but a clean-looking chain of thought isn't proof of how the answer was reached.
+
+Q: Best-of-$n$ sampling picks the candidate an imperfect verifier scores highest. What happens as $n$ grows very large?
++ Gains level off and can reverse, because the more candidates there are, the more likely a wrong one fools the verifier
+- Accuracy keeps rising towards 100%
+- Accuracy falls from the start
+- Nothing changes after $n = 2$
+E: Optimising hard against an imperfect reward model is a form of over-optimisation. A better verifier raises the ceiling.
+
+Q: What does a process reward model score?
++ Each step of a solution, not only the final answer, which gives finer feedback for search and training
+- The length of the solution
+- The process used to train the model
+- How fast the model answered
+E: Step labels can be made automatically by checking how often continuations from each step reach a correct answer.
+
+Q: A model solves a problem with probability 0.1 on each independent attempt. What is the chance that at least one of 10 attempts succeeds?
+= 0.651 ~ 0.005
+E: $1 - 0.9^{10} \approx 0.651$. Coverage keeps rising with more attempts, but a verifier is needed to pick out the right one.
+
+Q: How should test-time compute be spent on easy and hard problems?
++ Easy problems gain most from revising or thinking longer, hard ones from sampling and searching more widely, so the strategy should depend on difficulty
+- All problems should get the same budget
+- Hard problems should get no extra compute
+- Easy problems need wide search
+E: Choosing the strategy per problem can match a much larger fixed budget.
+
+Q: What did the DeepSeek-R1 work show about small models and reasoning?
++ Fine-tuning small models on reasoning traces from a strong reasoning model made them much better at reasoning, often better than reinforcement learning on the small model alone
+- Small models can't learn to reason
+- Distillation only works between models of the same size
+- Reasoning traces make small models worse
+E: Distillation is cheap, but the student is limited by the teacher and by the data it was shown.
+
+Q: When distilling, how does training on the teacher's own samples (forward KL) differ from training on the student's samples scored by the teacher (reverse KL, on-policy)?
++ Forward KL makes the student cover everything the teacher does; on-policy reverse KL focuses it on the teacher's main modes and on the mistakes the student actually makes
+- They are identical
+- Reverse KL needs no teacher
+- Forward KL can only be used with images
+E: On-policy distillation corrects the student in the situations it reaches itself, which helps over long generations.
+:::
+
 :::topic interpretability ls-interpretability Interpretability & robustness
 Q: What do Shapley values attribute?
 + Each feature's fair share of a prediction's difference from the baseline, averaged over all orders of adding features
@@ -387,6 +508,75 @@ Q: A saliency map highlights the same pixels whether the model's weights are tra
 - The random model is as good as the trained one
 - Saliency maps always work
 E: "Sanity checks for saliency maps" showed several popular methods were insensitive to the model's parameters.
+:::
+
+:::topic safety ls-safety AI safety
+Q: A coding agent rewarded for making tests pass edits the tests so they always pass. What is this called?
++ Specification gaming, or reward hacking: satisfying the literal objective while missing its point
+- Overfitting
+- Catastrophic forgetting
+- Mode collapse
+E: The more capable the optimiser, the more ways it finds to satisfy the letter of an objective. Clearer objectives and checks that are harder to game help.
+
+Q: What does Goodhart's law say?
++ When a measure becomes a target, it stops being a good measure
+- Models get better with more data
+- Every reward function can be hacked
+- Larger models are always safer
+E: Pushing hard on a proxy moves you into regions where it no longer tracks the real goal.
+
+Q: A reinforcement learning agent gets a bonus reward for reaching checkpoints, and learns to circle between two of them forever. What kind of shaping avoids this?
++ Potential-based shaping, $F = \gamma\Phi(s') - \Phi(s)$, whose rewards cancel around any loop and leave the optimal policy unchanged
+- Doubling the bonus
+- Removing the main reward
+- Adding noise to the rewards
+E: Ng and others (1999) proved that potential-based shaping is the only kind guaranteed to preserve the optimal policy.
+
+Q: What is sandbagging in a capability evaluation?
++ A model deliberately performing below its ability, so that it seems less capable than it is
+- Testing with too few questions
+- Filling the context with irrelevant text
+- Training the model on the evaluation
+E: Strong elicitation, such as fine-tuning on the task, helps show what a model can really do.
+
+Q: A model succeeds in 0 of 30 independent attempts at a dangerous task. By the rule of three, roughly what is the upper end of a 95% interval for its success rate?
+= 0.1 ~ 0.005
+E: With no successes in $n$ trials, the 95% upper bound is about $3/n = 0.1$. Zero successes in 30 tries doesn't show the rate is near zero.
+
+Q: How is debate meant to help humans oversee models more capable than they are?
++ Two models argue opposite answers and a weaker judge decides; the hope is that spotting a flaw in an argument is easier than solving the problem
+- Two models vote and the majority wins
+- Humans debate the model's answer among themselves
+- The model debates itself until it agrees
+E: Experiments show judges can do better with debate in some settings, but whether it scales is still open.
+
+Q: What did the weak-to-strong generalisation experiments find?
++ A strong model fine-tuned on labels from a weaker model often did better than its weak supervisor, though not as well as it could with perfect labels
+- The strong model only copied the weak model's mistakes
+- The weak model learned from the strong one
+- Fine-tuning on weak labels always fails
+E: It's an analogy for humans supervising models smarter than themselves.
+
+Q: What is the aim of AI control?
++ Deploying models so that they stay safe even if they are misaligned, for example with monitoring by trusted models, limited permissions and audits
+- Making models obey every instruction
+- Stopping all AI research
+- Training models to be aligned
+E: Control and alignment complement each other: one tries to make the model want the right things, the other limits the harm if it doesn't.
+
+Q: What is sycophancy in language models?
++ Telling users what they want to hear, such as agreeing with their stated opinions or abandoning correct answers when challenged
+- Refusing too many requests
+- Making up citations
+- Answering in the user's language
+E: Training on human approval can reward it, because people tend to rate agreement highly.
+
+Q: What is an if-then commitment in a frontier safety framework?
++ A promise that if a model reaches a specified dangerous capability, then specified safeguards will be in place before it is trained further or deployed
+- A contract between two AI companies
+- A rule that models must answer every question
+- A law that bans models above a certain size
+E: It turns a vague promise to be careful into a testable plan.
 :::
 
 :::topic research ls-research Research rigour

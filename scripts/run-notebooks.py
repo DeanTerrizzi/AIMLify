@@ -3,7 +3,7 @@
 
 CI runs this with AIML_QUICK=1 on a CPU so the Colab notebooks in notebooks/ keep working:
 quick mode shrinks models and step counts and skips downloads. The project notebooks also read
-AIML_TINY_GPT_DIR and AIML_ASK_DOCS_DIR: a learner's exported repo to use instead of a GitHub URL. Needs torch, numpy,
+AIML_TINY_GPT_DIR, AIML_ASK_DOCS_DIR and AIML_FLASH_DIR: a learner's exported repo to use instead of a GitHub URL. Needs torch, numpy,
 scikit-learn and matplotlib. Usage: AIML_QUICK=1 python scripts/run-notebooks.py notebooks/*.ipynb
 """
 import json

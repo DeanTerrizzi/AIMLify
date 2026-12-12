@@ -23,9 +23,9 @@ If each neuron represented one concept, interpretability would be easy. Instead 
 
 **Sparse autoencoders** (SAEs), a form of dictionary learning, attack superposition directly. Train a wide autoencoder on a model's activations with a sparsity penalty, so each activation is rebuilt from a few of many learned directions:
 
-$$\min\; \lVert a - D\,f(a)\rVert^2 + \lambda\lVert f(a)\rVert_1, \qquad f(a) = \text{ReLU}(W_e a + b_e).$$
+$$\min\; \lVert a - D\,f(a)\rVert^2 + \lambda\lVert f(a)\rVert_1$$
 
-The learned features are often far more interpretable than neurons. Anthropic scaled this to a production model in 2024 (Templeton et al.), extracting millions of features, from specific landmarks to abstract ones like "code with a security vulnerability" or "sycophantic praise". Clamping a Golden Gate Bridge feature high made the model bring the bridge into almost every answer, a vivid demonstration that the features are causally used, not just correlated.
+Here $f(a) = \text{ReLU}(W_e a + b_e)$ is the encoder, the columns of $D$ are the learned feature directions, and a larger $\lambda$ means fewer features active at once. The learned features are often far more interpretable than neurons. Anthropic scaled this to a production model in 2024 (Templeton et al.), extracting millions of features, from specific landmarks to abstract ones like "code with a security vulnerability" or "sycophantic praise". Clamping a Golden Gate Bridge feature high made the model bring the bridge into almost every answer, a vivid demonstration that the features are causally used, not just correlated.
 
 ## Circuits
 
