@@ -1,5 +1,6 @@
 import { Download, RefreshCw, Sparkles, X } from 'lucide-react';
 import { installUpdate, openExternal } from '@/lib/platform';
+import { isWebVersion } from '@/lib/web';
 import { useUI } from '@/store/ui';
 import { Button } from './ui';
 
@@ -16,7 +17,7 @@ export function UpdateBanner() {
       <div className="min-w-0 flex-1 text-ink">
         {update.state === 'downloaded' ? (
           <>
-            <b>AIMLify {update.version}</b> is ready — restart to get the new lessons and features.
+            <b>AIMLify {update.version}</b> is ready — {isWebVersion ? 'reload' : 'restart'} to get the new lessons and features.
           </>
         ) : update.state === 'downloading' ? (
           <>Downloading update… {update.percent}%</>
@@ -28,7 +29,7 @@ export function UpdateBanner() {
       </div>
       {update.state === 'downloaded' && (
         <Button size="sm" variant="primary" onClick={installUpdate}>
-          <RefreshCw className="h-4 w-4" /> Restart now
+          <RefreshCw className="h-4 w-4" /> {isWebVersion ? 'Reload' : 'Restart'} now
         </Button>
       )}
       {update.state === 'available' && !update.canAutoInstall && (

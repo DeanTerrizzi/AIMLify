@@ -1,7 +1,9 @@
-import { Component, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Dices } from 'lucide-react';
+import { DidNotLoad, ErrorBoundary } from '@/components/ErrorBoundary';
 import { Button } from '@/components/ui';
 import { cn } from '@/lib/util';
+import { isLoadFailure } from '@/lib/web';
 
 export interface WidgetProps {
   compact?: boolean;
@@ -89,19 +91,21 @@ export function Note({ children }: { children: ReactNode }) {
   return <p className="text-xs leading-relaxed text-muted">{children}</p>;
 }
 
-export class WidgetErrorBoundary extends Component<{ children: ReactNode; name: string }, { error: Error | null }> {
-  state = { error: null as Error | null };
-  static getDerivedStateFromError(error: Error) {
-    return { error };
-  }
-  render() {
-    if (this.state.error) {
-      return (
-        <div className="rounded-2xl border border-rose-400/40 bg-rose-500/[0.06] p-4 text-sm text-bad-ink">
-          The “{this.props.name}” lab hit a snag: {this.state.error.message}
-        </div>
-      );
-    }
-    return this.props.children;
-  }
+export function WidgetErrorBoundary({ children, name }: { children: ReactNode; name: string }) {
+  return (
+    <ErrorBoundary
+      resetKey={name}
+      fallback={(error) =>
+        isLoadFailure(error) ? (
+          <DidNotLoad what="lab" />
+        ) : (
+          <div className="rounded-2xl border border-rose-400/40 bg-rose-500/[0.06] p-4 text-sm text-bad-ink">
+            The “{name}” lab hit a snag: {error.message}
+          </div>
+        )
+      }
+    >
+      {children}
+    </ErrorBoundary>
+  );
 }

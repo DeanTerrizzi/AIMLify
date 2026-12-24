@@ -21,6 +21,8 @@ jobs:
         run: npm test
       - name: Build renderer and main process
         run: npx vite build && node scripts/build-electron.mjs
+      - name: Build the browser version
+        run: npx vite build --mode web
 
   exercises:
     # Runs every coding exercise's reference solution against its hidden tests in Pyodide.

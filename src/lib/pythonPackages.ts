@@ -101,6 +101,19 @@ export async function prunePackages(): Promise<void> {
   }
 }
 
+/**
+ * Browser version: whether Python itself has been saved in this browser (web/sw.js does that when it's first used).
+ * `base` is the address of the python/ folder. The apps contain it, so they never ask.
+ */
+export async function runtimeSaved(base: string): Promise<boolean> {
+  try {
+    const cache = await caches.open('aimlify-files');
+    return Boolean(await cache.match(`${base}pyodide.asm.wasm`, { ignoreSearch: true }));
+  } catch {
+    return false;
+  }
+}
+
 /** A SHA-256 hash in the form that `fetch` checks downloads against. */
 export function integrityOf(sha256: string): string {
   const bytes = sha256.match(/../g) ?? [];

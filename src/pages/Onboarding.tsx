@@ -1,14 +1,15 @@
 import { useState } from 'react';
 import { ArrowLeft, ArrowRight, CircleCheck, Rocket } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { AvatarPicker } from '@/components/AvatarPicker';
 import { Mascot, SpeechBubble } from '@/components/Mascot';
 import { Button } from '@/components/ui';
 import { ROLE_FOCUS } from '@/content/curriculum';
 import { contentStats, moduleById, tracks } from '@/content';
 import { celebrate, playSound } from '@/lib/fx';
-import { isMac } from '@/lib/platform';
+import { isMac, openExternal, REPO_URL } from '@/lib/platform';
 import { cn } from '@/lib/util';
+import { isWebVersion } from '@/lib/web';
 import { useProgress, type Experience, type Role } from '@/store/progress';
 import { LABS } from '@/widgets/registry';
 
@@ -38,6 +39,8 @@ const GOALS = [
 export function Onboarding() {
   const complete = useProgress((s) => s.completeOnboarding);
   const navigate = useNavigate();
+  // Someone who followed a link to a lesson (browser version) goes on to that lesson.
+  const linked = useLocation().pathname !== '/';
   const [step, setStep] = useState(0);
   const [name, setName] = useState('');
   const [avatar, setAvatar] = useState('🤖');
@@ -55,9 +58,10 @@ export function Onboarding() {
     else {
       complete({ name: name.trim(), avatar, experience, role, dailyGoal });
       celebrate('big');
-      navigate(`/learn/${startTrack.id}`);
+      if (!linked) navigate(`/learn/${startTrack.id}`);
     }
   };
+  const skip = () => complete({ name: '', avatar, experience, role, dailyGoal });
 
   const bubble = [
     'Hi! I’m Aimi, your guide to AI and machine learning. Ready to build things that learn?',
@@ -103,6 +107,15 @@ export function Onboarding() {
                   </div>
                 ))}
               </div>
+              {isWebVersion && (
+                <p className="mx-auto mt-6 max-w-md text-sm text-muted">
+                  Nothing to install and no account: your progress is saved in this browser. There’s also a{' '}
+                  <button type="button" className="font-semibold text-brand-ink hover:underline" onClick={() => openExternal(`${REPO_URL}/releases/latest`)}>
+                    free app
+                  </button>{' '}
+                  for Mac, Windows, Linux and Android.
+                </p>
+              )}
             </div>
           )}
 
@@ -204,9 +217,15 @@ export function Onboarding() {
         </div>
 
         <div className="mt-10 flex items-center justify-between">
-          <Button variant="ghost" onClick={() => setStep((s) => Math.max(0, s - 1))} disabled={step === 0}>
-            <ArrowLeft className="h-4 w-4" /> Back
-          </Button>
+          {isWebVersion && step === 0 ? (
+            <Button variant="ghost" onClick={skip}>
+              Skip the questions
+            </Button>
+          ) : (
+            <Button variant="ghost" onClick={() => setStep((s) => Math.max(0, s - 1))} disabled={step === 0}>
+              <ArrowLeft className="h-4 w-4" /> Back
+            </Button>
+          )}
           <Button variant="primary" size="lg" onClick={next} disabled={!canNext}>
             {step === 0 ? 'Let’s go' : step === steps - 1 ? 'Start my journey' : 'Continue'} <ArrowRight className="h-5 w-5" />
           </Button>

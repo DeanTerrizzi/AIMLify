@@ -1,10 +1,10 @@
 /// <reference lib="webworker" />
-import { BUNDLED_PACKAGES, EXTRA_PACKAGES, PACKAGE_URL, prunePackages, readPackage, savePackage } from '@/lib/pythonPackages';
+import { BUNDLED_PACKAGES, EXTRA_PACKAGES, PACKAGE_URL, prunePackages, readPackage, runtimeSaved, savePackage } from '@/lib/pythonPackages';
 import projectRunner from './project_runner.py?raw';
 /* Runs Python (Pyodide) off the main thread so the UI never freezes. */
 
 type InMsg =
-  | { type: 'setup'; base: string }
+  | { type: 'setup'; base: string; web: boolean }
   | { type: 'init' }
   | { type: 'run'; id: number; code: string; tests?: string }
   | { type: 'project'; id: number; files: Record<string, string>; mode: 'test' | 'run'; target: string[] };
@@ -64,6 +64,8 @@ const post = (m: unknown) => (self as unknown as DedicatedWorkerGlobalScope).pos
 
 /** Address of the app's python/ folder (see python-plugin.mts); the page sends it before anything else. */
 let base = '';
+/** The browser version downloads that folder the first time (web/sw.js then keeps it); the apps contain it. */
+let web = false;
 
 /**
  * Packages come from the app itself (NumPy), then from this device, then from the internet, in which case they
@@ -125,7 +127,7 @@ async function loadImports(instance: any, source: string): Promise<string | null
 async function getPyodide(): Promise<any> {
   if (py) return py;
   loading ??= (async () => {
-    post({ type: 'status', status: 'loading', detail: 'Starting Python…' });
+    post({ type: 'status', status: 'loading', detail: web && !(await runtimeSaved(base)) ? 'Downloading Python (first time only)…' : 'Starting Python…' });
     const [{ loadPyodide }, { default: createPyodideModule }] = await Promise.all([
       import(/* @vite-ignore */ `${base}pyodide.js`),
       import(/* @vite-ignore */ `${base}pyodide.asm.js`),
@@ -166,10 +168,11 @@ function cleanError(err: unknown): string {
   return out.join('\n').trim();
 }
 
-/** Python ships with the app, so this means its files are damaged or the device ran out of memory. */
+/** Python ships with the apps, so there this means that its files are damaged or the device ran out of memory. */
 function failedToStart(id?: number) {
   post({ type: 'status', status: 'error', detail: 'Python couldn’t start' });
-  if (id !== undefined) post({ type: 'result', id, ok: false, phase: 'load', error: 'Python couldn’t start. Close other apps and try again. If that doesn’t help, reinstall AIMLify (export your progress first).' });
+  const advice = web ? 'Check your internet connection and try again. If that doesn’t help, reload the page.' : 'Close other apps and try again. If that doesn’t help, reinstall AIMLify (export your progress first).';
+  if (id !== undefined) post({ type: 'result', id, ok: false, phase: 'load', error: `Python couldn’t start. ${advice}` });
 }
 
 async function run(id: number, code: string, tests?: string) {
@@ -282,6 +285,7 @@ self.onmessage = (e: MessageEvent<InMsg>) => {
   const msg = e.data;
   if (msg.type === 'setup') {
     base = msg.base;
+    web = msg.web;
   } else if (msg.type === 'init') {
     getPyodide().catch(() => failedToStart());
   } else if (msg.type === 'run') {

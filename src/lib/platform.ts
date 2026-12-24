@@ -1,5 +1,6 @@
 /** Typed access to the Electron preload bridge, with browser fallbacks for `vite dev` in a normal browser. */
 import { isNativeApp, mirrorToNative, nativePlatform } from './native';
+import { checkWebUpdate, installWebUpdate, isWebVersion, onWebUpdate } from './web';
 
 export interface AppInfo {
   version: string;
@@ -56,6 +57,8 @@ const bridge: Bridge | undefined = typeof window !== 'undefined' ? window.aiml :
 export const isElectron = Boolean(bridge);
 /** Running as the iOS or Android app. */
 export const isMobileApp = isNativeApp;
+/** Where saved progress lives, for sentences like "saved on this computer". */
+export const savedWhere = isWebVersion ? 'in this browser' : isNativeApp ? 'on this device' : 'on this computer';
 export const REPO_URL = 'https://github.com/DeanTerrizzi/AIMLify';
 
 export const appInfo: AppInfo = bridge?.info ?? {
@@ -63,11 +66,15 @@ export const appInfo: AppInfo = bridge?.info ?? {
   platform: isNativeApp ? nativePlatform : 'web',
   arch: '',
   isPackaged: false,
-  isScreenshot: typeof location !== 'undefined' && new URLSearchParams(location.search).has('demo'),
+  // `?demo` fills in a sample profile while developing. On the public site it would replace real progress.
+  isScreenshot: !isWebVersion && typeof location !== 'undefined' && new URLSearchParams(location.search).has('demo'),
   repoUrl: REPO_URL,
 };
 
+/** The Mac app, whose window has no title bar of its own. */
 export const isMac = appInfo.platform === 'darwin';
+/** Shortcuts use ⌘ here, in the app or in a browser. */
+export const usesCommandKey = isMac || (isWebVersion && /Mac|iPhone|iPad/.test(navigator.platform));
 
 export function openExternal(url: string) {
   if (bridge) void bridge.openExternal(url);
@@ -111,10 +118,11 @@ async function checkMobileRelease(manual: boolean): Promise<UpdateStatus> {
 export async function checkForUpdates(): Promise<UpdateStatus> {
   if (bridge) return bridge.checkForUpdates();
   if (isNativeApp) return checkMobileRelease(true);
+  if (isWebVersion) return checkWebUpdate(appInfo.version, true);
   return { state: 'dev' };
 }
 
-/** Quiet start-up check for the mobile apps (the desktop app does its own in the main process). */
+/** Quiet start-up check for the mobile apps (the desktop app does its own in the main process, and browsers do too). */
 export async function checkForUpdatesQuietly(): Promise<UpdateStatus | null> {
   if (!isNativeApp) return null;
   const status = await checkMobileRelease(false);
@@ -123,10 +131,12 @@ export async function checkForUpdatesQuietly(): Promise<UpdateStatus | null> {
 
 export function installUpdate() {
   if (bridge) void bridge.installUpdate();
+  else if (isWebVersion) installWebUpdate();
 }
 
 export function onUpdateStatus(cb: (s: UpdateStatus) => void): () => void {
-  return bridge ? bridge.onUpdateStatus(cb) : () => undefined;
+  if (bridge) return bridge.onUpdateStatus(cb);
+  return isWebVersion ? onWebUpdate(cb) : () => undefined;
 }
 
 export function onNavigate(cb: (route: string) => void): () => void {

@@ -281,6 +281,16 @@ Colab notebooks in `notebooks/` run real PyTorch. Keep them free of saved output
 
 Lesson metadata, problems, flashcard decks and exams are parsed when the app is built, by `content-plugin.mts`, so the app starts without parsing them. A format problem in one of these files shows up as a warning in the build output, and `npm test` fails on it. Lesson bodies load only when a lesson is opened.
 
+## Python in the app
+
+The Python runtime (Pyodide) and NumPy are part of every build, so exercises run without a connection. The other packages that content uses, such as pandas, are downloaded when they are first needed and then kept on the device; Settings can download them all. If your content imports a package that isn't used anywhere yet, or after upgrading Pyodide, run `node scripts/python-packages.mjs` to update the list in `src/lib/python-packages.json`. A test fails if you forget. `npm run check:offline` checks all of this in the desktop app with the internet cut off.
+
+## The browser version
+
+`npm run build:web` builds the site for GitHub Pages into `dist-web/`. It is the same app plus a service worker (`web/sw.js`, with the list of files that `web-plugin.mts` adds), which keeps what has been opened for offline use and brings in new releases. The page's side of it is `src/lib/web.ts`. Code that only makes sense there goes behind `isWebVersion`.
+
+`npm run check:web` visits the site like a new learner would, in a plain browser window: the first visit, working offline, saving everything, an update, a page left open across an update, and two tabs. `.github/workflows/pages.yml` deploys the site after each release.
+
 ## Before you open a pull request
 
 ```bash
@@ -289,6 +299,8 @@ npm test                    # parses all content, compiles every LaTeX expressio
 npm run check:exercises     # runs coding exercises in Pyodide
 npm run check:projects      # runs every project's reference solution and tests in Pyodide
 npm run check:phone         # opens every lesson and project page at phone size and checks the formulas fit
+npm run check:offline       # runs exercises in the desktop app without a connection
+npm run check:web           # tries out the browser version, including offline and updates
 npm run dev                 # look at your lesson in the app
 ```
 

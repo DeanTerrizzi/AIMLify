@@ -4,6 +4,7 @@ import { ASK_THE_DOCS_CORPUS_VERSION, loadExportTemplates, loadProjectData, proj
 import { buildExport, countWords, safeFolderName, starterFiles, testFiles, type Project } from '@/content/projectFormat';
 import { exportProjectToFolder, isMobileApp } from '@/lib/platform';
 import { shareBinaryFile } from '@/lib/native';
+import type { RunResult } from '@/lib/python';
 import type { ProjectWork } from '@/store/workspace';
 
 /** Files the learner edits in a project: one per step. */
@@ -58,6 +59,14 @@ export async function assembleWorkspace(project: Project, all: Record<string, Pr
   return files;
 }
 
+/** The result of a run whose data didn't load (browser version, without a connection). */
+export const DATA_NOT_LOADED: RunResult = {
+  ok: false,
+  phase: 'load',
+  error: 'Some of this project’s files didn’t load. Check your internet connection and run it again.',
+  output: '',
+};
+
 /** Steps passed, and whether the write-up is long enough, so the project can be exported. */
 export function exportReadiness(project: Project, passed: Record<string, string>, work: ProjectWork | undefined) {
   const stepsLeft = project.steps.filter((s) => !passed[s.id]);
@@ -102,7 +111,8 @@ export type ExportOutcome = { kind: 'folder'; path: string } | { kind: 'zip' } |
  * share sheet on phones. Everything sits inside one top-level folder named after the repository.
  */
 export async function exportProject(project: Project, all: Record<string, ProjectWork>, name: string, folderName = project.repo): Promise<ExportOutcome> {
-  const files = await buildProjectExport(project, all, name);
+  const files = await buildProjectExport(project, all, name).catch(() => null);
+  if (!files) return { kind: 'error', message: DATA_NOT_LOADED.error ?? '' };
   const folder = safeFolderName(folderName);
   const desktop = exportProjectToFolder(folder, files);
   if (desktop) {

@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, FileDown, LoaderCircle, Printer } from 'lucide-react';
+import { DidNotLoad } from '@/components/ErrorBoundary';
 import { Markdown } from '@/components/Markdown';
 import { Button } from '@/components/ui';
 import { moduleById, trackById } from '@/content';
@@ -91,11 +92,14 @@ export function CheatSheet() {
         <p className="mt-1 text-muted">{mod.description}</p>
       </div>
 
-      {!bodies && (
-        <div className="grid h-[40vh] place-items-center text-center text-muted">
-          {error ? 'This cheat sheet didn’t load. Reloading the app usually fixes it.' : <LoaderCircle className="h-7 w-7 animate-spin" />}
-        </div>
-      )}
+      {!bodies &&
+        (error ? (
+          <DidNotLoad what="page" />
+        ) : (
+          <div className="grid h-[40vh] place-items-center text-center text-muted">
+            <LoaderCircle className="h-7 w-7 animate-spin" />
+          </div>
+        ))}
 
       {/* Two balanced columns (lessons read down the first, then the second), so short cards never stretch. */}
       <div className="gap-4 md:columns-2">

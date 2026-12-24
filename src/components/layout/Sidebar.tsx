@@ -3,7 +3,7 @@ import { BookOpen, Briefcase, Flame, FlaskConical, FolderGit2, GraduationCap, Ho
 import { Mascot } from '@/components/Mascot';
 import { Kbd, ProgressRing } from '@/components/ui';
 import { levelProgress, rankFor } from '@/lib/levels';
-import { isMac } from '@/lib/platform';
+import { isMac, usesCommandKey } from '@/lib/platform';
 import { cn, dayKey } from '@/lib/util';
 import { liveStreak, useProgress } from '@/store/progress';
 import { useUI } from '@/store/ui';
@@ -49,7 +49,7 @@ export function Sidebar() {
       >
         <Search className="h-4 w-4" />
         <span className="flex-1 text-left">Search…</span>
-        <Kbd>{isMac ? '⌘K' : 'Ctrl K'}</Kbd>
+        <Kbd>{usesCommandKey ? '⌘K' : 'Ctrl K'}</Kbd>
       </button>
 
       <nav className="flex-1 space-y-0.5 overflow-y-auto px-3">

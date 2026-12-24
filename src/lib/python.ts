@@ -1,4 +1,6 @@
 import { useSyncExternalStore } from 'react';
+import { runtimeSaved } from './pythonPackages';
+import { isWebVersion } from './web';
 
 export type PythonStatus = 'idle' | 'loading' | 'ready' | 'error';
 
@@ -39,6 +41,9 @@ type WorkerMsg =
   | { type: 'figures'; id: number; images: string[] }
   | { type: 'result'; id: number; ok: boolean; phase: RunResult['phase']; error?: string; ms?: number; tests?: TestOutcome[]; files?: Record<string, string> };
 
+/** The Python runtime ships inside the app, in python/ next to index.html. */
+const runtimeUrl = () => new URL('python/', document.baseURI).href;
+
 class PythonRuntime {
   private worker: Worker | null = null;
   private listeners = new Set<() => void>();
@@ -63,14 +68,25 @@ class PythonRuntime {
     const w = new Worker(new URL('../workers/python.worker.ts', import.meta.url), { type: 'module' });
     w.onmessage = (e: MessageEvent<WorkerMsg>) => this.onMessage(e.data);
     w.onerror = () => this.set('error', 'The Python worker crashed. Try again.');
-    // The Python runtime ships inside the app, in python/ next to index.html.
-    w.postMessage({ type: 'setup', base: new URL('python/', document.baseURI).href });
+    w.postMessage({ type: 'setup', base: runtimeUrl(), web: isWebVersion });
     this.worker = w;
     return w;
   }
 
-  /** Start Python in the background, so it's ready by the time the learner runs something. */
+  /**
+   * There's code on the page: start Python in the background, so it's ready by the time the learner runs something.
+   * The browser version has to download it the first time, so there it waits until they start on the code (warmUp).
+   */
+  async prepare() {
+    if (!isWebVersion || (await runtimeSaved(runtimeUrl()))) this.warmUp();
+  }
+
   warmUp() {
+    if (this.snapshot.status === 'error') {
+      // Start afresh: browsers can remember that a file didn't load and not ask for it again.
+      this.worker?.terminate();
+      this.worker = null;
+    }
     if (this.snapshot.status === 'idle' || this.snapshot.status === 'error') {
       this.set('loading', 'Starting Python…');
       this.ensureWorker().postMessage({ type: 'init' });

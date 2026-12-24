@@ -123,7 +123,7 @@ export function PythonSandbox(props: WidgetProps) {
   const [running, setRunning] = useState(false);
 
   useEffect(() => {
-    python.warmUp();
+    void python.prepare();
   }, []);
 
   const run = useCallback(async () => {
@@ -137,7 +137,7 @@ export function PythonSandbox(props: WidgetProps) {
   }, [code, running]);
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-3" onFocusCapture={() => python.warmUp()}>
       <div className="flex flex-wrap items-center gap-3">
         <Segmented
           size="sm"
@@ -163,7 +163,7 @@ export function PythonSandbox(props: WidgetProps) {
           </Button>
         )}
         <span className="text-xs text-faint">
-          <span className="keyboard-hint">⌘/Ctrl + Enter runs. </span>NumPy, pandas, scikit-learn and matplotlib (plots appear below) load on demand. The first scikit-learn run downloads about 28 MB.
+          <span className="keyboard-hint">⌘/Ctrl + Enter runs. </span>NumPy, pandas, scikit-learn and matplotlib (plots appear below) load on demand. The first scikit-learn run downloads about 19 MB.
         </span>
       </div>
       <OutputConsole output={output} result={result} running={running} />

@@ -3,6 +3,7 @@ import { Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { LoaderCircle } from 'lucide-react';
 import { Sidebar } from './components/layout/Sidebar';
 import { BottomNav, MobileHeader } from './components/layout/MobileNav';
+import { ErrorBoundary, PageProblem } from './components/ErrorBoundary';
 import { Toasts } from './components/Toasts';
 import { LevelUpModal } from './components/LevelUpModal';
 import { UpdateBanner } from './components/UpdateBanner';
@@ -11,6 +12,7 @@ import { RELEASES, whatsNewStep } from './content/releases';
 import { configureFx } from './lib/fx';
 import { isMac, onCommand, onNavigate, onUpdateStatus, appInfo, checkForUpdatesQuietly } from './lib/platform';
 import { initNativeShell } from './lib/native';
+import { isWebVersion, protectProgress } from './lib/web';
 import { useApplyTheme } from './lib/theme';
 import { cn } from './lib/util';
 import { useProgress } from './store/progress';
@@ -138,6 +140,11 @@ export function App() {
     else if (step.kind === 'toast') useUI.getState().pushToast({ kind: 'info', title: `Updated to ${appInfo.version}`, body: 'Fixes and improvements. See What’s new for details.' });
   }, [onboarded, lastSeenVersion, markVersionSeen]);
 
+  // From here on there's progress to lose.
+  useEffect(() => {
+    if (isWebVersion && onboarded) void protectProgress().catch(() => undefined);
+  }, [onboarded]);
+
   // Lets the screenshot tour show the card (window.__amShowWhatsNew()).
   useEffect(() => {
     if (appInfo.isScreenshot) window.__amShowWhatsNew = () => useUI.getState().showWhatsNew(RELEASES[0]);
@@ -161,43 +168,45 @@ export function App() {
         <UpdateBanner />
         <main ref={mainRef} className={cn('min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain', isMac && 'pt-2')}>
           <div className="mx-auto w-full max-w-[1240px] px-4 pt-5 pb-10 sm:px-6 lg:px-8 lg:pt-8 lg:pb-16">
-            <Suspense fallback={<PageFallback />}>
-              <Routes>
-                <Route path="/" element={<Home />} />
-                <Route path="/learn" element={<Learn />} />
-                <Route path="/learn/:trackId" element={<TrackPage />} />
-                <Route path="/path" element={<Path />} />
-                <Route path="/library" element={<Library />} />
-                <Route path="/glossary" element={<Glossary />} />
-                <Route path="/notes" element={<Notes />} />
-                <Route path="/cheatsheet/:moduleId" element={<CheatSheet />} />
-                <Route path="/lesson/:lessonId" element={<LessonPage />} />
-                <Route path="/practice" element={<Practice />} />
-                <Route path="/practice/:problemId" element={<ProblemPage />} />
-                <Route path="/labs" element={<Labs />} />
-                <Route path="/labs/:labId" element={<LabPage />} />
-                <Route path="/interview" element={<Interview />} />
-                <Route path="/interview/napkin-math" element={<NapkinMath />} />
-                <Route path="/interview/training-doctor" element={<TrainingDoctor />} />
-                <Route path="/interview/mock" element={<MockInterview />} />
-                <Route path="/interview/gauntlet" element={<Gauntlet />} />
-                <Route path="/interview/shapes" element={<ShapeSprint />} />
-                <Route path="/interview/coding-round" element={<CodingRound />} />
-                <Route path="/interview/loop" element={<InterviewLoop />} />
-                <Route path="/exams" element={<Exams />} />
-                <Route path="/exams/:trackId" element={<ExamPage />} />
-                <Route path="/projects" element={<Projects />} />
-                <Route path="/projects/:projectId" element={<ProjectPage />} />
-                <Route path="/projects/:projectId/step/:stepId" element={<ProjectStep />} />
-                <Route path="/projects/:projectId/finish" element={<ProjectFinish />} />
-                <Route path="/flashcards" element={<Flashcards />} />
-                <Route path="/flashcards/review" element={<FlashcardReview />} />
-                <Route path="/profile" element={<Profile />} />
-                <Route path="/settings" element={<Settings />} />
-                <Route path="/whats-new" element={<WhatsNew />} />
-                <Route path="*" element={<NotFound />} />
-              </Routes>
-            </Suspense>
+            <ErrorBoundary resetKey={location.pathname} fallback={(error) => <PageProblem error={error} />}>
+              <Suspense fallback={<PageFallback />}>
+                <Routes>
+                  <Route path="/" element={<Home />} />
+                  <Route path="/learn" element={<Learn />} />
+                  <Route path="/learn/:trackId" element={<TrackPage />} />
+                  <Route path="/path" element={<Path />} />
+                  <Route path="/library" element={<Library />} />
+                  <Route path="/glossary" element={<Glossary />} />
+                  <Route path="/notes" element={<Notes />} />
+                  <Route path="/cheatsheet/:moduleId" element={<CheatSheet />} />
+                  <Route path="/lesson/:lessonId" element={<LessonPage />} />
+                  <Route path="/practice" element={<Practice />} />
+                  <Route path="/practice/:problemId" element={<ProblemPage />} />
+                  <Route path="/labs" element={<Labs />} />
+                  <Route path="/labs/:labId" element={<LabPage />} />
+                  <Route path="/interview" element={<Interview />} />
+                  <Route path="/interview/napkin-math" element={<NapkinMath />} />
+                  <Route path="/interview/training-doctor" element={<TrainingDoctor />} />
+                  <Route path="/interview/mock" element={<MockInterview />} />
+                  <Route path="/interview/gauntlet" element={<Gauntlet />} />
+                  <Route path="/interview/shapes" element={<ShapeSprint />} />
+                  <Route path="/interview/coding-round" element={<CodingRound />} />
+                  <Route path="/interview/loop" element={<InterviewLoop />} />
+                  <Route path="/exams" element={<Exams />} />
+                  <Route path="/exams/:trackId" element={<ExamPage />} />
+                  <Route path="/projects" element={<Projects />} />
+                  <Route path="/projects/:projectId" element={<ProjectPage />} />
+                  <Route path="/projects/:projectId/step/:stepId" element={<ProjectStep />} />
+                  <Route path="/projects/:projectId/finish" element={<ProjectFinish />} />
+                  <Route path="/flashcards" element={<Flashcards />} />
+                  <Route path="/flashcards/review" element={<FlashcardReview />} />
+                  <Route path="/profile" element={<Profile />} />
+                  <Route path="/settings" element={<Settings />} />
+                  <Route path="/whats-new" element={<WhatsNew />} />
+                  <Route path="*" element={<NotFound />} />
+                </Routes>
+              </Suspense>
+            </ErrorBoundary>
           </div>
         </main>
         <BottomNav />
@@ -205,9 +214,11 @@ export function App() {
       <Toasts />
       <LevelUpModal />
       {searchOpen && (
-        <Suspense fallback={null}>
-          <SearchPalette />
-        </Suspense>
+        <ErrorBoundary fallback={() => null}>
+          <Suspense fallback={null}>
+            <SearchPalette />
+          </Suspense>
+        </ErrorBoundary>
       )}
       <WhatsNewHost />
     </div>

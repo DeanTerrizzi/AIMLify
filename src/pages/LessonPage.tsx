@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, CircleCheck, Clock, Code2, FileText, ListChecks, PartyPopper, RotateCcw, Sparkles } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CircleCheck, Clock, Code2, FileText, ListChecks, PartyPopper, Sparkles } from 'lucide-react';
 import { Callout, Reveal } from '@/components/Callout';
 import { CodeExercise } from '@/components/CodeExercise';
+import { DidNotLoad } from '@/components/ErrorBoundary';
 import { GoDeeper } from '@/components/GoDeeper';
 import { LessonNotes } from '@/components/LessonNotes';
 import { Markdown } from '@/components/Markdown';
@@ -47,17 +48,7 @@ function LessonLoading({ failed }: { failed: boolean }) {
     const t = window.setTimeout(() => setShow(true), 200);
     return () => window.clearTimeout(t);
   }, []);
-  if (failed) {
-    return (
-      <div className="flex min-h-[40vh] flex-col items-center justify-center gap-4 rounded-3xl border border-line bg-surface p-8 text-center">
-        <Mascot size={80} mood="think" />
-        <div className="text-muted">This lesson didn’t load. Reloading the app usually fixes it.</div>
-        <Button variant="primary" onClick={() => window.location.reload()}>
-          <RotateCcw className="h-4 w-4" /> Reload
-        </Button>
-      </div>
-    );
-  }
+  if (failed) return <DidNotLoad what="lesson" />;
   return (
     <div className={cn('min-h-[70vh] space-y-3 transition-opacity duration-300', show ? 'opacity-100' : 'opacity-0')} aria-busy="true" aria-label="Loading lesson">
       {[92, 100, 84, 96, 60].map((w, i) => (

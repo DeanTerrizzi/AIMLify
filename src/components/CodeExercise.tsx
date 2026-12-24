@@ -69,7 +69,7 @@ export function CodeExercise({ exercise, onPass, compactHeader }: { exercise: Ex
   const [showSolution, setShowSolution] = useState(false);
 
   useEffect(() => {
-    python.warmUp();
+    void python.prepare();
   }, []);
 
   useEffect(() => {
@@ -116,7 +116,7 @@ export function CodeExercise({ exercise, onPass, compactHeader }: { exercise: Ex
   const run = useCallback(() => void execute(false), [execute]);
 
   return (
-    <div data-am="exercise" className="my-8 rounded-3xl border border-line bg-surface p-5">
+    <div data-am="exercise" className="my-8 rounded-3xl border border-line bg-surface p-5" onFocusCapture={() => python.warmUp()}>
       <div className="mb-3 flex flex-wrap items-center gap-3">
         <div className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-cyan-400 to-indigo-500 text-white">
           <Code2 className="h-5 w-5" />

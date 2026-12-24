@@ -7,7 +7,7 @@ import { projectById } from '@/content/projects';
 import { countWords, safeFolderName, testFiles, type ProjectMeta } from '@/content/projectFormat';
 import { celebrate, playSound } from '@/lib/fx';
 import { isElectron, isMobileApp, REPO_URL } from '@/lib/platform';
-import { assembleWorkspace, editableStarters, exportProject, exportReadiness, type ExportOutcome } from '@/lib/projects';
+import { assembleWorkspace, DATA_NOT_LOADED, editableStarters, exportProject, exportReadiness, type ExportOutcome } from '@/lib/projects';
 import { python, type RunResult } from '@/lib/python';
 import { cn } from '@/lib/util';
 import { useProgress } from '@/store/progress';
@@ -53,8 +53,9 @@ export function ProjectFinish() {
   const runAll = async () => {
     setChecking(true);
     setAllTests(null);
-    const files = await assembleWorkspace(project, useWorkspace.getState().work);
-    const res = await python.runProject(files, { mode: 'test', target: Object.keys(testFiles(project)), timeoutMs: Math.max(...project.steps.map((s) => s.timeout)) * 1000 + 60_000 });
+    const files = await assembleWorkspace(project, useWorkspace.getState().work).catch(() => null);
+    const timeoutMs = Math.max(...project.steps.map((s) => s.timeout)) * 1000 + 60_000;
+    const res = files ? await python.runProject(files, { mode: 'test', target: Object.keys(testFiles(project)), timeoutMs }) : DATA_NOT_LOADED;
     setChecking(false);
     setAllTests(res);
     playSound(res.ok ? 'complete' : 'wrong');

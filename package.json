@@ -29,11 +29,12 @@
     "dist:win": "npm run build && electron-builder --win",
     "dist:linux": "npm run build && electron-builder --linux",
     "check:exercises": "node scripts/check-exercises.mjs src/content",
-    "build:web": "vite build",
+    "build:web": "npm run typecheck && vite build --mode web",
     "cap:sync": "vite build && node scripts/sync-mobile-version.mjs && cap sync",
     "check:projects": "node scripts/check-projects.mjs",
     "check:phone": "npm run build && node scripts/check-phone-layout.mjs",
-    "check:offline": "npm run build && node scripts/check-offline.mjs"
+    "check:offline": "npm run build && node scripts/check-offline.mjs",
+    "check:web": "node scripts/check-web.mjs"
   },
   "dependencies": {
     "electron-updater": "^6.8.11"

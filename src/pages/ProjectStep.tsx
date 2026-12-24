@@ -8,7 +8,7 @@ import { Badge, Button, Card, Modal } from '@/components/ui';
 import { projectById } from '@/content/projects';
 import type { Project } from '@/content/projectFormat';
 import { celebrate, playSound } from '@/lib/fx';
-import { assembleWorkspace, editableFiles, editableStarters } from '@/lib/projects';
+import { assembleWorkspace, DATA_NOT_LOADED, editableFiles, editableStarters } from '@/lib/projects';
 import { python, type RunResult, type TestOutcome } from '@/lib/python';
 import { cn } from '@/lib/util';
 import { useProgress } from '@/store/progress';
@@ -34,7 +34,7 @@ export function TestResults({ result }: { result: RunResult }) {
     return (
       <div className="animate-rise mt-3 rounded-xl border border-rose-400/40 bg-rose-500/[0.07] px-4 py-3">
         <div className="flex items-center gap-2 font-bold text-bad-ink">
-          <CircleX className="h-5 w-5" /> {result.phase === 'timeout' ? 'Out of time' : result.phase === 'stopped' ? 'Stopped' : result.phase === 'load' ? 'Python could not start' : 'The tests could not run'}
+          <CircleX className="h-5 w-5" /> {result.phase === 'timeout' ? 'Out of time' : result.phase === 'stopped' ? 'Stopped' : 'The tests didn’t run'}
         </div>
         {result.error && <pre className="mt-2 max-h-72 overflow-auto font-mono text-xs whitespace-pre-wrap text-ink-soft">{result.error}</pre>}
       </div>
@@ -181,13 +181,15 @@ export function ProjectStep() {
     setResult(null);
     if (mode === 'test') setTestResult(null);
     // The store now holds the freshest files (the draft was just saved).
-    const files = await assembleWorkspace(project, useWorkspace.getState().work);
-    const res = await python.runProject(files, {
-      mode,
-      target: mode === 'test' ? step.testFile : (step.run ?? step.file),
-      onOutput: (t) => setOutput((o) => o + t),
-      timeoutMs: step.timeout * 1000,
-    });
+    const files = await assembleWorkspace(project, useWorkspace.getState().work).catch(() => null);
+    const res = files
+      ? await python.runProject(files, {
+          mode,
+          target: mode === 'test' ? step.testFile : (step.run ?? step.file),
+          onOutput: (t) => setOutput((o) => o + t),
+          timeoutMs: step.timeout * 1000,
+        })
+      : DATA_NOT_LOADED;
     setRunning(null);
     setResult(res);
     if (res.files) addResults(project.id, res.files);
