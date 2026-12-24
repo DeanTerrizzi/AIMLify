@@ -53,6 +53,7 @@ You wouldn't trust a model that nobody had validated, and a course deserves the 
 
 - "Up next" no longer suggests lessons you've already finished.
 - A new flashcard covers NVIDIA's B200, for 440 in all.
+- The desktop versions include the latest security fixes for Electron, the engine they run on.
 
 ## Version 0.5.0 — Convergence 🎓
 
