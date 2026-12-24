@@ -11,8 +11,12 @@ LOG=mobile-shots/android-logcat.txt
 mkdir -p mobile-shots
 capture() { adb logcat -d -s Capacitor Capacitor/Console chromium > "$LOG" || true; }
 count() { grep -c "$1" "$LOG" || true; }
+in_front() { adb shell dumpsys window | grep mCurrentFocus | head -1 || true; }
 
 adb wait-for-device
+# On a slow emulator, Android may report that its own home screen isn't responding, right where this script taps.
+# Hide such messages. If AIMLify itself hangs, Android then closes it, and the checks below fail.
+adb shell settings put global hide_error_dialogs 1
 adb install -r "$APK"
 adb shell pm grant $APP android.permission.POST_NOTIFICATIONS
 # Python and NumPy ship with the app, so the first run must work in airplane mode.
@@ -60,12 +64,20 @@ for _ in $(seq 1 30); do
   sleep 2
 done
 SIZE=$(adb shell wm size | grep -oE "[0-9]+x[0-9]+" | tail -1)
-adb shell input tap $(( ${SIZE%x*} / 2 )) $(( ${SIZE#*x} / 2 ))
+tap_middle() { adb shell input tap $(( ${SIZE%x*} / 2 )) $(( ${SIZE#*x} / 2 )); }
+FRONT=$(in_front)
+echo "In front before the tap: $FRONT"
+case "$FRONT" in
+  *"$APP"*) ;;
+  *"Not Responding"*) tap_middle; sleep 2 ;; # a message about another app: this tap closes it
+esac
+tap_middle
 sleep 4
 adb exec-out screencap -p > mobile-shots/android-phone-keyboard.png
 capture
 if ! grep -q "\[aimlify\] code keys shown" "$LOG"; then
   echo "::error::The row of code keys did not appear when the code editor was tapped"
+  echo "In front now: $(in_front)"
   grep -E "editor|code keys" "$LOG" | tail -5 || true
   exit 1
 fi
