@@ -375,7 +375,7 @@ source: AIMLify
 added: 0.5.0
 --- prompt
 Write `holt(y, alpha, beta, h)`, which returns forecasts for the next `h` steps from Holt's linear trend method. Start with level $\ell_0 = y_0$ and trend $b_0 = y_1 - y_0$. Then for $t = 1, \dots, n-1$:
-$$\ell_t = \alpha y_t + (1 - \alpha)(\ell_{t-1} + b_{t-1}), \qquad b_t = \beta(\ell_t - \ell_{t-1}) + (1 - \beta) b_{t-1}.$$
+$$\begin{aligned} \ell_t &= \alpha y_t + (1 - \alpha)(\ell_{t-1} + b_{t-1}), \\ b_t &= \beta(\ell_t - \ell_{t-1}) + (1 - \beta) b_{t-1}. \end{aligned}$$
 The forecast $k$ steps ahead is $\ell_{n-1} + k\,b_{n-1}$. Return a list of `h` floats.
 --- starter
 def holt(y, alpha, beta, h):

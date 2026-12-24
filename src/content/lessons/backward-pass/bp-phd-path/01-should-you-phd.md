@@ -37,8 +37,8 @@ What hiring managers actually value is evidence of research ability: papers, ope
 **Stipends** are modest and vary widely:
 
 - In the UK, the UKRI minimum stipend for 2026–27 is £21,805 a year, or £23,805 in London. It's tax-free, and tuition fees of £5,238 are paid on top.
-- In the US, stipends at well-funded computer science departments are higher in dollars, but so is the cost of living nearby. MIT's twelve-month rate for doctoral research assistants in 2025–26 was $4,269 a month, about $51,000 a year. Many departments pay considerably less.
-- Fellowships add prestige and freedom. The NSF Graduate Research Fellowship pays a $37,000 stipend for each of three years, plus $16,000 a year to the university. It made about 2,500 awards in 2026, and its eligible fields were narrowed at short notice in 2025, so check the current rules. Companies such as Google and NVIDIA also run PhD fellowships.
+- In the US, stipends at well-funded computer science departments are higher in dollars, but so is the cost of living nearby. MIT's twelve-month rate for doctoral research assistants in 2025–26 was \$4,269 a month, about \$51,000 a year. Many departments pay considerably less.
+- Fellowships add prestige and freedom. The NSF Graduate Research Fellowship pays a \$37,000 stipend for each of three years, plus \$16,000 a year to the university. It made about 2,500 awards in 2026, and its eligible fields were narrowed at short notice in 2025, so check the current rules. Companies such as Google and NVIDIA also run PhD fellowships.
 
 The bigger financial factor is **opportunity cost**: the salary you don't earn. Comparing streams of money that arrive at different times needs a **discount rate** $r$, which captures that money now is worth more than money later. The **net present value** of yearly cash flows $c_0, c_1, \dots$ is
 

@@ -1,38 +1,9 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import katex from 'katex';
 import { cachedLessonBody, contentIssues, decks, lessons, loadLessonBodies, problems, tracks } from '../src/content';
 import { extractHeadings } from '../src/content/parser';
 import type { Lesson, LessonBody } from '../src/content/types';
-import { KATEX_MACROS_PLAIN } from './katex-macros';
+import { formulaProblems } from './formulas';
 import { LABS, labById } from '../src/widgets/registry';
-
-/** Extract inline and display math from Markdown (skipping code fences and escaped dollars). */
-function extractMath(md: string): string[] {
-  const out: string[] = [];
-  const text = md
-    .split('\n')
-    .reduce<{ lines: string[]; fence: boolean }>(
-      (acc, line) => {
-        if (/^\s{0,3}(```|~~~)/.test(line)) acc.fence = !acc.fence;
-        else if (!acc.fence) acc.lines.push(line);
-        return acc;
-      },
-      { lines: [], fence: false },
-    )
-    .lines.join('\n')
-    .replace(/`[^`\n]*`/g, '')
-    .replace(/\\\$/g, '');
-  const display = /\$\$([\s\S]+?)\$\$/g;
-  let rest = text.replace(display, (_, m: string) => {
-    out.push(m);
-    return ' ';
-  });
-  rest = rest.replace(/\$([^$\n]+?)\$/g, (_, m: string) => {
-    out.push(m);
-    return ' ';
-  });
-  return out;
-}
 
 beforeAll(async () => {
   await loadLessonBodies(lessons.map((l) => l.id));
@@ -113,17 +84,7 @@ describe('content', () => {
     }
   });
 
-  it('every math expression compiles with KaTeX', () => {
-    const errors: string[] = [];
-    for (const { where, text } of allMarkdown()) {
-      for (const expr of extractMath(text)) {
-        try {
-          katex.renderToString(expr, { throwOnError: true, strict: 'ignore', macros: { ...KATEX_MACROS_PLAIN } });
-        } catch (e) {
-          errors.push(`${where}: ${(e as Error).message.split('\n')[0]} in "${expr.slice(0, 80)}"`);
-        }
-      }
-    }
-    expect(errors).toEqual([]);
+  it('every formula is read and drawn as intended', () => {
+    expect(allMarkdown().flatMap(({ where, text }) => formulaProblems(text).map((problem) => `${where}: ${problem}`))).toEqual([]);
   });
 });

@@ -1,7 +1,6 @@
-import katex from 'katex';
 import { describe, expect, it } from 'vitest';
 import { tracks } from '../src/content';
-import { KATEX_MACROS_PLAIN } from './katex-macros';
+import { formulaProblems } from './formulas';
 import { examByTrack, examIssues, exams } from '../src/content/exams';
 import { allocate, buildPaper, isAnswerCorrect, markPaper } from '../src/lib/exams';
 
@@ -49,28 +48,12 @@ describe('exam content', () => {
   });
 });
 
-/** Inline and display maths outside code, as the lesson content test extracts it. */
-function mathIn(md: string): string[] {
-  const text = md.replace(/```[\s\S]*?```/g, '').replace(/`[^`\n]*`/g, '').replace(/\\\$/g, '');
-  const out: string[] = [];
-  const rest = text.replace(/\$\$([\s\S]+?)\$\$/g, (_, m: string) => {
-    out.push(m);
-    return ' ';
-  });
-  for (const m of rest.matchAll(/\$([^$\n]+?)\$/g)) out.push(m[1]);
-  return out;
-}
-
 describe('exam maths', () => {
-  it('compiles every expression with KaTeX', () => {
-    for (const e of exams) {
-      const texts = [e.intro, ...e.coding.map((c) => c.prompt), ...e.topics.flatMap((t) => t.questions.flatMap((q) => [q.prompt, q.explanation ?? '', ...q.choices.map((c) => c.text)]))];
-      for (const text of texts) {
-        for (const expr of mathIn(text)) {
-          expect(() => katex.renderToString(expr, { throwOnError: true, strict: 'ignore', macros: { ...KATEX_MACROS_PLAIN } }), `${e.trackId}: ${expr}`).not.toThrow();
-        }
-      }
-    }
+  it('draws every formula as intended', () => {
+    const texts = exams.flatMap((e) =>
+      [e.intro, ...e.coding.map((c) => c.prompt), ...e.topics.flatMap((t) => t.questions.flatMap((q) => [q.prompt, q.explanation ?? '', ...q.choices.map((c) => c.text)]))].map((text) => ({ id: e.trackId, text })),
+    );
+    expect(texts.flatMap(({ id, text }) => formulaProblems(text).map((problem) => `${id}: ${problem}`))).toEqual([]);
   });
 });
 

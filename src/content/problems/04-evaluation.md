@@ -124,7 +124,7 @@ A model's predictions fall into three bins. Bin A: 100 predictions with average 
 --- hint
 ECE is the average of $|\text{accuracy} - \text{confidence}|$ over bins, weighted by the number of predictions in each bin.
 --- solution
-$$\text{ECE} = \frac{100 \times 0.1 + 100 \times 0 + 200 \times 0.1}{400} = \frac{30}{400} = 0.075.$$
+$$\begin{aligned} \text{ECE} &= \frac{100 \times 0.1 + 100 \times 0 + 200 \times 0.1}{400} \\[0.8em] &= \frac{30}{400} = 0.075. \end{aligned}$$
 Bin A is overconfident and bin C underconfident; temperature scaling or isotonic regression on a validation set can fix both.
 :::
 

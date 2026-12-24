@@ -319,8 +319,8 @@ source: AIMLify
 added: 0.5.0
 --- prompt
 Write `bm25(query, docs, k1=1.5, b=0.75)`. `docs` is a list of documents, each a list of tokens, and `query` a list of tokens. Return a list with one score per document:
-$$\text{score}(D) = \sum_{t \in \text{query}} \text{idf}(t) \cdot \frac{f(t, D)\,(k_1 + 1)}{f(t, D) + k_1\left(1 - b + b\,\frac{|D|}{\text{avgdl}}\right)},$$
-where $f(t, D)$ is the count of $t$ in $D$, $|D|$ the document's length, avgdl the average length, and $\text{idf}(t) = \ln\left(\frac{N - n_t + 0.5}{n_t + 0.5} + 1\right)$ with $n_t$ the number of documents containing $t$. Each query token counts once per occurrence in the query.
+$$\text{score}(D) = \sum_{t \in \text{query}} \text{idf}(t) \cdot \frac{f(t, D)\,(k_1 + 1)}{f(t, D) + k_1 L_D},$$
+where $f(t, D)$ is the count of $t$ in $D$, $L_D = 1 - b + b\,|D| / \text{avgdl}$ adjusts for the document's length $|D|$ (avgdl is the average length), and $\text{idf}(t) = \ln\left(\frac{N - n_t + 0.5}{n_t + 0.5} + 1\right)$ with $n_t$ the number of documents containing $t$. Each query token counts once per occurrence in the query.
 --- starter
 import math
 

@@ -51,7 +51,11 @@ Initialisation gets training started. Three more ideas keep very deep networks h
 id: nn-init-activations
 title: Activations and He initialisation
 --- prompt
-Write `relu(z)`, `gelu(z)` using the tanh approximation $0.5z\left(1 + \tanh\left[\sqrt{2/\pi}\,(z + 0.044715z^3)\right]\right)$, and `he_init(fan_in, fan_out, rng)` returning a `(fan_in, fan_out)` weight matrix drawn from a normal distribution with standard deviation $\sqrt{2/\text{fan\_in}}$ using `rng.normal`.
+Write three functions. `relu(z)` and `gelu(z)` apply the activations, with the tanh approximation for GELU:
+
+$$\text{gelu}(z) \approx 0.5z\left(1 + \tanh\left[\sqrt{2/\pi}\,(z + 0.044715z^3)\right]\right)$$
+
+`he_init(fan_in, fan_out, rng)` returns a `(fan_in, fan_out)` weight matrix drawn from a normal distribution with standard deviation $\sqrt{2/\text{fan\_in}}$, using `rng.normal`.
 --- starter
 import numpy as np
 

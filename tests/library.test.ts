@@ -1,5 +1,4 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import katex from 'katex';
 import { cachedLessonBody, lessonById, lessons, loadLessonBodies, moduleById, problems } from '../src/content';
 import { glossary, glossaryIssues, parseGlossary } from '../src/content/glossary';
 import { LOOPS, RUBRICS } from '../src/content/loops';
@@ -8,16 +7,7 @@ import { READINGS, SHELF } from '../src/content/readings';
 import { drawFresh, drawSlots, gradableIn, loopScore, openIn, ROUND_FORMATS, slotPool } from '../src/lib/rounds';
 import { displayFormulas, sheetFor, sheetToMarkdown } from '../src/pages/CheatSheet';
 import { notesToMarkdown } from '../src/pages/Notes';
-import { KATEX_MACROS_PLAIN } from './katex-macros';
-
-const compiles = (expr: string) => {
-  try {
-    katex.renderToString(expr, { throwOnError: true, strict: 'ignore', macros: { ...KATEX_MACROS_PLAIN } });
-    return true;
-  } catch {
-    return false;
-  }
-};
+import { formulaProblems, katexError } from './formulas';
 
 describe('glossary', () => {
   it('parses without issues and links to real lessons', () => {
@@ -35,9 +25,8 @@ describe('glossary', () => {
     expect(g.letter).toBe('D');
   });
 
-  it('every formula in a definition compiles', () => {
-    const bad = glossary.flatMap((g) => [...g.definition.matchAll(/\$([^$\n]+?)\$/g)].map((m) => m[1]).filter((e) => !compiles(e)).map((e) => `${g.term}: ${e}`));
-    expect(bad).toEqual([]);
+  it('every formula in a definition is drawn as intended', () => {
+    expect(glossary.flatMap((g) => formulaProblems(g.definition).map((problem) => `${g.term}: ${problem}`))).toEqual([]);
   });
 });
 
@@ -57,7 +46,10 @@ describe('placement quiz', () => {
     for (const b of PLACEMENT) {
       expect(b.questions).toHaveLength(3);
       expect(moduleById[b.startModule], b.startModule).toBeTruthy();
-      for (const q of b.questions) expect(q.choices.length).toBeGreaterThanOrEqual(3);
+      for (const q of b.questions) {
+        expect(q.choices.length).toBeGreaterThanOrEqual(3);
+        expect([q.prompt, ...q.choices].flatMap(formulaProblems)).toEqual([]);
+      }
     }
   });
 
@@ -125,7 +117,7 @@ describe('cheat sheets and notes', () => {
     for (const l of lessons) {
       const s = sheetFor(l, cachedLessonBody(l.id)!);
       expect(s.summary.length, l.id).toBeGreaterThan(0);
-      for (const f of s.formulas) if (!compiles(f)) bad.push(`${l.id}: ${f.slice(0, 60)}`);
+      for (const f of s.formulas) if (katexError(f, true)) bad.push(`${l.id}: ${f.slice(0, 60)}`);
     }
     expect(bad).toEqual([]);
     expect(sheetToMarkdown('X', [sheetFor(lessons[0], cachedLessonBody(lessons[0].id)!)])).toContain('# X: cheat sheet');

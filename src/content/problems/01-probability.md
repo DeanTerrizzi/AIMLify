@@ -17,7 +17,7 @@ Use Bayes' rule: $P(\text{spam} \mid \text{flag}) = P(\text{flag} \mid \text{spa
 --- hint
 $P(\text{flag}) = 0.2 \times 0.95 + 0.8 \times 0.04$.
 --- solution
-$$P(\text{spam} \mid \text{flag}) = \frac{0.2 \times 0.95}{0.2 \times 0.95 + 0.8 \times 0.04} = \frac{0.19}{0.222} \approx 0.856.$$
+$$\begin{aligned} P(\text{spam} \mid \text{flag}) &= \frac{0.2 \times 0.95}{0.2 \times 0.95 + 0.8 \times 0.04} \\[0.8em] &= \frac{0.19}{0.222} \approx 0.856. \end{aligned}$$
 About one flagged email in seven is legitimate, even though the filter only misfires on 4% of good mail, because good mail is four times as common as spam.
 :::
 
@@ -171,7 +171,7 @@ Five models each make errors with variance $\sigma^2$, and the errors of any two
 --- hint
 $\operatorname{Var}\big(\tfrac1n\sum X_i\big) = \frac{1}{n^2}\Big(\sum_i \operatorname{Var}(X_i) + \sum_{i \ne j}\operatorname{Cov}(X_i, X_j)\Big)$.
 --- solution
-$$\operatorname{Var}(\bar X) = \frac{1}{n^2}\big(n\sigma^2 + n(n-1)\rho\sigma^2\big) = \rho\sigma^2 + \frac{1-\rho}{n}\sigma^2.$$
+$$\begin{aligned} \operatorname{Var}(\bar X) &= \frac{1}{n^2}\big(n\sigma^2 + n(n-1)\rho\sigma^2\big) \\[0.8em] &= \rho\sigma^2 + \frac{1-\rho}{n}\sigma^2. \end{aligned}$$
 With $\rho = 0.5$ and $n = 5$: $0.5 + 0.1 = 0.6$. However many models you add, the variance never falls below $\rho\sigma^2$, which is why ensembles work best when their members are diverse (low correlation), as random forests achieve with bootstrapping and feature subsampling.
 :::
 

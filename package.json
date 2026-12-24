@@ -87,5 +87,8 @@
     "vite": "^8.4.0",
     "vitest": "^5.1.2",
     "zustand": "^5.1.0"
+  },
+  "overrides": {
+    "katex": "$katex"
   }
 }

@@ -1,11 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import katex from 'katex';
 import { describe, expect, it } from 'vitest';
 import { lessons } from '../src/content';
 import { ASK_THE_DOCS_CORPUS_VERSION, projectById, projectIssues, projects } from '../src/content/projects';
 import { buildExport, countWords, exportPath, fillTemplate, safeFolderName, starterFiles, testFiles, type Project } from '../src/content/projectFormat';
-import { KATEX_MACROS_PLAIN } from './katex-macros';
+import { formulaProblems } from './formulas';
 
 const root = path.resolve(__dirname, '../src/content/projects');
 const dirs = fs.readdirSync(root).filter((d) => fs.existsSync(path.join(root, d, 'project.md')));
@@ -88,15 +87,9 @@ describe('portfolio projects', () => {
     }
   });
 
-  it('have Markdown math that compiles', () => {
-    for (const p of projects) {
-      const texts = [p.intro, ...p.writeup.map((w) => w.prompt), ...p.steps.flatMap((s) => [s.prompt, ...s.hints])];
-      for (const t of texts) {
-        for (const m of t.replace(/```[\s\S]*?```/g, '').replace(/`[^`\n]*`/g, '').matchAll(/\$\$([\s\S]+?)\$\$|\$([^$\n]+?)\$/g)) {
-          expect(() => katex.renderToString(m[1] ?? m[2], { throwOnError: true, macros: { ...KATEX_MACROS_PLAIN } }), `${p.id}: ${m[0]}`).not.toThrow();
-        }
-      }
-    }
+  it('have formulas that are drawn as intended', () => {
+    const texts = projects.flatMap((p) => [p.intro, ...p.writeup.map((w) => w.prompt), ...p.steps.flatMap((s) => [s.prompt, ...s.hints])].map((text) => ({ id: p.id, text })));
+    expect(texts.flatMap(({ id, text }) => formulaProblems(text).map((problem) => `${id}: ${problem}`))).toEqual([]);
   });
 });
 

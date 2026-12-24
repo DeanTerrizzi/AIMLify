@@ -44,7 +44,7 @@ The link runs both ways: **a good predictor is a good compressor**. Pair a langu
 
 The **mutual information** between $X$ and $Y$ is the reduction in uncertainty about one from learning the other:
 
-$$I(X; Y) = H(X) - H(X \mid Y) = \mathrm{KL}\big(p(x, y) \,\|\, p(x)p(y)\big)$$
+$$\begin{aligned} I(X; Y) &= H(X) - H(X \mid Y) \\ &= \mathrm{KL}\big(p(x, y) \,\|\, p(x)p(y)\big) \end{aligned}$$
 
 It's symmetric, never negative, and zero exactly when $X$ and $Y$ are independent. Unlike correlation, it detects any kind of dependence.
 

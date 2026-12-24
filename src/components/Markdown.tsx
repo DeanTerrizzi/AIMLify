@@ -6,7 +6,7 @@ import rehypeKatex from 'rehype-katex';
 import rehypeHighlight from 'rehype-highlight';
 import { Check, Copy } from 'lucide-react';
 import { headingId } from '@/content/parser';
-import { expandDisplayMath } from '@/lib/markdown';
+import { expandDisplayMath, rehypeFormulaPunctuation } from '@/lib/markdown';
 import { openExternal } from '@/lib/platform';
 import { cn } from '@/lib/util';
 
@@ -25,6 +25,7 @@ export const KATEX_MACROS: Record<string, string> = {
 const remarkPlugins = [remarkGfm, remarkMath];
 const rehypePlugins = [
   [rehypeKatex, { throwOnError: false, strict: 'ignore', macros: KATEX_MACROS }],
+  rehypeFormulaPunctuation,
   [rehypeHighlight, { detect: false }],
 ] as const;
 

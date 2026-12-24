@@ -51,7 +51,7 @@ Without such a condition, a minimiser may not exist even when the infimum is fin
 
 The **mean value theorem** says $f(y) - f(x) = f'(c)(y - x)$ for some $c$ between $x$ and $y$. Its higher-order version, **Taylor's theorem with remainder**, says that for some point $\xi$ on the segment between $x$ and $y$:
 
-$$f(y) = f(x) + \nabla f(x)^\top (y - x) + \tfrac12 (y - x)^\top \nabla^2 f(\xi)\, (y - x)$$
+$$\begin{aligned} f(y) = f(x) &+ \nabla f(x)^\top (y - x) \\ &+ \tfrac12 (y - x)^\top \nabla^2 f(\xi)\, (y - x) \end{aligned}$$
 
 If $f$ is $L$-smooth, the last term is at most $\tfrac{L}{2}\|y - x\|^2$, giving the **descent lemma**:
 

@@ -13,7 +13,7 @@ A matrix is a grid of numbers, but that's the least useful way to think about it
 
 Multiply a matrix $A$ by a vector $x$ and you get a new vector $Ax$. The columns of $A$ tell you where the basis vectors land:
 
-$$A = \begin{pmatrix} a & b \\ c & d \end{pmatrix}, \qquad A\begin{pmatrix}1\\0\end{pmatrix} = \begin{pmatrix}a\\c\end{pmatrix}, \qquad A\begin{pmatrix}0\\1\end{pmatrix} = \begin{pmatrix}b\\d\end{pmatrix}.$$
+$$\begin{gathered} A = \begin{pmatrix} a & b \\ c & d \end{pmatrix}, \\[0.6em] A\begin{pmatrix}1\\0\end{pmatrix} = \begin{pmatrix}a\\c\end{pmatrix}, \qquad A\begin{pmatrix}0\\1\end{pmatrix} = \begin{pmatrix}b\\d\end{pmatrix}. \end{gathered}$$
 
 Because $A$ is linear, knowing where the basis vectors go tells you where *everything* goes: $Ax$ is $x_1$ times the first column plus $x_2$ times the second. Drag the numbers below and watch the plane stretch, rotate, shear and flatten.
 
