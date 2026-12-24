@@ -26,11 +26,11 @@ Q: Which workload suits a storage engine built on an LSM-tree better than one bu
 E: B-trees update pages in place and usually read faster; LSM-trees turn random writes into sequential ones at the cost of compaction and of checking several files on reads.
 
 Q: In an LSM-tree, what does a Bloom filter on each sorted file let the engine do?
-+ Skip files that certainly don't contain the key being looked up; the filter can say "maybe here" wrongly, but never "not here" wrongly
-- Find the exact position of a key inside a file
++ Skip files that certainly don't contain the key being looked up
+- Find the exact position of a key inside a file without reading the rest of it
 - Compress the keys in each file
 - Decide when to merge files
-E: Without the filters, a lookup for a missing key would have to read every level. A filter with about 10 bits per key gives roughly a 1% false positive rate.
+E: The filter can say "maybe here" wrongly, but never "not here" wrongly. Without the filters, a lookup for a missing key would have to read every level. A filter with about 10 bits per key gives roughly a 1% false positive rate.
 
 Q: Why are column-oriented formats such as Parquet fast for analytical queries?
 + A query reads only the columns it needs, and the values of one column are similar, so they compress well and can be processed in batches
@@ -65,11 +65,11 @@ Q: A leaderless key-value store keeps $n = 5$ copies of each value, and a write 
 E: Every read set must overlap every write set: $w + r > n$, so $r > 2$, which gives $r = 3$.
 
 Q: Data is sharded with hash(key) mod $N$ over $N$ machines. Why does that cause trouble when a machine is added?
-+ Changing $N$ changes almost every key's remainder, so about $N/(N+1)$ of all keys must move, where consistent hashing or fixed partitions would move only about $1/(N+1)$
++ Nearly every key's remainder changes, so most keys must move
 - The hash function has to be changed whenever a machine is added
 - Hashing can't spread keys evenly over more than a few machines
 - New machines receive no keys until the next restart
-E: Moving most of the data at once is slow and risky. Fixed partitions (many more partitions than machines) or consistent hashing move only what the new machine takes over.
+E: With mod $N$, about $N/(N+1)$ of all keys move, when only about $1/(N+1)$ need to. Moving most of the data at once is slow and risky. Fixed partitions (many more partitions than machines) or consistent hashing move only what the new machine takes over.
 
 Q: A bank requires that a customer's two accounts together never go below zero. Two withdrawals, one from each account, run at the same time under snapshot isolation. Each checks the combined balance, sees enough money, and commits. The rule is now broken. What is this anomaly, and what prevents it?
 + Write skew; only serialisable isolation prevents it in general
@@ -79,11 +79,11 @@ Q: A bank requires that a customer's two accounts together never go below zero. 
 E: The two transactions update different rows, so snapshot isolation sees no conflict, yet together they break a rule involving both rows. Serialisable isolation, or explicitly locking the rows the check reads, prevents it.
 
 Q: A worker holds a lease to write to a file. It pauses for 30 seconds in garbage collection, its lease expires, and a second worker takes over. Then the first worker wakes up and writes. What prevents the stale write?
-+ A fencing token: each lease comes with a number that increases, and the storage rejects writes with a lower number than one it has already seen
-- A longer lease
-- Checking the system clock before writing
-- Retrying the write until it succeeds
-E: The paused worker can't know it was paused, so it can't protect itself. The protection has to come from the storage, which sees the token numbers.
++ A fencing token, which the storage checks on every write
+- A longer lease, so that no pause in garbage collection can outlast it
+- Checking the system clock before writing, to see if the lease is still valid
+- Retrying the write until it succeeds, and then telling the second worker
+E: Each lease comes with a number that increases, and the storage rejects writes with a lower number than one it has already seen. The paused worker can't know it was paused, so it can't protect itself. The protection has to come from the storage, which sees the token numbers.
 
 Q: What does the CAP theorem actually say?
 + When the network is partitioned, a system must choose between staying linearisable and letting every node keep answering requests
@@ -102,32 +102,32 @@ E: A majority means any future leader, which needs votes from a majority, must h
 
 :::topic dataflow cg-dataflow Batch and stream processing
 Q: What happens in the shuffle stage of a MapReduce job?
-+ Mapper outputs are partitioned by key, sorted and copied across the network, so that all the values for each key arrive at the same reducer
++ All the values for each key are brought to the same reducer
 - Input files are split randomly between mappers
 - Reducers send their results back to the mappers
-- Records are shuffled into random order to remove bias
-E: The shuffle is usually the most expensive part of a job, which is why joins and aggregations are planned around avoiding or shrinking it.
+- Records are shuffled into random order, which removes any bias from the input
+E: Mapper outputs are partitioned by key, sorted and copied across the network. The shuffle is usually the most expensive part of a job, which is why joins and aggregations are planned around avoiding or shrinking it.
 
 Q: When is a broadcast hash join the best way to join two datasets in a distributed engine?
-+ When one side is small enough to fit in every worker's memory: it is copied to all the workers, and the large side is joined where it sits, without being shuffled
-- When both sides are very large and sorted by the join key
++ When one side is small enough to fit in every worker's memory
+- When both sides are very large and already sorted by the join key
 - When the join key is highly skewed on both sides
-- Never, because broadcasting always costs more than shuffling
-E: Joining a billion events with a table of a few thousand countries is the classic case.
+- Never, because broadcasting always costs more than shuffling does
+E: The small side is copied to all the workers, and the large side is joined where it sits, without a shuffle. Joining a billion events with a table of a few thousand countries is the classic case.
 
 Q: A join on user_id runs slowly because one bot account produces 30% of all events, and one task gets all of them. What is a standard fix?
-+ Split the hot key: add a random salt to it on the large side, and copy the matching rows on the other side once per salt value
-- Add more workers
-- Sort the data by user_id before the join
-- Increase the memory of every task
-E: More workers don't help, because one key still goes to one task. Salting spreads the hot key over several tasks.
++ Split the hot key by adding a random salt to it
+- Add more workers, so that each task has less of the data to process
+- Sort the data by user_id before the join, so that matches are adjacent
+- Increase the memory of every task, so that the large one fits in RAM
+E: More workers don't help, because one key still goes to one task. Salting spreads the hot key over several tasks. The matching rows on the other side are copied once per salt value.
 
 Q: How does a log-based broker such as Kafka differ from a traditional message queue?
-+ Messages are appended to partitioned logs and kept for a retention period; each consumer group tracks its own position, so messages can be replayed and read by several groups
-- Each message is deleted as soon as one consumer reads it
++ Messages are kept in logs for a while, so they can be read again
+- Each message is deleted as soon as one consumer has read and acknowledged it
 - Messages are stored only in memory
 - It delivers messages in random order to balance load
-E: Replay is what makes logs useful for ML: a new feature pipeline can read the history from the start.
+E: Each consumer group tracks its own position in the partitioned logs. Replay is what makes logs useful for ML: a new feature pipeline can read the history from the start.
 
 Q: In Kafka, which messages are guaranteed to be read in the order they were written?
 + Messages within the same partition
@@ -137,11 +137,11 @@ Q: In Kafka, which messages are guaranteed to be read in the order they were wri
 E: To keep all the events for one user in order, use the user id as the message key, so they all go to the same partition.
 
 Q: A consumer processes a message and then crashes before recording its new position. After restarting, it processes the message again. What makes that harmless?
-+ Making the processing idempotent, for example by writing results under a key derived from the message, so doing it twice has the same effect as once
-- Restarting the consumer faster
-- Recording the position before processing instead
++ Making the processing idempotent, so repeats change nothing
+- Restarting the consumer faster, before the broker notices the crash
+- Recording the position before processing, so that it's never repeated
 - Using a larger partition
-E: Recording the position first would turn this into at-most-once delivery, losing messages after a crash. At-least-once delivery plus idempotent processing gives effectively exactly-once results.
+E: For example, write each result under a key derived from the message. Recording the position first would turn this into at-most-once delivery, losing messages after a crash. At-least-once delivery plus idempotent processing gives effectively exactly-once results.
 
 Q: An application saves each order to its database and then publishes an event to Kafka. Why is that risky?
 + If the process crashes between the two writes, or two writes race, the database and the event stream disagree for good
@@ -151,25 +151,25 @@ Q: An application saves each order to its database and then publishes an event t
 E: This is the dual-write problem. Change data capture, which reads the database's own log, or an outbox table written in the same transaction avoids it.
 
 Q: What does log compaction keep in a topic?
-+ The latest message for each key, so the topic can rebuild the current state of a table
++ The latest message for each key
 - Only messages from the last seven days
 - A compressed copy of every message
-- One message per partition
+- One message per partition, chosen at random when it's full
 E: A compacted topic is a table in stream form: a new consumer reads it from the start and ends up with the current value of every key.
 
 Q: Why do stream processors usually group events into windows by event time rather than by the time the processor saw them?
-+ Events can arrive late or out of order, and event time puts each one in the window when it happened, so results don't depend on network delays or restarts
-- Processing time is not available in streaming systems
++ Late events still count in the window when they happened
+- Processing time isn't available in streaming systems that use several machines
 - Event time is always earlier than processing time
 - It is cheaper to compute
-E: A phone that was offline for an hour can upload its events late. By processing time they'd land in the wrong hour.
+E: A phone that was offline for an hour can upload its events late. By processing time they'd land in the wrong hour. With event time, results don't depend on network delays or restarts.
 
 Q: What is a watermark in stream processing?
-+ The processor's assertion that no more events with timestamps before time $T$ are expected, so windows ending before $T$ can be finalised
-- A marker that shows which messages have been read
-- The maximum number of events a window can hold
++ A claim that no earlier events are still expected
+- A marker that shows which messages each consumer has read so far
+- The maximum number of events a window can hold before it closes
 - A checksum used to detect corrupted events
-E: Watermarks trade completeness against latency. Events that arrive after the watermark are late: they are dropped, sent elsewhere, or trigger a corrected result.
+E: Once the watermark reaches time $T$, windows ending before $T$ can be finalised. Watermarks trade completeness against latency. Events that arrive after the watermark are late: they are dropped, sent elsewhere, or trigger a corrected result.
 
 Q: A dashboard shows, every minute, the number of clicks in the previous 5 minutes. Which kind of window is that?
 + A hopping window, 5 minutes long and advancing every minute
@@ -183,20 +183,20 @@ Q: Windows are 10 minutes long and start every 2 minutes. In how many windows do
 E: The window length divided by the step: $10 / 2 = 5$.
 
 Q: You build training data for a fraud model from a feature store. Why must each transaction's features be looked up as of that transaction's timestamp?
-+ Feature values computed later include information that didn't exist when the transaction happened, which leaks the future into training and won't be there at prediction time
-- Older feature values are more accurate
++ Later values leak information from the future
+- Older feature values are more accurate, because they've been checked
 - The feature store can only return values at specific timestamps
-- It makes the join faster
+- It makes the join faster, because fewer rows have to be compared
 E: A point-in-time join gives each example only what was known when the prediction would have been made, so offline training matches online serving.
 :::
 
 :::topic frameworks cg-frameworks Frameworks and compilers
 Q: A loss depends on a million parameters. Why do frameworks compute its gradient with reverse mode rather than forward mode?
-+ Reverse mode gives the whole gradient in one backward pass costing a small multiple of the forward pass, while forward mode would need one pass per parameter
-- Forward mode cannot handle nonlinear functions
++ Reverse mode needs one backward pass; forward mode needs a million
+- Forward mode can't handle nonlinear functions, such as activations and softmax
 - Reverse mode uses less memory
 - Forward mode is less accurate
-E: Reverse mode does pay in memory, because it has to keep the forward pass's intermediate values for the backward pass.
+E: Forward mode needs one pass per parameter. Reverse mode does pay in memory, because it has to keep the forward pass's intermediate values for the backward pass.
 
 Q: Forward mode computes Jacobian–vector products. What does one reverse-mode pass compute?
 + A vector–Jacobian product, $v^\top J$
@@ -224,29 +224,29 @@ Q: You trace a function with example inputs to build a graph. The function conta
 E: torch.compile guards against this by checking conditions and recompiling or breaking the graph; JAX makes you write the branch with `lax.cond`.
 
 Q: What causes a graph break in torch.compile?
-+ Code the compiler can't capture, such as printing a tensor's value or calling an unsupported library, so the graph is split and ordinary Python runs in between
-- A model with more than one layer
++ Code that the compiler can't capture, such as printing a value
+- A model with more than one layer, because each is compiled separately
 - Running on more than one GPU
-- Using a learning-rate schedule
-E: Each break leaves smaller graphs with fewer chances to fuse. The compiler's explain tools list where breaks happen and why.
+- Using a learning-rate schedule, which changes a constant at each step
+E: The graph is split there, and ordinary Python runs in between. Each break leaves smaller graphs with fewer chances to fuse. The compiler's explain tools list where breaks happen and why.
 
 Q: A model compiled with torch.compile keeps recompiling during training. What is a likely cause?
-+ Input shapes keep changing, for example variable sequence lengths, so the compiled code's shape guards keep failing
-- The learning rate is too high
-- The model has too many parameters
-- The data is shuffled each epoch
-E: Padding to a few fixed lengths, or marking the dimension as dynamic, keeps the number of compiled versions small.
++ The input shapes keep changing from batch to batch
+- The learning rate is too high, so the weights change too quickly
+- The model has too many parameters for one compiled version to hold
+- The data is shuffled each epoch, so no batch ever appears twice
+E: The compiled code guards against shapes it wasn't built for, and each new shape fails that check. Padding to a few fixed lengths, or marking the dimension as dynamic, keeps the number of compiled versions small.
 
 Q: Three element-wise operations run on a tensor of $N$ values. Without fusion, each reads its input from memory and writes its output. Fused into one kernel, the input is read once and the result written once. By what factor does fusion cut the memory traffic?
 = 3
 E: Unfused: 3 reads and 3 writes, $6N$ values. Fused: $2N$. Element-wise operations are limited by memory traffic, so their time drops by about the same factor.
 
 Q: What problem do CUDA graphs solve?
-+ When a model runs many small kernels, the CPU's cost of launching each one can exceed the GPU's time to run it; a CUDA graph records the launches once and replays them all with one call
-- They let a model use more GPU memory than it has
-- They draw the model's computation as a picture for debugging
-- They let a GPU run Python code
-E: They help most in small-batch inference, such as decoding one token at a time, where kernels are tiny.
++ The CPU's cost of launching many small kernels one by one
+- Running out of GPU memory when a model's graph is larger than the memory itself
+- The lack of a picture of the model to use in debugging
+- The GPU's inability to run Python code
+E: A CUDA graph records the launches once and replays them all with one call. They help most in small-batch inference, such as decoding one token at a time, where kernels are tiny.
 
 Q: A network has $n$ layers. With activation checkpointing that keeps every $\sqrt{n}$-th layer's activations and recomputes the others during the backward pass, how do memory and compute change?
 + Activation memory grows like $\sqrt{n}$ instead of $n$, for roughly one extra forward pass of compute
@@ -256,17 +256,17 @@ Q: A network has $n$ layers. With activation checkpointing that keeps every $\sq
 E: Each segment is recomputed once from its checkpoint during the backward pass, so the extra cost is about one forward pass.
 
 Q: PyTorch says plenty of memory is free in total, yet an allocation still fails with an out-of-memory error. What is the likely cause?
-+ Fragmentation: the free memory is split into blocks inside the caching allocator, none of them large enough for the request
++ Fragmentation: no single free block is large enough
 - The GPU's memory is faulty
-- Python's garbage collector is disabled
-- The model's gradients are stored on the CPU
+- Garbage collection: Python's collector is disabled on the GPU
+- Placement: the model's gradients are stored in the CPU's memory
 E: Varying tensor sizes make it worse. Settings such as expandable segments, or keeping shapes fixed, reduce it.
 
 Q: Why can an in-place operation such as `x.relu_()` break the backward pass?
-+ If autograd saved the old value of `x` to compute a gradient, overwriting it destroys that value; PyTorch detects this and raises an error
-- In-place operations cannot run on a GPU
-- In-place operations are never differentiable
-- They create a copy of `x` that autograd can't find
++ It can destroy a value that autograd saved for later
+- In-place operations can't run on a GPU, so the tensor moves to the CPU
+- In-place operations are never differentiable, so the gradient stops
+- They create a copy of `x` that autograd can't find later
 E: Every tensor has a version counter that in-place operations increase. If a saved tensor's version has changed by the time the backward pass needs it, PyTorch stops with an error.
 :::
 
@@ -276,17 +276,17 @@ Q: A CUDA kernel is launched with blocks of 256 threads. What is the global inde
 E: $3 \times 256 + 5 = 773$.
 
 Q: Half the threads of a warp take the `if` branch and half take the `else` branch. What happens?
-+ The warp runs both branches, one after the other, with the threads not on the current branch switched off, so it takes as long as both together
-- The two halves run at the same time on different cores
++ The warp runs both branches, one after the other
+- The two halves run at the same time on two different groups of cores
 - The `else` branch is skipped
-- The warp splits into two independent warps permanently
-E: Branches that depend on data cost the most when threads in the same warp disagree. Branches that are uniform across a warp cost almost nothing.
+- The warp splits into two warps for good
+E: Threads not on the current branch are switched off, so it takes as long as both branches together. Branches that depend on data cost the most when threads in the same warp disagree. Branches that are uniform across a warp cost almost nothing.
 
 Q: Why does a GPU need many more threads in flight than it has arithmetic units?
-+ A load from memory takes hundreds of cycles; while one warp waits, the scheduler switches to another that's ready, so with enough warps the arithmetic units stay busy
-- Each thread can only do one operation in its lifetime
++ While some wait for memory, others can use the arithmetic units
+- Each thread can do only one operation in its lifetime, so many are needed
 - Threads are cheaper than arithmetic units
-- More threads make each memory load faster
+- More threads make each memory load faster, because they share the request
 E: GPUs hide latency with parallelism where CPUs use big caches and speculation. Occupancy is the fraction of the maximum number of warps that are resident.
 
 Q: A GPU's memory delivers 3 TB/s with a latency of about 600 ns. By Little's law, how many megabytes must be in flight at once to sustain the full bandwidth?
@@ -294,18 +294,18 @@ Q: A GPU's memory delivers 3 TB/s with a latency of about 600 ns. By Little's la
 E: Data in flight = bandwidth × latency $= 3 \times 10^{12} \times 600 \times 10^{-9} = 1.8 \times 10^6$ bytes. That's why a kernel needs many loads outstanding, not one at a time.
 
 Q: Thread $i$ of a warp reads `a[i * 32]` from a float array instead of `a[i]`. Why is that much slower?
-+ The 32 reads fall in 32 different memory segments, so the warp needs many memory transactions instead of one or two
-- Multiplying the index costs many cycles
-- The array is copied for each thread
-- Reading with a stride skips the cache entirely
++ The 32 reads fall in 32 different memory segments
+- Multiplying the index costs many cycles on a GPU's integer units
+- The array is copied for each thread before it can use a stride
+- Reading with a stride skips the cache and goes through the CPU
 E: When consecutive threads read consecutive addresses, the hardware combines the reads into a few wide transactions. That's called coalesced access.
 
 Q: A warp reads a column of a 32 × 32 tile of floats stored row by row in shared memory. Why is the tile often declared as 32 × 33 instead?
-+ Without the extra column, every element of a column falls in the same memory bank, so the 32 reads happen one after another; the padding shifts each row by one bank
++ Otherwise a whole column would sit in the same memory bank
 - To leave room for a header row
 - Shared memory must be allocated in odd sizes
-- To make the tile hold one more element for the bias
-E: Shared memory has 32 banks, and element $(r, c)$ of a 32-wide row-major tile sits in bank $c$. With 33 columns it sits in bank $(r + c) \bmod 32$.
+- The extra column holds one more element for the bias of each of the 32 outputs
+E: Shared memory has 32 banks, and element $(r, c)$ of a 32-wide row-major tile sits in bank $c$, so the 32 reads of a column happen one after another. With 33 columns it sits in bank $(r + c) \bmod 32$.
 
 Q: In a tiled matrix multiply, each block loads $T \times T$ tiles of both inputs into shared memory and reuses them. How does the arithmetic intensity, FLOPs per byte read from main memory, depend on $T$?
 + It grows in proportion to $T$, because each value loaded is used $T$ times
@@ -319,39 +319,39 @@ Q: A GPU does 312 TFLOP/s in bf16 and reads memory at 2 TB/s. Below roughly what
 E: The ridge point of the roofline is the peak compute divided by the bandwidth: $312 / 2 = 156$ FLOPs per byte.
 
 Q: Why does a matrix multiply of size 4,097 often run noticeably slower than one of size 4,096?
-+ The kernel works in fixed-size tiles, so one extra row or column needs a whole extra row of tiles that is nearly empty, and odd sizes break the memory alignment fast kernels need
-- 4,097 is a prime number, which GPUs handle badly
++ One extra row needs a whole extra row of nearly empty tiles
+- 4,097 is a prime number, which GPUs can't split between their cores
 - The extra row doesn't fit in memory
-- The GPU switches to double precision for odd sizes
-E: That's why model dimensions are usually multiples of 64 or 128, and why vocabularies are padded.
+- The GPU switches to double precision whenever a matrix size is odd
+E: Odd sizes also break the memory alignment that fast kernels need. That's why model dimensions are usually multiples of 64 or 128, and why vocabularies are padded.
 
 Q: What is the main reason FlashAttention is faster than a straightforward attention implementation?
-+ It never writes the full $N \times N$ score matrix to main memory: it works on tiles of queries, keys and values in on-chip memory, using an online softmax
-- It approximates attention with a low-rank matrix
-- It skips half of the keys
-- It computes attention in 4-bit integers
-E: FlashAttention computes exact attention. It does slightly more arithmetic than the standard version, but it is limited by memory traffic, and it cuts that traffic sharply.
++ It never writes the full score matrix to main memory
+- It approximates attention with a low-rank matrix of scores
+- It skips the half of the keys that have the lowest scores
+- It computes attention in 4-bit integers instead of in floats
+E: It works on tiles held in on-chip memory, using an online softmax. FlashAttention computes exact attention. It does slightly more arithmetic than the standard version, but it is limited by memory traffic, and it cuts that traffic sharply.
 
 Q: To compute a softmax over a row in pieces, which running values does the online softmax keep?
-+ The largest value seen so far and the sum of exponentials relative to it; when a new maximum $m'$ appears, the sum is rescaled by $e^{m - m'}$
++ The largest value so far, and the sum of exponentials relative to it
 - The running sum of the raw values
-- Every value seen so far, sorted
+- Every value seen so far, sorted, so that the largest can be found at the end
 - The mean and variance of the values
-E: Subtracting the maximum keeps the exponentials from overflowing, and rescaling makes the result exact.
+E: When a new maximum $m'$ appears, the sum is rescaled by $e^{m - m'}$. Subtracting the maximum keeps the exponentials from overflowing, and rescaling makes the result exact.
 
 Q: You time a large matrix multiply in PyTorch with `time.time()` before and after the call and get 0.05 ms. What went wrong?
-+ GPU work is launched asynchronously: the call returned before the GPU finished. Synchronise before reading the clock, or use CUDA events
++ The call returned before the GPU had finished the work
 - The matrix was too small to time
-- `time.time()` measures CPU time only
-- PyTorch cached the result from an earlier call
-E: Warm up first as well. The first calls include one-off costs such as choosing kernels and allocating memory.
+- `time.time()` measures only CPU time, which excludes all GPU work
+- PyTorch cached the result from an earlier call with the same inputs
+E: GPU work is launched asynchronously, so synchronise before reading the clock, or use CUDA events. Warm up first as well. The first calls include one-off costs such as choosing kernels and allocating memory.
 
 Q: nvidia-smi shows 100% GPU utilisation. Why doesn't that mean the GPU is working at full speed?
-+ It reports the share of time at least one kernel was running, not how much of the GPU's compute those kernels used
-- It counts memory use, not compute
-- It averages over all GPUs in the machine
-- It is only updated once a minute
-E: A single tiny kernel running all the time shows 100%. Model FLOPs utilisation, the useful FLOPs per second divided by the peak, is a better measure.
++ It only shows that some kernel was running
+- It counts memory use, and a full memory says nothing of speed
+- It averages over all the GPUs in the machine, busy or not
+- It is only updated once a minute, so it misses short pauses
+E: The number is the share of time at least one kernel was running, not how much of the GPU's compute it used. A single tiny kernel running all the time shows 100%. Model FLOPs utilisation, the useful FLOPs per second divided by the peak, is a better measure.
 
 Q: A 7-billion-parameter model trains at 3,000 tokens per second per GPU. Taking 6 FLOPs per parameter per token and a peak of 1,000 TFLOP/s per GPU, what is the model FLOPs utilisation, as a fraction?
 = 0.126 ~ 0.005
@@ -360,35 +360,35 @@ E: $6 \times 7 \times 10^9 \times 3{,}000 = 1.26 \times 10^{14}$ FLOP/s, and $1.
 
 :::topic efficient cg-efficient Efficient models
 Q: What does 2:4 structured sparsity require, and why is it popular?
-+ In every group of 4 consecutive weights, at least 2 are zero; recent GPU tensor cores can skip those zeros, so the sparsity turns into real speed
-- Exactly 2 of every 4 layers are removed
-- Weights are stored in 2 or 4 bits
-- Half the attention heads in every layer are pruned
-E: Unstructured sparsity, with zeros scattered anywhere, rarely runs faster on GPUs: dense kernels still multiply the zeros, and sparse kernels only pay off at very high sparsity.
++ At least 2 zeros in every 4 weights, which tensor cores can skip
+- Exactly 2 of every 4 layers removed
+- Weights stored in 2 or 4 bits
+- Half the attention heads in every layer removed, which halves the model's latency
+E: Because recent GPUs skip those zeros, the sparsity turns into real speed. Unstructured sparsity, with zeros scattered anywhere, rarely runs faster on GPUs: dense kernels still multiply the zeros, and sparse kernels only pay off at very high sparsity.
 
 Q: What does the lottery ticket hypothesis claim?
-+ A randomly initialised dense network contains a small subnetwork that, trained alone from the same initial weights, can match the full network's accuracy
++ A dense network holds a small one that trains just as well
 - Every pruned network performs as well as the original
-- Random initialisation doesn't matter for large networks
-- The best model is always found by trying many random seeds
-E: Frankle and Carbin (2019) found such subnetworks by training, pruning by magnitude and rewinding the weights. For large networks, rewinding to an early point in training works better than rewinding to the start.
+- Random initialisation doesn't matter for networks that are large enough
+- The best model is always found by trying many different random seeds
+E: The small network has to be trained alone from the same initial weights. Frankle and Carbin (2019) found such subnetworks by training, pruning by magnitude and rewinding the weights. For large networks, rewinding to an early point in training works better than rewinding to the start.
 
 Q: A 4096 × 4096 weight matrix is replaced by the product of a 4096 × 256 matrix and a 256 × 4096 matrix. What fraction of the original parameters does that keep?
 = 0.125
 E: $2 \times 4096 \times 256 / 4096^2 = 512 / 4096 = 0.125$.
 
 Q: What does the Eckart–Young theorem say about the truncated SVD?
-+ Keeping the $k$ largest singular values gives the best rank-$k$ approximation, and its error in the Frobenius norm is the square root of the sum of the squares of the discarded singular values
++ It's the best approximation of its rank
 - It gives an approximation within a factor of 2 of the best
-- It only works for square matrices
+- It only works for square matrices with no zero singular values
 - The error is always the largest discarded singular value, whatever the norm
-E: In the spectral norm the error is the largest discarded singular value. Data-aware methods do better in practice by weighting the error by the inputs the layer actually sees.
+E: In the Frobenius norm its error is the square root of the sum of the squares of the discarded singular values. In the spectral norm the error is the largest discarded singular value. Data-aware methods do better in practice by weighting the error by the inputs the layer actually sees.
 
 Q: Why does knowledge distillation train the student on the teacher's softened probabilities instead of only the true labels?
-+ The probabilities the teacher gives to wrong classes show which classes resemble each other, which gives the student more information per example
++ The other probabilities show which classes resemble each other
 - Soft targets make the loss easier to compute
 - The true labels are often wrong
-- It lets the student have more parameters than the teacher
+- It lets the student have more parameters than the teacher without overfitting
 E: Hinton and others (2015) called this information "dark knowledge". A temperature above 1 brings out the small probabilities.
 
 Q: An int8 affine quantiser maps real values in $[-1, 3]$ onto the integers 0 to 255. What is its scale, the real value of one integer step?
@@ -400,49 +400,49 @@ Q: For the same quantiser, which integer stands for the real value 0?
 E: The zero point is $\mathrm{round}(1 / (4/255)) = \mathrm{round}(63.75) = 64$. Zero must be exactly representable, because padding and ReLU outputs produce many exact zeros.
 
 Q: Why is quantising a large language model's activations to int8 harder than quantising its weights?
-+ A few activation channels hold values far larger than the rest, and one scale for the whole tensor wastes most of the integer range on them
++ A few channels hold far larger values than the rest
 - Activations are always negative
-- Activations change during training, but weights don't
-- Activations are stored in a different format from weights
-E: LLM.int8 keeps the outlier channels in 16-bit; SmoothQuant moves the difficulty into the weights with a per-channel rescaling; rotations spread outliers across channels.
+- Activations change during training, but the weights stay the same
+- Activations are stored in a different format from the weights
+E: One scale for the whole tensor wastes most of the integer range on those outliers. LLM.int8 keeps the outlier channels in 16-bit; SmoothQuant moves the difficulty into the weights with a per-channel rescaling; rotations spread outliers across channels.
 
 Q: How does GPTQ differ from rounding each weight to its nearest quantised value?
-+ It quantises the weights a column at a time and adjusts the remaining weights to compensate for each error, using second-order information from calibration data
-- It trains the model again from scratch in low precision
-- It removes the smallest weights before rounding
-- It rounds each weight up rather than to the nearest value
-E: Errors that cancel on real inputs matter more than errors in each weight. GPTQ minimises the error in the layer's outputs.
++ It adjusts the remaining weights to make up for each error
+- It trains the model again from scratch in the lower precision
+- It removes the smallest weights first, then rounds all the others
+- It rounds each weight up rather than to the nearest allowed value
+E: It works a column at a time, using second-order information from calibration data. Errors that cancel on real inputs matter more than errors in each weight. GPTQ minimises the error in the layer's outputs.
 
 Q: Quantisation schemes use one scale per output channel of the weights, or per token of the activations, but not one scale per input channel. Why?
-+ Scales on rows of $X$ and columns of $W$ can be applied to the integer product $XW$ afterwards, but a scale on the shared inner dimension can't be factored out of the sum
++ A scale on the shared inner dimension can't be taken out of the sum
 - Input channels are always the same size
-- Per-input-channel scales would take too much memory
+- Per-input-channel scales would take more memory than the quantised weights do
 - Hardware can only store one scale per tensor
-E: $\sum_k (s_k a_{ik}) b_{kj}$ has a different $s_k$ in every term, so it isn't a scale times an integer sum.
+E: $\sum_k (s_k a_{ik}) b_{kj}$ has a different $s_k$ in every term, so it isn't a scale times an integer sum. Scales on the rows of $X$ and the columns of $W$ can be applied afterwards.
 
 Q: On a microcontroller with 256 KB of RAM, what usually decides whether a vision model can run?
-+ The peak memory of activations alive at once, such as the input and output of the largest layer, because the weights can stay in flash memory
-- The total number of weights
++ The peak memory of the activations alive at once
+- The total number of weights, which must all fit in RAM at once
 - The number of layers
-- The clock speed of the processor
-E: Designs for microcontrollers shrink the early, high-resolution layers or run them patch by patch to cut that peak.
+- The clock speed of the processor, which sets the frame rate
+E: The weights can stay in flash memory, but activations need RAM. Designs for microcontrollers shrink the early, high-resolution layers or run them patch by patch to cut that peak.
 
 Q: What does MinHash estimate for two documents, each treated as a set of overlapping word sequences (shingles)?
-+ Their Jaccard similarity, because the probability that both sets have the same minimum under a random hash function equals it
-- The edit distance between the documents
++ How much the two sets overlap
+- The edit distance between the two documents
 - The cosine similarity of their word counts
 - Whether one document was copied from the other
-E: With locality-sensitive hashing on top, near-duplicates can be found among billions of documents without comparing every pair.
+E: It estimates their Jaccard similarity: under a random hash function, the probability that both sets have the same minimum equals it. With locality-sensitive hashing on top, near-duplicates can be found among billions of documents without comparing every pair.
 
 Q: The GPUs and servers for a training run use 100 MWh. The data centre's power usage effectiveness (PUE) is 1.2, and the grid emits 0.4 kg of CO₂ per kWh. How many tonnes of CO₂ is that?
 = 48
 E: $100 \times 1.2 = 120$ MWh $= 120{,}000$ kWh, and $120{,}000 \times 0.4 = 48{,}000$ kg, or 48 tonnes.
 
 Q: Roughly how valuable is repeating training data for a large language model, compared with fresh data?
-+ Up to about 4 passes over the same data is nearly as good as fresh data, but further repeats are worth less and less
-- Repeated data is worthless after a single pass
-- Repeated data is always as good as fresh data
-- Repeating data always makes the model worse
++ Nearly as good for up to about 4 passes, then worth less and less
+- Worthless after a single pass, because the model has already seen every token
+- Always as good as fresh data
+- Harmful, because it always makes the model worse
 E: Muennighoff and others (2023) measured this. It matters for languages and domains where text is scarce.
 :::
 
@@ -456,36 +456,36 @@ Q: A ring all-reduce sums 1 GB of gradients over 8 GPUs. How many gigabytes does
 E: Each GPU sends $2(p - 1)/p$ times the data: $2 \times 7/8 \times 1 = 1.75$ GB. That's close to twice the data however many GPUs there are, which is why the ring is bandwidth-optimal.
 
 Q: How can an all-reduce be built from other collectives?
-+ A reduce-scatter, which leaves each GPU with the sum of one shard, followed by an all-gather of those shards
-- A broadcast followed by a reduce
++ A reduce-scatter followed by an all-gather
+- A broadcast to every GPU, followed by a reduce
 - An all-to-all followed by a broadcast
-- A gather followed by a scatter
-E: Sharded training uses the two halves separately: FSDP all-gathers parameters before using them and reduce-scatters gradients afterwards.
+- A gather on one GPU, followed by a scatter to all
+E: The first leaves each GPU with the sum of one shard, and the second shares out those shards. Sharded training uses the two halves separately: FSDP all-gathers parameters before using them and reduce-scatters gradients afterwards.
 
 Q: Training with Adam in mixed precision, how many bytes per parameter do the model states take: bf16 weights and gradients, plus fp32 master weights and two fp32 Adam moments?
 = 16
 E: $2 + 2 + 4 + 4 + 4 = 16$ bytes, so a 7-billion-parameter model needs 112 GB before counting any activations. That's why sharding the states across GPUs matters.
 
 Q: What does FSDP (ZeRO stage 3) shard across the GPUs, and what does it cost?
-+ Parameters, gradients and optimizer states; each layer's parameters are all-gathered just before use, so it communicates about 1.5 times as much as plain data parallelism
-- Only the optimizer states, at no extra communication
-- The data batch, which plain data parallelism doesn't shard
-- The activations, at the cost of recomputing them
-E: Memory per GPU for the model states falls by the number of GPUs, and the extra communication can be overlapped with computation.
++ All the model states, for about 1.5 times the communication
+- Only the optimizer states, for no more communication than before
+- The batch of data, which plain data parallelism leaves unsharded
+- The activations, at the cost of computing each of them twice
+E: The model states are the parameters, gradients and optimizer states. Each layer's parameters are all-gathered just before use. Memory per GPU for the model states falls by the number of GPUs, and the extra communication can be overlapped with computation.
 
 Q: In Megatron-style tensor parallelism of a transformer's MLP, the first weight matrix is split by columns and the second by rows. Why that way round?
-+ Each GPU can then apply the nonlinearity to its own slice of the hidden layer without communicating, and the block needs only one all-reduce in the forward pass
++ The nonlinearity then needs no communication between the GPUs
 - It halves the number of parameters
-- It lets each GPU process a different batch
+- It lets each GPU process a different batch while sharing the same weights
 - Splitting by rows is always faster
-E: Splitting the first matrix by rows would leave partial sums that must be added before the nonlinearity, costing an extra all-reduce.
+E: Each GPU applies it to its own slice of the hidden layer, and the block needs only one all-reduce in the forward pass. Splitting the first matrix by rows would leave partial sums that must be added before the nonlinearity, costing an extra all-reduce.
 
 Q: Why is tensor parallelism usually kept within one node, with data or pipeline parallelism across nodes?
-+ Tensor parallelism communicates inside every layer, so it needs the very fast links within a node; data and pipeline parallelism communicate less often and tolerate slower links between nodes
-- Tensor parallelism doesn't work across nodes at all
++ It communicates inside every layer, so it needs the fastest links
+- It doesn't work across nodes at all, because each has its own memory
 - Nodes have only one GPU each
-- Pipeline parallelism needs more memory
-E: Matching each kind of parallelism to the link it can tolerate is the core of laying out a large training job.
+- Pipeline parallelism needs more memory, which only extra nodes can give
+E: Data and pipeline parallelism communicate less often, so they tolerate the slower links between nodes. Matching each kind of parallelism to the link it can tolerate is the core of laying out a large training job.
 
 Q: A pipeline has 4 stages, and each batch is split into 12 micro-batches. What fraction of the time is spent in the pipeline bubble, $(p-1)/(m+p-1)$?
 = 0.2
@@ -500,25 +500,25 @@ Q: Young's rule sets the time between checkpoints to $\sqrt{2CM}$, where $C$ is 
 E: $\sqrt{2 \times 2 \times 300} = \sqrt{1200} \approx 34.6$ minutes. Faster, asynchronous checkpoints make it sensible to save more often.
 
 Q: Why does one shared queue feeding 10 servers give shorter waits than 10 separate queues, one per server, at the same load?
-+ With separate queues, a request can wait behind a slow one while another server sits idle; a shared queue sends each request to the first server that's free
-- A shared queue processes requests in parallel
-- Separate queues use more memory
-- A shared queue drops slow requests
-E: Pooling is one of the most reliable results in queueing theory.
++ No server sits idle while a request waits
+- A shared queue processes several requests in parallel
+- Separate queues use more memory, which slows each server
+- A shared queue drops slow requests before they hold up others
+E: With separate queues, a request can wait behind a slow one while another server is free. Pooling is one of the most reliable results in queueing theory.
 
 Q: A load balancer picks two servers at random and sends each request to the less busy one. Why does that help so much compared with one random choice?
-+ The busiest server's load drops from about $\log n / \log \log n$ to about $\log \log n$, nearly as good as checking every server, for the cost of two probes
++ It avoids the worst pile-ups for the cost of just one more probe
 - It doubles the number of servers
-- It guarantees every server gets exactly the same load
+- It guarantees that every server gets exactly the same load over a long enough time
 - It sends each request to both servers
-E: It's called the power of two choices. A third random choice adds very little.
+E: The busiest server's load drops from about $\log n / \log \log n$ to about $\log \log n$, nearly as good as checking every server. It's called the power of two choices. A third random choice adds very little.
 
 Q: Why do some language-model serving systems run prefill and decoding on separate pools of GPUs?
-+ Prefill is limited by compute and decoding by memory bandwidth, and long prefills stall the decoding of other requests on shared GPUs; separate pools can each be sized and tuned for their phase
-- Prefill needs a different model from decoding
++ The two are limited by different things and get in each other's way
+- Prefill needs a different model from decoding, and both can't fit on one GPU
 - Decoding can't run on GPUs
-- It halves the size of the KV cache
-E: The cost is moving each request's KV cache from the prefill pool to the decoding pool.
+- It halves the size of the KV cache, because each pool stores half of it
+E: Prefill is limited by compute and decoding by memory bandwidth, and long prefills stall other requests' decoding. Separate pools can each be sized and tuned for their phase. The cost is moving each request's KV cache from the prefill pool to the decoding pool.
 
 Q: A GPU costs 2 dollars an hour and produces 1,000 output tokens per second. What does a million output tokens cost, in dollars?
 = 0.556 ~ 0.01

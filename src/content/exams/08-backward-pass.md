@@ -65,11 +65,11 @@ Q: When is $D_{KL}(P \parallel Q)$ infinite?
 E: Then $P$ isn't absolutely continuous with respect to $Q$, so the density ratio $dP/dQ$ doesn't exist. Importance sampling with $Q$ as the proposal fails for the same reason.
 
 Q: When may you move a gradient inside an expectation, $\nabla_\theta \mathbb{E}[f(X, \theta)] = \mathbb{E}[\nabla_\theta f(X, \theta)]$?
-+ When the distribution of $X$ doesn't depend on $\theta$ and the gradients are bounded by an integrable function, so dominated convergence applies
-- Always, because expectation is linear
++ If $X$'s distribution doesn't depend on $\theta$ and an integrable function bounds the gradients
+- Always, because expectation is linear and so is differentiation, whatever the distribution or function
 - Only when $X$ is discrete
 - Only when $f$ is convex
-E: If the distribution depends on $\theta$, you need the reparameterisation trick or the score-function estimator instead.
+E: If the distribution depends on $\theta$, you need the reparameterisation trick or the score-function estimator instead. The bound on the gradients is what lets dominated convergence apply.
 
 Q: You average $n$ independent values in $[0, 1]$. Hoeffding's inequality gives $P(|\bar X - \mu| \ge t) \le 2e^{-2nt^2}$. What is the smallest $n$ that guarantees the average is within 0.05 of $\mu$ with probability at least 95%?
 = 738 ~ 1
@@ -90,11 +90,11 @@ Q: The Johnson–Lindenstrauss lemma says $n$ points can be mapped into how many
 E: A random Gaussian projection achieves it with high probability. It is why random projections and sketches work for nearest-neighbour search and compression.
 
 Q: Two unit vectors are drawn uniformly at random in 10,000 dimensions. What is their cosine similarity most likely to be close to?
-+ 0, give or take about 0.01
-- 0.5
-- 1
++ About 0
+- 0.5, halfway between 0 and 1
+- 1, because both of them have the same length
 - −1
-E: In $d$ dimensions the cosine of two random unit vectors has standard deviation about $1/\sqrt{d}$. Random high-dimensional vectors are almost orthogonal, which is why an embedding space can hold far more nearly orthogonal directions than it has dimensions.
+E: In $d$ dimensions the cosine of two random unit vectors has standard deviation about $1/\sqrt{d}$, which is 0.01 here. Random high-dimensional vectors are almost orthogonal, which is why an embedding space can hold far more nearly orthogonal directions than it has dimensions.
 :::
 
 :::topic optimisation bp-optimization Optimisation
@@ -117,25 +117,25 @@ Q: The proximal operator of $\lambda |x|$ is soft thresholding. What is its valu
 E: Soft thresholding moves $v$ towards zero by $\lambda$ and stops at zero: $\mathrm{sign}(v)\max(|v| - \lambda, 0) = 2$. At $v = 0.5$ it would give 0, which is how the lasso produces exact zeros.
 
 Q: For a minimisation problem, what does weak duality guarantee?
-+ Every value of the dual function is a lower bound on the optimal value, so a feasible point whose value equals some dual value is optimal
-- The primal and dual optimal values are always equal
-- The dual problem is always easier to solve
-- The dual problem has the same number of variables as the primal
-E: A matching primal–dual pair is a certificate of optimality. Many solvers stop when the duality gap is small enough.
++ Every value of the dual function is at most the optimal value
+- The primal and dual optimal values are always equal, whether or not the problem is convex
+- The dual problem is always easier to solve, because it has fewer constraints
+- The dual problem has the same number of variables as the primal problem
+E: So if a feasible point's value equals some dual value, the point is optimal. A matching primal–dual pair is a certificate of optimality. Many solvers stop when the duality gap is small enough.
 
 Q: For a convex problem, what does Slater's condition, the existence of a strictly feasible point, guarantee?
-+ Strong duality: the primal and dual optimal values are equal, and the KKT conditions characterise the solutions
-- That the problem has a unique solution
++ Strong duality: the primal and dual optimal values are equal
+- That the problem has exactly one solution, because the feasible set is bounded
 - That gradient descent converges linearly
 - That the problem is unconstrained
-E: With strong duality, the multipliers have a meaning: each says how fast the optimal value would change if its constraint were loosened.
+E: The KKT conditions then characterise the solutions. With strong duality, the multipliers have a meaning: each says how fast the optimal value would change if its constraint were loosened.
 
 Q: In the dual of a support vector machine, which training points have non-zero multipliers $\alpha_i$?
-+ The support vectors, which lie on or inside the margin; complementary slackness forces $\alpha_i = 0$ for every point strictly outside it
-- All the training points
-- Only misclassified points
++ The support vectors, which lie on or inside the margin
+- All the training points, each in proportion to its distance from the margin
+- Only the points that are misclassified, so none at all if the data is separable
 - Points chosen at random during training
-E: The solution is a weighted sum of the support vectors alone, and in the dual the data appears only in inner products, which is where the kernel trick comes in.
+E: Complementary slackness forces $\alpha_i = 0$ for every point strictly outside the margin. The solution is a weighted sum of the support vectors alone, and in the dual the data appears only in inner products, which is where the kernel trick comes in.
 
 Q: Gradient descent with step $1/L$ on a $\mu$-strongly convex, $L$-smooth function shrinks $f(x_t) - f^*$ by a factor of at most $1 - \mu/L$ per step. With $L/\mu = 100$, about how many steps does it take to shrink the error by a factor of $e$?
 = 100 ~ 3
@@ -160,11 +160,11 @@ Q: On $L$-smooth, $\mu$-strongly convex problems, gradient descent needs a numbe
 E: Lower bounds show no method that uses only gradients can do better than $\sqrt{\kappa}$ in general. With $\kappa = 10^4$ that's the difference between about 10,000 and 100 steps per factor of $e$.
 
 Q: What does Adam divide each parameter's update by?
-+ The square root of a running average of that parameter's squared gradients, plus a small constant
-- The norm of the whole gradient
-- The number of steps taken so far
-- The parameter's current value
-E: Parameters with consistently large gradients take smaller steps and those with small gradients larger ones. Shampoo and Muon go further, using matrices rather than one number per parameter.
++ The root of a running average of its squared gradients
+- The norm of the whole gradient, which is the same for every parameter
+- The number of steps taken so far, so that later updates are smaller
+- The parameter's current value, so that large weights change slowly
+E: A small constant is added, so that the division is safe when the average is near zero. Parameters with consistently large gradients take smaller steps and those with small gradients larger ones. Shampoo and Muon go further, using matrices rather than one number per parameter.
 
 Q: At a critical point of a loss, the Hessian has eigenvalues 3, 1 and −0.5. What kind of point is it?
 + A saddle point
@@ -174,18 +174,18 @@ Q: At a critical point of a loss, the Hessian has eigenvalues 3, 1 and −0.5. W
 E: A negative eigenvalue gives a direction in which the loss decreases. In high dimensions most critical points with high loss are saddles, and gradient methods with a little noise escape them.
 
 Q: Why is pure Newton's method risky far from a minimum of a non-convex function?
-+ It jumps to the stationary point of a local quadratic model, which may be a saddle or a maximum when the Hessian isn't positive definite
-- It needs the third derivative
++ It can jump to a saddle or a maximum instead
+- It needs the third derivative, which is noisy far from a minimum of the function
 - It converges too slowly
 - It only works in one dimension
-E: Damping, trust regions and cubic regularisation keep its fast convergence near a minimum while making it safe elsewhere.
+E: Each step goes to the stationary point of a local quadratic model, which is a minimum only where the Hessian is positive definite. Damping, trust regions and cubic regularisation keep its fast convergence near a minimum while making it safe elsewhere.
 
 Q: How can you compute a Hessian–vector product $Hv$ for a network with a billion parameters without forming $H$?
-+ Differentiate the scalar $\nabla f(\theta)^\top v$ with respect to $\theta$, which costs about as much as two gradient computations
++ Differentiate the scalar $\nabla f(\theta)^\top v$ with respect to $\theta$
 - Compute $H$ column by column and multiply
-- Approximate $H$ by the identity
-- It cannot be done for networks that large
-E: This is called Pearlmutter's trick. Hessian–vector products power conjugate-gradient Newton methods and estimates of the sharpness of the loss.
+- Approximate $H$ by the identity, which is exact once the loss is close to its minimum
+- It cannot be done for networks that large, because $H$ has a billion rows
+E: This is called Pearlmutter's trick, and it costs about as much as two gradient computations. Hessian–vector products power conjugate-gradient Newton methods and estimates of the sharpness of the loss.
 :::
 
 :::topic theory bp-learning-theory Learning theory
@@ -201,32 +201,32 @@ Q: By Massart's lemma, a class of $N$ functions with values in $[-1, 1]$ has Rad
 E: $\sqrt{2 \times 13.82 / 10^4} \approx 0.0526$. A million hypotheses cost only $\ln 10^6 \approx 13.8$ inside the square root.
 
 Q: Why can margin bounds for linear classifiers ignore the number of input features?
-+ They depend on the ratio of the size of the data to the margin, which bounds the norm of the weights, not on the dimension
-- Linear classifiers always have few features
-- They assume the features are independent
-- They only apply in two dimensions
-E: That's why kernel methods with infinitely many features can still generalise when they separate the data with a large margin.
++ They depend on the size of the data relative to the margin
+- Linear classifiers always have fewer features than training examples
+- They assume the features are independent, so their errors cancel out
+- They only apply in two dimensions, where a margin can be drawn
+E: That ratio bounds the norm of the weights, and the number of dimensions doesn't appear. That's why kernel methods with infinitely many features can still generalise when they separate the data with a large margin.
 
 Q: Why are norm-based generalisation bounds for deep networks usually vacuous?
-+ They involve products of the layers' norms, which are so large for trained networks that the bound on the error exceeds 1
-- Deep networks don't generalise
++ They multiply the layers' norms, which gives a bound above 1
+- Deep networks don't generalise, so no honest bound on their error could be small
 - The bounds only apply to linear models
 - They need the test set to compute
-E: Real networks generalise well, so the bounds are loose, not wrong. That gap motivated PAC-Bayes and compression-based bounds for deep networks.
+E: An error rate can't exceed 1, so a bound above 1 says nothing. Real networks generalise well, so the bounds are loose, not wrong. That gap motivated PAC-Bayes and compression-based bounds for deep networks.
 
 Q: Which condition makes a function $k(x, x')$ a valid kernel?
-+ For any finite set of points, the matrix of its values is symmetric positive semidefinite
-- It is non-negative for all inputs
-- It equals 1 when $x = x'$
++ Its matrix on any finite set of points is positive semidefinite
+- It is non-negative for all inputs, so that it can be read as a similarity score
+- It equals 1 when $x = x'$, so that each point is perfectly similar to itself
 - It is differentiable
-E: That's exactly when $k$ is an inner product of some feature map. Sums, products and positive multiples of kernels are kernels.
+E: The matrix has entries $k(x_i, x_j)$, and it must be symmetric too. That's exactly when $k$ is an inner product of some feature map. Sums, products and positive multiples of kernels are kernels.
 
 Q: What does the representer theorem say about regularised empirical risk minimisation in an RKHS?
-+ The solution is a weighted sum of the kernel evaluated at the training points, $f(x) = \sum_i \alpha_i k(x_i, x)$, so an infinite-dimensional problem becomes an $n$-dimensional one
-- The solution is always the zero function
-- The kernel must be linear
-- The solution interpolates the training data exactly
-E: For kernel ridge regression the weights are $\alpha = (K + \lambda I)^{-1} y$.
++ The solution is a weighted sum of kernels at the training points
+- The solution is a linear function of the raw inputs, whichever kernel is used
+- The solution can't be computed when the kernel has infinitely many features
+- The solution interpolates the training data exactly, however noisy it is
+E: So $f(x) = \sum_i \alpha_i k(x_i, x)$, and an infinite-dimensional problem becomes an $n$-dimensional one. For kernel ridge regression the weights are $\alpha = (K + \lambda I)^{-1} y$.
 
 Q: Why does exact kernel ridge regression scale badly with the number of training examples $n$?
 + Solving with the $n \times n$ kernel matrix costs $O(n^3)$ time and $O(n^2)$ memory
@@ -236,18 +236,18 @@ Q: Why does exact kernel ridge regression scale badly with the number of trainin
 E: Random features and Nyström approximations replace the kernel matrix with a low-rank one, making the cost roughly linear in $n$.
 
 Q: As the length-scale of an RBF kernel shrinks towards zero, what does kernel ridge regression do?
-+ The kernel matrix approaches the identity: the model memorises the training points and predicts close to zero away from them
++ It memorises the training points and predicts about 0 elsewhere
 - It becomes linear regression
 - It predicts the mean of the training labels everywhere
-- Nothing changes, because the kernel is normalised
-E: A tiny length-scale means every point is unrelated to every other. A huge one makes all points look alike. Both extremes generalise badly.
+- Nothing changes, because the kernel is normalised to 1 at zero distance whatever its length-scale
+E: The kernel matrix approaches the identity. A tiny length-scale means every point is unrelated to every other. A huge one makes all points look alike. Both extremes generalise badly.
 
 Q: In a PAC-Bayes bound, what measures the complexity of what was learned?
-+ The KL divergence from a prior over models, chosen before seeing the data, to the posterior distribution the learner outputs
-- The number of parameters
-- The VC dimension of the class
++ How far the learned distribution over models is from the prior
+- The number of parameters, including those that training has set to zero
+- The VC dimension of the class of models, whatever the training data was
 - The training loss
-E: Posteriors that stay close to the prior, or that are spread wide around a flat minimum, get tight bounds. Dziugaite and Roy (2017) used this to give non-vacuous bounds for networks with far more parameters than training examples.
+E: It's the KL divergence between the posterior the learner outputs and a prior chosen before seeing the data. Posteriors that stay close to the prior, or that are spread wide around a flat minimum, get tight bounds. Dziugaite and Roy (2017) used this to give non-vacuous bounds for networks with far more parameters than training examples.
 
 Q: An algorithm is uniformly stable with constant $\beta$: replacing any one training example changes its loss on any point by at most $\beta$. What does that imply?
 + Its expected generalisation gap is at most $\beta$
@@ -257,32 +257,32 @@ Q: An algorithm is uniformly stable with constant $\beta$: replacing any one tra
 E: Ridge regression and SGD run for a limited number of steps are stable with $\beta = O(1/n)$, which gives bounds that look at the algorithm rather than the whole function class.
 
 Q: In the infinite-width limit with the NTK parameterisation, how does a network trained by gradient descent with a small learning rate behave?
-+ Like its linearisation around the initialisation: the tangent kernel stays fixed, and training amounts to kernel regression with it
++ Like its linearisation around the initialisation
 - Its features change a lot, more than in a narrow network
-- It fails to train at all
-- It becomes a linear model of the raw inputs
-E: Because the kernel is fixed, the network doesn't learn features in this regime, which is the main reason the NTK is an incomplete account of deep learning.
+- It fails to train at all, because its gradients vanish
+- It becomes a linear model of the raw inputs, whatever its activation
+E: The tangent kernel stays fixed, and training amounts to kernel regression with it. Because the kernel is fixed, the network doesn't learn features in this regime, which is the main reason the NTK is an incomplete account of deep learning.
 
 Q: In the kernel regime, which parts of the target function are learned fastest?
-+ The components along the kernel's top eigenfunctions, which are usually smooth and low-frequency
-- The highest-frequency components
++ The components along the kernel's top eigenfunctions
+- The highest-frequency components, because they have the largest gradients
 - All components at the same rate
 - Components in random order
-E: Gradient descent on kernel regression reduces the error along each eigenfunction at a rate set by its eigenvalue. This is called spectral bias.
+E: These are usually smooth and low-frequency. Gradient descent on kernel regression reduces the error along each eigenfunction at a rate set by its eigenvalue. This is called spectral bias.
 
 Q: What does the maximal update parameterisation (μP) make possible in practice?
-+ Tuning hyperparameters such as the learning rate on a small model and reusing them on a much wider one, because their best values stay stable as width grows
-- Training without any learning rate
++ Tuning a small model and reusing its learning rate on a wide one
+- Training without any learning rate, because each layer sets its own step
 - Training infinitely wide networks exactly
-- Removing the need for normalisation layers
-E: μP chooses each layer's initialisation, multiplier and learning rate so that features move by the same amount at every width, keeping networks out of the lazy regime as they grow.
+- Removing the need for normalisation layers, because activations never grow
+E: The best values of such hyperparameters stay stable as width grows. μP chooses each layer's initialisation, multiplier and learning rate so that features move by the same amount at every width, keeping networks out of the lazy regime as they grow.
 
 Q: One explanation of grokking, where a network generalises long after it has memorised its training set, is what?
-+ A slow transition from lazy, kernel-like memorisation to feature learning, often helped along by weight decay
-- A bug in the evaluation code
-- The learning rate rising during training
-- The test set leaking into training
-E: Training starting far in the lazy regime, for example with large initial weights, delays the transition and makes the jump sharper.
++ A slow move from memorising to learning features
+- A bug in the evaluation code that hides the early progress
+- The learning rate rising during training until it escapes a minimum
+- The test set leaking into training, a few examples at a time
+E: The memorising phase is lazy and kernel-like, and weight decay often helps the network to leave it. Training starting far in the lazy regime, for example with large initial weights, delays the transition and makes the jump sharper.
 :::
 
 :::topic graphical bp-graphical-models Graphical models and information
@@ -305,53 +305,53 @@ Q: In a Bayesian network, what is a node's Markov blanket?
 E: Given its Markov blanket, a node is independent of everything else in the network. Gibbs sampling only needs to look at the blanket to resample a node.
 
 Q: What does the Hammersley–Clifford theorem say?
-+ A strictly positive distribution has the independence properties of an undirected graph exactly when it factorises into potentials over the graph's cliques
++ A positive distribution fits an undirected graph exactly when it factorises over its cliques
 - Every distribution can be represented by a tree
-- Directed and undirected graphs can represent the same independence properties
+- Directed and undirected graphs can represent the same independence properties, so each can be turned into the other
 - Inference on undirected graphs is always tractable
-E: It ties the two views of an undirected model together: separation in the graph and the form of the factorisation.
+E: Fitting the graph means having the independence properties it encodes, and the distribution has to be strictly positive. The theorem ties the two views of an undirected model together: separation in the graph and the form of the factorisation.
 
 Q: Why is maximum likelihood learning of a Markov random field hard?
-+ The gradient of the log partition function is an expectation under the model, so every gradient step needs inference, for example by sampling
-- The model has no parameters
++ Every gradient step needs inference under the model
+- The model has no parameters, so there is nothing for a gradient to change
 - The likelihood is always convex, so it has many solutions
 - The potentials must be integers
-E: Contrastive divergence, pseudo-likelihood and score matching are ways of avoiding the partition function or approximating its gradient cheaply.
+E: The gradient of the log partition function is an expectation under the model, which usually has to be estimated by sampling. Contrastive divergence, pseudo-likelihood and score matching are ways of avoiding the partition function or approximating its gradient cheaply.
 
 Q: The cost of exact inference by variable elimination grows exponentially in what?
-+ The size of the largest factor created during elimination, which for the best ordering is set by the graph's treewidth
-- The number of variables
-- The number of edges
-- The number of observed variables
-E: Chains and trees have treewidth 1, so inference is cheap. A grid of $n \times n$ variables has treewidth $n$, which is why exact inference on large grids is hopeless.
++ The number of variables in the largest factor
+- The number of variables, whatever the graph looks like
+- The number of edges, because each one adds a potential
+- The number of observed variables, which all have to be summed over
+E: For the best elimination order, that number is set by the graph's treewidth. Chains and trees have treewidth 1, so inference is cheap. A grid of $n \times n$ variables has treewidth $n$, which is why exact inference on large grids is hopeless.
 
 Q: What does the Viterbi algorithm compute for a hidden Markov model?
-+ The single most likely sequence of hidden states, by dynamic programming with a maximum in place of the sum
++ The single most likely sequence of hidden states
 - The probability of the observations
-- The marginal probability of each hidden state
+- The marginal probability of each hidden state, given all the observations
 - The model's transition probabilities
-E: The forward algorithm sums over paths to get the likelihood; Viterbi maximises over them. Both cost $O(TK^2)$ for $T$ steps and $K$ states.
+E: It uses dynamic programming with a maximum in place of the sum. The forward algorithm sums over paths to get the likelihood; Viterbi maximises over them. Both cost $O(TK^2)$ for $T$ steps and $K$ states.
 
 Q: What is true of loopy belief propagation on graphs with cycles?
-+ It has no general guarantee of converging or of being exact, yet it works remarkably well in practice, for example in decoding error-correcting codes
-- It always converges to the exact marginals
++ It may not converge or be exact, but it often works well
+- It always converges to the exact marginals, given enough iterations
 - It cannot be run on graphs with cycles
-- It is the same as the junction tree algorithm
-E: Its fixed points correspond to stationary points of the Bethe free energy, which helps explain when it works.
+- It is the same as the junction tree algorithm, which handles cycles exactly
+E: Decoding error-correcting codes is its best-known success. Its fixed points correspond to stationary points of the Bethe free energy, which helps explain when it works.
 
 Q: What does each iteration of the EM algorithm guarantee?
-+ The log-likelihood never decreases, because each step maximises a lower bound that touches the likelihood at the current parameters
++ The log-likelihood never decreases
 - The global maximum of the likelihood is found
 - The log-likelihood increases by a fixed amount
 - The number of clusters is chosen correctly
-E: EM is coordinate ascent on the evidence lower bound. It can still converge to a poor local maximum, so it is usually run from several starting points.
+E: Each step maximises a lower bound that touches the likelihood at the current parameters. EM is coordinate ascent on the evidence lower bound. It can still converge to a poor local maximum, so it is usually run from several starting points.
 
 Q: Why can maximum likelihood for a Gaussian mixture go badly wrong?
-+ A component can shrink onto a single data point with variance approaching zero, sending the likelihood to infinity
-- The likelihood is bounded above by 1
++ A component can shrink onto one point, so the likelihood grows without limit
+- The likelihood is bounded above by 1, so the optimiser stops before it has fitted the data
 - Gaussian mixtures can only have two components
 - The EM updates have no closed form
-E: A floor on the variances, a prior on them, or restarting collapsed components avoids this degenerate solution.
+E: The likelihood grows because the component's variance approaches zero. A floor on the variances, a prior on them, or restarting collapsed components avoids this degenerate solution.
 
 Q: What is the entropy, in bits, of a fair 8-sided die?
 = 3
@@ -362,27 +362,27 @@ Q: A language model's cross-entropy on some text is 0.9 bits per character. Roug
 E: Arithmetic coding gets within a couple of bits of the model's total cross-entropy, $0.9 \times 1000 = 900$ bits. That's why a better language model is a better compressor.
 
 Q: For a Markov chain $X \to Y \to Z$, what does the data processing inequality say?
-+ $I(X; Z) \le I(X; Y)$: processing $Y$ can't create information about $X$
-- $I(X; Z) \ge I(X; Y)$
-- $I(X; Y) = I(Y; Z)$
-- $H(Z) \le H(X)$ always
-E: No feature extractor can add information about the label that wasn't in the input. It can only make that information easier to use.
++ $I(X; Z) \le I(X; Y)$
+- $I(X; Z) \ge I(X; Y)$: processing can bring out more information
+- $I(X; Y) = I(Y; Z)$: each step loses the same amount
+- $H(Z) \le H(X)$
+E: Processing $Y$ can't create information about $X$. No feature extractor can add information about the label that wasn't in the input. It can only make that information easier to use.
 
 Q: Fitting an approximation $q$ to a distribution $p$ with two well-separated modes, how does minimising $D_{KL}(q \parallel p)$ behave compared with minimising $D_{KL}(p \parallel q)$?
-+ It is mode-seeking: $q$ tends to lock onto one of the modes, while $D_{KL}(p \parallel q)$ makes $q$ spread out to cover both
++ It locks onto one mode, while the other covers both
 - It covers both modes, while the other locks onto one
-- The two give the same answer
-- It always places $q$ between the modes
-E: $D_{KL}(q \parallel p)$ heavily penalises $q$ for putting mass where $p$ has little, so $q$ stays inside one mode. Variational inference uses this direction, which is one reason it underestimates uncertainty.
+- The two give the same answer, because KL divergence is symmetric
+- It always places $q$ between the modes, while the other picks one
+E: Minimising $D_{KL}(q \parallel p)$ is mode-seeking, and minimising $D_{KL}(p \parallel q)$ is mass-covering. $D_{KL}(q \parallel p)$ heavily penalises $q$ for putting mass where $p$ has little, so $q$ stays inside one mode. Variational inference uses this direction, which is one reason it underestimates uncertainty.
 :::
 
 :::topic research bp-research-methods Research methods
 Q: Why set kill criteria before starting a research project?
-+ Deciding in advance which results would make you stop protects you from sunk-cost reasoning and from moving the goalposts later
++ Deciding early what would make you stop protects you from sunk costs
 - Funding agencies require them
-- It guarantees the project will succeed
+- It guarantees the project will succeed, because weak ideas are dropped before they start
 - It lets you skip pilot experiments
-E: A pilot plus a clear stopping rule makes a project a cheap, bounded bet rather than an open-ended commitment.
+E: It also stops you moving the goalposts later. A pilot plus a clear stopping rule makes a project a cheap, bounded bet rather than an open-ended commitment.
 
 Q: What is backward and forward snowballing in a literature search?
 + Following a paper's references (backward) and the later papers that cite it (forward)
@@ -392,43 +392,43 @@ Q: What is backward and forward snowballing in a literature search?
 E: Snowballing from a few strong seed papers finds work that keyword searches miss, especially when terminology varies between fields.
 
 Q: An AI research assistant gives you a list of relevant papers with summaries. What must you do before citing any of them?
-+ Find and read each paper yourself, because assistants can invent plausible references or misstate what a paper says
++ Find and read each paper yourself
 - Nothing, if the assistant cites a DOI
-- Check that the titles sound right
+- Check the titles sound right
 - Cite them all, with a note that an AI found them
-E: Invented references in submitted papers have led to desk rejections and retractions. You are responsible for every citation.
+E: Assistants can invent plausible references or misstate what a paper says. Invented references in submitted papers have led to desk rejections and retractions. You are responsible for every citation.
 
 Q: A model gets 80% accuracy on 1,000 independent test questions. What is the standard error of that accuracy, in percentage points?
 = 1.26 ~ 0.03
 E: $\sqrt{0.8 \times 0.2 / 1000} \approx 0.0126$, so about 1.26 points. Two models within a point or two of each other on this test can't be told apart from this alone.
 
 Q: Test questions come in groups that share a reading passage. If you treat them as independent, what happens to the standard error?
-+ It comes out too small, because questions in a group are correlated; clustered standard errors account for that
-- It comes out too large
-- It is unaffected
-- It becomes zero
-E: The effective sample size is closer to the number of passages than the number of questions when questions on a passage behave alike.
++ It comes out too small
+- It comes out too large, since there are fewer groups than questions
+- It is unaffected, because the average score stays the same
+- It becomes zero, because the groups cancel out
+E: Questions in a group are correlated, and clustered standard errors account for that. The effective sample size is closer to the number of passages than the number of questions when questions on a passage behave alike.
 
 Q: Two models are evaluated on the same test questions. Why compare them with a paired test rather than comparing their two accuracies independently?
-+ Much of the variation comes from which questions are hard, which both models share; pairing cancels it, so real differences are far easier to detect
-- Paired tests always give smaller p-values, whatever the data
++ Both models share the hard questions, and pairing cancels that variation
+- Paired tests always give smaller p-values, whatever the data, so they find more differences
 - Independent comparisons need more models
 - Pairing removes the need for a test set
-E: The paired bootstrap resamples questions and recomputes the difference on each resample, which handles any metric.
+E: Real differences are then far easier to detect. The paired bootstrap resamples questions and recomputes the difference on each resample, which handles any metric.
 
 Q: Why should a paper report how much tuning each method received?
-+ The best of many tuning runs is biased upwards, so a method tuned more looks better for that reason alone; comparing at equal budgets removes the bias
-- Reviewers need it to reproduce the hardware
-- Tuning budgets determine the learning rate
++ The best of many runs is biased upwards, so more tuning looks better
+- Reviewers need it to reproduce the hardware, down to the number of GPUs
+- Tuning budgets determine the learning rate, which sets how long training takes
 - It is required only for theory papers
-E: Expected validation performance curves show each method's expected best score as a function of the number of tuning trials.
+E: Comparing at equal budgets removes that bias. Expected validation performance curves show each method's expected best score as a function of the number of tuning trials.
 
 Q: What is the "garden of forking paths"?
-+ Making analysis choices after seeing the data, even without deliberately searching for significance, inflates false positives, because different data would have led to different choices
-- Running too many seeds
-- Using too many datasets
-- Splitting a test set into several parts
-E: Gelman and Loken (2014) named it. Preregistering the analysis, or clearly labelling analyses as exploratory, are the remedies.
++ Making analysis choices after seeing the data
+- Running a training script with too many random seeds to compare
+- Using too many datasets for a single paper to describe
+- Splitting a test set into several parts, one for each model
+E: Even without deliberately searching for significance, this inflates false positives, because different data would have led to different choices. Gelman and Loken (2014) named it. Preregistering the analysis, or clearly labelling analyses as exploratory, are the remedies.
 
 Q: A new method beats a baseline on 3 of 5 datasets, by margins within the seed-to-seed noise. Which claim is justified?
 + The method performs comparably to the baseline on these datasets
@@ -452,76 +452,76 @@ Q: In the NeurIPS 2014 consistency experiment, two independent committees review
 E: The 2021 repeat found much the same. Review is noisy near the acceptance threshold, so a rejection there says little about a paper's quality.
 
 Q: As a reviewer, may you paste a submission into a public chatbot to help summarise it?
-+ No: submissions are confidential, and most venues forbid sharing them with outside services
-- Yes, if you check the summary yourself
-- Yes, if the paper is already on arXiv
++ No: submissions are confidential
+- Yes, if you check the summary yourself before using it
+- Yes, if it's already on arXiv
 - Yes, but only the abstract
-E: Check each venue's current policy on language models, and assume confidentiality covers the whole submission.
+E: Most venues forbid sharing submissions with outside services. Check each venue's current policy on language models, and assume confidentiality covers the whole submission.
 
 Q: What is a model card?
-+ A short document released with a model, describing its intended uses, training data, evaluation results including on different groups, and known limitations
-- The licence file in a model repository
-- A list of the model's hyperparameters
++ A short document on a model's uses, data, test results and limits
+- The licence file in a model repository, which says who may use the model
+- A list of the model's hyperparameters, so that others can train it again
 - A diagram of the architecture
-E: Datasheets do the same job for datasets. Both help others judge whether a model or dataset fits their purpose.
+E: It covers the intended uses, the training data, evaluation results including on different groups, and known limitations. Datasheets do the same job for datasets. Both help others judge whether a model or dataset fits their purpose.
 
 Q: You set every random seed, yet a training run on a GPU gives slightly different results each time. Why?
-+ Some GPU kernels are non-deterministic, for example atomic additions that run in different orders, and floating-point addition isn't associative
-- The seeds are ignored on GPUs
-- The data loader always shuffles differently
-- GPUs have random rounding errors in every operation
-E: Frameworks offer deterministic modes at some cost in speed. Report results over several seeds rather than relying on bitwise reproducibility.
++ Some GPU kernels add numbers in a different order each time
+- The seeds are ignored on GPUs, which create their own random numbers
+- The data loader always shuffles differently, whatever the seed is
+- GPUs have random rounding errors in every operation they carry out
+E: Floating-point addition isn't associative, so the order changes the result slightly. Frameworks offer deterministic modes at some cost in speed. Report results over several seeds rather than relying on bitwise reproducibility.
 :::
 
 :::topic phd bp-phd-path The PhD path
 Q: What does a PhD mainly train you to do?
-+ Find and frame open problems, and produce new knowledge about them that other experts accept
-- Pass advanced courses
++ Find open problems, and produce new knowledge about them
+- Pass advanced courses, so that you know more of the field than any single expert does
 - Teach undergraduate classes
 - Build production systems
-E: Courses and teaching are usually part of it, but the degree is awarded for an original contribution to knowledge.
+E: The new knowledge has to convince other experts. Courses and teaching are usually part of it, but the degree is awarded for an original contribution to knowledge.
 
 Q: How does a typical UK PhD in machine learning differ from a typical US one?
-+ The UK PhD is usually 3 to 4 years and starts on research quickly, often after a master's; the US PhD is usually 5 to 6 years, with coursework and a qualifying stage first
-- The UK PhD is usually longer
-- The US PhD has no coursework
++ The UK PhD is shorter and starts on research sooner
+- The UK PhD is usually longer, because it starts with two years of courses
+- The US PhD has no coursework, because students arrive with a master's
 - They are the same everywhere
-E: Doctoral training centres in the UK add a taught first year. Details vary, so check each programme.
+E: A UK PhD usually takes 3 to 4 years, often after a master's. A US one usually takes 5 to 6, with coursework and a qualifying stage first. Doctoral training centres in the UK add a taught first year. Details vary, so check each programme.
 
 Q: In much of continental Europe, how is a PhD student in machine learning typically funded?
-+ As an employee on a salaried research contract, often tied to a funded project
-- By paying tuition fees
-- By teaching full-time
-- Only by industry sponsors
-E: Being an employee usually brings pension contributions and the other rights of a job, but the project's topic may be fixed in advance.
++ As an employee with a salary
+- By paying tuition fees out of a student loan
+- By teaching full-time at the university
+- Only by industry sponsors, who own the thesis
+E: The salary comes from a research contract, often tied to a funded project. Being an employee usually brings pension contributions and the other rights of a job, but the project's topic may be fixed in advance.
 
 Q: Why can a PhD be a poor investment in purely financial terms even if it raises your later salary?
-+ Several years of lower income come first, and the extra pay comes later and is discounted, so the gain must be large and long-lasting to make up for it
++ Years of lower income come first, and the extra pay comes late
 - PhD holders always earn less
-- Stipends are taxed more heavily than salaries
+- Stipends are taxed more heavily than salaries, which cancels out any later gain
 - Employers don't value doctorates
-E: In net present value terms, the answer depends on the field, the country and the alternatives. Most people who do a PhD do it for the work, not the return.
+E: Money that comes later is also worth less today, so the gain must be large and long-lasting to make up for the lean years. In net present value terms, the answer depends on the field, the country and the alternatives. Most people who do a PhD do it for the work, not the return.
 
 Q: In the deferred acceptance (Gale–Shapley) algorithm with students proposing to advisors, what is guaranteed?
-+ The result is stable, with no student and advisor who would both rather be matched to each other, and it is the best stable matching for the students
++ The result is the best stable matching for the students
 - Every student gets their first choice
-- The result is the best stable matching for the advisors
+- The result is the best stable matching for the advisors, who make the final choice
 - The result may be unstable if there are more students than places
-E: The side that proposes does best among stable matchings. Medical residency matches use a version of this algorithm.
+E: Stable means that no student and advisor would both rather be matched to each other. The side that proposes does best among stable matchings. Medical residency matches use a version of this algorithm.
 
 Q: What is a US qualifying exam ("quals") usually for?
-+ Checking that a student has the breadth and research readiness to go on to the dissertation stage
-- Admitting students to the PhD programme
-- Defending the finished thesis
-- Choosing the student's advisor
-E: Formats vary a lot: written exams, oral exams, or a research presentation. Some programmes have replaced exams with a research milestone.
++ Checking that a student is ready for the dissertation
+- Admitting students to the PhD programme from a list of applicants
+- Defending the finished thesis in front of two external examiners
+- Choosing the student's advisor, based on the marks in each subject
+E: It checks breadth of knowledge and readiness for research. Formats vary a lot: written exams, oral exams, or a research presentation. Some programmes have replaced exams with a research milestone.
 
 Q: What is a viva in the UK?
-+ An oral examination of the finished thesis by an internal and an external examiner, which can end in a pass, corrections or resubmission
-- A public lecture given in the first year
++ An oral examination of the finished thesis by two examiners
+- A public lecture given in the first year, after which the student chooses a topic
 - The interview for admission
 - A review of the student's teaching
-E: It is usually private and can last several hours. Minor corrections are the most common outcome.
+E: One examiner is internal and one external, and the result can be a pass, corrections or resubmission. It is usually private and can last several hours. Minor corrections are the most common outcome.
 
 Q: What is the most informative way to learn what working with a prospective advisor is like?
 + Talk privately with their current and former students
@@ -531,11 +531,11 @@ Q: What is the most informative way to learn what working with a prospective adv
 E: Ask how often students meet the advisor, how authorship is decided, how long PhDs take and where students go afterwards.
 
 Q: In machine learning papers, what does the last author position usually signal?
-+ The senior author, often the advisor or lab lead who supervised the work
-- The person who contributed least
++ The senior author, who often supervised the work
+- The person who contributed least, because authors are listed by effort
 - The alphabetically last author
-- The corresponding author, always
-E: The first author usually did most of the work. Many papers now mark equal contributions, and some list authors alphabetically.
+- The corresponding author, who always answers questions about it
+E: It's often the advisor or the head of the lab. The first author usually did most of the work. Many papers now mark equal contributions, and some list authors alphabetically.
 
 Q: A researcher's papers have 50, 20, 9, 4, 4 and 2 citations. What is their h-index?
 = 4
@@ -546,11 +546,11 @@ Q: A paper has a 25% chance of acceptance at each submission, independently. Wha
 E: $1 - 0.75^3 \approx 0.578$. Because review is noisy, resubmitting an improved paper is normal, but each round costs months.
 
 Q: Does posting a preprint on arXiv break double-blind review at most machine learning conferences?
-+ No: most allow preprints, though some restrict promoting them during review, so check each venue's policy
-- Yes, always
++ No, most allow it
+- Yes, always, because reviewers could find it
 - Only if the preprint lists the authors
 - Only for journal submissions
-E: Reviewers are asked not to search for the authors. Policies have changed over the years, so read the current call for papers.
+E: Most conferences allow preprints, though some restrict promoting them during review. Reviewers are asked not to search for the authors. Policies have changed over the years, so read the current call for papers.
 
 Q: A simple career model says that each year 10% of postdocs move to industry, 15% get faculty jobs and the rest stay postdocs. What is the expected number of years spent as a postdoc?
 = 4

@@ -11,8 +11,8 @@ This exam covers core machine learning and deep learning: supervised learning, h
 
 :::topic supervised hl-supervised Supervised learning
 Q: A linear regression on house prices has a coefficient of 2,000 on "square metres". What does that mean?
-+ Holding the other features fixed, each extra square metre is associated with a price 2,000 higher
-- Each square metre causes the price to rise by 2,000
++ With the other features fixed, each extra square metre goes with a price 2,000 higher
+- Each extra square metre causes the price to rise by 2,000, whatever else you change about the house
 - Square metres is the most important feature
 - 2,000 houses were used to fit the model
 E: Coefficients describe associations with everything else held constant. Causal claims need more than a regression, and importance depends on the feature's scale too.
@@ -25,10 +25,10 @@ Q: Why does logistic regression use the log loss (cross-entropy) instead of squa
 E: With a sigmoid output, squared error makes the loss non-convex and gives tiny gradients for confidently wrong predictions. Log loss fixes both and is the maximum-likelihood objective.
 
 Q: On perfectly separable data, what happens to unregularised logistic regression's weights during training?
-+ They grow without bound, because ever-larger weights keep lowering the loss
-- They converge to zero
-- They oscillate between two values
-- Training stops after one epoch
++ They grow without bound
+- They converge to zero, because the loss is already at its minimum
+- They oscillate between two values on either side of the best one
+- They stay at zero
 E: The loss can always be reduced by scaling the weights up, so they never settle. Regularisation, or early stopping, keeps them finite.
 
 Q: Which loss is most robust to a few huge outliers in a regression target?
@@ -39,15 +39,15 @@ Q: Which loss is most robust to a few huge outliers in a regression target?
 E: Squaring makes outliers dominate the loss. Absolute error grows only linearly, and Huber is quadratic near zero and linear for large errors.
 
 Q: Training error is high and validation error is about the same. Which change is most likely to help?
-+ A more flexible model or better features (the model is underfitting)
-- More regularisation
-- Fewer features
-- Stopping training earlier
++ A more flexible model
+- More regularisation, to bring the two errors closer together
+- Fewer features, so that there is less noise to fit
+- Stopping training earlier, before it overfits
 E: Both errors being high means high bias. More capacity helps here; more regularisation would make it worse.
 
 Q: Why does L1 regularisation tend to set some weights exactly to zero, unlike L2?
-+ Its penalty has a constant pull towards zero, however small the weight, so small weights get pushed all the way to zero
-- L1 penalises large weights more than L2 does
++ Its pull towards zero doesn't fade as the weight gets small
+- L1 penalises large weights more than L2 does, so they hit zero first
 - L1 removes features with missing values
 - L2 is applied only to the bias
 E: The L1 gradient is $\lambda\,\mathrm{sign}(w)$, which doesn't shrink as $w$ gets small. L2's pull, $2\lambda w$, fades near zero, so weights get small but rarely exactly zero.
@@ -74,9 +74,9 @@ Q: A multiclass model outputs logits $z$. Which operation turns them into class 
 E: Softmax exponentiates and normalises, so the outputs are positive and sum to 1 across the classes. Per-class sigmoids are for multi-label problems, where several classes can be true at once.
 
 Q: Early stopping acts like which kind of regularisation?
-+ Limiting how far the weights can move from their initial values, similar in effect to L2
-- Dropping features at random
-- Adding noise to the labels
++ Limiting how far the weights can move, much like L2
+- Dropping features at random, so no unit can rely on another one
+- Adding noise to the labels, so the model can't memorise them
 - Making the model deeper
 E: Stopping before convergence keeps the weights close to their (small) initial values, which behaves much like an L2 penalty.
 :::
@@ -99,23 +99,23 @@ Q: Only 0.5% of transactions are fraud. A model that always predicts "not fraud"
 E: It's right on the 99.5% of legitimate transactions, and useless. Accuracy hides failure on rare classes.
 
 Q: For a heavily imbalanced problem, why is the precision–recall curve often more informative than the ROC curve?
-+ The false-positive rate stays tiny even when false positives vastly outnumber true positives, so ROC can look excellent while precision is poor
-- ROC curves can't be computed for imbalanced data
-- Precision–recall curves don't depend on the threshold
-- ROC curves ignore true positives
++ ROC can look excellent while precision is poor
+- ROC curves can't be computed when one class is much rarer than the other
+- Precision–recall curves don't depend on the threshold, so they're fairer
+- ROC curves ignore true positives, which are what matter here
 E: With millions of negatives, thousands of false positives still mean a low false-positive rate. Precision exposes them directly.
 
 Q: What does an ROC AUC of 0.5 mean?
-+ The model ranks a random positive above a random negative only half the time: no better than chance
-- Half the predictions are correct
++ It ranks a random positive above a random negative only half the time
+- Half of its predictions are correct, whichever threshold is used to make them
 - The model is perfect on half the classes
 - The threshold is set at 0.5
 E: AUC is the probability that a random positive gets a higher score than a random negative. 0.5 is a coin flip; 1.0 is perfect ranking.
 
 Q: You predict next month's sales. Why is a random k-fold split a bad way to evaluate?
-+ Training folds contain data from after the test periods, which leaks the future
-- k-fold needs at least 10 folds
-- Sales data has too many features
++ The training folds contain data from after the test period
+- k-fold needs at least 10 folds to give a reliable answer on monthly data
+- Sales data has too many features for the folds to be balanced
 - Random splits are too slow
 E: Time-series evaluation must respect time: train on the past, test on the future, for example with forward-chaining splits.
 
@@ -134,10 +134,10 @@ Q: A model's predicted probabilities are well calibrated. What does that mean?
 E: Calibration is about trusting the numbers themselves. A model can rank well (high AUC) and still be badly calibrated.
 
 Q: You tuned 200 hyperparameter combinations on the validation set and report the best validation score. What's the risk?
-+ The score is optimistic: you've partly fitted the validation set, so you need an untouched test set
-- 200 combinations is too few
-- Validation scores are always pessimistic
-- The model will underfit
++ The score is optimistic, so you need an untouched test set
+- 200 combinations is too few to be sure that the best one has been found
+- Validation scores are pessimistic, so the model is better than it looks
+- The model will underfit, because tuning makes it simpler each time
 E: Selecting the best of many tries on the same data inflates the estimate. Keep a final test set that's used once.
 
 Q: Which is a red flag for data leakage?
@@ -161,18 +161,18 @@ Q: Why does a random forest usually generalise better than a single deep decisio
 E: Bagging plus random feature subsets give many diverse, overfit trees whose errors partly cancel when averaged.
 
 Q: What is out-of-bag error in a random forest?
-+ Error measured on the examples each tree didn't see in its bootstrap sample: a free validation estimate
++ Error on the examples each tree didn't see in its bootstrap sample
 - Error on a separate holdout set
 - Training error of the full forest
-- Error from features left out of every tree
+- Error from the features that were left out of every tree when it was grown
 E: Each bootstrap sample leaves out about a third of the data, so every example can be scored by the trees that never trained on it.
 
 Q: Gradient boosting builds trees one after another. What does each new tree fit?
-+ The negative gradient of the loss with respect to the current predictions (the residuals, for squared error)
-- A random subset of the original labels
-- The same targets as the first tree
++ The negative gradient of the loss at the current predictions
+- A random subset of the original labels, so that the trees stay different
+- The same targets as the first tree, starting from new random splits
 - The features with the highest variance
-E: Each tree corrects the ensemble's current mistakes, which is gradient descent in function space.
+E: Each tree corrects the ensemble's current mistakes, which is gradient descent in function space. For squared error, the negative gradient is simply the residuals.
 
 Q: In gradient boosting, lowering the learning rate (shrinkage) usually requires what, and gives what?
 + More trees, and often better generalisation
@@ -182,11 +182,11 @@ Q: In gradient boosting, lowering the learning rate (shrinkage) usually requires
 E: Smaller steps need more rounds but tend to generalise better. Tune them together, often with early stopping on a validation set.
 
 Q: Impurity-based feature importances from tree models have which known bias?
-+ They favour high-cardinality or continuous features, which offer many possible splits
-- They favour binary features
-- They always sum to zero
-- They are identical to SHAP values
-E: Features with many split points can reduce impurity by chance. Permutation importance on held-out data is a more reliable check.
++ They favour features with many possible splits
+- They favour binary features, because those split the data cleanly in two
+- They always sum to zero, so half of the features look harmful
+- They are identical to SHAP values, so they inherit the same errors
+E: Features with many split points can reduce impurity by chance. Permutation importance on held-out data is a more reliable check. Continuous and high-cardinality features have the most of them.
 
 Q: In a soft-margin SVM, what does a larger $C$ do?
 + Penalises margin violations more, fitting the training data more tightly
@@ -196,15 +196,15 @@ Q: In a soft-margin SVM, what does a larger $C$ do?
 E: Large $C$ means violations are expensive: lower bias, higher variance. Small $C$ allows a wider, softer margin.
 
 Q: What does the kernel trick let an SVM do?
-+ Work with dot products in a high-dimensional feature space without ever computing the mapping
++ Use a high-dimensional feature space without computing the mapping
 - Train without any labels
-- Use gradient boosting inside the SVM
+- Use gradient boosting inside the SVM, with each kernel acting as a tree
 - Skip the optimisation step
 E: Replacing $x \cdot x'$ with $k(x, x')$ gives non-linear boundaries at the cost of working with kernel values between pairs of points.
 
 Q: Why does k-nearest neighbours struggle when there are hundreds of features?
-+ In high dimensions all points become nearly equally far apart, so "nearest" carries little information
-- It can't store that many features
++ All points become nearly equally far apart
+- It can't store that many features for every training example
 - It becomes a linear model
 - Distances can't be computed beyond three dimensions
 E: That's the curse of dimensionality: distance contrasts shrink, and irrelevant features drown out the useful ones.
@@ -219,52 +219,52 @@ E: The "naive" assumption is rarely true, but naive Bayes still ranks classes we
 
 :::topic ml-project hl-ml-project The ML project
 Q: A bank wants to "reduce loan defaults". Which is the best-posed prediction task?
-+ When an application is decided, predict whether the borrower will miss three payments within 12 months, using only information available at that moment
-- Predict which customers are bad
-- Predict the default rate of the whole bank next year
-- Cluster customers into risk groups
-E: A good task names the label, the moment of prediction and the information allowed at that moment. Vague goals produce models that can't be evaluated or used.
++ When a customer applies, predict whether they'll miss three payments within a year
+- Predict which customers are bad, using everything the bank has ever recorded about them, including what happened after the loan
+- Predict the default rate of the whole bank next year, so that the board can set aside enough money to cover the losses
+- Cluster the bank's customers into risk groups, and let each branch decide what to do with the customers in each group
+E: A good task names the label, the moment of prediction and the information allowed at that moment. Vague goals produce models that can't be evaluated or used. Here, that means only what's known when the application is decided.
 
 Q: Why build a simple baseline before a complex model?
-+ It shows how much the complex model adds over something trivial, catches pipeline bugs early, and sets the bar every model must beat
-- Baselines are required by most libraries
++ It shows how much the complex model adds, and it catches pipeline bugs early
+- Baselines are required by most libraries, which refuse to fit a complex model first
 - Complex models can't be trained without one
 - A baseline is always good enough to deploy
 E: Predicting the majority class, the last value or a simple rule often gets surprisingly far. If a complex model barely beats it, that's worth knowing.
 
 Q: A `customer_id` column turns out to be one of the most predictive features in validation. What should you suspect?
-+ Leakage or an artefact: the ID may encode sign-up order or how the data was collected, so the model is exploiting something that won't hold up
-- That IDs are genuinely good predictors
-- That the model needs more regularisation
++ Leakage: the ID may encode when or how the data was collected
+- That IDs are genuinely good predictors, because every customer is different
+- That the model needs more regularisation, to stop it relying on one column
 - That the validation set is too small
 E: Features that shouldn't carry information but do are the classic sign of leakage. Find out why before using them.
 
 Q: What is Simpson's paradox?
-+ A trend that appears in every subgroup disappears or reverses when the groups are combined, because the groups differ in size and in some other factor
-- Adding more data makes a model worse
-- A model that's accurate overall is inaccurate in every subgroup
-- Correlation between two variables is always zero in large samples
++ A trend in every subgroup vanishes or reverses when they're combined
+- Adding more data makes a model worse, because the new data comes from new groups
+- A model that's accurate overall turns out to be inaccurate in every one of its subgroups
+- Correlation between two variables shrinks towards zero as the sample grows
 E: A treatment can look better in every hospital and worse overall if it is given more often in the hospital with the sickest patients.
 
 Q: What does adversarial validation check?
-+ Whether a classifier can tell training rows from test rows; if it can, the two sets differ, and its most useful features show how
-- Whether the model resists adversarial examples
++ Whether a classifier can tell training rows from test rows
+- Whether the model resists adversarial examples built from the test set
 - Whether two models agree on the test set
 - Whether the labels are correct
 E: An area under the ROC curve near 0.5 means the sets look alike. A high one warns you that validation scores may not carry over to the test set.
 
 Q: You target-encode a category with thousands of levels, replacing each level with the mean label for that level. Why compute the encoding out of fold?
-+ Otherwise each row's own label goes into its feature, which leaks the answer and makes the model overfit
-- It makes the encoding faster
++ Otherwise each row's own label leaks into its feature
+- It makes the encoding faster, because each fold has fewer rows
 - It handles missing values
-- It keeps the number of columns small
+- It keeps the number of columns small enough to fit in memory
 E: Compute each row's encoding from the other folds, and add smoothing towards the overall mean for rare levels.
 
 Q: Why encode the hour of day as $\sin(2\pi h/24)$ and $\cos(2\pi h/24)$ rather than as the number $h$?
-+ So that 23:00 and 00:00 end up close together, as they really are
-- To make the feature positive
-- Because models can't use integers
-- To reduce the number of features
++ So that 23:00 and 00:00 end up close together
+- To make the feature positive, which most models need
+- Because models can't use integers, only values between −1 and 1
+- To reduce the number of features the model has to learn from
 E: Any cyclical feature, such as day of the week or month, has the same problem with a plain number.
 
 Q: Two annotators agree on 90% of items, but 85% agreement would be expected by chance. What is Cohen's kappa?
@@ -272,26 +272,26 @@ Q: Two annotators agree on 90% of items, but 85% agreement would be expected by 
 E: $\kappa = (0.90 - 0.85) / (1 - 0.85) = 0.05 / 0.15 \approx 0.33$. Raw agreement looks high, but most of it is what chance would give.
 
 Q: With the same number of trials, why does random search usually beat grid search?
-+ When only a few hyperparameters matter, random search tries many more distinct values of each, while a grid repeats the same few
++ It tries many more distinct values of the hyperparameters that matter
 - Random search uses a smarter model of the loss
-- Grid search can't handle continuous hyperparameters
+- Grid search can't handle continuous hyperparameters, so it leaves some of them out
 - Random search needs no validation set
 E: With 9 trials on two hyperparameters, a $3 \times 3$ grid tests only 3 values of the important one; random search tests 9.
 :::
 
 :::topic unsupervised hl-unsupervised Unsupervised learning
 Q: Which assumption makes k-means struggle with elongated or very differently sized clusters?
-+ It implicitly assumes roughly spherical clusters of similar size, assigning points to the nearest centroid
-- It requires labelled data
++ It assumes roughly spherical clusters of similar size
+- It requires labelled data to decide how long each cluster should be
 - It only works in two dimensions
-- It needs the number of points to be prime
+- It assumes each feature follows a uniform distribution inside a cluster
 E: Nearest-centroid assignment carves space into straight-edged cells. Gaussian mixtures with full covariances handle elongated clusters better.
 
 Q: What does k-means++ improve?
-+ The initial choice of centroids, spreading them out so results are better and more consistent
-- The final number of clusters
-- The distance metric
-- The speed of each iteration
++ The initial choice of centroids
+- The final number of clusters, by merging the ones that overlap
+- The distance metric, by weighting each feature by its variance
+- The speed of each iteration, by updating only some of the points
 E: Choosing each new centroid with probability proportional to its squared distance from the existing ones avoids poor starts.
 
 Q: Each k-means iteration alternates between which two steps?
@@ -302,24 +302,24 @@ Q: Each k-means iteration alternates between which two steps?
 E: Both steps can only lower the within-cluster sum of squares, so k-means always converges, though possibly to a local optimum.
 
 Q: How does a Gaussian mixture model differ from k-means?
-+ It gives each point soft membership probabilities and lets each cluster have its own shape
++ It gives each point a probability of belonging to each cluster
 - It needs labels
-- It always finds the global optimum
+- It always finds the global optimum, because its likelihood has a single peak
 - It only works with one cluster
 E: A GMM fitted with EM is like probabilistic k-means with per-cluster covariance matrices.
 
 Q: Why standardise features before PCA?
-+ Otherwise features with large units dominate the variance, and so the components
-- PCA requires all values to be positive
-- Standardising speeds up the SVD tenfold
++ Otherwise features with large units dominate the components
+- PCA requires all values to be positive, and standardising shifts them
+- Standardising removes the correlations that would confuse the SVD
 - PCA can't handle more than 10 features
 E: PCA finds directions of maximum variance. A feature measured in pennies would swamp one measured in thousands.
 
 Q: The first two principal components explain 90% of the variance. What can you conclude?
-+ Projecting onto them keeps most of the spread of the data, though not necessarily what matters for a particular prediction task
-- The data has exactly two features
-- The two components are the most predictive features
-- The remaining components are noise
++ Projecting onto them keeps most of the data's spread
+- The data has exactly two features that matter, and the rest are copies
+- The two components are the most predictive features for any task you choose
+- The remaining components are noise, so removing them helps every model
 E: Variance isn't the same as usefulness for a task. A low-variance direction can still matter most for the labels.
 
 Q: What is t-SNE good for, and what is it *not* good for?
@@ -330,9 +330,9 @@ Q: What is t-SNE good for, and what is it *not* good for?
 E: t-SNE preserves who is near whom, but distorts global geometry. Gaps and sizes in the plot can mislead.
 
 Q: A robust z-score uses the median and the median absolute deviation instead of the mean and standard deviation. Why?
-+ Outliers can't drag the centre and spread estimates, so the outliers themselves still stand out
++ Outliers can't drag the centre and spread estimates with them
 - It's faster to compute
-- It works only for normal data
+- It works only for normal data, where the median and the mean are the same
 - It makes all scores positive
 E: A few extreme values inflate the standard deviation and hide themselves. Median-based statistics resist that.
 
@@ -350,44 +350,44 @@ E: Unsupervised and one-class methods learn normal behaviour from plentiful norm
 
 :::topic stat-learning hl-stat-learning Statistical learning
 Q: Which model suits counts of insurance claims per policy, where policies are held for different lengths of time?
-+ Poisson regression with a log link and the log of the time held as an offset
-- Linear regression on the raw counts
-- Logistic regression
++ Poisson regression, with the log of the time held as an offset
+- Linear regression on the raw counts, with the time held as a sample weight
+- Logistic regression, predicting whether each policy had more claims than average
 - k-means clustering
-E: The offset turns the model into one for the claim rate per unit of time, so policies held for longer are expected to have proportionally more claims.
+E: The offset turns the model into one for the claim rate per unit of time, so policies held for longer are expected to have proportionally more claims. The log link keeps the predicted rate positive.
 
 Q: In a logistic regression, a binary feature has coefficient 0.7. What does that mean?
-+ Having the feature multiplies the odds of the outcome by $e^{0.7} \approx 2$, other features held fixed
-- It raises the probability of the outcome by 0.7
-- It raises the probability by 70%
-- The feature explains 70% of the variance
-E: Coefficients act on the log odds. Their effect on the probability depends on where you start.
++ It multiplies the odds of the outcome by $e^{0.7} \approx 2$
+- It raises the probability of the outcome by 0.7, whatever it was before
+- It raises the probability by 70% of whatever it was without the feature
+- The feature explains 70% of the variance in the outcome that's left over
+E: Coefficients act on the log odds. Their effect on the probability depends on where you start. All of this holds with the other features fixed.
 
 Q: When does a discriminant analysis classifier have a curved (quadratic) decision boundary rather than a straight one?
-+ When each class has its own covariance matrix (QDA), rather than one shared by all the classes (LDA)
-- When the classes have different means
++ When each class has its own covariance matrix
+- When the classes have different means but share one covariance matrix
 - When there are more than two classes
 - When the features are standardised
-E: With a shared covariance, the quadratic terms cancel in the log-ratio of the class densities. QDA fits more parameters, so it needs more data.
+E: With a shared covariance, the quadratic terms cancel in the log-ratio of the class densities. QDA fits more parameters, so it needs more data. The two cases are called quadratic (QDA) and linear (LDA) discriminant analysis.
 
 Q: For large datasets, which criterion penalises extra parameters more heavily, AIC or BIC?
-+ BIC, whose penalty is $\ln n$ per parameter, against AIC's 2, so BIC is stricter once $n$ exceeds about 7
-- AIC, always
-- They are the same
++ BIC, whose penalty grows with the size of the dataset
+- AIC, always, because its penalty doesn't depend on the data
+- They are the same once there are more examples than parameters
 - Neither penalises parameters
-E: BIC tends to pick smaller models. AIC aims at the best predictions, BIC at finding the true model if it's among the candidates.
+E: BIC tends to pick smaller models. AIC aims at the best predictions, BIC at finding the true model if it's among the candidates. BIC charges $\ln n$ per parameter against AIC's 2, so it's stricter once $n$ reaches 8.
 
 Q: Why does the lasso set some coefficients exactly to zero when ridge regression doesn't?
-+ The L1 penalty has a corner at zero, so small coefficients are pushed exactly to zero; the L2 penalty only shrinks them
-- The lasso uses a larger penalty
-- Ridge regression can't be solved exactly
++ The L1 penalty has a corner at zero
+- The lasso uses a larger penalty for the same value of $\lambda$
+- Ridge regression can't be solved exactly, so its zeros are only approximate
 - The lasso removes correlated features before fitting
-E: That's why the lasso selects features. With strongly correlated features it tends to pick one of them somewhat arbitrarily.
+E: The corner means the pull towards zero stays constant, so small coefficients are pushed all the way there. The L2 penalty's pull fades, so it only shrinks them. With strongly correlated features, the lasso tends to pick one of them somewhat arbitrarily.
 
 Q: In a churn study, a customer who joined 3 months ago hasn't churned yet. How should they be treated?
-+ As censored: we know they stayed at least 3 months, and survival methods use that partial information
++ As censored: we know only that they stayed at least 3 months
 - Dropped from the data
-- Counted as having churned at 3 months
+- Counted as having churned at 3 months, the last time they were seen active
 - Counted as never churning
 E: Dropping them, or treating them as churned, biases the estimates. Kaplan–Meier curves and Cox models handle censoring correctly.
 
@@ -403,11 +403,11 @@ Q: What does "missing at random" (MAR) mean?
 E: With MAR, imputation that uses the observed variables can remove the bias. If missingness depends on the missing value itself (MNAR), no method can fix it without extra assumptions.
 
 Q: Why can filling missing values with the column mean be harmful?
-+ It shrinks the variance and weakens correlations, and makes estimates look more precise than they are
-- It's too slow for large datasets
-- It changes the column's mean
++ It shrinks the variance and weakens correlations
+- It's too slow for large datasets, because each column needs two passes
+- It changes the column's mean, which biases every later calculation
 - It only works for categorical columns
-E: Multiple imputation, which fills each missing value several times with plausible draws, carries the uncertainty through to the results.
+E: Multiple imputation, which fills each missing value several times with plausible draws, carries the uncertainty through to the results. Filling in the mean also makes estimates look more precise than they are.
 :::
 
 :::topic neural-nets hl-neural-nets Neural networks from scratch
@@ -430,53 +430,53 @@ Q: For $L = (wx - y)^2$, what is $\partial L / \partial w$?
 E: By the chain rule: $2(wx - y) \cdot \frac{\partial}{\partial w}(wx - y) = 2(wx - y)x$.
 
 Q: Why is backpropagation efficient?
-+ One backward pass reuses shared intermediate results to get the gradient for every parameter, for roughly the cost of a forward pass
-- It computes each gradient independently in parallel
-- It skips layers with small gradients
-- It uses finite differences
++ One backward pass reuses shared results for every gradient
+- It computes each gradient independently, so they can all run in parallel
+- It skips layers whose gradients are too small to change the weights
+- It uses finite differences, which need only two forward passes in all
 E: Reverse-mode differentiation computes all partial derivatives of a scalar loss at a small constant multiple of the forward cost.
 
 Q: Sigmoid activations in a deep network often cause which problem?
-+ Vanishing gradients: the sigmoid's derivative is at most 0.25, so gradients shrink layer after layer
-- Exploding gradients from unbounded outputs
++ Vanishing gradients, because the sigmoid's derivative is at most 0.25
+- Exploding gradients, because the sigmoid's outputs grow without any bound
 - Dead neurons that output exactly zero forever
 - Overfitting on small datasets only
 E: Multiplying many factors of at most 0.25 makes early layers learn extremely slowly. ReLU-family activations and normalisation helped fix this.
 
 Q: What is a "dead ReLU"?
-+ A unit whose input is negative for every example, so it outputs 0 and gets no gradient
-- A unit with a weight of exactly 1
-- A unit that always outputs its input
++ A unit whose input is negative for every example
+- A unit with a weight of exactly 1, so that it copies its input
+- A unit that always outputs its input, whatever the sign of that input
 - A unit removed by dropout
-E: A dead unit rarely recovers, because its own weights get no gradient. A too-high learning rate can kill many units at once.
+E: It outputs 0 for every example and gets no gradient, so it rarely recovers. A too-high learning rate can kill many units at once.
 
 Q: He (Kaiming) initialisation scales weights with variance $2/n_{in}$. Why the factor 2 for ReLU networks?
-+ ReLU zeroes about half its inputs, so the variance must double to keep activation scale constant through layers
-- To make the initial loss exactly 2
-- Because ReLU outputs can be negative
-- To guarantee the weights are positive
-E: Keeping the variance of activations roughly constant from layer to layer avoids vanishing or exploding signals at the start of training.
++ ReLU zeroes about half of its inputs
+- To make the initial loss exactly 2, so that training curves are comparable
+- ReLU outputs can be negative, so both signs need room
+- To guarantee that the weights are positive, so that no unit starts dead
+E: Keeping the variance of activations roughly constant from layer to layer avoids vanishing or exploding signals at the start of training. Doubling the variance makes up for the half that ReLU removes.
 
 Q: How does Adam differ from SGD with momentum?
-+ It also divides each parameter's step by a running estimate of that parameter's gradient magnitude, giving adaptive per-parameter step sizes
++ It also divides each parameter's step by its typical gradient size
 - It doesn't use gradients
-- It always uses a learning rate of 1
+- It always uses a learning rate of 1 and lets the momentum set the step size
 - It only updates the biases
 E: Adam combines momentum (first moment) with RMSProp-style scaling (second moment), plus bias correction for the early steps.
 
 Q: What does dropout do at test time, in the usual "inverted dropout" implementation?
-+ Nothing: all units are used, because activations were already scaled up during training
-- It drops the same units as in training
-- It doubles every weight
++ Nothing: every unit is used as it is
+- It drops the same units as it did in the last step of training
+- It doubles every weight, to make up for the units lost in training
 - It drops half the layers
 E: Inverted dropout scales kept activations by $1/(1-p)$ during training, so inference simply uses the full network.
 
 Q: Batch normalisation behaves differently at training and inference time. How?
-+ Training uses the current batch's statistics; inference uses running averages collected during training
-- It's only applied at inference
-- Inference uses the statistics of the test batch
-- There's no difference
-E: Forgetting to switch to eval mode, so test batches use their own statistics, is a classic source of mysterious accuracy drops.
++ Inference uses running averages, not the batch's statistics
+- It's only applied at inference, because training needs the raw activations
+- Inference uses the statistics of the test batch, which are more up to date
+- There's no difference, which is why it can be left in training mode
+E: Forgetting to switch to eval mode, so test batches use their own statistics, is a classic source of mysterious accuracy drops. The running averages are collected during training.
 :::
 
 :::topic deep-learning hl-deep-learning Deep learning architectures
@@ -493,16 +493,16 @@ Q: A convolution layer has 64 input channels, 128 output channels and 3 × 3 ker
 E: Each of the 128 filters has $3 \times 3 \times 64 = 576$ weights: $73{,}728$ in total.
 
 Q: Why do convolutional networks need far fewer parameters than fully connected networks on images?
-+ They share each small filter across every position (weight sharing) and connect only to local patches
++ They share each small filter across every position in the image
 - They use smaller images
 - They don't have biases
-- They only learn the final layer
+- They only learn the final layer, and use fixed filters everywhere before it
 E: Locality and weight sharing build in the assumption that a useful pattern (an edge, say) is useful anywhere in the image.
 
 Q: What problem do LSTM gates mainly address in recurrent networks?
-+ Gradients vanishing over long sequences, by giving information an additive path through the cell state
-- The cost of matrix multiplication
-- The need for labelled data
++ Gradients that vanish over long sequences
+- The cost of multiplying large matrices at every time step
+- The need for labelled data at every step of the sequence
 - Exploding memory use on GPUs
 E: The cell state is updated by addition, controlled by gates, so gradients can flow across many time steps without shrinking at every step.
 
@@ -514,31 +514,31 @@ Q: Why did attention-based models replace RNNs for most language tasks?
 E: RNNs pass information step by step, which is slow and loses long-range detail. Attention gives direct paths and parallel training.
 
 Q: In scaled dot-product attention, why divide the scores by $\sqrt{d_k}$?
-+ Dot products of $d_k$-dimensional vectors grow with $d_k$; unscaled, the softmax saturates and gradients vanish
-- To make the attention weights sum to 1
-- To save memory
-- To mask future tokens
++ To stop the softmax saturating as $d_k$ grows
+- To make the attention weights in each row sum to 1
+- To save memory by storing smaller numbers in half precision
+- To mask future tokens, whose scores would otherwise be too large
 E: With unit-variance components, $q \cdot k$ has variance $d_k$. Scaling brings it back to about 1, keeping the softmax in a useful range.
 
 Q: Word embeddings like word2vec are learned how?
-+ By training vectors so that words appearing in similar contexts get similar vectors
-- By one-hot encoding each word
++ By giving similar vectors to words that appear in similar contexts
+- By one-hot encoding each word, then removing the columns that are rarely used
 - By hand-labelling word meanings
 - By sorting words alphabetically
 E: The distributional hypothesis: a word is characterised by the company it keeps. Predicting context words forces similar words together.
 
 Q: You have 500 labelled medical images and a model pretrained on ImageNet. What's the usual best first step?
-+ Fine-tune the pretrained model, often starting by training only the top layers with a small learning rate
-- Train a large network from scratch
-- Use the pretrained model without any training
++ Fine-tune the pretrained model, starting with its top layers
+- Train a large network from scratch, because medical images are so different
+- Use the pretrained model as it is, because 500 images are too few to learn from
 - Collect 1 million images first
 E: Pretrained features transfer well. With little data, train the head first, then optionally unfreeze more layers with a low learning rate.
 
 Q: What is catastrophic forgetting?
-+ Fine-tuning on a new task wipes out abilities the model had on the original task
-- Training loss suddenly becomes NaN
-- The model forgets the validation set
-- Weights being deleted to save memory
++ Fine-tuning on a new task wipes out earlier abilities
+- The training loss suddenly becomes NaN, and all progress is lost
+- The model forgets the validation set, so its scores drop over time
+- Weights are deleted to save memory when a model is fine-tuned
 E: Large updates overwrite earlier knowledge. Lower learning rates, freezing layers, parameter-efficient methods and mixing in old data all reduce it.
 :::
 

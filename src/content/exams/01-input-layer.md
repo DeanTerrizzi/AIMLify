@@ -26,15 +26,15 @@ E: If simple rules work, ML adds cost, opacity and maintenance for no gain. Nois
 
 Q: A model scores 99% on the data it was trained on and 71% on new data. What is the most likely problem?
 + Overfitting: it memorised training details that don't generalise
-- Underfitting: the model is too simple
+- Underfitting: the model is too simple to capture the pattern in the data
 - The test data is too large
-- The learning rate was too small
+- The learning rate was too small for training to finish
 E: A big gap between training and test performance is the classic sign of overfitting. Underfitting shows poor performance on both.
 
 Q: Which three ingredients does every machine learning system need?
-+ Data, a model with adjustable parameters, and a way to measure and improve its error
-- A GPU, a neural network and a large dataset
-- Labels, features and a deep network
++ Data, an adjustable model, and a way to measure and reduce its error
+- A large labelled dataset, a neural network, and a GPU fast enough to train it
+- Labels, hand-designed features, and a deep network with enough layers to combine them
 - A database, an API and a dashboard
 E: Data, a parameterised model and an objective with an optimisation method. Many excellent systems use no GPU and no neural network at all.
 
@@ -46,10 +46,10 @@ Q: An "AI engineer" in most job postings mainly does which of these?
 E: The AI-engineer role centres on building applications with foundation models. Research scientists invent architectures, infrastructure engineers run clusters, and data scientists run experiments and analysis.
 
 Q: Which period is usually credited with starting the deep-learning revolution in computer vision?
-+ 2012, when a GPU-trained convolutional network won ImageNet by a wide margin
-- The 1950s perceptron
-- 1997, when Deep Blue beat Kasparov at chess
-- 2017, with the transformer paper
++ 2012, when a convolutional network won ImageNet
+- The 1950s, when the perceptron learned to classify simple images
+- 1997, when Deep Blue beat Kasparov, the world chess champion
+- 2017, when the transformer paper introduced self-attention
 E: AlexNet's 2012 ImageNet win showed that deep networks trained on GPUs beat hand-engineered features. Transformers came later and took over language first.
 :::
 
@@ -140,16 +140,16 @@ Q: What is `len(set([1, 2, 2, 3, 3, 3]))`?
 E: A set keeps each value once, so it holds 1, 2 and 3.
 
 Q: Why do machine learning libraries use classes with `fit` and `predict` methods?
-+ The object keeps what `fit` learned, such as the weights, so `predict` can use it later, and every model shares the same two methods
-- Classes make code run faster
++ The object keeps what `fit` learned, so `predict` can use it later
+- Classes let Python compile the code, so `fit` and `predict` both run much faster
 - Python functions can't take arrays as inputs
-- It hides the data from the programmer
+- It hides the data from the programmer, which keeps it private
 E: Because every model shares the same interface, you can swap one for another without changing the rest of your code.
 
 Q: What happens when Python runs `int('seven')`?
-+ It raises a `ValueError`, which the program can catch with `try` and `except`
-- It returns 7
-- It returns 0
++ It raises a `ValueError` that you can catch
+- It returns 7, because Python reads number words
+- It returns 0, the default for text it can't read
 - It returns `None`
 E: Read error messages from the bottom: the last line names the error and the lines above show where it happened.
 :::
@@ -184,17 +184,17 @@ Q: What is the shape of `A @ B` when `A` is `(8, 64)` and `B` is `(64, 16)`?
 E: Matrix multiplication needs the inner dimensions to match (64 and 64) and keeps the outer ones: (8, 16).
 
 Q: Why is a vectorised NumPy expression like `(x - x.mean()) / x.std()` usually far faster than a Python loop over the elements?
-+ The work runs in optimised compiled code over contiguous memory instead of the Python interpreter, one element at a time
-- NumPy uses the GPU automatically
-- Python loops are limited to 1,000 iterations
-- NumPy skips elements it considers unimportant
++ The loop runs in compiled code, not in the Python interpreter
+- NumPy sends large arrays to the GPU automatically, where the work runs in parallel
+- Python loops pause every 1,000 iterations so that memory can be cleaned up
+- NumPy skips elements too close to the mean to change the result
 E: The per-element interpreter overhead disappears, and the compiled loops use the CPU's caches and vector instructions. NumPy doesn't use the GPU by itself.
 
 Q: What does this generator expression avoid compared with a list comprehension: `sum(x * x for x in range(10**8))`?
 + Building a list of 100 million numbers in memory
-- Doing the multiplication
+- Doing the multiplication for numbers that turn out not to be needed
 - Using Python integers
-- Iterating over the range
+- Iterating over the whole range
 E: A generator produces values one at a time, so memory stays tiny. The list version would allocate all 100 million values first.
 
 Q: In pandas, `df.groupby("country")["revenue"].mean()` returns what?
@@ -205,9 +205,9 @@ Q: In pandas, `df.groupby("country")["revenue"].mean()` returns what?
 E: Group-by splits the rows by country, applies `mean` to revenue within each group, and combines the results into one value per country.
 
 Q: You left-join `orders` (10,000 rows) to `customers` on `customer_id`, and the result has 10,450 rows. What is the most likely cause?
-+ Some customer ids appear more than once in `customers`, so their orders are duplicated
-- Left joins always add rows
-- Some orders have no matching customer
++ Some customer ids appear more than once in `customers`
+- Left joins always add a row of totals for each group of matching keys
+- Some orders have no matching customer, so pandas added extra rows for them
 - pandas added a header row
 E: A left join keeps every left row once per match. Duplicate keys on the right multiply rows. Orders with no match stay as one row with missing values.
 
@@ -225,10 +225,10 @@ Q: What is the cosine similarity between $u = (1, 0)$ and $v = (1, 1)$?
 E: $\cos\theta = \frac{u \cdot v}{\lVert u\rVert\,\lVert v\rVert} = \frac{1}{1 \cdot \sqrt{2}} \approx 0.707$.
 
 Q: Two embedding vectors have cosine similarity 0. What does that mean?
-+ They point in perpendicular directions: no linear similarity at all
-- They are identical
-- They point in opposite directions
-- One of them is the zero vector
++ They point in perpendicular directions
+- They're identical, because the difference between them is 0
+- They point in exactly opposite directions
+- One of them is the zero vector, which makes any product 0
 E: Zero cosine means orthogonal. Identical directions give 1 and opposite directions give −1.
 
 Q: A 2 × 2 matrix has determinant 3. What happens to the area of any shape it transforms?
@@ -241,7 +241,7 @@ E: The absolute value of the determinant is the factor by which areas (volumes i
 Q: Which statement about a square matrix with determinant 0 is true?
 + It squashes space into a lower dimension, so it has no inverse
 - It is the identity matrix
-- It preserves lengths
+- It preserves lengths, but it flips the orientation of the space it acts on
 - All its entries are zero
 E: A zero determinant means the columns are linearly dependent: some direction collapses, information is lost, and no inverse can recover it.
 
@@ -257,10 +257,10 @@ Q: If $v$ is an eigenvector of $A$ with eigenvalue $\lambda = 2$, what is $A^3 v
 E: Each application of $A$ multiplies $v$ by 2, so three applications give $2^3 v = 8v$.
 
 Q: What does keeping only the top $k$ singular values of a matrix's SVD give you?
-+ The best rank-$k$ approximation of the matrix (in squared error)
-- The matrix's inverse
-- A random projection of the matrix
-- The eigenvalues of the matrix
++ The best rank-$k$ approximation of the matrix
+- The matrix's inverse, as long as $k$ is at least the matrix's rank
+- A random projection of the matrix onto $k$ dimensions
+- The $k$ largest eigenvalues
 E: The Eckart–Young theorem: the truncated SVD minimises the squared reconstruction error among all rank-$k$ matrices. It's the maths behind PCA and LoRA's low-rank idea.
 
 Q: Matrix multiplication $AB$ applied to a vector means what geometrically?
@@ -272,9 +272,9 @@ E: $(AB)x = A(Bx)$: the matrix nearest the vector acts first. That's also why or
 
 Q: For a symmetric matrix, which of these is guaranteed?
 + Real eigenvalues and perpendicular eigenvectors
-- All eigenvalues are positive
-- It has an inverse
-- All eigenvalues are equal
+- All its eigenvalues are positive, so it curves upwards everywhere
+- It has an inverse, which is also a symmetric matrix
+- All its eigenvalues are equal to the entries on its diagonal
 E: The spectral theorem: symmetric matrices have real eigenvalues and an orthonormal set of eigenvectors. Positivity needs the extra condition of being positive definite.
 :::
 
@@ -285,7 +285,7 @@ E: By the chain rule, $\frac{d}{dx} f(g(x)) = f'(g(x))\,g'(x) = 2(3x + 1)\cdot 3
 
 Q: The gradient of a function at a point tells you what?
 + The direction of steepest increase, and how steep it is
-- The direction of steepest decrease
+- The direction of steepest decrease, and how far away the minimum is
 - Where the minimum is
 - The curvature of the function
 E: The gradient points uphill. Gradient descent steps the opposite way.
@@ -302,9 +302,9 @@ Q: With $f(x) = x^2$, which learning rate makes gradient descent diverge?
 E: Each step multiplies $x$ by $1 - 2\eta$. For $\eta = 1.5$ that's $-2$: $|x|$ doubles every step. Convergence needs $|1 - 2\eta| < 1$, so $0 < \eta < 1$ ($\eta = 0.5$ jumps straight to the minimum).
 
 Q: Why does stochastic (mini-batch) gradient descent dominate deep learning?
-+ Each step costs a small batch instead of the full dataset, and the noise is tolerable, often even helpful
++ Each step is cheap, and the noise in it is tolerable
 - It always reaches a better minimum than full-batch descent
-- It needs no learning rate
+- It needs no learning rate, because the batches set the step size
 - It computes exact gradients
 E: Mini-batch gradients are cheap, unbiased estimates of the full gradient. Many noisy steps beat a few exact ones on large datasets, and the noise can help escape sharp minima.
 
@@ -330,10 +330,10 @@ Q: You check your gradient code with a central difference $\frac{f(x + h) - f(x 
 E: Subtracting two nearly equal floating-point numbers loses most of their digits. Values around $10^{-5}$ to $10^{-6}$ balance truncation and rounding error in double precision.
 
 Q: Long, narrow valleys slow plain gradient descent down. Which technique directly targets this?
-+ Momentum, which averages away the zig-zag across the valley and builds speed along it
-- A larger batch size
-- Removing the bias term
-- Using a smaller model
++ Momentum, which averages away the zig-zag
+- A larger batch size, which widens the valley it has to cross
+- Removing the bias term, which flattens the steep direction
+- A smaller model, because fewer weights make rounder valleys
 E: In a narrow valley, the gradient mostly points across it. Momentum cancels those oscillations and accumulates progress along the valley floor.
 :::
 
@@ -361,7 +361,7 @@ Q: Fitting a regression by minimising mean squared error is maximum likelihood u
 + The errors are Gaussian with constant variance
 - The errors are uniform
 - The data has no outliers
-- The features are independent
+- The features are independent of each other and have unit variance
 E: With Gaussian noise, the negative log-likelihood is (up to constants) the sum of squared errors.
 
 Q: What is the entropy, in bits, of a fair coin flip?
@@ -374,21 +374,21 @@ E: The loss is $-\ln 0.25 = \ln 4 \approx 1.386$.
 
 Q: Which statement about the KL divergence $D_{KL}(P \parallel Q)$ is true?
 + It is zero only when $P = Q$, and it is not symmetric
-- It is symmetric in $P$ and $Q$
-- It can be negative
+- It is symmetric in $P$ and $Q$, so it measures a true distance
+- It can be negative, when $Q$ has less entropy than $P$ does
 - It is the same as cross-entropy
 E: KL is non-negative, zero exactly when the distributions match, and generally $D_{KL}(P\parallel Q) \ne D_{KL}(Q\parallel P)$. Cross-entropy equals entropy plus KL.
 
 Q: A language model has a perplexity of 20 on some text. What does that mean intuitively?
-+ On average it is as uncertain as if choosing uniformly among 20 tokens
-- It gets 20% of tokens right
-- It makes 20 mistakes per sentence
-- Its loss is 20 nats per token
++ It's as unsure as if choosing among 20 equally likely tokens
+- It gets 20% of the tokens right, and ranks the right one second for most of the rest
+- It makes about 20 mistakes in every sentence it's asked to complete
+- Its loss is 20 nats per token, twenty times the loss of a perfect model
 E: Perplexity is $e^{\text{cross-entropy}}$: an effective branching factor. A loss of $\ln 20 \approx 3.0$ nats per token gives perplexity 20.
 
 Q: Maximum likelihood estimates the bias of a coin from 3 flips that all land heads. What is the estimate, and why is it worrying?
 + 1.0: it claims tails are impossible from very little data
-- 0.5, because coins are usually fair
+- 0.5, because the estimate starts from the assumption that coins are fair
 - 0.75, splitting the difference
 - It cannot be computed from 3 flips
 E: The MLE is the observed frequency, 3/3. With tiny samples MLE overfits, which is why priors or smoothing (as in MAP estimation) help.
@@ -400,9 +400,9 @@ Q: The standard error of a sample mean is $\sigma/\sqrt{n}$. To halve it, how ma
 E: Halving $\sigma/\sqrt{n}$ means doubling $\sqrt{n}$, so $n$ must grow fourfold.
 
 Q: What does a p-value of 0.03 mean?
-+ If there were truly no effect, data at least this extreme would turn up about 3% of the time
-- There is a 3% chance the null hypothesis is true
-- There is a 97% chance the effect is real
++ If there were no effect, data at least this extreme would turn up 3% of the time
+- There is a 3% chance that the null hypothesis is true, given the data that was collected
+- There is a 97% chance that the effect is real and would show up again in a second experiment
 - The effect size is 3%
 E: A p-value is computed assuming the null hypothesis is true. It isn't the probability that the null is true, and it says nothing about effect size.
 
@@ -418,25 +418,25 @@ Q: The bootstrap estimates the uncertainty of a statistic by doing what?
 E: Resampling with replacement mimics drawing new samples from the population, using only the data you have.
 
 Q: An A/B test is planned for two weeks. After three days the new version looks significantly better. Why is stopping now a mistake?
-+ Checking repeatedly and stopping at the first significant result inflates the false-positive rate well above 5%
-- Three days is always too short for any test
-- The effect will certainly reverse
-- Significance can only be computed at the end
++ Stopping at the first significant look inflates false positives
+- Three days is always too short for any test, however many users it has
+- The effect will certainly reverse once the novelty of the new version wears off
+- Significance can only be computed at the end, when all the data has arrived
 E: "Peeking" gives chance many opportunities to cross the line. Either fix the sample size in advance, or use a sequential method designed for repeated looks.
 
 Q: What does statistical power measure?
 + The probability of detecting an effect when it really exists
-- The probability of a false positive
+- The probability of a false positive when there is no effect to find
 - The size of the effect
 - How many users are in the test
 E: Power is $1 - \beta$, where $\beta$ is the Type II (missed effect) rate. Small samples and small effects mean low power.
 
 Q: The central limit theorem says that, for large $n$, the sample mean is approximately what?
-+ Normally distributed, whatever the shape of the original distribution (if its variance is finite)
-- Exactly equal to the population mean
++ Normally distributed, whatever the shape of the original distribution
+- Exactly equal to the population mean, because the errors in a large sample cancel out
 - Uniformly distributed
-- Distributed like the original data
-E: That's why normal-based confidence intervals work for averages of skewed data such as revenue per user.
+- Distributed like the original data, only shifted so that it's centred on the true mean
+E: That's why normal-based confidence intervals work for averages of skewed data such as revenue per user. It needs the original distribution to have a finite variance.
 
 Q: Two models are evaluated on the *same* 1,000 test examples. Which test compares their accuracy properly?
 + A paired test such as McNemar's, which looks at the examples where they disagree
@@ -462,45 +462,45 @@ E: The frequentist interval is a statement about the procedure's long-run covera
 
 :::topic toolkit il-toolkit Data & engineering habits
 Q: You build training features from a table that is overwritten every night with the latest values. What problem will this cause?
-+ Leakage: training rows see "future" values that weren't known at prediction time
-- The model will train more slowly
-- Nothing, as long as the labels are correct
-- The features will have too many missing values
++ Leakage: training rows will see values from the future
+- The model will train more slowly, because the data keeps changing
+- Nothing, as long as the labels are correct and no rows are lost
+- The features will have too many missing values for the model to learn from
 E: Features must be point-in-time correct: computed only from data available at the moment the prediction would have been made.
 
 Q: Which SQL feature computes a 7-day rolling average of spend per user without collapsing the rows?
-+ A window function: `AVG(spend) OVER (PARTITION BY user_id ORDER BY day ROWS BETWEEN 6 PRECEDING AND CURRENT ROW)`
-- `GROUP BY user_id`
++ A window function: `AVG(spend) OVER (PARTITION BY user_id ORDER BY day …)`
+- `GROUP BY user_id` with `AVG(spend)`
 - `DISTINCT`
-- A `LEFT JOIN` to itself on `user_id`
-E: Window functions compute over related rows while keeping one output row per input row.
+- A `LEFT JOIN` of the table to itself on `user_id`, with no condition on the day
+E: Window functions compute over related rows while keeping one output row per input row. With one row per user and day, the frame for 7 days is `ROWS BETWEEN 6 PRECEDING AND CURRENT ROW`.
 
 Q: A "country" column contains "UK", "U.K.", "United Kingdom" and "uk". What should you do before training?
-+ Normalise them to one canonical value, and keep the mapping in code so it's applied the same way at serving time
-- Drop the column
-- One-hot encode all four as separate categories
++ Map them all to one value, with the same code at serving time
+- Drop the column, because inconsistent values can't be trusted at all
+- One-hot encode all four as separate categories, so no information is lost
 - Leave it: models handle this automatically
 E: Unnormalised categories split the signal across fake classes. Doing the cleaning in versioned code keeps training and serving consistent.
 
 Q: Why put random seeds, the data version and the code commit in every experiment log?
-+ So a result can be reproduced and differences between runs can be explained
-- Because the model trains faster with seeds
-- To make results look more professional
-- Version control requires it
++ So a result can be reproduced and explained later
+- Because a fixed seed makes the model train faster and score higher
+- To make the results look more professional to outside readers
+- Because version control systems refuse to store a run without them
 E: Without them, you can't tell whether a change in results came from your idea, the data, the code or plain chance.
 
 Q: Which is the best test for a data pipeline?
-+ Assertions on schema, ranges and null rates that run on every batch and fail loudly
++ Automatic checks on schema, ranges and null rates for every batch
 - Visually checking a sample once
 - Trusting the upstream team
-- Training a model and looking at its accuracy
+- Training a model on each batch and looking at whether its accuracy has fallen
 E: Data bugs are silent. Automated checks at the boundaries catch them before they poison a model.
 
 Q: Splitting users into train and test by hashing the user id (rather than drawing rows at random) guarantees what?
-+ The same user always lands on the same side, so there's no leakage between a user's rows
-- Perfectly balanced classes
++ A user's rows always land on the same side, so they can't leak
+- Perfectly balanced classes, because the hash spreads users evenly
 - A faster split
-- That the test set is exactly 20%
+- That the test set holds exactly 20% of the rows, however active each user is
 E: A deterministic hash split is stable across reruns and keeps all of a user's rows together, preventing the model from "recognising" test users.
 
 Q: Labels from human annotators disagree on 15% of examples. What is a sensible first step?
