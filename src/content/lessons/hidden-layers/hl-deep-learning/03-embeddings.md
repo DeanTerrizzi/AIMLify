@@ -17,7 +17,7 @@ An **embedding table** is a learned matrix $E$ of shape (vocabulary size × $d$)
 
 ## Learning from context
 
-"You shall know a word by the company it keeps," wrote the linguist J. R. Firth in 1957. Words that appear in similar contexts tend to have similar meanings. **word2vec** (2013) turned that into a training task: in the **skip-gram** version, use each word to predict the words around it. To succeed, words with similar contexts must get similar vectors. The resulting geometry captured relationships such as
+"You shall know a word by the company it keeps," wrote the linguist J. R. Firth in 1957. If two words keep turning up in the same surroundings, they probably mean something similar. **word2vec** (2013) turned that into a training task: in the **skip-gram** version, use each word to predict the words around it. To succeed, words with similar contexts must get similar vectors. The resulting geometry captured relationships such as
 
 $$\vec{\text{king}} - \vec{\text{man}} + \vec{\text{woman}} \approx \vec{\text{queen}}.$$
 

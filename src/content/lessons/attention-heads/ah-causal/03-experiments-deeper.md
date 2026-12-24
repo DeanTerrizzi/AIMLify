@@ -98,7 +98,7 @@ Slicing results by country, device and user type is irresistible, and dangerous.
 
 ## Interleaving
 
-For comparing two ranking models, **interleaving** is far more sensitive than an A/B test. Each user sees one list that mixes results from both rankers, for example by letting them take turns choosing items, and each click is credited to the ranker that contributed the item. Every user compares both rankers directly, which removes differences between users from the comparison. Netflix reported that interleaving reached the same conclusions as A/B tests with a small fraction of the users. The recommender evaluation lesson covers it in more detail. It answers "which ranking do users prefer?" rather than measuring business metrics, so it is used to screen candidates quickly before a full A/B test.
+For comparing two ranking models, **interleaving** is far more sensitive than an A/B test. Each user sees one list that mixes results from both rankers, for example by letting them take turns choosing items, and every click counts for whichever ranker supplied that item. Every user compares both rankers directly, which removes differences between users from the comparison. Netflix reported that interleaving reached the same conclusions as A/B tests with a small fraction of the users. The recommender evaluation lesson covers it in more detail. It answers "which ranking do users prefer?" rather than measuring business metrics, so it is used to screen candidates quickly before a full A/B test.
 
 :::exercise
 id: cuped-srm

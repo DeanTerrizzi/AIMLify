@@ -7,7 +7,7 @@ xp: 70
 tags: optimisation, gradient descent, learning rate
 ---
 
-You're on a foggy hillside and want to reach the valley. You can't see far, but you can feel the slope under your feet. A sensible plan: take a step downhill, feel again, repeat. That is **gradient descent**, and with a few upgrades it trains everything from logistic regression to the largest language models.
+You're in a small boat on a murky lake, looking for its deepest point. You can't see the bottom, but a weighted line tells you how deep the water is here, and a little way to each side. A sensible plan: row a short distance in the direction that gets deeper fastest, measure again, repeat. That is **gradient descent**, and with a few upgrades it trains everything from logistic regression to the largest language models.
 
 ## The update rule
 

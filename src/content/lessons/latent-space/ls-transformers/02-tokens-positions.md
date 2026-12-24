@@ -13,7 +13,7 @@ Two unglamorous design choices shape everything a language model can do: how tex
 
 Whole words make a huge vocabulary and can't handle new words; single characters make sequences very long, which is expensive for attention. **Subword** tokenisers sit in between: common words become single tokens, rare words split into reusable pieces ("unbelievably" → "un", "believ", "ably").
 
-- **Byte-pair encoding (BPE)** starts from characters (or bytes) and repeatedly merges the most frequent adjacent pair. Used by GPT models and Llama 3. **Byte-level** BPE starts from the 256 byte values, so any input, in any script or even binary, can be encoded.
+- **Byte-pair encoding (BPE)** starts from single characters (or bytes). At each step it finds the two neighbours that occur together most often, and joins them into a new token. Used by GPT models and Llama 3. **Byte-level** BPE starts from the 256 byte values, so any input, in any script or even binary, can be encoded.
 - **WordPiece**, used by BERT, is similar but chooses merges by likelihood gain rather than raw frequency.
 - **Unigram language model** tokenisation (in the SentencePiece library, used by T5 and many multilingual models) starts with a large vocabulary and prunes the pieces that least hurt the likelihood.
 

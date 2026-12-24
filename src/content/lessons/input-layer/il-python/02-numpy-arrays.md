@@ -57,7 +57,7 @@ sigma = X.std(axis=0)        # shape (3,)
 Z = (X - mu) / sigma         # (2, 3) with (3,) → broadcast across rows
 ```
 
-The rule: shapes are aligned from the right, and each pair of dimensions must be equal or one of them must be 1.
+The rule: line the two shapes up from the right. In every position, the sizes must match, or one of them must be 1.
 
 | Shapes | Result |
 |---|---|
