@@ -26,7 +26,7 @@ One scale for a whole tensor is fragile: a single large value stretches the scal
 - **Per-channel**: one scale per output row of a weight matrix.
 - **Group-wise**: one scale per group of, say, 32–128 values (common for 4-bit LLM weights).
 
-LLM **activations** have notorious outlier features: a few channels with values far larger than the rest. Methods like LLM.int8(), SmoothQuant, GPTQ and AWQ exist largely to handle outliers, by keeping them in higher precision, shifting the difficulty from activations into weights, or choosing scales that protect the weights that matter most.
+LLM **activations** have notorious outlier features: a few channels with values far larger than the rest. LLM.int8() keeps those channels in higher precision, and SmoothQuant shifts the difficulty from the activations into the weights. GPTQ and AWQ go after 4-bit **weights** instead: GPTQ adjusts the remaining weights to make up for each rounding error, and AWQ uses the activations to find the weights that matter most and protects them.
 
 :::widget quantization
 :::

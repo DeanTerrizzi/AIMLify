@@ -44,7 +44,7 @@ A **feature store** packages these ideas into infrastructure:
 - shared **feature definitions**, so training and serving compute the same thing;
 - discovery, documentation and reuse across teams.
 
-Feast, Tecton, and the feature stores built into cloud ML platforms are common examples. Small teams can get most of the benefit with disciplined shared code plus careful as-of joins.
+Feast (open source), Tecton (bought by Databricks in 2025) and the feature stores built into cloud ML platforms are common examples. Small teams can get most of the benefit with disciplined shared code plus careful as-of joins.
 
 :::callout interview Interview insight
 In ML system design rounds, say explicitly which features are computed in batch versus in real time, where each is stored, how you'd guarantee point-in-time correctness for training, and how you'd detect training–serving skew. It's one of the clearest signals of production experience.

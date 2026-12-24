@@ -30,7 +30,7 @@ $$\mathcal{L}(\mathbf{x}, \lambda) = f(\mathbf{x}) - \lambda\, g(\mathbf{x}).$$
 
 Setting all its partial derivatives to zero gives back both $\nabla f = \lambda \nabla g$ *and* the constraint $g(\mathbf{x}) = 0$. A constrained problem in $n$ variables becomes an unconstrained one in $n + 1$.
 
-The multiplier has a meaning too: $\lambda$ is how much the optimal value would improve if the constraint were loosened by one unit. Economists call it a **shadow price**.
+The multiplier has a meaning too: $\lambda$ is roughly how much the optimal value would improve if the constraint were loosened by one unit. Economists call it a **shadow price**.
 
 :::callout example Maximum entropy gives the uniform distribution
 Which distribution $p_1, \dots, p_k$ over $k$ outcomes has the most entropy $H = -\sum_i p_i \log p_i$, subject to $\sum_i p_i = 1$? The Lagrangian condition is $-\log p_i - 1 = \lambda$ for every $i$. The right-hand side is the same for all $i$, so all the $p_i$ are equal: $p_i = 1/k$. With no other information, the most uncertain distribution is the uniform one. Add more constraints (say, a known mean) and the same method produces the exponential family of distributions behind logistic regression and softmax.

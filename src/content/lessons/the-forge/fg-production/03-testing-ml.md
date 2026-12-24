@@ -30,7 +30,7 @@ Cheap checks that catch most training bugs:
 
 ## Behavioural tests
 
-Instead of only measuring accuracy, test specific **capabilities** directly, as software tests check specific functions. There are three main kinds:
+Instead of only measuring accuracy, test specific **capabilities** directly, as software tests check specific functions. The *CheckList* method (Ribeiro and others, 2020) names three kinds:
 
 - **Minimum functionality tests**: simple cases the model must get right, like unit tests. "I love it" is positive; "I don't love it" isn't.
 - **Invariance tests**: changes that *shouldn't* change the output. Swapping a person's name or a city, adding a typo, or using a synonym shouldn't change a sentiment score or a credit decision.
@@ -55,7 +55,7 @@ The new model wins overall and loses badly on new users, the people you most nee
 When there's no oracle for a single input, test **relations between outputs**:
 
 - Shuffling the order of examples in a batch shouldn't change any one example's prediction. If it does, examples are leaking into each other, for example through batch normalisation left in training mode or a padding bug.
-- Duplicating every training example shouldn't change a model that has no randomness.
+- Duplicating every training example shouldn't change a model that minimises an average loss exactly, such as ordinary least squares.
 - For an image model meant to ignore orientation, rotated copies should get the same label.
 
 ## Turn incidents into tests

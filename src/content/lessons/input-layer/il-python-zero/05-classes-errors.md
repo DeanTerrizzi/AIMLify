@@ -105,7 +105,7 @@ Counter("banana").most_common(1)      # [('a', 3)]
 import numpy as np                    # the standard nickname
 ```
 
-Collections of modules are **packages**. On your own computer you install them with `pip install numpy`; in AIMLify, NumPy, pandas, scikit-learn and matplotlib are already available and load when you first import them.
+Collections of modules are **packages**. On your own computer you install them with `pip install numpy`; in AIMLify, NumPy is built in, and pandas, scikit-learn and matplotlib are fetched automatically the first time you import them.
 
 You now know enough Python for machine learning. The next module, *Python & NumPy for ML*, moves faster and introduces the libraries that do the heavy lifting.
 

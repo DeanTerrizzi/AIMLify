@@ -13,7 +13,7 @@ Two more unsupervised jobs come up constantly. **Visualising** high-dimensional 
 
 PCA preserves big, global directions of variance. **t-SNE** and **UMAP** instead preserve **neighbourhoods**: points that are close in the original space should stay close in the 2-D picture. That makes them excellent at revealing clusters in embeddings, such as the classes of an image model or the topics in a document collection.
 
-Roughly, t-SNE converts distances into probabilities of being neighbours, then arranges the 2-D points so their neighbour probabilities match, using a heavy-tailed distribution in 2-D so clusters can spread apart. UMAP builds a graph of nearest neighbours and lays it out; it's faster, scales better and keeps somewhat more global structure.
+Roughly, t-SNE converts distances into probabilities of being neighbours, then arranges the 2-D points so their neighbour probabilities match, using a heavy-tailed distribution in 2-D so clusters can spread apart. UMAP builds a graph of nearest neighbours and lays it out; it's faster and scales better. How much of the overall arrangement survives depends less on the method than on the starting layout: beginning from PCA helps both.
 
 :::callout warning How to misread a t-SNE plot
 - **Cluster sizes mean nothing.** t-SNE expands dense clusters and shrinks sparse ones.

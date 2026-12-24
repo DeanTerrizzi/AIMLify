@@ -39,7 +39,7 @@ $$X = U \Sigma V^\top.$$
 - $\Sigma$ is diagonal with **singular values** $\sigma_1 \ge \sigma_2 \ge \dots \ge 0$.
 - $U$ ($n \times n$) holds orthonormal directions in example space.
 
-Every matrix is a rotation, then an axis-aligned stretch, then another rotation. The singular values say how much each direction matters.
+Every matrix is a rotation (possibly with a flip), then an axis-aligned stretch, then another rotation. The singular values say how much each direction matters.
 
 ## Low-rank approximation
 

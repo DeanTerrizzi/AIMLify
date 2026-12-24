@@ -70,7 +70,7 @@ Some outcomes are only observed after others. A purchase can only follow a click
 
 ## Calibration
 
-For ranking a feed, only the *order* of the scores matters. In advertising, the probabilities themselves matter: an auction typically ranks ads by bid × predicted CTR and uses the same numbers to set prices, so a model that is 20% overconfident overcharges advertisers by about 20%. Ads models are therefore tracked with log loss and calibration checks, not just ranking metrics.
+For ranking a feed, only the *order* of the scores matters. In advertising, the probabilities themselves matter. An auction typically ranks ads by bid × predicted CTR, so an ad whose CTR is overestimated wins slots it shouldn't. And when advertisers bid per click but pay per impression, a model that is 20% overconfident overcharges them by about 20%. Ads models are therefore tracked with log loss and calibration checks, not just ranking metrics.
 
 A common source of miscalibration is **negative downsampling**. Clicks are rare (often well under 1% of impressions), so training sets keep all positives but only a fraction $w$ of the negatives. A model trained on that data predicts too high. If it outputs $q$, the calibrated probability is
 

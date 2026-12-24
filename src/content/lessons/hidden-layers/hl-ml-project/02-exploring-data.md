@@ -52,7 +52,7 @@ EDA is your first leakage detector. Be suspicious of:
 If the data the model will meet in production differs from the training data, offline metrics mislead. A neat check is **adversarial validation**: label training rows 0 and test (or recent production) rows 1, then train a classifier to tell them apart. An AUC near 0.5 means the two sets are indistinguishable. An AUC near 1 means they differ, and the most important features show you *how*: often a time trend or a pipeline change.
 
 :::callout tip Keep an EDA log
-Write down every finding and decision as you go: "dropped 312 duplicate orders", "price in cents before 2025, in pounds after". This log becomes your data documentation and saves the next person, possibly you, from rediscovering it.
+Write down every finding and decision as you go: "dropped 312 duplicate orders", "price in pence before 2025, in pounds after". This log becomes your data documentation and saves the next person, possibly you, from rediscovering it.
 :::
 
 :::exercise

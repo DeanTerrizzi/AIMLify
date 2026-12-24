@@ -8,7 +8,7 @@ tags: ai engineering, architecture, caching, guardrails, observability
 added: 0.5.0
 ---
 
-Every AI application starts the same way: send the user's query to a model, return the response. Production systems add components around that call, one at a time, each solving a specific problem. Knowing what each component is for, and adding it only when you need it, is most of AI application architecture.
+Every AI application starts the same way: send the user's query to a model, return the response. Production systems add components around that call, one at a time, each solving a specific problem. Knowing what each component is for, and adding it only when you need it, is most of AI application architecture. The steps below follow the order in the last chapter of Chip Huyen's *AI Engineering*, which goes deeper into each one.
 
 ## 1. Context construction
 

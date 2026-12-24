@@ -13,7 +13,7 @@ Open a theory paper and you'll meet sentences such as "let $(\Omega, \mathcal{F}
 ## Why measure theory?
 
 Undergraduate probability treats discrete variables with sums and continuous ones with integrals. That split breaks down quickly in ML:
-- **Mixed distributions.** The output of a ReLU applied to a Gaussian is exactly zero half the time and spread continuously otherwise. It has neither a probability mass function nor a density.
+- **Mixed distributions.** The output of a ReLU applied to a zero-mean Gaussian is exactly zero half the time and spread continuously otherwise. It has neither a probability mass function nor a density.
 - **Distributions over functions.** A Gaussian process or the path of a diffusion process is a random *function*, and there's no uniform "volume" on a space of functions to take densities against.
 - **Sets you can't measure.** You can't consistently assign a probability to every subset of $[0, 1]$. Some sets are pathological enough to break additivity, so probabilities are defined only on a suitable collection of events.
 - **Conditioning on probability zero.** "Given that $X = 0.5$" for a continuous $X$ conditions on an event of probability zero. Done naively, different ways of taking the limit give different answers. This is the Borel–Kolmogorov paradox.

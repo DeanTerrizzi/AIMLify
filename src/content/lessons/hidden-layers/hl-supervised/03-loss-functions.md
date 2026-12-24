@@ -17,7 +17,7 @@ The loss function is how you tell a model what you want. Two models with the sam
 | **MAE** | $\lvert y - \hat y\rvert$ | Robust to outliers; predicts the conditional **median** |
 | **Huber** | quadratic for $\lvert e\rvert \le \delta$, linear beyond | MSE near zero, MAE in the tails |
 
-That middle column is worth remembering: the loss decides which statistic you estimate. If your target has a few huge values (house prices, insurance claims), MSE lets them dominate training; MAE or Huber won't. For skewed positive targets, another common fix is to train on $\log y$.
+That last column is worth remembering: the loss decides which statistic you estimate. If your target has a few huge values (house prices, insurance claims), MSE lets them dominate training; MAE or Huber won't. For skewed positive targets, another common fix is to train on $\log y$.
 
 The Huber loss with threshold $\delta$:
 
@@ -104,7 +104,7 @@ Q: Which loss makes a regression model predict the conditional median?
 - Mean squared error
 + Mean absolute error
 - Cross-entropy
-E: Minimising absolute error is minimised by the median; squared error by the mean.
+E: The median minimises the absolute error; the mean minimises the squared error.
 
 Q: Your target has rare, enormous values (insurance claims). Which choices reduce their grip on training? (Select all that apply.)
 + Huber loss

@@ -11,7 +11,7 @@ Deep learning took off when researchers moved neural networks onto graphics card
 
 ## Many simple cores
 
-A CPU has a handful of powerful cores optimised for complex, branching, sequential code. A GPU has thousands of simpler cores that run the same instruction on different data in lockstep. Neural networks are mostly huge matrix multiplications, exactly the regular, parallel arithmetic GPUs were built for.
+A CPU has a handful of powerful cores optimised for complex, branching, sequential code. A GPU has thousands of simpler cores, arranged in groups that run the same instruction on different data in lockstep. Neural networks are mostly huge matrix multiplications, exactly the regular, parallel arithmetic GPUs were built for.
 
 Modern data-centre GPUs add **tensor cores**: units that multiply small matrix tiles in one step, in reduced precision (bf16, fp16, fp8). They provide most of the GPU's headline FLOP/s, which is why the 16-bit formats matter so much.
 
@@ -19,8 +19,8 @@ Modern data-centre GPUs add **tensor cores**: units that multiply small matrix t
 
 Every operation is limited by one of two things:
 
-- **Compute**: how many floating-point operations per second the chip can do. Dense bf16 peaks are hundreds of teraFLOP/s on recent data-centre GPUs.
-- **Memory bandwidth**: how many bytes per second move between the GPU's main memory (HBM) and its cores, a few terabytes per second.
+- **Compute**: how many floating-point operations per second the chip can do. Dense bf16 peaks are roughly 1,000 to 2,000 teraFLOP/s on recent data-centre GPUs.
+- **Memory bandwidth**: how many bytes per second move between the GPU's main memory (HBM) and its cores, roughly 3 to 8 terabytes per second on the same GPUs.
 
 Which limit applies depends on the operation's **arithmetic intensity**: FLOPs performed per byte moved.
 

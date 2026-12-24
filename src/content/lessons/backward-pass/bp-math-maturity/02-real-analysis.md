@@ -14,7 +14,7 @@ Real analysis is the careful theory of limits. Machine learning uses it constant
 
 A sequence $a_t$ **converges** to $L$ if for every $\varepsilon > 0$ there is an $N$ with $|a_t - L| < \varepsilon$ for all $t \ge N$. Optimisation papers care about *how fast*. Write $e_t$ for the error at step $t$:
 - **Sublinear**: $e_t = O(1/t)$ or $O(1/\sqrt t)$. Halving the error takes twice, or four times, as many steps. Gradient descent on smooth convex functions, and SGD, live here.
-- **Linear** (geometric): $e_t \le C \rho^t$ with $\rho < 1$. Each step removes a fixed fraction of the error, so you gain a fixed number of correct digits per $\log(10)/\log(1/\rho)$ steps. Gradient descent on strongly convex functions is linear.
+- **Linear** (geometric): $e_t \le C \rho^t$ with $\rho < 1$. Each step removes a fixed fraction of the error, so you gain one correct digit every $\log(10)/\log(1/\rho)$ steps. Gradient descent on strongly convex functions is linear.
 - **Quadratic**: $e_{t+1} \le C e_t^2$. The number of correct digits roughly doubles each step. Newton's method near a solution does this.
 
 Two facts recur. A **monotone bounded** sequence converges: if the training loss never increases and is bounded below by zero, it converges. But it may converge to something other than the minimum, so proofs then show that the gradient goes to zero. A **Cauchy** sequence, whose terms eventually stay arbitrarily close to *each other*, converges in $\mathbb{R}^n$ because $\mathbb{R}^n$ is **complete**. Completeness is also why the function spaces of the learning theory module are Hilbert spaces.

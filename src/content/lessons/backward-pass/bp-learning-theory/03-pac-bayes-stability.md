@@ -26,7 +26,7 @@ When the training error is small, the kl form is much tighter than the square-ro
 
 ## Non-vacuous bounds for deep networks
 
-Dziugaite and Roy (2017) took a network trained by SGD on MNIST and optimised a Gaussian posterior around its weights to minimise the PAC-Bayes bound. The result certified a test error of about 16–19%, depending on the architecture: loose, but the first non-trivial guarantee for a realistic network, where uniform-convergence bounds give numbers in the millions. Later work pushed further. Zhou and others (2019) obtained non-vacuous bounds on ImageNet by compressing the network first, and Lotfi and others (2022, 2024) extended compression-based bounds to large language models.
+Dziugaite and Roy (2017) took networks trained by SGD on a two-class version of MNIST and optimised a Gaussian posterior around their weights to minimise the PAC-Bayes bound. The result certified test errors of 16–22%, depending on the architecture. That's loose, but it was a real guarantee for networks with far more parameters than training examples, where bounds based on the VC dimension come out well above 100%. Later work pushed further. Zhou and others (2019) obtained non-vacuous bounds on ImageNet by compressing the network first. Lotfi and others tightened the compression approach (2022) and extended it to large language models (2024).
 
 The bounds explain a long-standing intuition about **flat minima**. For Gaussians, $\mathrm{KL}(Q \,\|\, P)$ shrinks as the posterior's variance grows towards the prior's. A posterior can only be broad if the training loss stays low when the weights are perturbed, which is what a flat minimum means. Flatness buys a small KL, and a small KL buys a tight bound. There's a catch: flatness as usually measured isn't invariant to rescaling the weights, so it has to be measured relative to the prior (Dinh and others, 2017).
 
@@ -40,7 +40,7 @@ The intuition: if the output barely depends on any one example, the training exa
 
 Two examples:
 - **Regularised empirical risk minimisation.** If the objective is $\lambda$-strongly convex and the loss is Lipschitz, replacing one example moves the minimiser by $O(1/(\lambda n))$. So ridge regression and regularised logistic regression are stable with $\beta = O(1/(\lambda n))$. Strong regularisation buys stability.
-- **SGD.** Hardt and others (2016) showed that SGD on convex, smooth, $\rho$-Lipschitz losses with steps $\eta_t \le 2/L$ is stable with $\beta \le \tfrac{2\rho^2}{n}\sum_t \eta_t$. Each step can only amplify the difference made by one example a little, and only the steps that sample that example inject one. The slogan is *train faster, generalise better*: fewer passes and smaller steps mean more stability. Non-convex versions hold with worse constants.
+- **SGD.** Hardt and others (2016) showed that SGD on convex, smooth, $\rho$-Lipschitz losses with steps $\eta_t \le 2/L$ is stable with $\beta \le \tfrac{2\rho^2}{n}\sum_t \eta_t$. On a convex loss, a gradient step never amplifies the difference one example has made, and only the steps that sample that example add to it. The slogan is *train faster, generalise better*: fewer passes and smaller steps mean more stability. Non-convex versions hold with worse constants.
 
 Stability connects to **differential privacy**: a differentially private algorithm can't depend much on any single example, so it's automatically stable, and DP-SGD generalises by construction.
 

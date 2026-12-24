@@ -18,20 +18,22 @@ Everything the model uses must be in its context window: the system prompt, tool
 - **It costs money and time.** Every call re-reads the whole context, so a bloated history makes every later step slower and more expensive.
 - **Quality decays with length.** Models use information less reliably as contexts grow, especially in the middle of a long context, and irrelevant material distracts them. More context isn't automatically better.
 
-The goal is the **smallest set of high-signal tokens** that lets the model take the next step well.
+So before each step, put one question to everything in the window: would the model do this step worse without it? If not, leave it out.
 
 ## What goes in
 
-- **Instructions** at the right level: specific enough to guide, general enough to cover cases you didn't predict. Clear sections (background, rules, tools, output format) help.
-- **Tools**, with descriptions that don't overlap. If you can't say which of two tools to use in a situation, the model can't either.
-- **A few well-chosen examples**: diverse and canonical, rather than a long list of edge cases.
+- **Instructions** that give goals, limits and reasons. A page of if-then rules breaks on the first case you didn't foresee, while "be helpful" gives the model nothing to go on. Headings make a long prompt easier to follow, and to edit.
+- **Tools** whose jobs don't overlap. When two of them could handle the same request, merge them, or say in both descriptions which one to use when.
+- **A handful of examples**, each showing something the others don't. You pay for them on every call, so each one has to earn its place.
 - **The right knowledge, at the right time** (see *select* below).
 
 ## Four strategies for long tasks
 
-**1. Write: save it outside the window.** Give the agent somewhere to keep notes: a scratchpad, a to-do list, a progress file. A coding agent that writes "done: parser and tests; next: error messages" can pick up after its context has been cleared, much as a person keeps a lab notebook. Long-term **memory** works the same way, saving facts about the user or the project to read back in later sessions.
+The LangChain team sorted the common techniques into four groups in a 2025 article, and the names have stuck.
 
-**2. Select: fetch it just in time.** Rather than pasting everything up front, give the agent tools to find what it needs when it needs it: search, file reading, memory lookup. Keep lightweight references (file paths, URLs, ids) in context, and load the content on demand. Choose which *tools* to show for the current step, too.
+**1. Write: take notes.** Give the agent somewhere outside the window to keep them: a scratchpad, a to-do list, a progress file. A coding agent that writes "done: parser and tests; next: error messages" can pick up after its context has been cleared, much as a person keeps a lab notebook. Long-term **memory** works the same way, saving facts about the user or the project to read back in later sessions.
+
+**2. Select: fetch it just in time.** Rather than pasting everything up front, give the agent tools to find what it needs when it needs it: search, file reading, memory lookup. Until some content is needed, the window only has to hold its address: a file path, a URL or an id. Choose which *tools* to show for the current step, too.
 
 **3. Compress: summarise and trim.** When the history grows long, **compact** it: replace old turns with a summary that keeps the decisions, open problems and key facts, and drops the noise. Trim bulky tool results once they've been used, for example keeping only "ran tests: 3 failures in test_parser.py" from a long log. Compaction loses detail, so tune what the summary keeps by checking what the agent needs later.
 
@@ -116,7 +118,7 @@ Q: Why isn't it best to give an agent as much context as possible?
 - Models refuse prompts over a certain length
 - Context windows are always too small to matter
 - Extra context is ignored, so it does no harm
-E: The aim is the smallest set of high-signal tokens for the next step.
+E: Give the model what the next step needs, and leave out what it doesn't.
 
 Q: A coding agent has to read 40 files to answer one question about the codebase. Which strategy keeps the main agent's context small?
 + Isolate: give the question to a sub-agent and get back a short answer

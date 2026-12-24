@@ -35,7 +35,7 @@ $$\hat m_t = \frac{m_t}{1 - \beta_1^t}, \qquad \hat v_t = \frac{v_t}{1 - \beta_2
 
 $$w_t = w_{t-1} - \eta\,\frac{\hat m_t}{\sqrt{\hat v_t} + \epsilon}$$
 
-Defaults: $\beta_1 = 0.9$, $\beta_2 = 0.999$, $\epsilon = 10^{-8}$. Without bias correction, the first steps would be far too small, because $m$ and $v$ start at zero.
+Defaults: $\beta_1 = 0.9$, $\beta_2 = 0.999$, $\epsilon = 10^{-8}$. Without bias correction, the early steps would be several times too *large*. Both averages start at zero, but $v$ catches up far more slowly than $m$, so each step would be divided by a number that's much too small.
 
 :::widget optimizers
 {"surface": "valley"}

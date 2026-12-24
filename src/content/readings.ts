@@ -139,6 +139,8 @@ export const READINGS: Record<string, Reading[]> = {
     { ...DLSYS, where: 'The "Needle" framework assignments' },
     { ...GERON, where: 'Chapter 10, Building Neural Networks with PyTorch; Appendix A, Autodiff' },
     { ...MLSYS, where: 'Volume I, ML Frameworks' },
+    { title: 'micrograd', by: 'Andrej Karpathy (open source)', kind: 'site', url: 'https://github.com/karpathy/micrograd' },
+    { title: 'A Recipe for Training Neural Networks', by: 'Andrej Karpathy (2019, free)', kind: 'site', url: 'https://karpathy.github.io/2019/04/25/recipe/' },
   ],
   'fg-llm-apps': [
     { ...AIE, where: 'Chapters 5–6: prompt engineering, RAG and agents' },
@@ -154,6 +156,8 @@ export const READINGS: Record<string, Reading[]> = {
     { ...MLSYS, where: 'Volume III: Context Engineering, Tool Calling, Agent Sandboxes, The Agent Harness, Agent Evaluation, Multi-Agent Coordination' },
     { title: 'ReAct: Synergizing Reasoning and Acting in Language Models', by: 'Yao et al. (2022)', kind: 'paper', url: 'https://arxiv.org/abs/2210.03629' },
     { title: 'Model Context Protocol documentation', by: 'modelcontextprotocol.io (free)', kind: 'site', url: 'https://modelcontextprotocol.io/' },
+    { title: 'Effective context engineering for AI agents', by: 'Anthropic engineering blog (2025, free)', kind: 'site', url: 'https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents' },
+    { title: 'Context Engineering', by: 'LangChain blog (2025, free)', kind: 'site', url: 'https://www.langchain.com/blog/context-engineering-for-agents' },
   ],
   'fg-fine-tuning': [
     { ...AIE, where: 'Chapters 7–8: fine-tuning (memory maths, PEFT, model merging) and dataset engineering' },
@@ -182,6 +186,7 @@ export const READINGS: Record<string, Reading[]> = {
     { ...DMLS, where: 'Chapter 2 (objectives and requirements), Chapter 7 (batch versus online prediction) and Chapters 9–11 (testing in production, ML platforms, the human side)' },
     { title: 'The ML Test Score: A Rubric for ML Production Readiness and Technical Debt Reduction', by: 'Breck et al., Google (2017)', kind: 'paper', url: 'https://research.google/pubs/the-ml-test-score-a-rubric-for-ml-production-readiness-and-technical-debt-reduction/' },
     { title: 'Hidden Technical Debt in Machine Learning Systems', by: 'Sculley et al. (NeurIPS 2015)', kind: 'paper', url: 'https://proceedings.neurips.cc/paper_files/paper/2015/hash/86df7dcfd896fcaf2674f757a2463eba-Abstract.html' },
+    { title: 'Beyond Accuracy: Behavioral Testing of NLP Models with CheckList', by: 'Ribeiro et al. (ACL 2020)', kind: 'paper', url: 'https://arxiv.org/abs/2005.04118' },
   ],
   'fg-system-design': [
     { ...DMLS, where: 'Chapters 1–2: ML systems and their design' },
@@ -192,6 +197,7 @@ export const READINGS: Record<string, Reading[]> = {
     { title: 'The Algorithmic Foundations of Differential Privacy', by: 'Dwork & Roth (free PDF)', kind: 'book', url: 'https://www.cis.upenn.edu/~aaroth/Papers/privacybook.pdf' },
     { ...MLSYS, where: 'Volume II: Security & Privacy, Robust AI, Responsible AI' },
     { title: 'AI Risk Management Framework', by: 'NIST (free)', kind: 'site', url: 'https://www.nist.gov/itl/ai-risk-management-framework' },
+    { title: 'A Framework for Understanding Sources of Harm throughout the Machine Learning Life Cycle', by: 'Suresh & Guttag (2021)', kind: 'paper', url: 'https://arxiv.org/abs/1901.10002' },
   ],
 
   /* ---------------------------- Attention Heads ---------------------------- */

@@ -7,7 +7,7 @@ xp: 70
 tags: statistics, confidence intervals, bootstrap, clt
 ---
 
-Your new model scores 87.3% accuracy on 500 test examples; the old one scored 86.1%. Is the new model better, or did it get luckier with the test set? Every number you compute from a sample has **uncertainty**, and an engineer who can quantify it makes better decisions than one who can't.
+Your new model scores 87.4% accuracy on 500 test examples; the old one scored 86.2%. Is the new model better, or did it get luckier with the test set? Every number you compute from a sample has **uncertainty**, and an engineer who can quantify it makes better decisions than one who can't.
 
 ## The law of large numbers
 

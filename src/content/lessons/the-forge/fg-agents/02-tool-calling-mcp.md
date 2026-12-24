@@ -30,13 +30,13 @@ Many models can request **several tool calls at once** when they're independent,
 
 Every AI application used to write its own glue code for every tool and data source: many apps times many integrations. **MCP** is an open protocol that standardises the connection, so a tool server written once works in any application that speaks MCP.
 
-- **Hosts** are AI applications (chat apps, IDEs, agents). Each host runs **clients**, and each client keeps a connection to one **server**.
+- **Hosts** are AI applications (chat apps, IDEs, agents). Each host runs **clients**, and each client talks to one **server**.
 - **Servers** expose three kinds of capability:
   - **Tools**: functions the *model* can decide to call;
   - **Resources**: data the *application* can read and attach as context, such as files, database rows or documents;
   - **Prompts**: reusable templates the *user* can pick, such as "summarise this pull request".
 - **Transports**: local servers usually run as a subprocess talking over standard input and output; remote servers talk over HTTP, with proper authorisation.
-- Client and server **negotiate capabilities** when they connect, and servers can tell clients when their tool list changes.
+- **Every request stands alone**: it states the protocol version and the features the client supports, so any copy of a server can answer it. Clients can also ask to be told when a server's tool list changes. (Before the July 2026 version of the protocol, the two sides first opened a session with a handshake, and you'll still meet servers that work that way.)
 
 ## MCP security
 

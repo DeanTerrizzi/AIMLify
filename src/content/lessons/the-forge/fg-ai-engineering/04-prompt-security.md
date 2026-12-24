@@ -33,7 +33,7 @@ Attackers need an **exfiltration channel**: a way to move data from your system 
 
 ## The dangerous combination
 
-A system is at serious risk when it combines **three** things:
+A system is at serious risk when it combines **three** things. Simon Willison, who gave prompt injection its name, calls them the *lethal trifecta*:
 
 1. access to **private data**;
 2. exposure to **untrusted content**;
@@ -49,7 +49,7 @@ No single defence is enough. Filters can be bypassed, so security comes from the
 - **Treat model output as untrusted input.** Validate it before acting on it, use parameterised queries, never `eval` it, and escape it before rendering.
 - **Track taint.** Once a session has read untrusted content, require confirmation, or forbid, actions that can send data out.
 - **Keep humans in the loop** for consequential actions: payments, deletions, messages to others. Show exactly what will happen.
-- **Separate privileges.** In the *dual-model* pattern, a privileged model plans and calls tools but never sees untrusted text. A quarantined model processes the untrusted content and can only return constrained results, such as a classification or a variable the planner refers to without reading.
+- **Separate privileges.** In the *dual LLM* pattern, which Willison also described, a privileged model plans and calls tools but never sees untrusted text. A quarantined model processes the untrusted content and can only return constrained results, such as a classification or a variable the planner refers to without reading.
 - **Restrict rendering and network access.** Don't render images from arbitrary domains; allow-list outbound destinations.
 - **Mark untrusted content** with clear delimiters and tell the model to treat it as data. This helps a little, but determined attacks get through.
 - **Classifiers** for known injection patterns and for sensitive data in outputs. They're useful as tripwires, not as walls.

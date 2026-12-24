@@ -15,7 +15,7 @@ An outcome with probability $p$ carries $-\log_2 p$ bits of **surprise**: a fair
 
 $$H(p) = -\sum_x p(x)\log p(x).$$
 
-Entropy is highest for a uniform distribution (maximum uncertainty) and zero when one outcome is certain. A fair coin has 1 bit of entropy; a coin that lands heads 99% of the time has only about 0.08 bits. In bits, entropy is the average number of yes/no questions an optimal strategy needs to identify the outcome.
+Entropy is highest for a uniform distribution (maximum uncertainty) and zero when one outcome is certain. A fair coin has 1 bit of entropy; a coin that lands heads 99% of the time has only about 0.08 bits. In bits, entropy is about how many yes/no questions per outcome the best strategy needs, on average, when it can ask about many outcomes at once.
 
 ## Cross-entropy
 

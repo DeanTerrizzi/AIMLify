@@ -35,7 +35,7 @@ docker run -p 8000:8000 churn-api:1.0      # map the container's port 8000 to yo
 
 ## Layers and caching
 
-Each instruction in a Dockerfile creates a **layer**. When you rebuild, Docker reuses cached layers until it reaches the first instruction whose inputs changed, then rebuilds that one *and every layer after it*.
+Each instruction in a Dockerfile is a cached step, and the ones that change files add a **layer** to the image. When you rebuild, Docker reuses cached layers until it reaches the first instruction whose inputs changed, then rebuilds that one *and every layer after it*.
 
 That's why the example copies `requirements.txt` and installs packages *before* copying the rest of the code. Your code changes constantly and your dependencies rarely, so most rebuilds reuse the slow `pip install` layer and finish in seconds. Put `COPY . .` first and every one-line code change reinstalls every library.
 
@@ -47,7 +47,7 @@ Other habits that keep images small and safe:
 
 ## GPUs in containers
 
-Containers can use GPUs through the NVIDIA container toolkit (`docker run --gpus all ...`). Start from a CUDA base image that matches the drivers on the host, or from an official deep-learning framework image, which already has compatible CUDA, cuDNN and framework versions. Version mismatches between the driver, CUDA and the framework are the most common source of GPU pain.
+Containers can use GPUs through the NVIDIA container toolkit (`docker run --gpus all ...`). Start from a CUDA base image that the host's driver supports, or from an official deep-learning framework image, which already has compatible CUDA, cuDNN and framework versions. Version mismatches between the driver, CUDA and the framework are the most common source of GPU pain.
 
 ## The cloud in one page
 

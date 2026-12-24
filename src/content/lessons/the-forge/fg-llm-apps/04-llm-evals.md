@@ -17,7 +17,7 @@ Collect representative inputs with known-good outputs, or with criteria a good o
 - **Hard cases**: failures you've seen, edge cases and adversarial inputs.
 - **Coverage**: every task type, language and user segment you care about.
 
-Start small (50–200 well-chosen examples beat 10,000 random ones) and grow the set whenever you find a new failure. Treat it as a regression suite.
+Start small (50–200 well-chosen examples are often worth more than 10,000 random ones) and grow the set whenever you find a new failure. Treat it as a regression suite.
 
 ## Choosing metrics
 

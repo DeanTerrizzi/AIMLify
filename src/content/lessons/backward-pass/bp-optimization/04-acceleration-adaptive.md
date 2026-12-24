@@ -50,7 +50,7 @@ Adaptive methods give every coordinate its own step size based on the gradients 
 
 $$x \leftarrow x - \eta\,\frac{\hat m}{\sqrt{\hat v} + \epsilon}$$
 
-where $\hat m$ and $\hat v$ are the moving averages of $g$ and $g^2$ divided by $1 - \beta^t$ to correct their bias towards zero early on. Rescale the gradient and the update is unchanged, so Adam is insensitive to how each parameter is scaled. On its very first step, every coordinate moves by about $\eta$ in the direction of its gradient's sign, much like sign descent.
+where $\hat m$ and $\hat v$ are the moving averages of $g$ and $g^2$ divided by $1 - \beta^t$ to correct their bias towards zero early on. Rescale the gradient and the update is unchanged, so Adam is insensitive to how each parameter is scaled. On its very first step, every coordinate moves by about $\eta$ against the sign of its gradient, whatever the gradient's size.
 
 Adam isn't flawless. Reddi and others (2018) built a simple convex problem on which it fails to converge, because its effective step size can grow, and proposed AMSGrad as a fix. AdamW (Loshchilov and Hutter, 2019) decouples weight decay from the adaptive step, and it's the default for transformers. Why do transformers need Adam when SGD trains convolutional networks well? Two explanations have evidence behind them: transformer gradient noise is heavy-tailed (Zhang and others, 2020), and curvature differs wildly between parameter blocks such as embeddings, attention and MLPs, which a single global step size can't handle (Zhang and others, 2024).
 

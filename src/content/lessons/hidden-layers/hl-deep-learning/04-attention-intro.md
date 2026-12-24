@@ -29,7 +29,7 @@ $QK^\top$ is a $T \times T$ matrix of scores (every query against every key); so
 
 ## Why scale by the square root of d?
 
-If the components of $q$ and $k$ have unit variance, their dot product has variance $d_k$. With $d_k = 128$, scores of ±30 are common, and softmax would put essentially all the weight on one token, with near-zero gradients everywhere else. Dividing by $\sqrt{d_k}$ keeps the scores around unit scale. Toggle the scaling in the lab and watch the attention sharpen.
+If the components of $q$ and $k$ have unit variance, their dot product has variance $d_k$. With $d_k = 128$ that's a standard deviation of about 11, so scores of ±20 are common, and softmax would put essentially all the weight on one token, with near-zero gradients everywhere else. Dividing by $\sqrt{d_k}$ keeps the scores around unit scale. Toggle the scaling in the lab and watch the attention sharpen.
 
 ## Masking
 

@@ -7,7 +7,7 @@ xp: 80
 tags: backpropagation, neural networks, gradients
 ---
 
-Training a network needs the gradient of the loss with respect to every weight, possibly billions of them. Computing each one separately would be hopeless. **Backpropagation** gets all of them in one backward pass that costs about as much as the forward pass. It's the chain rule plus bookkeeping, and it's the most important algorithm in deep learning.
+Training a network needs the gradient of the loss with respect to every weight, possibly billions of them. Computing each one separately would be hopeless. **Backpropagation** gets all of them in one backward pass that costs only about twice as much as the forward pass. It's the chain rule plus bookkeeping, and it's the most important algorithm in deep learning.
 
 ## Computation graphs
 

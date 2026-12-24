@@ -80,7 +80,7 @@ PyTorch doesn't run inside this app, so AIMLify comes with ready-made notebooks 
 Q: What should you pass to nn.CrossEntropyLoss?
 + Raw logits and integer class labels
 - Softmax probabilities and one-hot labels
-- Log-probabilities and float labels
+- The predicted class (the argmax) and the true class
 E: The loss applies log-softmax itself, which is more numerically stable.
 
 Q: Why wrap evaluation in torch.no_grad()?

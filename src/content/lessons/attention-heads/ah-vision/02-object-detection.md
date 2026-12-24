@@ -68,7 +68,7 @@ NMS runs separately for each class. The threshold is a real trade-off. Set it to
 
 During training, the **Hungarian algorithm** finds the best one-to-one matching between predictions and true objects, and the loss is computed on matched pairs. Because each object is matched to exactly one query, the model learns not to produce duplicates, and no NMS is needed.
 
-The first DETR converged slowly and struggled with small objects. Later versions (Deformable DETR, DINO and the real-time RT-DETR) fixed both. **Open-vocabulary** detectors such as OWL-ViT and Grounding DINO go further and take text queries, so they can find "a red backpack" without being trained on that class.
+The first DETR converged slowly and struggled with small objects. Later versions (Deformable DETR, the DINO detector and the real-time RT-DETR) fixed both. (This DINO is unrelated to the self-supervised method of the same name, two lessons on.) **Open-vocabulary** detectors such as OWL-ViT and Grounding DINO go further and take text queries, so they can find "a red backpack" without being trained on that class.
 
 ## Measuring a detector: AP and mAP
 

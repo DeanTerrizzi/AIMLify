@@ -59,7 +59,7 @@ For $N$ events, the **union bound** says the probability that any of them happen
 
 $$\mathbb{E}\Big[\max_{i \le N} X_i\Big] \le \sigma\sqrt{2\ln N}$$
 
-The maximum of a million standard Gaussians is only about 5. This is why learning theory can afford to search over enormous classes: the price is logarithmic in their size. The same fact has a darker side. Report the best of $N$ random seeds, or the best of $N$ hyperparameter settings evaluated on the test set, and you've inflated your result by roughly $\sigma\sqrt{2\ln N}$ through luck alone.
+The maximum of a million standard Gaussians is only about 5. This is why learning theory can afford to search over enormous classes: the price is logarithmic in their size. The same fact has a darker side. Report the best of $N$ random seeds, or the best of $N$ hyperparameter settings evaluated on the test set, and luck alone can inflate your result by up to about $\sigma\sqrt{2\ln N}$.
 
 ## The geometry of high dimensions
 
@@ -186,10 +186,10 @@ Q: Why does Bernstein's inequality beat Hoeffding's for estimating a 1% error ra
 E: For small deviations the exponent scales with nt²/σ², so a 25-times-smaller variance means roughly 25 times fewer samples.
 
 Q: You try 1,000 random seeds and report the best. If seed-to-seed variation is roughly Gaussian with standard deviation σ, by about how much does luck alone inflate the reported score?
-+ About 3.7σ, from √(2 ln 1000)
++ By more than 3σ: at most 3.7σ, from √(2 ln 1000), and about 3.2σ on average
 - About σ/1000
 - Not at all, because the seeds are independent
-E: The maximum of N sub-Gaussian variables grows like σ√(2 ln N). Report the mean and spread over seeds instead.
+E: The expected maximum of N sub-Gaussian variables is at most σ√(2 ln N), and for Gaussians it comes close. Report the mean and spread over seeds instead.
 
 Q: What does the Johnson–Lindenstrauss lemma say about the dimension needed to preserve all pairwise distances among n points?
 + It grows like log n and doesn't depend on the original dimension

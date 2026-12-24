@@ -102,7 +102,7 @@ Q: Why should you standardise features before ridge or lasso?
 + The penalty treats every weight the same, so feature scales would decide which weights get shrunk
 - Standardising makes the model linear
 - Regularisation only works on features between 0 and 1
-E: A feature measured in millimetres needs a much bigger weight than the same feature in metres, so it would be punished more.
+E: A feature measured in kilometres needs a weight 1,000 times bigger than the same feature in metres, so it would be punished far more.
 
 Q: Ridge regression corresponds to MAP estimation with which prior on the weights?
 - Uniform

@@ -71,7 +71,7 @@ pip freeze > requirements.txt     # record exact versions
 
 Activating an environment simply puts its `bin/` directory first on your `PATH`, so `python` and `pip` mean *this project's* copies.
 
-For reproducibility, record exact versions. `requirements.txt` with pinned versions (`numpy==2.3.1`) is the minimum. Modern tools such as **uv** and **Poetry** write a **lockfile** that pins every transitive dependency too, and install much faster. **Conda** (or the faster mamba) also manages non-Python pieces such as CUDA libraries, which is why many deep-learning setups use it.
+For reproducibility, record exact versions. `requirements.txt` with pinned versions (`numpy==2.3.1`) is the minimum. Modern tools such as **uv** and **Poetry** write a **lockfile** that pins every transitive dependency too, and uv also installs packages much faster than pip. **Conda** (or the faster mamba) also manages non-Python pieces such as CUDA libraries, which is why many deep-learning setups use it.
 
 :::callout tip A reproducible project in one glance
 A repository someone else can run has: a lockfile or pinned requirements, a README with the exact commands, a fixed random seed, configuration in files or arguments rather than edited code, and a note of the hardware it was run on. Your future self is that "someone else".

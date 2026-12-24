@@ -25,7 +25,7 @@ For every layer, every KV head and every token, you store a key and a value:
 
 $$\begin{aligned} \text{KV bytes} &= 2 \times \text{layers} \times \text{KV heads} \\ &\quad \times \text{head dim} \times \text{bytes per value} \\ &\quad \times \text{tokens} \times \text{batch} \end{aligned}$$
 
-For a model with 32 layers, 32 heads of dimension 128 and bf16 values, that's 0.5 MB **per token**: a single 32,000-token conversation needs 16 GB, comparable to the weights of a 7B model. The cache, not the weights, often limits how many users a GPU can serve and how long their contexts can be.
+For a model with 32 layers, 32 heads of dimension 128 and bf16 values, that's about 0.5 MB **per token**: a single 32,000-token conversation needs about 17 GB, more than the 14 GB that the weights of a 7B model take in the same precision. The cache, not the weights, often limits how many users a GPU can serve and how long their contexts can be.
 
 :::widget gpu-memory
 {"mode": "infer", "model": 1}

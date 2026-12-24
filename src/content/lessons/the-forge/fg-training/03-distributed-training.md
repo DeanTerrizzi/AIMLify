@@ -35,7 +35,7 @@ ZeRO-3 trades extra communication (gathering each layer's weights when needed) f
 
 ## Tensor parallelism
 
-Split individual weight matrices across GPUs: each GPU computes part of every matrix multiply, and partial results are combined with collective operations **inside every layer**. That needs very fast links, so tensor parallelism usually stays within one node (typically 8 GPUs).
+Split individual weight matrices across GPUs: each GPU computes part of every matrix multiply, and partial results are combined with collective operations **inside every layer**. That needs very fast links, so tensor parallelism usually stays among GPUs joined by the fastest links: one node of 8, or a rack of 72 in some newer systems.
 
 ## Pipeline parallelism
 
@@ -109,7 +109,7 @@ Q: Why is tensor parallelism usually kept within a single node?
 - It needs exactly 8 GPUs
 E: Frequent intra-layer collectives are too slow over slower inter-node links.
 
-Q: Which technique lets you train a model whose weights don't fit on any single GPU? (Select all that apply.)
+Q: Which techniques let you train a model whose weights don't fit on any single GPU? (Select all that apply.)
 + ZeRO-3 / FSDP sharding of parameters
 + Pipeline parallelism
 + Tensor parallelism

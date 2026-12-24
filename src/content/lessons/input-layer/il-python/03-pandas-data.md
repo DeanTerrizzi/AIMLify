@@ -41,12 +41,12 @@ Conditions combine with `&` (and), `|` (or) and `~` (not), and each needs parent
 Real data has holes. The three standard moves:
 
 ```python
-df.dropna(subset=["label"])                  # drop rows with no label
-df["income"].fillna(df["income"].median())   # impute with the median
-df["income_missing"] = df["income"].isna()   # keep "missing" as a feature
+df = df.dropna(subset=["label"])                            # drop rows with no label
+df["income_missing"] = df["income"].isna()                  # keep "missing" as a feature
+df["income"] = df["income"].fillna(df["income"].median())   # impute with the median
 ```
 
-The third one matters more than it looks: *why* a value is missing often carries signal. A missing income field on a loan application is not random.
+The second one matters more than it looks (and has to come before the third, which fills the gaps in): *why* a value is missing often carries signal. A missing income field on a loan application is not random.
 
 :::callout warning Impute with training statistics only
 If you fill missing values with the median of the *whole* dataset, information from the test set leaks into training. Compute the median on the training split and reuse it for validation, test and production. The Evaluating Models Honestly module returns to this.

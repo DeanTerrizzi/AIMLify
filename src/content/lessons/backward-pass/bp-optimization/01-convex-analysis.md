@@ -48,7 +48,7 @@ Two quantitative refinements drive the convergence rates in the next lessons:
 - $f$ is **$\mu$-strongly convex** if it curves up at least as fast as a quadratic: $f(y) \ge f(x) + \nabla f(x)^\top (y - x) + \tfrac{\mu}{2}\|y - x\|^2$.
 - $f$ is **$L$-smooth** if it curves up at most that fast, with $\tfrac{L}{2}$ in place of $\tfrac{\mu}{2}$ and the inequality reversed.
 
-A function with both properties is sandwiched between two quadratics, and the ratio $\kappa = L/\mu$ is its **condition number**. For $f(x) = \tfrac12 x^\top A x$, $\mu$ and $L$ are the smallest and largest eigenvalues of $A$. Adding $\tfrac{\lambda}{2}\|w\|^2$ to any convex loss makes it $\lambda$-strongly convex, one more reason ridge penalties help optimisation. The logistic loss is smooth but not strongly convex: far from the data it flattens out.
+A function with both properties is sandwiched between two quadratics, and the ratio $\kappa = L/\mu$ is its **condition number**. For $f(x) = \tfrac12 x^\top A x$, $\mu$ and $L$ are the smallest and largest eigenvalues of $A$. Adding $\tfrac{\lambda}{2}\|w\|^2$ to any convex loss makes it $\lambda$-strongly convex, one more reason ridge penalties help optimisation. The logistic loss is smooth but not strongly convex: it flattens out as the margins grow.
 
 Strong convexity gives a unique minimiser and the **Polyak–Łojasiewicz inequality**, $\|\nabla f(x)\|^2 \ge 2\mu\,(f(x) - f^\star)$: a small gradient certifies a small suboptimality.
 

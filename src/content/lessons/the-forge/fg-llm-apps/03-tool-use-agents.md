@@ -17,7 +17,7 @@ You describe each tool with a name, a description and a **JSON schema** for its 
 {"tool": "get_order_status", "args": {"order_id": "A-1042"}}
 ```
 
-**Your code** runs the tool, and you send the result back to the model as a new message. The model never executes anything itself. That boundary is where you enforce permissions, validation and logging.
+**Your code** runs the tool, and you send the result back to the model as a new message. The model never executes anything itself. That boundary is where you enforce permissions, validation and logging. (Many providers also offer built-in tools, such as web search, which run on the provider's servers instead.)
 
 Good tool design matters as much as good prompts: clear names, precise descriptions, small focused tools, informative error messages the model can act on, and outputs that are concise (every token of tool output costs money and context).
 
@@ -37,7 +37,7 @@ This simple loop (often called ReAct, for reasoning plus acting) underlies codin
 
 ## Workflows before agents
 
-Agents are flexible but harder to test, slower and more expensive. Many problems are better solved by a **workflow**: a fixed sequence of LLM calls and code that you design.
+Agents are flexible but harder to test, slower and more expensive. Many problems are better solved by a **workflow**: a fixed sequence of LLM calls and code that you design. Anthropic's guide *Building effective agents* (2024) gave the common patterns their names:
 
 - **Chaining**: extract → classify → draft → check.
 - **Routing**: classify the request, then send it to a specialised prompt.
@@ -103,7 +103,7 @@ Loop `max_steps` times: call the model, append its reply, return if it has an `"
 :::
 
 :::quiz
-Q: When a model "calls a tool", who actually executes the tool?
+Q: A model "calls" a tool that you defined. Who actually runs it?
 + Your application code, which can validate and restrict the call
 - The language model itself
 - The API provider, automatically

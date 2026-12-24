@@ -8,7 +8,7 @@ tags: ai engineering, rag, retrieval, reranking, evaluation
 added: 0.5.0
 ---
 
-A basic RAG pipeline (split documents, embed the chunks, retrieve the nearest few, paste them into the prompt) works in a demo and disappoints in production. This lesson is about the fixes. The first rule: **most RAG failures are retrieval failures**. If the right passage never reaches the model, no prompt can save the answer.
+A basic RAG pipeline (split documents, embed the chunks, retrieve the nearest few, paste them into the prompt) works in a demo and disappoints in production. This lesson is about the fixes. The first rule: **check retrieval before you blame the model**. If the right passage never reaches the model, no prompt can save the answer.
 
 ## Where basic RAG breaks
 
@@ -24,12 +24,12 @@ A basic RAG pipeline (split documents, embed the chunks, retrieve the nearest fe
 - **Fixed-size chunks with overlap** are the baseline: a few hundred tokens, with 10–20% overlap so sentences aren't cut off from their context.
 - **Structure-aware chunking** splits on headings, paragraphs, list items and table rows, so each chunk is a coherent unit.
 - **Small-to-big retrieval**: match on small, precise chunks, but pass the surrounding section or parent document to the model.
-- **Contextual chunks**: before embedding, prepend a short description of where the chunk sits ("From the 2024 annual report, section on European revenue: …"). It's cheap, and it fixes many "missing context" failures.
+- **Contextual chunks** (Anthropic calls this *contextual retrieval*): before embedding, prepend a short description of where the chunk sits ("From the 2024 annual report, section on European revenue: …"). It's cheap, and it fixes many "missing context" failures.
 
 ## Better queries
 
 - **Query rewriting**: have a model turn a chatty, context-dependent message ("what about for contractors?") into a standalone search query, or into several queries whose results are merged.
-- **Hypothetical document embeddings**: have a model write a plausible answer and embed *that*. It often lands closer to real answer passages than the question does.
+- **Hypothetical document embeddings (HyDE)**: have a model write a plausible answer and embed *that*. It often lands closer to real answer passages than the question does.
 - **Decomposition** for multi-hop questions: split the question, retrieve for each part, then combine.
 - **Metadata filters**: restrict by date, product, language, and above all by **permissions**. Filter *before* retrieval results reach the model, so users can never see documents they aren't allowed to read.
 
@@ -43,11 +43,11 @@ with $k$ around 60, and ranks starting from 1. RRF only uses ranks, so it doesn'
 
 ## Rerankers
 
-Embedding retrieval encodes the query and each chunk *separately*, which is fast but approximate. A **cross-encoder reranker** reads the query and a candidate chunk *together* and scores their relevance. That's far more accurate, but too slow to run over the whole corpus. So retrieve generously (say 50–100 candidates by hybrid search), rerank, and keep the top 5–10. It's often the biggest single quality gain available.
+Embedding retrieval encodes the query and each chunk *separately*, which is fast but approximate. A **cross-encoder reranker** reads the query and a candidate chunk *together* and scores their relevance. That's far more accurate, but too slow to run over the whole corpus. So retrieve generously (say 50–100 candidates by hybrid search), rerank, and keep the top 5–10. It's often one of the biggest quality gains available.
 
 ## Long context or retrieval?
 
-Models can now read hundreds of thousands of tokens. Why retrieve at all?
+Models can now read hundreds of thousands of tokens, and some more than a million. Why retrieve at all?
 
 - **Cost and latency** grow with every token you send, on every request.
 - **Attention dilutes**: models use information at the start and end of long contexts more reliably than information in the middle.
@@ -154,5 +154,5 @@ Q: Your RAG answers are often wrong. Retrieval recall@5 on your test set is 45%.
 - The generation prompt
 - The temperature
 - The output format
-E: With less than half of the needed passages retrieved, no prompt can produce right answers. Fix chunking, queries, hybrid search or reranking first.
+E: More than half of the needed passages never reach the model, and no prompt can make up for that. Fix chunking, queries, hybrid search or reranking first.
 :::

@@ -7,7 +7,7 @@ xp: 90
 tags: debugging, training, deep learning
 ---
 
-Neural networks fail quietly. A bug rarely crashes anything; the model just trains a little worse, and you can lose days blaming the architecture. Experienced engineers debug with a fixed routine that rules out the common failures first. This lesson is that routine.
+Neural networks fail quietly. A bug rarely crashes anything; the model just trains a little worse, and you can lose days blaming the architecture. Experienced engineers debug with a fixed routine that rules out the common failures first. This lesson is that routine. (Andrej Karpathy's essay *A Recipe for Training Neural Networks* is the classic longer version.)
 
 ## Before training: sanity checks
 

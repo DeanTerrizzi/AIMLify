@@ -7,11 +7,11 @@ xp: 90
 tags: autograd, backpropagation, frameworks
 ---
 
-PyTorch, JAX and TensorFlow all rest on the same trick: as your code runs, they record every operation into a graph, and a single call to `backward()` walks that graph in reverse, applying the chain rule to compute every gradient. That's **reverse-mode automatic differentiation**. Building a small version yourself is the fastest way to understand what frameworks do, and to debug them when gradients misbehave.
+PyTorch, JAX and TensorFlow all rest on the same trick: as your code runs, they record every operation into a graph, then walk that graph in reverse, applying the chain rule to compute every gradient. That's **reverse-mode automatic differentiation**. In PyTorch you start the walk with `loss.backward()`; in JAX you ask for it with `jax.grad`. Building a small version yourself is the fastest way to understand what frameworks do, and to debug them when gradients misbehave.
 
 ## The plan: a `Value` that remembers its parents
 
-We'll make a class that wraps one number and remembers:
+We'll make a class that wraps one number. The design follows Andrej Karpathy's [micrograd](https://github.com/karpathy/micrograd), a complete engine in about 100 lines that's well worth reading afterwards. Each `Value` remembers:
 
 - `data`: the number itself;
 - `grad`: $\partial L/\partial(\text{this value})$, filled in by `backward()`;

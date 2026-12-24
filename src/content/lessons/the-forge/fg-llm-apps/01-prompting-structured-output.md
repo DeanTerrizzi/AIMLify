@@ -13,7 +13,7 @@ Most AI engineering starts with a call to a language model API. The model is pow
 
 You send a list of **messages**, typically a **system** message (standing instructions: role, rules, output format) followed by alternating **user** and **assistant** turns, plus settings such as the model name, the maximum number of output tokens and the temperature. The model returns the next assistant message. Everything is tokens: you pay per input and output token, and the **context window** limits how much fits in one call.
 
-The model has no memory between calls. "Conversation" means resending the history every time, which is why long chats get slower and more expensive.
+The model has no memory between calls. "Conversation" means sending the history again every time, which is why long chats get slower and more expensive. (Some APIs will store the history for you, but the model still reads all of it on every call.)
 
 ## Writing good prompts
 
@@ -29,7 +29,7 @@ Treat prompts like code: version them, review changes, and test them against an 
 
 ## Sampling settings
 
-**Temperature** reshapes the next-token distribution: low values (0–0.3) give focused, repeatable output for extraction and classification; higher values give variety for brainstorming. **Top-p** truncates the unlikely tail. Even at temperature 0, outputs aren't guaranteed to be identical across calls.
+**Temperature** reshapes the next-token distribution: low values (0–0.3) give focused, repeatable output for extraction and classification; higher values give variety for brainstorming. **Top-p** cuts off the unlikely tail. Even at temperature 0, outputs aren't guaranteed to be identical across calls. Some reasoning models fix these settings, or work best at their defaults, so check the documentation of the model you use.
 
 :::widget sampling
 {"temperature": 0.7}
@@ -41,7 +41,7 @@ Downstream code needs data, not prose. In increasing order of reliability:
 
 1. **Ask for JSON** in the prompt and parse the reply defensively: strip code fences, find the JSON object, validate it.
 2. **Validate against a schema** (fields, types, allowed values) and **retry** with the error message when validation fails.
-3. **Use the provider's structured-output or tool-calling feature**, which constrains generation to match a JSON schema. Prefer this when it's available.
+3. **Use the provider's structured-output feature, or tool calling in its strict mode**, which constrains generation to match a JSON schema. Prefer this when it's available.
 
 Whatever the method, validate. A reply can be perfectly formatted JSON and still wrong.
 

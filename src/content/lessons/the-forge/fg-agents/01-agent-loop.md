@@ -161,6 +161,6 @@ Q: An agent calls search("refund policy") for the third time in a row. What shou
 + Treat it as stuck: nudge it to try something different, or stop and escalate
 - Keep going until the step limit
 - Cache the search result and continue silently
-- Increase the temperature to zero
+- Set the temperature to zero
 E: Repeated identical calls mean no progress; detecting them saves budget and surfaces the failure.
 :::

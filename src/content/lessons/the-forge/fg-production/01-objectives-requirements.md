@@ -33,26 +33,26 @@ Two defences:
 
 ## Several objectives at once
 
-A news feed should be engaging *and* high quality. You could train one model on a weighted sum of the two losses, $\alpha \mathcal{L}_{\text{quality}} + \beta \mathcal{L}_{\text{engagement}}$, but then every change to the trade-off means retraining.
+A hotel search should show places people will book *and* places they'll be glad they booked. You could train one model on a weighted sum of the two losses, $\alpha \mathcal{L}_{\text{booking}} + \beta \mathcal{L}_{\text{review}}$, but then every change to the trade-off means retraining.
 
 The usual alternative is to **decouple the objectives**: train one model per objective and combine their scores when ranking,
 
-$$\text{score} = \alpha\,\hat{q} + \beta\,\hat{e}.$$
+$$\text{score} = \alpha\,\hat{b} + \beta\,\hat{r},$$
 
-Now the trade-off is a configuration change you can test in an experiment, and each model can be retrained on its own schedule with its own labels.
+where $\hat{b}$ is the predicted chance of a booking and $\hat{r}$ the predicted review score. Now the trade-off is a configuration change you can test in an experiment, and each model can be retrained on its own schedule with its own labels.
 
 ## Framing the problem
 
-The same goal can be framed in several ways, and framing decides what's easy later. Suppose you want to predict which app a user will open next:
+The same goal can be framed in several ways, and framing decides what's easy later. Suppose you want to send each support ticket to the team that will solve it:
 
-- As **multiclass classification** with one output per app, adding a new app means changing the model's output layer and retraining.
-- As **scoring pairs**, predicting whether *this user* in *this context* opens *this app*, a new app needs only its features. The model scores every candidate app and you take the best.
+- As **multiclass classification** with one output per team, adding a team means changing the model's output layer and retraining.
+- As **scoring pairs**, predicting whether *this team* would solve *this ticket*, a new team needs only its features, such as a description of what it handles. The model scores every team and you take the best.
 
 Other framing choices: a regression on price or a classification into price bands; one multilabel model or several binary ones; ranking or classification. And before any of them: would a simple rule do? Always measure a heuristic baseline first.
 
 ## Requirements beyond accuracy
 
-Write down what the system needs besides a good metric:
+Write down what the system needs besides a good metric. Chip Huyen's *Designing Machine Learning Systems* sorts these needs under four headings:
 
 - **Reliability**: it keeps giving correct answers, and fails safely. ML systems often fail *silently*, returning confident nonsense with no error, so monitoring is part of reliability.
 - **Scalability**: in traffic, in data volume, and in the number of models the team maintains.
@@ -169,8 +169,8 @@ Q: Over the first week of a 30-day window, 0.4% of requests miss a 99.8% SLO. Wh
 = 2 ~ 1%
 E: 0.004 / 0.002 = 2: at this pace the month's budget runs out in about 15 days.
 
-Q: Why predict "will this user open this app?" for each candidate app rather than classify over all apps?
-+ New apps can be scored without changing the model's outputs
+Q: Why predict "would this team solve this ticket?" for each team rather than classify over all the teams?
++ New teams can be scored without changing the model's outputs
 - It needs fewer training examples
 - Classification can't handle more than ten classes
 - Scoring pairs never needs retraining

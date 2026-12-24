@@ -12,7 +12,7 @@ If school maths left you cold, good news: machine learning leans on a surprising
 
 ## Numbers, big and small
 
-Machine learning deals in numbers of every size. A large language model has around $7 \times 10^9$ (seven billion) parameters; a typical learning rate is $0.001$. Writing these out in full is tiring, so we use **scientific notation**:
+Machine learning deals in numbers of every size. A popular size for a language model you can run on your own computer is $7 \times 10^9$ (seven billion) parameters; a typical learning rate is $0.001$. Writing these out in full is tiring, so we use **scientific notation**:
 
 | Written out | Scientific notation | In code |
 |---|---|---|

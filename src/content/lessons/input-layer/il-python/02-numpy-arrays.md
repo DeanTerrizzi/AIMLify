@@ -25,7 +25,7 @@ By convention a dataset is an array of shape `(n_examples, n_features)`. A batch
 
 ## Vectorisation
 
-A Python loop over a million numbers runs at about Python speed. The same operation on a NumPy array runs in optimised C, often 50 to 100 times faster:
+A Python loop over a million numbers takes a million slow interpreter steps. The same operation on a NumPy array runs in optimised C, often 50 to 100 times faster:
 
 ```python
 x = np.random.default_rng(0).normal(size=1_000_000)

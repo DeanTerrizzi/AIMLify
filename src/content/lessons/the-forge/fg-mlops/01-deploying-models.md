@@ -31,7 +31,7 @@ A typical online model service:
 5. applies business rules and thresholds;
 6. **logs** inputs, features, outputs and the model version, for monitoring, debugging and future training data.
 
-Models are usually packaged in **containers** with pinned dependencies and served behind a REST or gRPC API, often with a model server (TorchServe, Triton, BentoML, or framework-specific servers for LLMs). A **model registry** stores versioned artefacts with their metrics and lineage, so you always know exactly what's running.
+Models are usually packaged in **containers** with pinned dependencies and served behind a REST or gRPC API, often with a model server (Triton, KServe or BentoML, or a specialised one such as vLLM for LLMs). A **model registry** stores versioned artefacts with their metrics and lineage, so you always know exactly what's running.
 
 ## Releasing safely
 

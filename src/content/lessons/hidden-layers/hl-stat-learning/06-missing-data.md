@@ -27,7 +27,7 @@ You can't prove MAR from the data, because the evidence you'd need is the missin
 **Complete-case analysis** (listwise deletion) is the default in many tools.
 
 - Under **MCAR** it's unbiased, but it wastes data. With 20 features each missing 5% of values independently, only about 36% of rows are complete.
-- Under **MAR** or **MNAR** it can be biased, because the complete rows are no longer representative. In the income example, the remaining rows under-represent older, higher-earning people.
+- Under **MAR** or **MNAR** it can be biased, because the complete rows are no longer representative. In the examples above, the remaining rows contain too few older patients, or too few high earners.
 
 ## Simple imputation and its side effects
 
@@ -35,7 +35,7 @@ You can't prove MAR from the data, because the evidence you'd need is the missin
 
 - shrinks the variance, because many values are now identical;
 - weakens correlations, because the filled values ignore everything else about the row;
-- is biased under MAR: in the income example, the observed average is too low for exactly the people who are missing.
+- is biased under MAR: in the blood-test example, the observed average comes mostly from younger patients, so it's wrong for exactly the people whose values are missing.
 
 **Regression imputation** predicts each missing value from the other features. Under MAR that removes the bias in the mean, and it preserves relationships between features. But every imputed point sits exactly on the regression line, with none of the real scatter around it. The imputed column's variance is *understated*, its correlations with the other features are *overstated*, and any standard error computed afterwards is too small: the analysis treats guesses as if they were measurements. **Stochastic regression imputation** adds random noise of the right size to each prediction to fix the spread.
 

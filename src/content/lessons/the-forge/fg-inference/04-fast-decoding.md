@@ -39,9 +39,9 @@ A production LLM service is a system, not a model:
 
 - **API gateway**: authentication, rate limits, quotas, request validation.
 - **Router and load balancer**: send requests to replicas, with prefix-cache-aware routing where possible.
-- **Inference engine** (vLLM, TGI, TensorRT-LLM, SGLang and others): continuous batching, paged KV cache, quantised kernels and speculative decoding.
+- **Inference engine** (vLLM, SGLang, TensorRT-LLM and others): continuous batching, paged KV cache, quantised kernels and speculative decoding.
 - **Autoscaling** on queue depth and token throughput, with warm pools, since loading a large model takes minutes.
-- **Observability**: TTFT, inter-token latency, throughput, GPU memory, errors, cost per 1,000 tokens.
+- **Observability**: TTFT, inter-token latency, throughput, GPU memory, errors, cost per million tokens.
 - **Safety and policy** filters on inputs and outputs, plus logging for evaluation.
 
 ## Choosing what to optimise

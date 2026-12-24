@@ -42,7 +42,7 @@ and the hidden-layer gradients contribute $x^\top x' \cdot \tfrac{\pi - \theta}{
 
 ## What the kernel view predicts
 
-- **Global convergence.** If the kernel matrix on the training set has smallest eigenvalue $\lambda_{\min} > 0$, the residual shrinks at least like $e^{-\eta\lambda_{\min}t}$: training reaches zero loss from any initialisation. Du and others (2019) turned this into proofs that gradient descent finds global minima of sufficiently wide networks.
+- **Global convergence.** If the kernel matrix on the training set has smallest eigenvalue $\lambda_{\min} > 0$, the residual shrinks at least like $e^{-\eta\lambda_{\min}t}$: training reaches zero loss whatever the random initialisation. Du and others (2019) turned this into proofs that gradient descent finds global minima of sufficiently wide networks.
 - **Spectral bias.** Expand the residual in the kernel's eigenvectors. The component along an eigenvector with eigenvalue $\lambda$ decays like $e^{-\eta\lambda t}$, so large-eigenvalue directions are fitted first. For typical NTKs those are smooth, low-frequency functions. Networks learn coarse structure first and fine detail later, and struggle with high-frequency targets (Rahaman and others, 2019; Basri and others, 2020).
 - **Generalisation.** The trained network's predictions are those of kernel regression with $\Theta_\infty$, so kernel learning theory, including eigenvalue decay and effective degrees of freedom from the kernels lesson, predicts what it can learn from a given number of samples.
 
@@ -53,7 +53,7 @@ Chizat and others (2019) showed the kernel regime isn't really about width. Scal
 ## The limits of the kernel regime
 
 Lazy training is a real regime, but it's not where deep learning gets its power:
-- **Performance.** The best infinite-width convolutional NTKs reach about 77% on CIFAR-10 (Arora and others, 2019), far below trained ResNets, which exceed 95%.
+- **Performance.** The first exact convolutional NTK reached 77% on CIFAR-10 (Arora and others, 2019), and an improved infinite-width kernel with data augmentation reached 89% (Li and others, 2019). Trained ResNets exceed 95%.
 - **No feature learning.** The kernel is fixed, so the representation never adapts to the data. Transfer learning, which reuses learned features, has no counterpart. Neither does the emergence of interpretable features.
 - **Sample complexity.** For some simple targets, such as functions that depend on a few directions of a high-dimensional input, kernel methods need vastly more samples than networks that learn those directions (Ghorbani and others, 2019; Allen-Zhu and Li, 2019).
 

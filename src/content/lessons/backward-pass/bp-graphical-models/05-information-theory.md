@@ -38,7 +38,7 @@ The **KL divergence is exactly the overhead**, in bits per symbol, of using a co
 
 Training a classifier or language model with cross-entropy loss minimises the code length of the training data under the model, which is the same as maximum likelihood and the same as minimising $\mathrm{KL}(p_{\text{data}} \,\|\, q_{\text{model}})$. **Perplexity**, $2^{H}$ with $H$ in bits per token, is the effective number of equally likely choices the model is weighing at each step. Because tokenisers differ, comparisons across models use **bits per byte** or bits per character instead.
 
-The link runs both ways: **a good predictor is a good compressor**. Pair a language model with arithmetic coding and its cross-entropy *is* the compressed size. Delétang and others (2024) used a 70-billion-parameter language model trained only on text to compress ImageNet image patches to 43.4% of their raw size and LibriSpeech audio to 16.4%, beating PNG (58.5%) and FLAC (30.3%), compressors designed for those formats.
+The link runs both ways: **a good predictor is a good compressor**. Pair a language model with arithmetic coding and its cross-entropy *is* the compressed size. Delétang and others (2024) used a 70-billion-parameter language model trained mainly on text to compress ImageNet image patches to 43.4% of their raw size and LibriSpeech audio to 16.4%, beating PNG (58.5%) and FLAC (30.3%), compressors designed for those formats.
 
 ## Mutual information
 
@@ -50,7 +50,7 @@ It's symmetric, never negative, and zero exactly when $X$ and $Y$ are independen
 
 The **data processing inequality** says that if $X \to Y \to Z$ is a Markov chain, then $I(X; Z) \le I(X; Y)$. No processing of $Y$, however clever, creates new information about $X$. A network's deeper layers can't know more about the input than its earlier ones; they can only discard and reorganise.
 
-Contrastive learning optimises mutual information indirectly. The **InfoNCE** loss (van den Oord and others, 2018), which picks the matching pair out of $N$ candidates, is a lower bound on the mutual information between two views of the same data. That bound can never exceed $\log N$, one reason contrastive methods use large batches. The **information bottleneck** view says good representations keep information about the label while discarding the rest of the input. It's appealing, but its specific claims about training dynamics have been disputed (Saxe and others, 2018).
+Contrastive learning optimises mutual information indirectly. The **InfoNCE** loss (van den Oord and others, 2018) scores how well a model picks the matching pair out of $N$ candidates, and $\log N$ minus the loss is a lower bound on the mutual information between two views of the same data. That bound can never exceed $\log N$, one reason contrastive methods use large batches. The **information bottleneck** view says good representations keep information about the label while discarding the rest of the input. It's appealing, but its specific claims about training dynamics have been disputed (Saxe and others, 2018).
 
 ## Divergences between distributions
 

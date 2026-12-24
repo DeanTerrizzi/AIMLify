@@ -24,7 +24,7 @@ Two shifts matter most. **Evaluation becomes the bottleneck**, because there is 
 
 ## The AI engineering stack
 
-It helps to think in three layers:
+Chip Huyen's book *AI Engineering* divides the work into three layers:
 
 1. **Application**: prompts and context construction, retrieval, tools, evaluation, guardrails, the user interface and feedback.
 2. **Model development**: fine-tuning, dataset curation and synthetic data, inference optimisation.
@@ -58,7 +58,7 @@ $$\text{latency} \approx \text{TTFT} + n_{\text{out}} \times \text{TPOT},$$
 where TTFT is the **time to first token** (dominated by processing the input) and TPOT the **time per output token**. A 0.5-second TTFT plus 400 output tokens at 20 ms each is about 8.5 seconds. That's why streaming matters, why long answers feel slow, and why trimming a bloated prompt cuts both cost and TTFT.
 
 :::callout tip Napkin maths before architecture
-Before building, estimate. Requests per day × (input tokens × input price + output tokens × output price) gives the monthly bill. Output tokens × TPOT gives the wait. Many designs are decided by these two numbers alone.
+Before building, estimate. Requests per day × (input tokens × input price + output tokens × output price) gives the daily bill, and 30 times that the monthly one. Output tokens × TPOT gives most of the wait. Many designs are decided by these two numbers alone.
 :::
 
 :::exercise

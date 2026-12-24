@@ -47,7 +47,7 @@ In Leibniz notation it reads like fractions cancelling: if $L$ depends on $a$, w
 
 $$\frac{\partial L}{\partial w} = \frac{\partial L}{\partial a}\cdot\frac{\partial a}{\partial z}\cdot\frac{\partial z}{\partial w}.$$
 
-**Backpropagation** is just the chain rule applied systematically, from the loss backwards through every operation, reusing each intermediate result so the whole gradient costs about as much as one extra forward pass. Step through it node by node in the lab:
+**Backpropagation** is just the chain rule applied systematically, from the loss backwards through every operation, reusing each intermediate result so the whole gradient costs only about as much as a couple of extra forward passes. Step through it node by node in the lab:
 
 :::widget backprop
 :::

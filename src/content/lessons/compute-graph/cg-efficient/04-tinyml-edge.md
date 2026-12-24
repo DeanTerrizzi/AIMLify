@@ -24,7 +24,7 @@ Typical tasks are small and always on: spotting a keyword in audio, detecting wh
 
 | Device | Memory | Compute | Power |
 |---|---|---|---|
-| Data-centre GPU | 80–200 GB | hundreds of TFLOP/s | 700 W and up |
+| Data-centre GPU | 80–200 GB | 1,000–2,000 TFLOP/s | 700 W and up |
 | Phone | 8–16 GB shared | a few TFLOP/s on its GPU, tens of trillions of 8-bit operations a second on its neural accelerator | a few watts |
 | Single-board computer | 1–8 GB | tens of GFLOP/s, more with an accelerator | 5–15 W |
 | Microcontroller | 256 KB–1 MB SRAM, 1–2 MB flash | tens to hundreds of MOP/s | milliwatts |

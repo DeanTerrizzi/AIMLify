@@ -83,10 +83,10 @@ Keep a healthy scepticism. A 2022 study showed that a simple linear model beat s
 
 Following LLMs, several groups have pretrained large models on enormous collections of time series:
 
-- **Chronos** scales each series, rounds its values into a fixed set of bins, and trains a language-model architecture on the resulting tokens.
-- **TimesFM** and **Moirai** use patches and are trained on billions of time points from many domains.
+- **Chronos** (2024) scales each series, rounds its values into a fixed set of bins, and trains a language-model architecture on the resulting tokens. **Chronos-2** (2025) reads patches instead, and can use external inputs, including ones known in advance such as planned prices.
+- **TimesFM** and **Moirai** also use patches, and are trained on billions of time points from many domains.
 
-They produce **zero-shot** forecasts for series they have never seen, often matching models trained on the series itself. They are an excellent quick baseline. But support for external inputs is still limited, and on rich business data a well-built LightGBM model with good features often wins. As always, test on your own data.
+They produce **zero-shot** forecasts for series they have never seen, often matching models trained on the series itself. They are an excellent quick baseline. But not all of them can use external inputs, and on rich business data a well-built LightGBM model with good features often wins. As always, test on your own data.
 
 :::exercise
 id: ts-lag-features

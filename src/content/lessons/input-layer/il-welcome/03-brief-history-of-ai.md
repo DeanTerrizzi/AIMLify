@@ -32,7 +32,7 @@ Machine learning turned to statistics. **Support vector machines** (1995), **ran
 Three things arrived together: big labelled datasets (**ImageNet**, 2009), fast parallel hardware (**GPUs**), and better training tricks. In **2012**, a deep convolutional network called **AlexNet** won the ImageNet competition with a top-5 error of 15.3%, against 26.2% for the next entry. Within a few years deep learning dominated vision, speech and translation.
 
 - **2013.** word2vec turns words into vectors whose geometry captures meaning.
-- **2014.** Generative adversarial networks generate realistic images; the Adam optimiser is published.
+- **2014.** Generative adversarial networks learn to generate new images; the Adam optimiser is published.
 - **2015.** Residual networks train more than 100 layers deep.
 - **2016.** AlphaGo beats Lee Sedol at Go, a game long thought decades away.
 - **2017.** *Attention Is All You Need* introduces the **transformer**, which drops recurrence and relies entirely on attention. It parallelises well on GPUs, and it would come to run nearly everything.

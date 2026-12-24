@@ -28,11 +28,11 @@ At batch size 1, a model with $W$ bytes of weights on a GPU with bandwidth $B$ g
 
 ## Batching
 
-Because decode steps are memory-bound, serving several sequences at once is nearly free: the weights are read once per step whatever the batch size, until the batch gets large enough to become compute-bound. Throughput rises almost linearly with batch size for a long way.
+Because decode steps are memory-bound, serving several sequences at once is nearly free: the weights are read once per step whatever the batch size, until the batch gets large enough to become compute-bound. Throughput rises almost linearly with batch size for a long way. (Each sequence still has to read its own KV cache, so the gain is smaller when contexts are long.)
 
 - **Static batching**: wait for a batch, run it to completion. Short requests finish early and their slots sit idle until the longest one is done.
 - **Dynamic batching**: collect requests for a few milliseconds, then run whatever arrived. Good for fixed-size models like classifiers.
-- **Continuous (in-flight) batching**: for generation, add new requests to the running batch at every decode step and remove finished ones immediately. It's used by modern LLM servers such as vLLM, TGI and TensorRT-LLM.
+- **Continuous (in-flight) batching**: for generation, add new requests to the running batch at every decode step and remove finished ones immediately. It's used by modern LLM servers such as vLLM, SGLang and TensorRT-LLM.
 
 :::widget batching
 :::

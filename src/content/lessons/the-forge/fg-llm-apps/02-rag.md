@@ -30,7 +30,7 @@ A language model knows only what was in its training data, frozen at a cutoff da
 
 If the right passage isn't retrieved, no prompt can save the answer. So evaluate retrieval on its own, with a set of questions labelled with the passages that answer them:
 
-- **Recall@k**: is a relevant passage among the top $k$?
+- **Recall@k**: what share of the relevant passages are in the top $k$? When each question has just one, this is simply how often it was found.
 - **MRR** (mean reciprocal rank): how high does the first relevant passage appear?
 
 Then evaluate generation separately: is the answer **faithful** to the retrieved text (no unsupported claims), and is it **correct** and complete?
@@ -128,8 +128,8 @@ Q: Users search for error codes like "E-4021" and the dense retriever misses the
 - Smaller chunks only
 E: Exact identifiers are where keyword search shines.
 
-Q: What does recall@5 measure?
-+ The fraction of questions with at least one relevant passage in the top 5 results
+Q: Each test question has one relevant passage. What does recall@5 measure?
++ The fraction of questions whose relevant passage is in the top 5 results
 - The fraction of retrieved passages that are relevant
 - How fast retrieval runs
 E: It asks whether the right information reached the model at all.

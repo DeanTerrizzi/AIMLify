@@ -43,7 +43,7 @@ A simple model explains the numbers. Give each paper a true quality $q$ drawn fr
 
 $$P(\text{accept} \mid q) = \Phi\!\left(\frac{q - t}{\sigma/\sqrt{k}}\right)$$
 
-With three reviewers, a 25% acceptance rate and reviewer noise 1.5 times the spread of true quality, the model reproduces NeurIPS's numbers: committees disagree on about a quarter of papers and share only about half their acceptances. In that model, a paper truly in the top 10% is accepted only about two times in three. You'll check this in the exercise.
+With three reviewers, a 25% acceptance rate and reviewer noise 1.5 times the spread of true quality, the model reproduces NeurIPS's numbers: committees disagree on about a quarter of papers and share only about half their acceptances. In that model, papers truly in the top 10% are still rejected almost one time in five, and a paper right at the edge of the top 10% about one time in three. You'll check this in the exercise.
 
 ## Writing a good review
 
@@ -161,7 +161,7 @@ assert abs(cohen_kappa(list("aabbcc"), list("abbbcc")) - 0.75) < 1e-12, "Five of
 rng = np.random.default_rng(0)
 x, y = rng.random(4000) < 0.25, rng.random(4000) < 0.25
 assert abs(np.mean(x == y) - 0.625) < 0.03 and abs(cohen_kappa(x, y)) < 0.05, "Random 25% accepters agree 62.5% of the time, yet kappa is about 0"
-assert abs(p_accept(1.2816, 0.25, 3, 1.5) - 0.673) < 0.002, "A top-10% paper is accepted only about two times in three"
+assert abs(p_accept(1.2816, 0.25, 3, 1.5) - 0.673) < 0.002, "A paper right at the edge of the top 10% is accepted only about two times in three"
 assert abs(p_accept(0.0, 0.25, 3, 1.5) - 0.151) < 0.002, "A median paper still gets in 15% of the time"
 assert p_accept(1.2816, 0.25, 3, 1e-6) > 0.999 and p_accept(1.2816, 0.25, 10, 1.5) > p_accept(1.2816, 0.25, 3, 1.5), "Less noise or more reviewers help good papers"
 sim = simulate_committees(20000, 0.25, 3, 1.5)

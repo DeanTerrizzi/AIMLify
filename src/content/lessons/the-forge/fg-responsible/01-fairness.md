@@ -12,7 +12,7 @@ Models make or shape decisions about people: who gets a loan, which CVs a recrui
 
 ## Where unfairness comes from
 
-Bias can enter at every stage of a project:
+Bias can enter at every stage of a project. Harini Suresh and John Guttag's framework (2021) names the main sources:
 
 - **Historical bias**: the data faithfully records an unfair world. A model trained on past hiring decisions learns to repeat whatever favouritism they contained.
 - **Representation bias**: some groups are scarce in the training data, so the model is worse for them. A well-known 2018 audit of commercial face-analysis systems found far higher error rates for darker-skinned women than for lighter-skinned men.
@@ -45,7 +45,7 @@ With a decision $\hat{Y}$, a true outcome $Y$ and a group $A$, the common criter
 
 In symbols, demographic parity asks for equal $P(\hat{Y} = 1)$, equal opportunity for equal $P(\hat{Y} = 1 \mid Y = 1)$, predictive parity for equal $P(Y = 1 \mid \hat{Y} = 1)$, and calibration for $P(Y = 1 \mid \text{score} = s) = s$ in every group.
 
-A ratio version of demographic parity appears in US employment guidance, the **four-fifths rule**: a group whose selection rate is below 80% of the highest group's rate is treated as evidence of adverse impact.
+A ratio version of demographic parity is the **four-fifths rule**: a selection rate below 80% of the highest group's rate is treated as evidence of adverse impact. It comes from US employment guidelines issued in 1978. In December 2026 the federal agency that enforces job-discrimination law (the EEOC) voted to withdraw their selection standards, although the law against discriminatory effects still stands. The ratio remains a common first check in audits and fairness tools.
 
 ## The criteria conflict
 

@@ -55,7 +55,7 @@ Terms vary between fields, but three levels are useful. Your work is **repeatabl
 - **Data versions**: record a hash or version of every dataset and preprocessing step.
 - **Results from logs**: generate tables and plots from logged results with scripts, never by copying numbers by hand.
 
-The **ML Reproducibility Challenge**, held every year since 2018, invites people to reproduce recently published papers and publishes their reports. It's also excellent training: reproducing a paper teaches you more about it than reading it does.
+The **ML Reproducibility Challenge**, which began in 2018 and became an official NeurIPS track in 2026, invites people to reproduce recently published papers and publishes their reports. It's also excellent training: reproducing a paper teaches you more about it than reading it does.
 
 ## Energy and carbon
 

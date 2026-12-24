@@ -25,7 +25,7 @@ This is how **p-hacking** happens, often without bad intent: try several analyse
 The **family-wise error rate (FWER)** is the probability of *any* false positive among the $m$ tests.
 
 - **Bonferroni:** test each hypothesis at $\alpha / m$. Simple and always valid, but conservative: with $m = 50$, each test needs $p < 0.001$.
-- **Holm's step-down method:** sort the p-values $p_{(1)} \le \dots \le p_{(m)}$. Compare $p_{(1)}$ with $\alpha/m$, $p_{(2)}$ with $\alpha/(m-1)$, and so on, stopping at the first failure. It controls the same error rate as Bonferroni but always rejects at least as many hypotheses. There is no reason to prefer plain Bonferroni.
+- **Holm's step-down method:** sort the p-values $p_{(1)} \le \dots \le p_{(m)}$. Compare $p_{(1)}$ with $\alpha/m$, $p_{(2)}$ with $\alpha/(m-1)$, and so on, stopping at the first failure. It controls the same error rate as Bonferroni but always rejects at least as many hypotheses. There's little reason to prefer plain Bonferroni beyond its simplicity.
 
 FWER control suits situations where a single false claim is costly: a drug approval, or a launch decision driven by one guardrail metric.
 

@@ -31,7 +31,7 @@ Fully fine-tuning a 7B-parameter model needs memory for its gradients and optimi
 
 $$W' = W + \Delta W = W + \frac{\alpha}{r}\,BA$$
 
-Here $B \in \R^{d \times r}$ and $A \in \R^{r \times k}$, with a rank $r \ll \min(d, k)$. For a 4,096 × 4,096 matrix and $r = 16$, the update has $2 \times 4{,}096 \times 16 \approx 131{,}000$ parameters instead of 16.8 million, under 1%. $B$ starts at zero, so training begins exactly at the base model. After training, $BA$ can be **merged** into $W$, so inference costs nothing extra, or kept separate so one base model can serve many adapters.
+Here $B \in \R^{d \times r}$ and $A \in \R^{r \times k}$, with a rank $r \ll \min(d, k)$. For a 4,096 × 4,096 matrix and $r = 16$, the update has $2 \times 4{,}096 \times 16 \approx 131{,}000$ parameters instead of 16.8 million, under 1%. $B$ starts at zero, so training begins exactly at the base model. After training, the scaled update can be **merged** into $W$, so inference costs nothing extra, or kept separate so one base model can serve many adapters.
 
 **QLoRA** goes further: it keeps the frozen base in 4-bit precision and trains LoRA adapters on top, so large models can be fine-tuned on a single GPU. These methods are called **parameter-efficient fine-tuning** (PEFT).
 

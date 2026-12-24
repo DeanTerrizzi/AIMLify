@@ -81,7 +81,7 @@ You can't judge features by the SSL loss itself. The standard checks:
 - **Low-shot** accuracy with 1% or 10% of the labels.
 - **Transfer** to other tasks and datasets: detection, segmentation, depth estimation.
 
-**DINOv2** (2023) combined DINO-style and masked objectives with a carefully curated dataset of 142 million images. Its frozen features work across classification, segmentation and depth estimation with only a light head on top. For many vision problems, a frozen SSL backbone plus a small task head is now the strongest cheap baseline.
+**DINOv2** (2023) combined DINO-style and masked objectives with a carefully curated dataset of 142 million images. Its frozen features work across classification, segmentation and depth estimation with only a light head on top. **DINOv3** (2025) scaled the approach up to 1.7 billion images and a model of about 7 billion parameters, then distilled that model into smaller ones. For many vision problems, a frozen SSL backbone plus a small task head is now the strongest cheap baseline.
 
 :::exercise
 id: ssl-info-nce

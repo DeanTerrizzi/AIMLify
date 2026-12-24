@@ -63,7 +63,7 @@ These models opened ASR to languages with very little transcribed data.
 
 ## Whisper: weak supervision at scale
 
-**Whisper** (2022) took the opposite route: supervised learning, but on a vast and messy dataset. It used 680,000 hours of audio paired with transcripts gathered from the web, in many languages, without careful cleaning.
+**Whisper** (2022) took the opposite route: supervised learning, but on a vast and messy dataset. It used 680,000 hours of audio paired with transcripts gathered from the web, in many languages, filtered by automatic rules but never checked by hand.
 
 - The architecture is a plain transformer encoder-decoder. Audio is split into 30-second windows, giving 3,000 log-mel frames, which a convolutional stem halves before the encoder.
 - One model does several tasks. Special tokens at the start of the decoder's output select the task: transcribe or translate to English, which language, and whether to predict timestamps.

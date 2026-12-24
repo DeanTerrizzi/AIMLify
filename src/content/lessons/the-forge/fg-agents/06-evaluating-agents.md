@@ -133,7 +133,7 @@ Q: Which is the strongest evidence that a booking agent completed its task?
 - It used the booking tool
 E: Check the environment's final state; agents can claim success they didn't achieve.
 
-Q: Two agents score 71% and 74% on 50 tasks, one run each. What should you conclude?
+Q: Two agents score 70% and 74% on 50 tasks, one run each. What should you conclude?
 + Not much: with 50 noisy tasks the difference is well within the uncertainty
 - The second agent is clearly better
 - The first agent is clearly better

@@ -49,7 +49,7 @@ Training reads data sequentially and in parallel, often from object storage. Ins
 
 ## Model weights: use safetensors
 
-Python's `pickle` (and older PyTorch checkpoint files built on it) can execute arbitrary code when loaded. Opening a pickle from an untrusted source is like running a program from a stranger. The **safetensors** format stores only tensors and metadata, so loading one can't run code, and it's fast because it can be memory-mapped. Prefer it whenever you share or download weights.
+Python's `pickle`, which PyTorch's `.pt` checkpoints are built on, can execute arbitrary code when loaded. (Since version 2.6, `torch.load` accepts only plain weights unless you tell it otherwise.) Opening a pickle from an untrusted source is like running a program from a stranger. The **safetensors** format stores only tensors and metadata, so loading one can't run code, and it's fast because it can be memory-mapped. Prefer it whenever you share or download weights.
 
 :::callout tip A quick decision guide
 Exchanging a small table with a person: CSV. Records with nesting, or LLM datasets: JSON Lines. Anything analytical you'll read repeatedly: Parquet. Huge training sets: sharded files in object storage. Model weights: safetensors.

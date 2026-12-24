@@ -47,8 +47,10 @@ A reliable recipe: fix a small learning rate (say 0.05), use early stopping to p
 
 XGBoost and LightGBM add second-order gradient information, histogram-based split finding (bucket each feature into a few hundred bins), native handling of missing values, sparse-data support, and LightGBM's leaf-wise growth. CatBoost handles categorical features carefully to avoid target leakage. XGBoost and LightGBM both run in this app's Python.
 
+Boosting does have a new rival. **Tabular foundation models** such as TabPFN are transformers pretrained on millions of synthetic tables. They read your whole training set as input and predict in one go, with little or no tuning. On small and medium-sized datasets they now often match or beat tuned boosting. Boosted trees remain the practical choice when you have a lot of rows or need fast, cheap predictions.
+
 :::callout interview Interview insight
-"Random forest or gradient boosting?" Forests are harder to get badly wrong and parallelise trivially; boosting usually wins on accuracy once tuned, but it's more sensitive to its settings and to label noise. For tabular data, a well-tuned boosted model is generally the strongest baseline, often ahead of deep learning.
+"Random forest or gradient boosting?" Forests are harder to get badly wrong and parallelise trivially; boosting usually wins on accuracy once tuned, but it's more sensitive to its settings and to label noise. For tabular data, a well-tuned boosted model is the baseline to beat, though pretrained models such as TabPFN now often win on smaller datasets.
 :::
 
 :::exercise

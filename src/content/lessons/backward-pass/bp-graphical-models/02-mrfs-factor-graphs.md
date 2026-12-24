@@ -18,7 +18,7 @@ $$p(x) = \frac{1}{Z}\prod_c \psi_c(x_c), \qquad Z = \sum_x \prod_c \psi_c(x_c)$$
 
 Potentials aren't probabilities; they're compatibilities, and only their ratios matter. The normaliser $Z$ is the **partition function**. Writing $\psi_c = e^{-E_c}$ gives the **energy-based** form $p(x) = e^{-E(x)}/Z$, the Boltzmann distribution from physics. Low energy means high probability. A temperature $T$ appears as $p(x) \propto e^{-E(x)/T}$: high temperatures flatten the distribution and low ones concentrate it on the lowest-energy states.
 
-Computing $Z$ is the central difficulty. It's a sum over every joint configuration, and for general graphs computing it exactly is #P-hard, harder than NP-complete problems.
+Computing $Z$ is the central difficulty. It's a sum over every joint configuration, and for general graphs computing it exactly is #P-hard: at least as hard as any NP-complete problem, and believed to be much harder.
 
 ## Independence as graph separation
 

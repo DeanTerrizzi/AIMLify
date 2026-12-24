@@ -41,7 +41,7 @@ Fixes: commit to a sample size in advance, or use **sequential testing** methods
 
 - **Guardrail metrics.** Track what must not break (latency, error rate, revenue, unsubscribes) alongside the goal metric.
 - **Novelty effects.** Users click on anything new at first. Run long enough to see the steady state, often at least one or two full weekly cycles.
-- **Sample ratio mismatch.** If you assigned 50/50 but see 52/48, the assignment is broken. Stop and debug before trusting any result.
+- **Sample ratio mismatch.** If you assigned tens of thousands of users 50/50 but see 52/48, the assignment is broken. Stop and debug before trusting any result.
 - **Interference.** In marketplaces and social products, treated users affect control users (shared supply, shared feeds). Randomise by region or by time instead.
 - **Metric choice.** A recommender that maximises clicks can promote clickbait. Optimise for something closer to long-term value, like retention or satisfaction.
 

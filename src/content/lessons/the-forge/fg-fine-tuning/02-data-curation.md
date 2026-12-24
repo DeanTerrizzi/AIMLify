@@ -8,7 +8,7 @@ tags: fine-tuning, data quality, deduplication, minhash, datasets
 added: 0.5.0
 ---
 
-In fine-tuning, the dataset is the specification: the model learns to imitate it, flaws included. A few thousand carefully chosen examples routinely beat a million scraped ones. This lesson is about building the careful kind.
+In fine-tuning, the dataset is the specification: the model learns to imitate it, flaws included. A few thousand carefully chosen examples often beat a million scraped ones. This lesson is about building the careful kind.
 
 ## What makes an example good
 
