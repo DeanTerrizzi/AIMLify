@@ -83,6 +83,10 @@ assert psi(ref, same) < 0.01, "The same distribution gives a PSI near 0"
 assert psi(ref, shifted) > 0.2, "A half-standard-deviation shift gives a PSI above 0.2"
 assert psi(ref, rng.normal(1.0, 1, 20000)) > psi(ref, shifted), "Bigger shifts give bigger PSI"
 assert psi(ref, rng.normal(0, 2, 20000)) > 0.1, "PSI also notices a change in spread"
+hundred = np.arange(100)
+assert abs(psi(hundred, np.r_[np.zeros(60), np.full(40, 99)], bins=2) - 0.0405) < 1e-3, "Shares of 50/50 against 60/40: 0.1 ln 1.2 - 0.1 ln 0.8 = 0.041"
+assert abs(psi(hundred, np.full(50, 99), bins=4) - 6.9054) < 1e-3, "Everything in the top quarter: the three empty bins count as 0.0001 each"
+assert abs(psi([0, 1, 2, 3, 4], [0, 2, 2, 2, 2], bins=2) - 0.1962) < 1e-3, 'A value equal to an edge belongs to the bin above it (side="right")'
 --- hint
 Edges from `np.quantile(ref, np.arange(1, bins) / bins)`; bin indices with `np.searchsorted(..., side="right")`; shares with `np.bincount(..., minlength=bins) / n`.
 :::

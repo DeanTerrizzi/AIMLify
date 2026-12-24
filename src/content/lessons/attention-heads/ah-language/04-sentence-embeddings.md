@@ -169,6 +169,7 @@ assert abs(recall_at_k(scores, relevant, 1) - 1 / 3) < 1e-9, "recall@1: only the
 assert abs(recall_at_k(scores, relevant, 2) - (1 + 0.5 + 1) / 3) < 1e-9, "recall@2: the second query finds 1 of its 2 relevant documents"
 assert abs(recall_at_k(scores, relevant, 5) - 1) < 1e-9
 assert abs(mrr(scores, relevant) - (1 / 2 + 1 / 2 + 1) / 3) < 1e-9, "First relevant ranks are 2, 2 and 1"
+assert abs(mrr(scores[:2], relevant[:2]) - 0.5) < 1e-9 and abs(mrr(scores[2:], relevant[2:]) - 1) < 1e-9, "Ranks start at 1: a relevant document in second place scores 1/2, and in first place 1"
 --- hint
 For pooling, multiply by the mask with an extra axis, `mask[..., None]`, sum over the sequence axis and divide by the number of real tokens. For the metrics, `np.argsort(-scores, axis=1)` gives each query's documents from best to worst.
 :::

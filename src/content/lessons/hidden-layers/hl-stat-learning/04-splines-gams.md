@@ -120,6 +120,7 @@ for k in (0.3, 0.5, 0.7):
     left = (a - 2 * b + c) / h ** 2
     right = (d - 2 * e + g) / h ** 2
     assert abs(left - right) < 0.5 + 0.05 * abs(left), "The curvature should match on both sides of a knot"
+assert np.allclose(B[1, :4], [1, 0.6, 0.36, 0.216]), "The first four columns are 1, x, x² and x³"
 --- hint
 Build a list of columns: `np.ones_like(x)`, `x`, `x ** 2`, `x ** 3`, then `np.maximum(0.0, x - k) ** 3` for each knot, and `np.column_stack` them.
 :::

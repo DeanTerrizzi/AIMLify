@@ -442,6 +442,11 @@ analytic = 2 * 1.96 * d.std(ddof=1) / np.sqrt(len(d))
 assert 0.8 * analytic < hi - lo < 1.25 * analytic, "Resample the question indices once and use them for both systems"
 assert paired_bootstrap_ci(a, a, 500, 0) == (0.0, 0.0), "Identical systems should give a zero-width interval"
 assert paired_bootstrap_ci(a, b, 500, 3) == paired_bootstrap_ci(a, b, 500, 3), "The same seed should give the same interval"
+gap = np.random.default_rng(2).normal(0.1, 1.0, 200)
+lo, hi = paired_bootstrap_ci(gap, np.zeros(200), 20000, 4)
+se = gap.std() / np.sqrt(200)
+assert abs((lo - gap.mean()) / se + 1.96) < 0.09 and abs((hi - gap.mean()) / se - 1.96) < 0.09, f"A 95% interval runs from the 2.5th to the 97.5th percentile, about 1.96 standard errors either side. Got {(lo - gap.mean()) / se:.2f} and {(hi - gap.mean()) / se:.2f}"
+assert paired_bootstrap_ci([1, 0], [0, 0]) == (0.0, 1.0), "Every question can be drawn, and more than once: a quarter of these resamples draw the first question twice, and a quarter draw the second twice"
 --- hint
 Compute the per-question differences `d = a - b` first, then resample `d`.
 --- hint
@@ -484,6 +489,7 @@ assert holm([0.2, 0.3]) == [False, False]
 assert holm([0.04]) == [True]
 assert holm([]) == []
 assert holm([0.01, 0.02, 0.03], alpha=0.01) == [False, False, False]
+assert holm([0.05]) == [True], "A p-value equal to its threshold passes"
 --- hint
 Sort the indices by p-value with `sorted(range(m), key=lambda i: pvalues[i])`, so you can write the results back in the original order.
 --- hint

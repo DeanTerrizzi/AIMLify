@@ -173,6 +173,8 @@ kind, eff = roofline_efficiency(2e9, 1e9, 1e-3, 300e12, 2e12)
 assert kind == "memory-bound" and abs(eff - 0.5) < 1e-9, f"1 GB at 2 TB/s takes 0.5 ms at best, so 1 ms is 50% efficient. Got {kind}, {eff}"
 kind, eff = roofline_efficiency(3e12, 1e9, 20e-3, 300e12, 2e12)
 assert kind == "compute-bound" and abs(eff - 0.5) < 1e-9, f"3 TFLOP at 300 TFLOP/s takes 10 ms at best. Got {kind}, {eff}"
+assert busy_time([(20, 25), (0, 10), (5, 15)]) == 20, "The intervals may come in any order"
+assert roofline_efficiency(150, 1, 1.0, 300, 2) == ("compute-bound", 0.5), "Exactly at the ridge point counts as compute-bound"
 --- hint
 To merge intervals, sort them by start and sweep, extending the current interval while the next one starts before it ends. For the idle share, clip each kernel to the window before merging. The roofline's best time is the larger of FLOPs divided by peak and bytes divided by bandwidth.
 :::

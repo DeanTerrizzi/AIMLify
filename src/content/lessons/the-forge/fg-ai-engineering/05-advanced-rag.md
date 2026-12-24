@@ -124,6 +124,8 @@ assert abs(ndcg_at_k(["a", "b", "d", "c"], rel, 4) - 1.0) < 1e-12, "The ideal or
 expected = ((2**2 - 1) / math.log2(2) + (2**3 - 1) / math.log2(3)) / ((2**3 - 1) / math.log2(2) + (2**2 - 1) / math.log2(3))
 assert abs(ndcg_at_k(["b", "a", "x"], rel, 2) - expected) < 1e-12, "Use gains 2^rel − 1 and discounts log2(i + 1)"
 assert ndcg_at_k(["a"], {"z": 0}, 3) == 0, "No relevant documents at all: return 0"
+assert rrf([["doc a", "doc b"], ["doc c", "doc b"]], k=1) == ["doc b", "doc a", "doc c"], "With k = 1 and ranks from 1, 'doc b' scores 1/3 + 1/3 and the others 1/2"
+assert abs(ndcg_at_k(["unknown", "a"], rel, 2) - (7 / math.log2(3)) / (7 + 3 / math.log2(3))) < 1e-12, "A document without a judgement has relevance 0, but it still takes up a position"
 --- hint
 For RRF, keep a dict of scores and a list recording first appearance; add `1 / (k + rank)` with `enumerate(ranking, start=1)`, then sort the list by `-score` (Python's sort is stable, so ties keep their order). For nDCG, write a small `dcg` helper over the first k relevance values and divide by the DCG of the relevance values sorted in descending order.
 :::

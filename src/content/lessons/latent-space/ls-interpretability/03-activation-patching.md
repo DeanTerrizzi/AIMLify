@@ -195,6 +195,7 @@ RU = rng.normal(size=(3, 6))
 x = rng.normal(size=6)
 nearby = x + 1e-4 * rng.normal(size=6)
 assert np.allclose(attribution_effects(x, nearby, random_layers, RU, 0, 2), patching_effects(x, nearby, random_layers, RU, 0, 2), atol=1e-3), "For a tiny change, the gradient estimate should match real patching"
+assert np.allclose(noising_effects(clean, corrupt, layers, U, 0, 1), [1.0, 0.0, 5 / 6]), "In the first network, corrupting the detector alone loses everything, and corrupting the mover loses 5/6"
 --- hint
 Write a helper that runs both inputs and returns their logit differences, since four functions need them. In `attribution_effects`, compute layer `k`'s estimate with the gradient *after* the later layers have been passed through, then pass the gradient back through layer `k` using the stream recorded before it in the corrupted run.
 :::

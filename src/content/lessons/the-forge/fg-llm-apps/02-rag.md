@@ -108,6 +108,9 @@ idf = log(1 + (N - n + 0.5) / (n + 0.5))
 avgdl = sum(len(d) for d in docs) / 4
 expected = idf * 1 * 2.5 / (1 + 1.5 * (1 - 0.75 + 0.75 * 6 / avgdl))
 assert abs(s2[0] - expected) < 1e-9, "Check the formula on document 0"
+assert abs(s2[3] - idf * 3 * 2.5 / (3 + 1.5)) < 1e-9, "Three occurrences in a document of average length"
+uneven = bm25_scores([["gpu"], ["gpu", "cat", "dog"]], ["gpu", "gpu"])
+assert abs(uneven[0] - 0.235254) < 1e-6 and abs(uneven[1] - 0.148834) < 1e-6, "The shorter document scores higher, and repeating a word in the query changes nothing"
 --- hint
 Precompute document frequencies with a Counter over `set(d)` for each document, then loop over documents and the distinct query terms.
 :::

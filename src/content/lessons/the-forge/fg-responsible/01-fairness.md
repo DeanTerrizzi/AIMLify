@@ -150,6 +150,8 @@ pred2 = [1 if s >= th[g] else 0 for s, g in zip(scores, groups)]
 r2 = group_rates(y2, pred2, groups)
 assert max_gap(r2, "tpr") < 1e-12, "These thresholds should equalise the true positive rates"
 assert abs(max_gap(r2, "fpr") - 0.5) < 1e-12, "Equal opportunity says nothing about false positive rates, which still differ"
+assert abs(group_rates([0] * 4, [1, 1, 1, 0], ["d"] * 4)["d"]["fpr"] - 0.75) < 1e-12, "Three of the four negatives were predicted 1"
+assert equal_opportunity_thresholds(y2, scores, groups, 1 / 3) == {"a": 0.9, "b": 0.6}, "To reach one third of the positives, the threshold is each group's highest positive score"
 --- hint
 For each group, collect the indices of its members, its actual positives, its actual negatives and its predicted positives, then divide. For the thresholds, `sorted(..., reverse=True)` the group's positive scores and index with `k - 1`.
 :::

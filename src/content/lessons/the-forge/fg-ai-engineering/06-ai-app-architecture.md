@@ -120,6 +120,9 @@ c.put(np.array([0.0, 0.0, 1.0]), "opening hours")
 assert c.get(np.array([1.0, 0.0, 0.0])) == "refund policy", "Recently used entries should survive eviction"
 assert c.get(np.array([0.0, 1.0, 0.0])) is None, "The least recently used entry should have been evicted"
 assert c.get(np.array([0.0, 0.0, 1.0])) == "opening hours"
+lengths = SemanticCache(threshold=0.95, capacity=2)
+lengths.put(np.array([0.0, 2.0, 0.0]), "a long vector")
+assert lengths.get(np.array([0.0, 1.4, 1.4])) is None, "The similarity is 0.71 whatever the lengths: divide both vectors by their norms"
 --- hint
 Store unit vectors so cosine similarity is a dot product. Keep the entries in a list ordered from least to most recently used: `put` appends and pops index 0 when over capacity; a successful `get` moves the entry to the end.
 :::

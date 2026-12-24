@@ -99,6 +99,9 @@ assert abs(r["accuracy"] - 0.75) < 1e-12 and abs(r["precision"] - 2 / 3) < 1e-12
 assert abs(r["f1"] - 2 / 3) < 1e-12, "F1 is the harmonic mean of precision and recall"
 z = binary_report([1, 0, 0], [0, 0, 0])
 assert z["precision"] == 0.0 and z["f1"] == 0.0, "With no positive predictions, precision and F1 are 0.0, not an error"
+u = binary_report([1, 1, 1, 1, 0, 0, 0], [1, 0, 0, 0, 1, 1, 0])
+assert (u["tp"], u["fp"], u["fn"], u["tn"]) == (1, 2, 3, 1), "Count every false positive (2) and every false negative (3)"
+assert abs(u["f1"] - 2 / 7) < 1e-12, "Precision 1/3 and recall 1/4 give F1 = 2/7"
 --- hint
 Convert to boolean arrays and count `t & p`, `~t & p`, `t & ~p`, `~t & ~p`. Guard each division.
 :::

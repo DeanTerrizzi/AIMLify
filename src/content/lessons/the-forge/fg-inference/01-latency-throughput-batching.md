@@ -68,6 +68,7 @@ assert t1024 > t1, "At very large batches the step becomes compute-bound and get
 assert tps1024 < 1024 * tps1, "…so throughput stops scaling linearly"
 _, tps_int4 = decode_step(7e9, 0.5, 1, 989, 3.35)
 assert abs(tps_int4 / tps1 - 4) < 1e-9, "4-bit weights quadruple batch-1 decode speed"
+assert abs(t1024 - 2 * 7e9 * 1024 / 989e12) < 1e-12, "Compute-bound: 2 FLOPs per parameter for each sequence, at the peak rate"
 --- hint
 Compute both times and take the maximum; throughput is batch divided by the step time.
 :::

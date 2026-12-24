@@ -95,6 +95,7 @@ assert cos > 0.9, "The learned reward direction should match the true preference
 acc = np.mean((Xc[500:] - Xr[500:]) @ w > 0)
 assert acc > 0.75, "The reward model should agree with most held-out human choices"
 assert bt_loss(Xc[:500] @ w, Xr[:500] @ w) < bt_loss(np.zeros(500), np.zeros(500)), "Training should reduce the loss below ln 2"
+assert abs(bt_loss([0.0, 0.0, 2.0], [0.0, 0.0, 0.0]) - 0.504407) < 1e-6, "Average over the comparisons: (ln 2 + ln 2 + ln(1 + e⁻²)) / 3"
 --- hint
 Work with the differences `D = X_chosen − X_rejected`. Each step: margins `m = D @ w`, `s = sigmoid(m)`, gradient `−mean((1 − s) · D)`, then `w −= lr * grad`.
 :::

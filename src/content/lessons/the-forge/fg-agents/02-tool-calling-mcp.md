@@ -123,6 +123,9 @@ assert validate(schema, {"city": "Leeds", "days": 30}) == ["'days' must be <= 10
 assert validate(schema, {"city": "Leeds", "days": 0}) == ["'days' must be >= 1"]
 assert validate(schema, {"city": "Leeds", "days": 2, "units": "kelvin"}) == ["'units' must be one of ['metric', 'imperial']"], "Check enums"
 assert validate(schema, {"days": 30, "x": 1}) == ["missing required argument 'city'", "unexpected argument 'x'", "'days' must be <= 10"], "Report errors in the stated order"
+assert validate(schema, {"city": "Leeds", "days": 1}) == [] and validate(schema, {"city": "Leeds", "days": 10}) == [], "The minimum and the maximum themselves are allowed"
+assert validate(schema, {"city": "Leeds", "days": 3, "lat": "north"}) == ["'lat' should be number"], "A string isn't a number"
+assert validate({"properties": {"city": {"type": "string"}}}, {"city": "Leeds", "country": "UK"}) == [], "Extra arguments are only an error when additionalProperties is False"
 --- hint
 Do three passes: required names, then (if `additionalProperties` is `False`) names not in `properties`, then each provided argument with a spec. For types, `isinstance(True, int)` is `True` in Python, so exclude `bool` explicitly. Use `if`/`elif` so each argument reports at most one error.
 :::

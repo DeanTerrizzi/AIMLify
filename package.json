@@ -29,6 +29,7 @@
     "dist:win": "npm run build && electron-builder --win",
     "dist:linux": "npm run build && electron-builder --linux",
     "check:exercises": "node scripts/check-exercises.mjs src/content",
+    "check:wrong-answers": "uv run --no-project --with numpy --with pandas --with scikit-learn --with scipy --with matplotlib --with statsmodels python scripts/mutate-exercises.py",
     "build:web": "npm run typecheck && vite build --mode web",
     "cap:sync": "vite build && node scripts/sync-mobile-version.mjs && cap sync",
     "check:projects": "node scripts/check-projects.mjs",

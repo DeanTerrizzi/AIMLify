@@ -68,6 +68,7 @@ assert splits == [assign_split(i) for i in ids], "The split must be deterministi
 assert all(assign_split(i, test_frac=0.0) == "train" for i in range(100)), "test_frac=0 puts everyone in train"
 changed = sum(assign_split(i, salt="v1") != assign_split(i, salt="v2") for i in range(2000))
 assert changed > 100, "Changing the salt should reshuffle the assignment"
+assert [i for i in range(40) if assign_split(i) == "test"] == [1, 2, 3, 4, 7, 15, 16, 17, 22, 23, 28, 29, 34], "Follow the recipe exactly, so that any program computes the same split"
 --- hint
 `int(hashlib.md5(text.encode()).hexdigest(), 16) % 1_000_000 / 1_000_000` gives a stable number in [0, 1).
 :::

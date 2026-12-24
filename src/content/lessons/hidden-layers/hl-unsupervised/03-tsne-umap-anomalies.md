@@ -76,6 +76,8 @@ assert flags[:50].sum() <= 1, "Normal values should rarely be flagged"
 z = np.abs((x - x.mean()) / x.std())
 assert (z[-7:] > 3.5).sum() < 7, "(For comparison: the ordinary z-score misses some, because the outliers inflate the standard deviation)"
 assert list(robust_outliers([5, 5, 5, 9])) == [False, False, False, True], "With MAD = 0, flag anything that differs from the median"
+assert list(robust_outliers([9, 9, 10, 10, 10, 11, 11, 15, 5])) == [False] * 9, "The median is 10 and the MAD is 1, so 15 and 5 each score 3.37: below the threshold"
+assert list(robust_outliers([9, 9, 10, 10, 10, 11, 11, 15.5, 4.5])) == [False] * 7 + [True, True], "15.5 and 4.5 each score 3.71: flag unusually low values as well as high ones"
 --- hint
 `m = np.median(x)`, `mad = np.median(np.abs(x - m))`, then compare `|0.6745 (x − m) / mad|` with the threshold.
 :::

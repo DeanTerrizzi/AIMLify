@@ -163,6 +163,10 @@ assert all(dofs[i] > dofs[i + 1] for i in range(3)) and 0 < dofs[-1] < dofs[0] <
 assert dofs[1] < 15, "Even with little regularisation, a smooth kernel uses only a handful of directions"
 Z = random_features(P, 20000, 1.0)
 assert Z.shape == (30, 20000) and np.max(np.abs(Z @ Z.T - K)) < 0.05, f"20,000 random features approximate the kernel to within {np.max(np.abs(Z @ Z.T - K)):.3f}"
+assert is_psd(np.ones((3, 3))), "Eigenvalues of exactly 0 are allowed, even if rounding makes them slightly negative"
+assert abs(effective_dof(np.eye(4), 0.25) - 2) < 1e-12, "Each of the four eigenvalues contributes 1 / (1 + 4 × 0.25) = 1/2"
+Z2 = random_features(P, 20000, 2.0)
+assert np.max(np.abs(Z2 @ Z2.T - rbf_kernel(P, P, 2.0))) < 0.05, "A longer length-scale needs smaller frequencies: their standard deviation is 1/ell"
 --- hint
 For `rbf_kernel`, expand ‖a − b‖² = ‖a‖² + ‖b‖² − 2aᵀb with broadcasting, and clip tiny negative values from rounding before exponentiating.
 :::

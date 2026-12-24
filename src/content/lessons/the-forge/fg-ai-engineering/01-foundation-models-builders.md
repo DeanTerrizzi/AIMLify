@@ -114,6 +114,7 @@ assert normalise("3.5") == "3.5", "Keep genuine decimals"
 answer, agreement = majority_vote(["42", "41", "42.0", " 42 ", "forty-two"])
 assert answer == "42" and abs(agreement - 0.6) < 1e-9, f"Expected ('42', 0.6), got {(answer, agreement)}"
 assert majority_vote(["a", "b"]) == ("a", 0.5), "Break ties in favour of the answer seen first"
+assert normalise(" Paris . ") == "paris", "Remove the trailing full stop from text too, and any space it leaves behind"
 --- hint
 In `normalise`, try `float(a.replace(",", ""))` inside `try`/`except ValueError`; if it works and `value == int(value)`, return `str(int(value))`. In `majority_vote`, count `normalise(s)` instead of `s`. Python dictionaries keep insertion order, and `max` returns the first of several equal maxima, so ties already go to the first answer seen.
 :::

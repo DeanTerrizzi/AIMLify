@@ -135,6 +135,21 @@ assert abs(ntk_o) < 0.1 and abs(ntk_f + 0.5) < 0.1, f"NTK: a stable output (expo
 assert abs(mup_o) < 0.1 and abs(mup_f) < 0.1, f"μP: both stay order 1 at every width (exponents {mup_o:.2f}, {mup_f:.2f})"
 assert 0.05 < mup_out[-1] < 2 and one_step('mup', 16384)[0] > 0.05, "and both are a sensible size"
 assert one_step('ntk', 64, seed=3) != one_step('ntk', 64, seed=4), "Different seeds give different networks"
+def numeric_step(param, n, seed=0, eta=0.5):
+    rng = np.random.default_rng(seed)
+    half_W, half_v = rng.normal(size=(n // 2, 3)), rng.normal(size=n // 2)
+    theta = np.concatenate([np.vstack([half_W, half_W]).ravel(), half_v, -half_v])
+    alpha, lr = {'sp': (1.0, eta), 'ntk': (n ** -0.5, eta), 'mup': (1 / n, eta * n)}[param]
+    if param == 'sp':
+        theta[3 * n:] /= np.sqrt(n)
+    hidden = lambda t: t[:3 * n].reshape(n, 3) @ X0
+    output = lambda t: alpha * t[3 * n:] @ np.tanh(hidden(t))
+    loss = lambda t: 0.5 * (output(t) - 1) ** 2
+    slopes = np.array([(loss(theta + d) - loss(theta - d)) / 2e-5 for d in 1e-5 * np.eye(4 * n)])
+    new = theta - lr * slopes
+    return np.sqrt(np.mean((hidden(new) - hidden(theta)) ** 2)), abs(output(new) - output(theta))
+for param in ('sp', 'ntk', 'mup'):
+    assert np.allclose(one_step(param, 8, seed=2), numeric_step(param, 8, seed=2), atol=1e-6), f"{param}: your step should match one along a numerical gradient"
 --- hint
 Stack the halves with `np.vstack([W_half, W_half])` and `np.concatenate([v_half, -v_half])`. The gradient for W is an outer product: `np.outer(v * (1 - np.tanh(h) ** 2), X0)`, times α and f − y. `np.polyfit(np.log(ns), np.log(values), 1)[0]` gives the slope.
 :::

@@ -90,6 +90,9 @@ assert np.all(np.sign(X @ w + b) == y), "Every training point should be classifi
 Xx = np.array([[0, 0], [0, 1], [1, 0], [1, 1]], dtype=float)
 yx = np.array([-1, 1, 1, -1], dtype=float)
 assert train_perceptron(Xx, yx, epochs=100)[2] > 0, "XOR is not linearly separable, so mistakes never reach zero"
+w1, b1, m1 = train_perceptron([[1.0]], [1.0], epochs=1)
+assert w1[0] == 1 and b1 == 1 and m1 == 1, "Starting from zeros, the first example counts as a mistake and moves both the weight and the bias"
+assert train_perceptron([[1], [2], [3], [4]], [-1, -1, 1, 1], epochs=1000)[2] == 0, "This split at 2.5 needs the bias to move"
 --- hint
 Loop over epochs and examples; update only when `y_i * (w @ x_i + b) <= 0`. Count mistakes per epoch and break when an epoch has none.
 :::

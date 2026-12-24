@@ -218,6 +218,7 @@ assert abs(expectile([0.0, 1.0], 0.9) - 0.9) < 1e-9, "For the values 0 and 1, th
 values = rng.normal(size=10000)
 levels = [expectile(values, t) for t in (0.1, 0.5, 0.9, 0.99)]
 assert abs(levels[1] - values.mean()) < 1e-9 and np.all(np.diff(levels) > 0) and levels[-1] < values.max(), "τ = 0.5 gives the mean, and higher τ moves towards the largest values"
+assert abs(cql_penalty([[0.0, 0.0], [0.0, 0.0], [np.log(3), 0.0]], [0, 1, 1]) - 4 * np.log(2) / 3) < 1e-9, "Average the penalty over the states: (ln 2 + ln 2 + ln 4) / 3"
 --- hint
 In `fit_model`, accumulate counts, next-state counts and reward sums, then divide only where `counts > 0`. In `plan_with_model`, `P @ V` multiplies the last axis of `P` by `V`, giving one expected next value per state-action pair, and `np.where(counts > 0, ..., unknown_value)` fills in the rest.
 :::

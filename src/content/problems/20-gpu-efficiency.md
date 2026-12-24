@@ -500,7 +500,11 @@ assert q.dtype == np.int8 and np.abs(q).max() <= 127
 err = np.abs(dequantize(q, scale) - W)
 assert np.all(err <= scale[:, None] / 2 + 1e-6), "Each row comes back within half of its own step"
 Z = np.vstack([np.zeros(4), np.array([1.0, -2.0, 0.5, 0.25])])
-qz, sz = quantize(Z)
+try:
+    with np.errstate(divide="raise", invalid="raise"):
+        qz, sz = quantize(Z)
+except FloatingPointError:
+    raise AssertionError("An all-zero row divides 0 by 0, which gives NaN: use a scale of 1 for such a row") from None
 assert np.all(np.isfinite(dequantize(qz, sz))) and np.all(dequantize(qz, sz)[0] == 0), "An all-zero row stays zero, without NaNs"
 --- hint
 Which axis of `np.abs(W).max(...)` gives one value per row? And how must the scale be shaped to divide each row by its own scale?

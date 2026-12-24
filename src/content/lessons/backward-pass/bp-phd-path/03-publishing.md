@@ -137,6 +137,7 @@ assert improving[2] > curve[2] and abs(improving[2] - 0.731875) < 1e-9, "Revisin
 assert abs(expected_submissions([0.25] * 200) - 4) < 1e-9, "A geometric distribution: 1/p submissions on average"
 assert abs(expected_submissions([0.25, 0.35, 0.45]) - 2.2375) < 1e-12, "1 + 0.75 + 0.75 × 0.65"
 assert expected_submissions([1.0, 0.5]) == 1.0 and expected_submissions([]) == 0.0, "A certain acceptance stops after one submission"
+assert h_index([1, 2, 3, 10, 10, 10]) == 3 and g_index([0, 0, 5, 0]) == 2, "Rank the papers by citations first, whatever order they come in"
 --- hint
 Sort the citations in descending order: for the h-index, count positions i (from 1) with at least i citations; for the g-index, track the running total and the last g with total ≥ g². For expected submissions, sum the probability of reaching each attempt: 1, then (1 − p₁), then (1 − p₁)(1 − p₂), and so on.
 :::

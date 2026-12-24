@@ -104,6 +104,8 @@ out = build_context(system, history, docs, 24, tokens)
 assert "doc high relevant passage" not in out and "doc mid y" in out, f"Skip a document that doesn't fit and try the next one: {out}"
 out = build_context(system, ["only message here"], [], 8, tokens)
 assert out == [system, "only message here"], "No note when nothing was dropped"
+out = build_context(system, [], [(0.9, "a b c d e"), (0.5, "f g h i j")], 12, tokens)
+assert out == [system, "a b c d e"], f"Each document fits on its own, but together they'd go over the budget: {out}"
 --- hint
 Walk the history backwards, keeping each message while it fits *together with* the note you'd need for the messages that would still be dropped. Then add the note (if anything was dropped), the kept messages, and finally the documents sorted by score, checking the budget for each.
 :::

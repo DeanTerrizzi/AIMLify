@@ -88,6 +88,8 @@ lo2, hi2 = bootstrap_ci(correct, np.mean, seed=2)
 assert 0.02 < hi2 - lo2 < 0.08, "An accuracy near 0.87 on 500 examples has an interval about ±0.03 wide"
 lo3, hi3 = bootstrap_ci(x, np.median, seed=3)
 assert lo3 < np.median(x) < hi3, "It works for any statistic, such as the median"
+lo4, hi4 = bootstrap_ci(x, np.mean, n_boot=4000, alpha=0.2, seed=4)
+assert abs(lo4 - (x.mean() - 1.2816 * se)) < 0.015 and abs(hi4 - (x.mean() + 1.2816 * se)) < 0.015, "With alpha=0.2, leave out 10% on each side: about 1.28 standard errors either way"
 --- hint
 Draw indices with `rng.integers(0, n, n)`, compute the statistic on `x[idx]`, collect the results, and use `np.quantile`.
 :::

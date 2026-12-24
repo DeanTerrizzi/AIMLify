@@ -99,7 +99,7 @@ Simulate the pieces of the CUDA model in plain Python.
 - `vector_add(block_idx, thread_idx, block_dim, x, y, out)`: the body of the kernel for one thread. Compute its global index, check bounds, and write `x[i] + y[i]` into `out[i]`. (`launch` is written for you.)
 - `block_reduce(values)`: a tree reduction over a block whose size is a power of two. At each step, with `stride` starting at half the size, every `t < stride` adds `values[t + stride]` into `values[t]`; then the stride halves. Return `(total, steps)`.
 - `warp_passes(conditions, warp=32)`: each thread evaluates `if cond: A else: B`. A warp runs path A if any of its threads takes it, and path B if any of its threads doesn't. Return the total number of paths run, summed over all warps.
-- `occupancy(threads, regs_per_thread, smem_per_block)`: blocks that fit on one SM with 2,048 thread slots, 65,536 registers, 233,472 bytes of shared memory and at most 32 blocks. Return the fraction of the SM's 64 warps that are resident.
+- `occupancy(threads, regs_per_thread, smem_per_block)`: blocks of `threads` threads, a multiple of 32, that fit on one SM with 2,048 thread slots, 65,536 registers, 233,472 bytes of shared memory and at most 32 blocks. Return the fraction of the SM's 64 warps that are resident.
 --- starter
 def grid_size(n, block):
     return n // block
@@ -196,6 +196,11 @@ assert occupancy(256, 64, 0) == 0.5, f"Registers allow 4 blocks of 8 warps: 32 o
 assert occupancy(128, 32, 49152) == 0.25, f"Shared memory allows 4 blocks of 4 warps. Got {occupancy(128, 32, 49152)}"
 assert occupancy(1024, 32, 0) == 1.0, "Two blocks of 1,024 threads fill the SM"
 assert occupancy(32, 16, 0) == 0.5, "At most 32 blocks fit, however small they are"
+one = [0.0] * 10
+vector_add(1, 2, 4, list(range(10)), [10] * 10, one)
+assert one == [0, 0, 0, 0, 0, 0, 16, 0, 0, 0], f"With 4 threads a block, thread 2 of block 1 handles element 1 × 4 + 2 = 6 and no other. Got {one}"
+assert occupancy(96, 16, 0) == 63 / 64, "Only whole blocks fit: 2,048 // 96 = 21 blocks of 3 warps"
+assert occupancy(256, 100, 0) == 0.25, "Only whole blocks fit: the registers allow 2 blocks of 8 warps, not 2.56"
 --- hint
 The global index is `block_idx * block_dim + thread_idx`. For warps, `any(group)` says whether path A runs and `not all(group)` whether path B runs. For occupancy, compute how many blocks each resource allows and take the smallest.
 :::

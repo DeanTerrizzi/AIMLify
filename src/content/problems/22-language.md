@@ -362,6 +362,8 @@ assert s[1] < 3 * s[0], "Three mentions are worth less than three times one ment
 long_doc = ["gpu"] + ["filler"] * 50
 s2 = bm25(["gpu"], [["gpu", "x"], long_doc])
 assert s2[0] > s2[1], "The same count in a much longer document scores lower"
+assert abs(s[1] - 0.798699) < 1e-6, "Three mentions in a document of 4 tokens: idf × 3 × 2.5 / (3 + 1.5 × (0.25 + 0.75 × 4 / avgdl))"
+assert abs(bm25(["gpu", "memory", "gpu"], docs)[0] - 2.229542) < 1e-6, "Add up the query's tokens, counting a repeated token twice"
 --- hint
 Compute the document frequencies once, counting each term at most once per document.
 --- hint
@@ -403,6 +405,9 @@ assert abs(wer("the cat sat on the mat", "cat sat on the mat") - 1 / 6) < 1e-12,
 assert abs(wer("a b c", "a x b c") - 1 / 3) < 1e-12, "One insertion"
 assert wer("a b", "") == 1.0
 assert wer("a", "b c d") == 3.0, "WER can exceed 1"
+assert wer("a b c d", "a c d x") == 0.5, "One deletion and one insertion"
+assert abs(wer("a b c", "c") - 2 / 3) < 1e-12 and wer("x y", "y x") == 1.0, "Two deletions; two substitutions"
+assert wer("one two three four", "zero one two three four five") == 0.5, "Insertions at both ends"
 --- hint
 This is the Levenshtein distance between two lists of words.
 --- hint
@@ -470,6 +475,8 @@ pair, new = merge_step({("a", "b", "a", "b"): 3, ("a", "b"): 1})
 assert new[("ab", "ab")] == 3, "Merge every occurrence in a word, not just the first"
 pair, new = merge_step({("a", "a", "a"): 2})
 assert new == {("aa", "a"): 2}, "Overlapping pairs are merged left to right"
+pair, new = merge_step({("c", "at"): 4, ("h", "at"): 3, ("c", "at", "s"): 2})
+assert pair == ("c", "at") and new == {("cat",): 4, ("h", "at"): 3, ("cat", "s"): 2}, "Symbols can already be longer than one character; keep each one whole"
 --- hint
 A word that occurs 4 times contributes its pairs 4 times.
 --- hint

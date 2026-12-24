@@ -248,6 +248,10 @@ assert abs(cost_per_million_tokens(20, 10_000, 1.0) - 0.5556) < 1e-4
 
 assert abs(burn_rate(144, 10_000, 0.999) - 14.4) < 1e-9, f"Got {burn_rate(144, 10_000, 0.999)}"
 assert abs(burn_rate(10, 10_000, 0.999) - 1.0) < 1e-9, "Errors at exactly the allowed rate burn at 1"
+assert abs(mmc_wait(18, 2, 10) - 0.334366) < 1e-6, "Twice the arrivals at twice the speed: the same load of 9, and half the wait"
+assert replicas_needed(40, 2, 0.05) == 24 and replicas_needed(0.5, 1, 100) == 1, "The load is lam / mu, and one replica is enough when waiting is acceptable"
+assert abs(mg1_wait(0.2, 3, 2) - 3.25) < 1e-9, "ρ = 0.6 and E[S²] = 2² + 3² = 13, so the wait is 0.2 × 13 / (2 × 0.4)"
+assert max_load(1, 5, 1) == 5, "A single server takes every request"
 --- hint
 Erlang C: run the recursion for `B`, then `c * B / (c - a * (1 - B))`; the wait divides that by `c * mu - lam`. For `replicas_needed`, start just above `lam / mu` and count up. Pollaczek–Khinchine: `lam * (sd_s**2 + mean_s**2) / (2 * (1 - rho))`, with `rho = lam * mean_s`. In `max_load`, `loads[options].argmin()` picks the less loaded of the chosen servers. A million tokens cost `dollars_per_hour * 1e6 / (3600 * tokens_per_second * utilisation)`.
 :::

@@ -87,6 +87,7 @@ assert len(errs) == 13, "One validation error per degree, 0 through max_degree"
 assert 3 <= d <= 5, f"The truth is a cubic, so the best degree should be about 3 (got {d})"
 assert errs[1] > errs[3], "A straight line underfits the cubic"
 assert errs[12] > errs[d], "A degree-12 fit on 25 points overfits"
+assert abs(errs[0] - np.mean((y_va - y_tr.mean()) ** 2)) < 1e-9, "Degree 0 predicts the training mean, so its error is the mean squared distance from it"
 --- hint
 Loop over degrees, fit with `np.polyfit(x_tr, y_tr, d)`, evaluate with `np.polyval(coef, x_va)`, and keep the errors in a list.
 :::

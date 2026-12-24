@@ -569,6 +569,10 @@ p, r, f = precision_recall_f1([1, 1, 1, 1], [1, 0, 0, 0])
 assert math.isclose(p, 1.0) and math.isclose(r, 0.25) and math.isclose(f, 0.4)
 assert precision_recall_f1([0, 0, 0], [0, 0, 0]) == (0.0, 0.0, 0.0)
 assert precision_recall_f1([1, 0], [0, 0]) == (0.0, 0.0, 0.0)
+p, r, f = precision_recall_f1([1, 1], [1, 0])
+assert math.isclose(p, 1.0) and math.isclose(r, 0.5) and math.isclose(f, 2 / 3)
+p, r, f = precision_recall_f1([1, 0], [1, 1])
+assert math.isclose(p, 0.5) and math.isclose(r, 1.0) and math.isclose(f, 2 / 3)
 :::
 
 :::exercise
@@ -605,6 +609,11 @@ assert np.allclose(c, [[0.0, 0.5], [10.0, 11.0]])
 labels, c = kmeans_step(X, np.array([[0.0, 0.0], [100.0, 100.0], [10.0, 11.0]]))
 assert list(labels) == [0, 0, 2, 2]
 assert np.allclose(c[1], [100.0, 100.0]), 'an empty cluster keeps its centroid'
+labels, c = kmeans_step(np.array([[0.0, 0.0], [6.0, 3.0], [5.0, 1.0], [2.0, 4.0]]), np.array([[3.0, 3.0], [4.0, 0.0]]))
+assert list(labels) == [1, 0, 1, 0], 'squared distances: 18 against 16, 9 against 13, 8 against 2, 2 against 20'
+assert np.allclose(c, [[4.0, 3.5], [2.5, 0.5]]), 'average each cluster over its points, one mean per feature'
+labels, _ = kmeans_step(np.array([[0.0, 0.0]]), np.array([[1.0, 0.0], [-1.0, 0.0]]))
+assert list(labels) == [0], 'ties go to the lower index'
 :::
 
 :::exercise

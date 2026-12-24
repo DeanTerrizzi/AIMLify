@@ -190,6 +190,25 @@ for trial in range(30):
     lv = lifetimes(sched, [sched[-1][0]])
     arena = check(lv, plan_offsets(lv))
     assert peak_memory(lv) <= arena <= sum(s for _, _, s in lv.values()), "The arena can't beat the peak, and should never need more than everything at once"
+assert peak_memory({"a": (0, 1, 1), "b": (1, 3, 2), "c": (3, 3, 5)}) == 7, "The peak can come at the very last step, where b and c are both live"
+assert peak_memory({}) == 0, "With no tensors, the peak is 0"
+
+
+def lowest_offsets(lives):
+    # The same rule by trial and error: try 0, 1, 2, … until nothing overlaps.
+    placed = {}
+    for name in sorted(lives, key=lambda n: (-lives[n][2], n)):
+        start, end, size = lives[name]
+        offset = 0
+        while any(lives[o][0] <= end and start <= lives[o][1] and offset < placed[o] + lives[o][2] and placed[o] < offset + size for o in placed):
+            offset += 1
+        placed[name] = offset
+    return placed
+
+
+for trial in range(30):
+    lv = {f"t{i}": (s := rng.randint(0, 9), s + rng.randint(0, 5), rng.randint(1, 40)) for i in range(14)}
+    assert plan_offsets(lv) == lowest_offsets(lv), "Place the largest tensors first, breaking ties by name, each at the lowest offset that is free"
 --- hint
 For lifetimes, walk the schedule once: each step sets its own start and end, and pushes the end of each input out to the current time. In the planner, collect the byte ranges of already-placed tensors whose lifetimes overlap, then try 0 and the end of each of those ranges, lowest first, until one fits.
 :::

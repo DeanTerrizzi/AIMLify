@@ -205,6 +205,9 @@ assert kv_bytes_per_token(61, 128, 128) / mla_bytes_per_token(61, 512, 64) > 56,
 
 assert abs(softcap(100.0, 30.0) - 29.9237) < 1e-4 and abs(softcap(1.0, 30.0) - 0.99963) < 1e-5, "Small values pass almost unchanged; huge ones saturate below the cap"
 assert np.all(np.abs(softcap(np.array([-1e6, 1e6]), 30.0)) <= 30.0)
+assert np.allclose(rms_norm([1.0, 2.0, 2.0], 1.0), [0.57735, 1.154701, 1.154701], atol=1e-6), "The mean of the squares 1, 4 and 4 is 3"
+mixed = swiglu(np.array([1.0, 0.0]), np.array([[1.0, 2.0], [0.0, 1.0]]), np.array([[2.0, 0.0], [1.0, 1.0]]), np.array([[1.0, 3.0], [0.0, 1.0]]))
+assert np.allclose(mixed, [1.462117, 4.386351], atol=1e-6), f"x is a row vector, so each matrix multiplies it on the right: x @ W. Got {mixed}"
 --- hint
 RMSNorm: `x / np.sqrt(np.mean(x**2, axis=-1, keepdims=True) + eps) * g`. SiLU is `a / (1 + np.exp(-a))`. For attention, reshape `x @ Wq` to `(T, n_heads, head_dim)` and the keys and values to `(T, n_kv_heads, head_dim)`, loop over query heads, and set scores above the diagonal (`np.triu(..., 1)`) to `-np.inf` before the softmax. Per layer, the parameters are `2*d*(heads + kv_heads)*head_dim + 3*d*d_ff + 2*d`.
 :::

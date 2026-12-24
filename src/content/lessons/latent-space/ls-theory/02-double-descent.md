@@ -69,6 +69,11 @@ errs = {p: np.mean([test_error(p, seed=s) for s in range(20)]) for p in (10, 20,
 assert errs[40] > 3 * errs[20], "Test error should spike at the interpolation threshold p = n = 40"
 assert errs[100] < errs[40] / 3, "…and come back down when the model is heavily overparameterised"
 assert errs[42] < errs[40] and errs[38] < errs[40], "The peak sits at p = n"
+many = np.mean([test_error(100, n=400, seed=s) for s in range(20)])
+assert abs(many - 0.084) < 0.015, f"With 400 examples and every feature, the error should be close to noise² × p / (n - p - 1) = 0.084; got {many:.3f}"
+assert test_error(100, n=200, noise=0.0) < 1e-12, "Without noise, 200 examples pin down all 100 coefficients"
+missing = np.mean([test_error(50, n=400, noise=0.0, seed=s) for s in range(20)])
+assert abs(missing - 0.57) < 0.08, f"Half the features are missing, and they carry 50 × 0.1² = 0.5 of the variance; got {missing:.3f}"
 --- hint
 `w = np.linalg.pinv(Xtr[:, :p]) @ ytr` gives the minimum-norm least-squares fit for any p.
 :::

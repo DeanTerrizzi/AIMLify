@@ -193,6 +193,11 @@ direction, bias = mass_mean_probe(np.vstack([plain, neg]), np.concatenate([plain
 both = probe_accuracy(direction, bias, test_plain, test_plain_y), probe_accuracy(direction, bias, test_neg, test_neg_y)
 assert min(both) > 0.95, f"Trained on both forms, it finds the truth direction: {both[0]:.0%} and {both[1]:.0%}"
 assert abs(direction @ truth_dir) / np.linalg.norm(direction) > 0.99, "The learned direction lines up with the truth direction"
+assert abs(expected_calibration_error([0.9, 0.9, 0.2, 0.2], [1, 0, 1, 0]) - 0.35) < 1e-12, "Too confident in one bin (0.4 off) and not confident enough in another (0.3 off): the gaps add up and don't cancel"
+assert abs(expected_calibration_error([1.0, 1.0], [0, 0]) - 1) < 1e-12, "Certain and wrong every time: an error of 1"
+off_centre = mass_mean_probe([[3.0, 0.0], [5.0, 0.0], [0.0, 0.0], [0.0, 0.0]], [1, 1, 0, 0])
+assert np.allclose(off_centre[0], [4, 0]) and abs(off_centre[1] + 8) < 1e-12, "The means are (4, 0) and (0, 0), so the boundary passes through (2, 0): the bias is -4 × 2"
+assert probe_accuracy([4.0, 0.0], -8.0, [[3.0, 0.0], [1.0, 0.0]], [1, 0]) == 1.0, "Add the bias: 4 × 3 - 8 is positive and 4 × 1 - 8 is negative"
 --- hint
 For the ECE, `np.minimum((conf * bins).astype(int), bins - 1)` gives each answer's bin. For the probe's bias, a point exactly halfway between the two means should score 0, so `bias = -direction @ (mu_true + mu_false) / 2`.
 :::

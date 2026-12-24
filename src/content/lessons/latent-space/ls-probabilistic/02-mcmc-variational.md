@@ -94,6 +94,7 @@ _, acc_big = metropolis(log_p, 0.0, 5000, step=50.0, seed=3)
 assert acc_small > 0.9 and acc_big < 0.15, "Tiny steps are almost always accepted; huge steps are almost always rejected"
 s2, _ = metropolis(lambda x: log_p(x) + 100.0, x0=0.0, n=20000, step=2.5, seed=1)
 assert np.allclose(np.asarray(s2), s), "Adding a constant to log p must change nothing: the normalising constant cancels"
+assert abs(acc - np.mean(np.diff(s) != 0)) < 1e-3, "The acceptance rate is the share of steps that moved"
 --- hint
 Keep the current log density in a variable so you evaluate `log_p` once per step. After a rejection, append the current `x` again: repeats are how the chain spends more time in likely regions.
 :::

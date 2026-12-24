@@ -113,6 +113,8 @@ mu3 = np.array([0.0, 1.0, 2.0])
 cov3 = np.array([[1.0, 0.5, 0.2], [0.5, 2.0, 0.3], [0.2, 0.3, 1.5]])
 m, c = condition(mu3, cov3, 1, [1.0, 2.0])
 assert np.allclose(m, [0.0]) and c[0, 0] < 1.0, "Observing values equal to their means leaves the mean unchanged but still shrinks the variance"
+m, c = condition(mu3, cov3, 2, [3.0])
+assert np.allclose(m, [0.2 / 1.5, 1 + 0.3 / 1.5]) and np.allclose(c, [[1 - 0.04 / 1.5, 0.5 - 0.06 / 1.5], [0.5 - 0.06 / 1.5, 2 - 0.09 / 1.5]]), "Observing one variable updates the other two together"
 --- hint
 Sampling: `mu + z @ L.T` turns each row of standard normals into a correlated sample. Conditioning: slice the blocks with `cov[:k, :k]`, `cov[:k, k:]` and so on, then follow the two formulas.
 :::

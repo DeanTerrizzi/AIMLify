@@ -81,6 +81,8 @@ assert sample_size(0.5, 0.1) == 400, "16 × 0.25 / 0.01 = 400"
 p = two_prop_p(500, 10000, 580, 10000)
 assert 0.01 < p < 0.02, "5.0% vs 5.8% on 10,000 users each has p ≈ 0.012"
 assert abs(two_prop_p(100, 1000, 100, 1000) - 1.0) < 1e-12, "Identical rates give p = 1"
+assert abs(two_prop_p(580, 10000, 500, 10000) - p) < 1e-12, "The test is two-sided, so swapping the variants gives the same p-value"
+assert abs(two_prop_p(30, 60, 45, 75) - 0.2453) < 1e-3, "30 of 60 against 45 of 75: z = 1.16 and p = 0.245"
 --- hint
 Pool the rates for the standard error: `pool = (conv_a + conv_b) / (n_a + n_b)`.
 :::

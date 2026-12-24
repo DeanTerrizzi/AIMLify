@@ -171,6 +171,9 @@ assert wer("the cat sat on the mat", "the cat sat on the mat") == 0
 assert abs(wer("the cat sat on the mat", "the cat sit on mat") - 2 / 6) < 1e-9, "One substitution and one deletion over six reference words"
 assert abs(wer("good morning", "good morning to you all") - 3 / 2) < 1e-9, "Insertions count too, so WER can exceed 1"
 assert abs(wer("turn the lights off", "turn lights of please") - 3 / 4) < 1e-9
+assert abs(wer("a b c", "b c") - 1 / 3) < 1e-9, "The first word was left out: one deletion"
+assert abs(wer("b c", "a b c") - 1 / 2) < 1e-9, "One word was inserted at the start"
+assert wer("a b", "") == 1, "Recognising nothing deletes every word"
 --- hint
 For the collapse, walk through the labels remembering the previous raw label (blanks included), and keep a label only if it differs from the previous one and isn't the blank. For WER, fill a table where `d[i][j]` is the edit distance between the first `i` reference words and the first `j` hypothesis words.
 :::

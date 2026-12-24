@@ -83,6 +83,8 @@ base, new = [71.2, 72.0, 70.5], [72.1, 71.0, 72.9]
 assert welch_t(new, base)[2] > 0.05, "A 0.8-point gain over 3 noisy seeds is not significant"
 base10, new10 = rng.normal(71.0, 0.3, 10), rng.normal(72.0, 0.3, 10)
 assert welch_t(new10, base10)[2] < 0.001, "A 1-point gain with tight seeds is clearly significant"
+t, df, _ = welch_t([1, 2, 3], [2, 4, 6, 8])
+assert np.isclose(t, -3 / np.sqrt(2)) and np.isclose(df, 216 / 53), "s²/n is 1/3 and 5/3, so df = 2² / ((1/3)²/2 + (5/3)²/3) = 216/53"
 --- hint
 Compute the per-group squared standard errors `va = var(a, ddof=1) / n_a` and `vb` likewise. Then t = (mean_a − mean_b) / sqrt(va + vb), and df = (va + vb)² / (va²/(n_a − 1) + vb²/(n_b − 1)).
 :::

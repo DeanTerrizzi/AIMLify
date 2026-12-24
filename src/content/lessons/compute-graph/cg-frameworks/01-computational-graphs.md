@@ -272,6 +272,9 @@ x0, v = rng.normal(size=5), rng.normal(size=5)
 sq = lambda x: float(np.sum(x ** 3))
 assert directional_check(sq, 3 * x0 ** 2, x0, v) < 1e-8, "A correct gradient should pass the check"
 assert directional_check(sq, 2 * x0 ** 2, x0, v) > 0.05, "A wrong gradient should fail the check"
+assert abs(sin(0.5) - math.sin(0.5)) < 1e-12 and abs(exp(0.5) - math.exp(0.5)) < 1e-12, "sin and exp must accept a plain number as well as a Dual"
+assert np.allclose(softmax_vjp(softmax(Z[0]), G[0]), softmax_vjp(softmax(Z), G)[0]), "A single vector of logits should work too: use the last axis"
+assert abs(directional_check(sq, 6 * x0 ** 2, x0, v) - 1 / 3) < 1e-6 and abs(directional_check(sq, 6 * x0 ** 2, x0, -v) - 1 / 3) < 1e-6, "A gradient twice too large gives |2n - n| / (|2n| + |n|) = 1/3, whichever way v points"
 --- hint
 For `__mul__`, use the product rule on the tangents. `unbroadcast` first sums over axis 0 until the number of dimensions matches, then sums with `keepdims=True` over each axis where `shape` has a 1. For the matmul rule, check the shapes: `dA` must be `m × k`, so it is `G @ B.T`.
 :::

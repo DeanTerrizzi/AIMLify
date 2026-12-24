@@ -725,4 +725,6 @@ assert np.isclose(loss, np.log(1 + np.exp(-1.0)))
 assert dpo_loss(np.array([-1.0]), np.array([-3.0]), zero[:1], zero[:1], 0.1) < np.log(2), 'preferring the chosen answer lowers the loss'
 big = dpo_loss(np.array([0.0]), np.array([0.0]), np.array([0.0]), np.array([5000.0]), 1.0)
 assert np.isfinite(big) and big < 1e-6, 'compute it stably'
+three = dpo_loss(np.array([-1.0, -2.0, -5.0]), np.array([-3.0, -2.0, -1.0]), np.zeros(3), np.zeros(3), 0.5)
+assert np.isclose(three, 1.0444456), 'the mean of ln(1 + 1/e), ln 2 and ln(1 + e^2)'
 :::

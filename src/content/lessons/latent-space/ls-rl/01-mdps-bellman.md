@@ -104,6 +104,8 @@ assert np.allclose(evaluate_policy(P, R, 0.9, np.array([1, 1, 1])), V), "Evaluat
 assert np.allclose(evaluate_policy(P, R, 0.9, np.array([1, 0, 1])), [0.0, 0.0, 10.0]), "A policy that bounces between states 0 and 1 never earns a reward there"
 V5, _ = value_iteration(P, R, 0.5)
 assert np.allclose(V5, [0.5, 1.0, 2.0], atol=1e-6), "With gamma = 0.5 the horizon is short: V(2) = 1/(1 − 0.5)"
+V_cost, _ = value_iteration(P, R - 1.0, 0.9)
+assert np.allclose(V_cost, V - 10, atol=1e-6), "Charging 1 per step lowers every value by 1/(1 - 0.9) = 10: keep going until the changes are small in either direction"
 --- hint
 One Bellman backup for all states and actions: `Q = R + gamma * np.einsum('ast,t->sa', P, V)`, then `V = Q.max(axis=1)`. For a fixed policy, pick out `P_pi = P[policy, np.arange(S), :]` and `R_pi = R[np.arange(S), policy]`, then solve `(I − gamma P_pi) V = R_pi`.
 :::

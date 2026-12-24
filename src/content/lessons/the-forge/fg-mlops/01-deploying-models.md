@@ -74,6 +74,8 @@ assert canary_verdict(200, 100_000, 21, 10_000) == "promote", "0.21% vs 0.20% is
 assert canary_verdict(200, 100_000, 60, 10_000) == "rollback", "0.6% vs 0.2% is clearly worse"
 assert canary_verdict(0, 50_000, 0, 5_000) == "promote", "No errors anywhere"
 assert canary_verdict(500, 100_000, 30, 10_000) == "promote", "A canary that is better is never rolled back"
+assert canary_verdict(1000, 100_000, 121, 10_000) == "promote" and canary_verdict(1000, 100_000, 122, 10_000) == "rollback", "1.21% against 1.00% gives z = 1.99, and 1.22% gives 2.09"
+assert canary_verdict(100, 10_000, 1220, 100_000) == "promote" and canary_verdict(100, 10_000, 1240, 100_000) == "rollback", "With the group sizes swapped, z is 1.93 and then 2.09: both groups' sizes matter"
 --- hint
 Return "wait" first; then compute both rates, the pooled rate and z, and compare z with the critical value.
 :::

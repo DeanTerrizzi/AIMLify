@@ -124,6 +124,7 @@ assert estimate_jaccard(sa, minhash(A)) == 1.0, "Identical documents agree every
 true = jaccard(A, B)
 assert abs(estimate_jaccard(sa, sb) - true) < 0.15, f"Estimate {estimate_jaccard(sa, sb):.2f} should be close to the true Jaccard {true:.2f}"
 assert estimate_jaccard(sa, sc) < 0.1, "Unrelated documents should rarely share minimums"
+assert minhash({("a", "b", "c"), ("b", "c", "d")}, num_perm=2) == [517648069787346770, 107775180642404093], "Draw a and b as described, and take the smallest (a·x + b) mod P over the shingles"
 --- hint
 For shingles, slide a window of k words over `text.lower().split()`. In `minhash`, draw all the (a, b) pairs first from one `random.Random(seed)`, then for each pair take the minimum of `(a * x + b) % P` over the shingles' crc32 values.
 :::

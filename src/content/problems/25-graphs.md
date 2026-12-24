@@ -385,11 +385,13 @@ assert wl_signature(t1) != wl_signature(t2), "Refinement tells these trees apart
 perm = [4, 3, 0, 1, 5, 2]
 relabelled = [[] for _ in t1]
 for v, nbrs in enumerate(t1):
-    relabelled[perm[v]] = [perm[u] for u in nbrs]
+    relabelled[perm[v]] = sorted(perm[u] for u in nbrs)
 assert wl_signature(relabelled) == wl_signature(t1), "Renumbering the nodes doesn't change the signature"
 two_triangles = [[1, 2], [0, 2], [0, 1], [4, 5], [3, 5], [3, 4]]
 hexagon = [[1, 5], [0, 2], [1, 3], [2, 4], [3, 5], [4, 0]]
 assert wl_signature(two_triangles) == wl_signature(hexagon), "1-WL can't tell these apart, and neither can message-passing GNNs"
+assert wl_signature([[1], [0]], iters=1) == [hash((0, (0,)))] * 2, "After one round, a node with one neighbour has the colour hash((0, (0,)))"
+assert wl_signature(t1, iters=1) == wl_signature(t2, iters=1), "One round only sees each node's number of neighbours, and those agree"
 --- hint
 Compute all the new colours from the old ones, then replace the old list; don't update in place.
 --- hint
@@ -438,6 +440,7 @@ for u, v in test:
     assert (u, v) not in msg and (v, u) not in msg, "Test edges must not appear in the message-passing graph in either direction"
 assert len(msg) == 2 * (len(edges) - len(test)), "Every training edge in both directions"
 assert split_edges(edges, 0.25, seed=1) == (msg, test), "The same seed gives the same split"
+assert split_edges(edges, 0.25, seed=2)[1] != test, "Another seed should hold out other edges"
 --- hint
 In an undirected graph, the edge $(u, v)$ is also stored as $(v, u)$. Which direction does the draft remove?
 --- hint

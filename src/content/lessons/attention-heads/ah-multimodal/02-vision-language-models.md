@@ -139,6 +139,7 @@ assert tuple(best_grid(1344, 1344, 9)) == (3, 3), "With more tiles allowed, a la
 assert image_tokens(1344, 672, 6) == 7 * 576, "Six tiles plus a thumbnail, 576 tokens each"
 assert image_tokens(1344, 672, 6, merge=2) == 7 * 144, "Merging 2 × 2 patches cuts tokens by 4"
 assert image_tokens(336, 336, 6) == 2 * 576, "Even a one-tile image gets a thumbnail"
+assert tuple(best_grid(2016, 336, 6)) == (6, 1) and tuple(best_grid(336, 2016, 6)) == (1, 6), "A 6:1 panorama uses a single row of six tiles, and a 1:6 one a single column"
 --- hint
 Loop over `cols` from 1 to `max_tiles`, and `rows` from 1 to `max_tiles // cols`. Comparing tuples `(effective, -wasted)` picks the highest effective resolution and, among equals, the least waste.
 :::

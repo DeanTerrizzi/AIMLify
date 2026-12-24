@@ -99,6 +99,11 @@ ucb_regret, ucb_best = run(lambda n, s, t, rng: ucb1_choose(n, s, t))
 ts_regret, ts_best = run(lambda n, s, t, rng: thompson_choose(s, n - s, rng))
 assert ucb_regret < 0.4 * random_regret and ucb_best > 0.7, "UCB1 should concentrate on the best arm, with far less regret than random play"
 assert ts_regret < 0.4 * random_regret and ts_best > 0.7, "Thompson sampling should too"
+assert ucb1_choose([50, 20], [35, 10], 70) == 1 and ucb1_choose([50, 20], [35, 9], 70) == 0, "The bonuses are 0.41 and 0.65, so the second arm is chosen while its average trails by less than 0.24"
+rng = np.random.default_rng(1)
+wins = np.mean([thompson_choose([1, 0], [0, 0], rng) == 0 for _ in range(20000)])
+losses = np.mean([thompson_choose([0, 0], [1, 0], rng) == 0 for _ in range(20000)])
+assert abs(wins - 2 / 3) < 0.015 and abs(losses - 1 / 3) < 0.015, "After one success, Beta(2, 1) beats an untried arm's Beta(1, 1) two times in three; after one failure, one time in three"
 --- hint
 For UCB1, check `np.where(counts == 0)` first. For Thompson sampling, `rng.beta(1 + successes, 1 + failures)` draws one value per arm when given arrays.
 :::

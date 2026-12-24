@@ -68,6 +68,8 @@ p = np.exp(L) / np.exp(L).sum(1, keepdims=True)
 assert abs(cross_entropy(L, t) - np.mean(-np.log(p[[0, 1], t]))) < 1e-9, "Check against the direct formula"
 huge = cross_entropy(np.array([[1000.0, 0.0], [0.0, 1000.0]]), np.array([1, 1]))
 assert np.isfinite(huge) and abs(huge - 500.0) < 1e-6, "With log-sum-exp, a confident wrong answer costs 1000 nats and a right one 0"
+three = cross_entropy(np.array([[0.0, 0.0], [0.0, 0.0], [10.0, 0.0]]), np.array([0, 1, 1]))
+assert abs(three - (2 * np.log(2) + np.log(1 + np.exp(10))) / 3) < 1e-9, "Average over the examples: ln 2, ln 2 and ln(1 + e^10)"
 --- hint
 $-\log p_y = \log\sum_k e^{z_k} - z_y$, and $\log\sum_k e^{z_k} = m + \log\sum_k e^{z_k - m}$ for $m = \max_k z_k$.
 --- solution
@@ -112,6 +114,8 @@ assert C.tolist() == [[1, 1, 0], [0, 2, 0], [1, 0, 2]], "Rows are true classes, 
 f = [2 * 1 / (2 + 1 + 1), 2 * 2 / (4 + 1), 2 * 2 / (4 + 1)]
 assert abs(macro_f1(yt, yp, 3) - np.mean(f)) < 1e-12, "Average the per-class F1 scores equally"
 assert abs(macro_f1([0, 0, 0, 1], [0, 0, 0, 0], 2) - (2 * 3 / (6 + 1)) / 2) < 1e-12, "A class that is never predicted scores F1 0, dragging macro-F1 down"
+with np.errstate(all="raise"):
+    assert abs(macro_f1([0, 0, 1], [0, 1, 1], 3) - 4 / 9) < 1e-12, "Class 2 never appears, so it scores 0 without dividing by zero: (2/3 + 2/3 + 0) / 3"
 --- hint
 Per class, $F_1 = \frac{2TP}{2TP + FP + FN}$, and $2TP + FP + FN$ equals the column sum plus the row sum of the confusion matrix. `np.add.at` counts pairs without a Python loop.
 --- solution
@@ -187,6 +191,8 @@ ids2, mask2 = pad_batch([[1, 2], [3, 4]], pad_id=-1)
 assert ids2.tolist() == [[1, 2], [3, 4]] and mask2.sum() == 4, "Equal lengths need no padding"
 ids3, _ = pad_batch([[0, 0], [7]], pad_id=99)
 assert ids3.tolist() == [[0, 0], [7, 99]], "Use the given pad id, and don't confuse real token 0 with padding"
+ids4, mask4 = pad_batch([[], [1, 2]], pad_id=7)
+assert ids4.tolist() == [[7, 7], [1, 2]] and mask4.tolist() == [[0, 0], [1, 1]], "An empty sequence becomes a row of padding"
 --- hint
 Create arrays filled with `pad_id` and zeros, then copy each sequence into its row.
 --- solution
@@ -262,6 +268,8 @@ es2 = EarlyStopping(patience=2, min_delta=0.05)
 assert [es2.step(x) for x in [1.0, 0.98, 0.97]] == [False, False, True], "Improvements smaller than min_delta don't count"
 es3 = EarlyStopping(patience=1)
 assert [es3.step(x) for x in [1.0, 0.9, 0.8, 0.8]] == [False, False, False, True], "Any repeat without improvement exhausts patience 1"
+es4 = EarlyStopping(patience=2)
+assert [es4.step(x) for x in [1.0, 1.1, 0.9, 1.0, 0.8, 0.9, 1.0]] == [False] * 6 + [True], "Every improvement starts the count again: only the last two epochs are bad ones in a row"
 --- hint
 Keep a counter of epochs without improvement; reset it when the loss beats `best - min_delta`.
 --- solution
@@ -385,6 +393,10 @@ assert (y[te] == 1).sum() == 2 and (y[te] == 0).sum() == 18, "Each class keeps i
 assert list(tr) == sorted(tr) and list(te) == sorted(te), "Return sorted indices"
 tr2, te2 = stratified_split(y, 0.2, seed=1)
 assert np.array_equal(te, te2), "The same seed gives the same split"
+assert not np.array_equal(stratified_split(y, 0.2, seed=2)[1], te), "Shuffle before splitting: another seed should pick other examples"
+y3 = np.array([2, 0, 1, 0, 0] * 20)
+_, te3 = stratified_split(y3, 0.1)
+assert np.bincount(y3[te3]).tolist() == [6, 2, 2], "10% of each class: 6 of 60, 2 of 20 and 2 of 20"
 --- hint
 Loop over `np.unique(labels)`, shuffle each class's indices, take the first `round(test_frac * n)` for the test set, and use `np.setdiff1d` for the rest.
 --- solution
@@ -438,6 +450,11 @@ seq1, s1 = beam_search(step_fn, 1, 5)
 assert seq1[:2] == ("a", "x") and abs(math.exp(s1) - 0.3) < 1e-9, "Width 1 is greedy: it commits to 'a' (0.6) and ends with probability 0.3"
 seq2, s2 = beam_search(step_fn, 2, 5)
 assert seq2 == ("b", "z", "<eos>") and abs(math.exp(s2) - 0.4) < 1e-9, "Width 2 keeps 'b' alive and finds the more likely sequence (0.4)"
+ends = {(): {"a": math.log(0.4), "b": math.log(0.6)}, ("a",): {"<eos>": 0.0}, ("b",): {"<eos>": math.log(0.5), "x": math.log(0.5)}}
+seq3, s3 = beam_search(lambda seq: ends[seq], 2, 5)
+assert seq3 == ("a", "<eos>") and abs(math.exp(s3) - 0.4) < 1e-9, "With several finished sequences, return the one with the highest score"
+seq4, s4 = beam_search(step_fn, 2, 1)
+assert seq4 == ("a",) and abs(math.exp(s4) - 0.6) < 1e-9, "If nothing has finished after max_len steps, return the best unfinished beam"
 --- hint
 Represent each beam as `(tuple_of_tokens, total_log_prob)`. Each step: expand all beams, sort the candidates by score, keep the top `beam_width`, and move any that end in `eos` to a finished list.
 --- solution

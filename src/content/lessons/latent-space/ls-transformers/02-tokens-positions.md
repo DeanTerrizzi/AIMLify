@@ -92,6 +92,7 @@ s1 = rope(q, 3) @ rope(k, 10)
 s2 = rope(q, 103) @ rope(k, 110)
 assert np.isclose(s1, s2), "The score must depend only on the offset (here 7), not the absolute positions"
 assert not np.isclose(s1, rope(q, 3) @ rope(k, 4)), "Different offsets should give different scores"
+assert np.allclose(rope([0.0, 0.0, 1.0, 0.0], 50), [0, 0, np.cos(0.5), np.sin(0.5)]), "With d = 4 the second pair turns by 10000^(-1/2) = 0.01 radians per position"
 --- hint
 Compute the angles for all pairs at once: `theta = base ** (-np.arange(0, d, 2) / d)`. Then work on the even and odd slices: `x[0::2]` and `x[1::2]`.
 :::

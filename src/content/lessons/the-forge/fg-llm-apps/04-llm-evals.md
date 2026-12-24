@@ -94,6 +94,8 @@ assert exact_match("Paris, France", "Paris") == 0.0, "Extra words break exact ma
 assert abs(token_f1("Paris, France", "Paris") - 2 / 3) < 1e-12, "precision 1/2, recall 1, F1 2/3"
 assert token_f1("the the", "a") == 1.0, "Both normalise to nothing: F1 is 1"
 assert abs(token_f1("red red blue", "red blue blue") - 2 / 3) < 1e-12, "Count shared tokens with multiplicity: 2 of 3"
+assert abs(token_f1("red red blue", "red red green") - 2 / 3) < 1e-12, "'red' is shared twice, so it counts twice"
+assert token_f1("cat", "dog") == 0.0, "Nothing in common scores 0, not an error"
 --- hint
 Use `re.sub` for punctuation and articles, then `" ".join(text.split())`. For F1, `Counter(p) & Counter(g)` gives the shared tokens with their minimum counts.
 :::

@@ -103,6 +103,8 @@ out = avg_by_group(df, "plan", "revenue")
 assert isinstance(out, pd.Series), "Return a pandas Series"
 assert list(out.index) == ["team", "pro", "free"], "Groups should be sorted by mean, highest first, with empty groups dropped"
 assert np.allclose(out.values, [120.0, 30.0, 1.0]), "Means should ignore missing values"
+df2 = pd.DataFrame({"plan": ["a", "a", "a", "b"], "revenue": [1.0, 2.0, 9.0, 3.0], "note": [None, "x", "y", "z"]})
+assert np.allclose(avg_by_group(df2, "plan", "revenue").values, [4.0, 3.0]), "Only a missing revenue removes a row; a gap in another column doesn't matter"
 --- hint
 Drop rows with a missing value first (`dropna(subset=[value_col])`), then `groupby(...)[value_col].mean()` and `sort_values(ascending=False)`.
 :::

@@ -171,6 +171,11 @@ exact = chain_marginals(U, Pm) @ states
 mf = mean_field_chain(h, J, beta)
 assert np.allclose(exact, brute_marginals(U, Pm) @ states), "The Ising chain written as potentials"
 assert np.all(mf > exact) and np.max(mf - exact) > 0.05, f"Mean field is overconfident: it predicts magnetisation {mf[5]:.3f} in the middle, the exact value is {exact[5]:.3f}"
+stay = [[1.0, 1e-6], [1e-6, 1.0]]
+assert viterbi([[0.9, 0.4], [0.1, 0.4]], stay) == [1, 1], "Staying in state 1 has weight 0.4 × 0.4 = 0.16, against 0.9 × 0.1 = 0.09 in state 0: add logarithms"
+assert viterbi([[0.9, 0.1], [0.2, 0.8]], [[1.0, 0.001], [0.001, 1.0]]) == [0, 0], "Switching state multiplies the weight by 0.001: take the logarithm of the pair potentials too"
+neighbours = np.r_[0.0, mf[:-1]] + np.r_[mf[1:], 0.0]
+assert np.allclose(mf, np.tanh(beta * (J * neighbours + h))), "At the end, every mᵢ equals tanh(β(J × the sum of its neighbours + hᵢ))"
 --- hint
 In `viterbi`, `cand[a, b] = score[a] + log pair[a, b]` is the best score ending in state a then moving to b. Take the argmax over a for each b as the backpointer. The forward message at t is the previous message times the previous unary, pushed through `pair`.
 :::

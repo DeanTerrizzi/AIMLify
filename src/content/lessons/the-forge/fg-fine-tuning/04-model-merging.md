@@ -110,6 +110,7 @@ assert np.allclose(merged, [1.0, 0.0, 2.5, 0.0, 0.0, 3.0]), f"Got {merged}: trim
 base2 = np.full(4, 10.0)
 merged2 = ties_merge(base2, [base2 + np.array([2.0, -1.0, 0.0, 4.0]), base2 + np.array([2.0, 1.0, 0.0, -1.0])], keep=1.0, lam=0.5)
 assert np.allclose(merged2, base2 + 0.5 * np.array([2.0, 0.0, 0.0, 4.0])), f"Got {merged2}: with ties in sign the elected sign is 0, so nothing is added there"
+assert np.allclose(ties_merge(base, [m1], keep=0.3, lam=1.0), [0.0, 0.0, -2.0, 0.0, 0.0, 3.0]), "0.3 × 6 = 1.8 rounds to 2 entries: the two largest in absolute value"
 --- hint
 To trim, use `np.argsort(np.abs(tau))[-k:]` to find the k largest entries. Stack the trimmed vectors into an array T, take `np.sign(T.sum(axis=0))`, build a mask of entries that are non-zero and share that sign, and average with `(T * mask).sum(axis=0) / count`, guarding against a count of zero.
 :::

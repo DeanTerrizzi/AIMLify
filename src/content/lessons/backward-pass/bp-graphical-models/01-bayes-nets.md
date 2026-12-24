@@ -197,6 +197,9 @@ assert not d_separated(PARENTS, "B", "M", {"A"}), "Observing a descendant of the
 assert d_separated(PARENTS, "A", "L", {"M"}) and not d_separated(PARENTS, "A", "L", set()), "The fork at M connects A and L, until M is observed"
 assert d_separated(PARENTS, "B", "L", set()) and not d_separated(PARENTS, "B", "L", {"D"}), "B and L are independent, until the collider D is observed"
 assert markov_blanket(PARENTS, "D") == {"B", "M", "A"} and markov_blanket(PARENTS, "M") == {"D", "L", "B"}, "Parents, children and the children's other parents"
+assert not d_separated(PARENTS, "M", "B", {"D"}), "d-separation works the same in both directions"
+chain = {"in1": [], "in2": [], "mid": ["in1", "in2"], "mid2": ["mid"], "end": ["mid2"]}
+assert not d_separated(chain, "in1", "in2", {"end"}) and not d_separated(chain, "in1", "end", set()), "It should also work for longer names and longer paths"
 --- hint
 In `query`, loop over `itertools.product([0, 1], repeat=len(names))`, skip assignments that contradict the evidence, and accumulate the joint probability both overall and where `var` is 1. For d-separation, every parent of a kept node is itself an ancestor, so it's in the kept set.
 :::

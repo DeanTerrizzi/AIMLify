@@ -147,6 +147,8 @@ assert 0.78 < masked < 0.82, f"About 80% of chosen tokens should become [MASK]; 
 assert 0.085 < kept < 0.115, f"About 10% of chosen tokens should stay unchanged; got {kept:.3f}"
 assert 0.085 < other < 0.115, f"About 10% of chosen tokens should become a random token; got {other:.3f}"
 assert inputs.min() >= 0 and inputs.max() < V, "Random tokens must be valid ids"
+replaced = inputs[chosen & (inputs != ids) & (inputs != MASK)]
+assert len(np.unique(replaced)) > 600, "Draw a separate random token for each position"
 --- hint
 Combine two random draws. The first decides which tokens are chosen; exclude specials with `np.isin`. The second, a uniform number per position, splits the chosen ones: below 0.8 means mask, 0.8 to 0.9 means a random token, and the rest stay unchanged. `rng.integers(0, vocab_size, size=n)` draws the random ids.
 :::

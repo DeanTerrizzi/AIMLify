@@ -87,6 +87,7 @@ assert mcnemar_p(a, a) == 1.0, "Identical predictions have no disagreements, so 
 x = np.array([1, 0] * 20, dtype=bool)
 y = np.array([0, 1] * 20, dtype=bool)
 assert abs(mcnemar_p(x, y) - 1.0) < 1e-12, "Equal numbers of wins each way give z = 0 and p = 1"
+assert abs(mcnemar_p(b, a) - p) < 1e-12, "The test is two-sided, so swapping the models gives the same p-value"
 --- hint
 `b = np.sum(a & ~b_)`, `c = np.sum(~a & b_)`. Φ(z) = 0.5(1 + erf(z/√2)).
 :::

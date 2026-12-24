@@ -88,6 +88,8 @@ assert np.allclose(out[0], (w[0, 0] * 1 + w[0, 1] * 2) * x[0]), "Token 0 should 
 assert np.allclose(out[1], (w[1, 0] * 2 + w[1, 1] * 3) * x[1]), "Token 1 should mix experts 1 and 2"
 out1 = moe_layer(x, logits, experts, 1)
 assert np.allclose(out1, [[1.0, 0.0], [0.0, 2.0]]), "With k = 1, each token goes entirely to its best expert"
+three = moe_layer(np.array([[1.0, 0.0], [0.0, 1.0], [1.0, 1.0]]), logits, experts, 1)
+assert np.allclose(three, [[1.0, 0.0], [0.0, 2.0], [2.0, 2.0]]), "Route every token: there can be more tokens than dimensions"
 --- hint
 `np.argsort(-logits, axis=1)[:, :k]` gives the top-k indices in descending order, and `np.take_along_axis(logits, idx, axis=1)` fetches their logits. Subtract the row max before exponentiating.
 :::

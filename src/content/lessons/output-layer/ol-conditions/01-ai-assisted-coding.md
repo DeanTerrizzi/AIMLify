@@ -204,6 +204,12 @@ assert sessionize([3], 5) == [(3, 3, 1)], "Don't forget the last session"
 assert sessionize([0, 5, 10, 16], 5) == [(0, 10, 3), (16, 16, 1)], "A gap of exactly `gap` stays in the same session; only a longer gap starts a new one"
 assert sessionize([10, 0, 5, 5], 5) == [(0, 10, 4)], "Sort the times first; repeats count as separate events"
 assert find_counterexample(sessionize, brute, gen, trials=3000, seed=1) is None, "Your sessionize should agree with the reference on thousands of random inputs"
+silent = find_counterexample(lambda ts, gap: [], brute, gen)
+assert silent is not None and len(silent[0]) > 0, "A candidate can be wrong without raising an exception, so compare the outputs"
+def rude_and_wrong(ts, gap):
+    ts.clear()
+    return []
+assert find_counterexample(rude_and_wrong, brute, gen) == silent, "Return the original arguments, not a copy the candidate has changed"
 --- hint
 Work the way you would in the round. Once `find_counterexample` and `shrink` work, run them on the draft (wrap the draft in `try`/`except` inside `fails`, so a crash counts as failing). Each shrunk counterexample points at one bug. Fix it and repeat until no counterexample is left. In `find_counterexample`, compute the reference's answer first, then call the candidate inside `try`/`except Exception`.
 :::

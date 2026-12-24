@@ -357,6 +357,7 @@ train = [10, 12, 11, 13, 12]
 assert abs(mase(train, [14, 13], [13, 13]) - 0.5 / 1.5) < 1e-12, "Naive in-sample MAE is (2+1+2+1)/4 = 1.5"
 season = [10, 20, 30, 12, 22, 33]
 assert abs(mase(season, [14, 24], [13, 26], m=3) - 1.5 / (7 / 3)) < 1e-12, "With m = 3, compare each value with the one 3 steps earlier"
+assert abs(mase(train, [14, 13, 12], [13, 14, 8]) - 4 / 3) < 1e-12, "The errors 1, 1 and 4 average 2, and 2 / 1.5 = 4/3"
 --- hint
 The scale comes from `y_train`, not `y_test`: the test set may be too short, and using it would leak.
 --- hint
@@ -403,6 +404,7 @@ for t in range(1, 5):
     tr = 0.2 * (lvl - prev) + 0.8 * tr
 f = holt(y, 0.6, 0.2, 2)
 assert abs(f[0] - (lvl + tr)) < 1e-12 and abs(f[1] - (lvl + 2 * tr)) < 1e-12
+assert len(holt(line, 0.5, 0.3, 3)) == 3 and len(f) == 2, "Return h forecasts"
 --- hint
 Update the level first, then the trend, using the level before and after the update.
 --- solution

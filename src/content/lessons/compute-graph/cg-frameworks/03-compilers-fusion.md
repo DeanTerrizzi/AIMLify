@@ -180,6 +180,14 @@ after_reduce = [
     {"name": "c", "kind": "pointwise", "inputs": ["x", "m"], "size": N},
 ]
 assert fuse(after_reduce) == [["m"], ["z"], ["c"]], f"Nothing fuses after a reduction here. Got {fuse(after_reduce)}"
+assert fuse([{"name": "ones", "kind": "pointwise", "inputs": [], "size": 4}, {"name": "u", "kind": "pointwise", "inputs": ["ones"], "size": 4}]) == [["ones", "u"]], "An op with no inputs, such as a constant, starts a new group"
+shared = [
+    {"name": "p", "kind": "pointwise", "inputs": ["x"], "size": 10},
+    {"name": "q", "kind": "pointwise", "inputs": ["p"], "size": 10},
+    {"name": "r", "kind": "pointwise", "inputs": ["p", "q"], "size": 10},
+]
+got = traffic(shared, [["p", "q"], ["r"]], {"x": 10}, ["r"], bytes_per=4)
+assert got == 60 * 4, f"p is read inside its group and outside it, so it must be written as well: the first kernel reads x and writes p and q, the second reads p and q and writes r. Expected 240, got {got}"
 --- hint
 Build the consumer lists first, since `fuse` needs to know whether a producer has exactly one reader. In `traffic`, map every op to the index of its group; then a group reads the inputs of its members that live in another group or are graph inputs, and writes the members that some other group reads or that are graph outputs.
 :::

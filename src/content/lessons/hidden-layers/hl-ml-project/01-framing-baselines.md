@@ -86,6 +86,8 @@ assert abs(b.get("majority_accuracy", -1) - 0.9) < 1e-12, "Always predicting 'st
 r = baselines([1, 2, 3, 100], [2, 4], "regression")
 assert abs(r["median_mae"] - 1.0) < 1e-12, "The training median is 2.5, so the absolute errors are 0.5 and 1.5"
 assert abs(r["mean_rmse"] - np.sqrt(((2 - 26.5) ** 2 + (4 - 26.5) ** 2) / 2)) < 1e-9, "The training mean is 26.5, dragged up by the outlier"
+r3 = baselines([0, 0, 0], [0, 0, 3], "regression")
+assert abs(r3["median_mae"] - 1.0) < 1e-12 and abs(r3["mean_rmse"] - np.sqrt(3)) < 1e-12, "Average the errors over all the test rows"
 --- hint
 `np.unique(y_train, return_counts=True)` gives each class and how often it appears; `np.argmax` picks the most common. For regression use `np.median` and `np.mean` of the training labels.
 :::

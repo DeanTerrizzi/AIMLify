@@ -204,6 +204,7 @@ assert bubble_share(1, 10) == 0
 
 ddp, fsdp = step_traffic(14e9, 64)
 assert abs(ddp - 2 * 63 / 64 * 14e9) < 1 and abs(fsdp / ddp - 1.5) < 1e-12, "FSDP sends 1.5 times as much"
+assert abs(activation_bytes(**{**args, "micro_batch": 2}, tp=1, recompute="none") - 2 * none) < 1, "Twice the micro-batch stores twice the activations"
 --- hint
 Apply the ZeRO stages cumulatively: stage 1 divides the optimiser state by `dp`, stage 2 also the gradients, stage 3 also the weights. For the MLP, `np.array_split(A, t, axis=1)` splits columns and `np.array_split(B, t, axis=0)` splits rows; partial `i` is `relu(X @ A_i) @ B_i`. Data parallelism sends one all-reduce of the parameters per step; FSDP sends two all-gathers and one reduce-scatter, each `(n − 1)/n` of the bytes.
 :::

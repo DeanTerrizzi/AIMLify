@@ -207,6 +207,7 @@ chosen = expert_choice([[0.9, 0.1], [0.8, 0.2], [0.1, 0.7], [0.3, 0.6]], 2)
 assert np.asarray(chosen).tolist() == [[0, 1], [2, 3]], f"Each expert takes its 2 best tokens. Got {np.asarray(chosen).tolist()}"
 both = expert_choice([[0.9, 0.8], [0.85, 0.7], [0.1, 0.2], [0.2, 0.1]], 2)
 assert 4 - len(np.unique(both)) == 2, "Here both experts pick the same tokens, so two tokens get no expert at all"
+assert len(simulate_balancing(4, 8, 1, 1, 0.0)) == 8, "Return a share for every expert, even one that got no tokens"
 --- hint
 For the auxiliary loss, `np.bincount(choice, minlength=E) / T` gives `f`, and `probs.mean(axis=0)` gives `P`. For biased routing, sort by `scores + bias` but take the gates from `scores` with `np.take_along_axis`. `np.sign(load.mean() - load)` gives the direction of each bias update. For expert choice, sort each *column* of the scores.
 :::

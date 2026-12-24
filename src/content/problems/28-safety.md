@@ -452,6 +452,8 @@ perfect = fairness_gaps(yt, yt, g)
 assert abs(perfect["parity"] - 0.25) < 1e-9 and perfect["tpr"] == 0 and perfect["fpr"] == 0, "A perfect classifier has equal error rates, but unequal selection rates when base rates differ"
 three = fairness_gaps([1, 0, 1, 0, 1, 0], [1, 0, 1, 1, 0, 0], [0, 0, 1, 1, 2, 2])
 assert abs(three["tpr"] - 1.0) < 1e-9 and abs(three["fpr"] - 1.0) < 1e-9, "With several groups, take the largest rate minus the smallest"
+other = fairness_gaps([1, 1, 1, 1, 0, 0, 0, 0] * 2, [1, 1, 1, 1, 1, 0, 0, 0] + [1, 1, 0, 0, 0, 0, 0, 0], ["x"] * 8 + ["y"] * 8)
+assert abs(other["tpr"] - 0.5) < 1e-9 and abs(other["fpr"] - 0.25) < 1e-9 and abs(other["parity"] - 0.375) < 1e-9, "TPR 1 against 1/2, FPR 1/4 against 0, selection rate 5/8 against 2/8"
 --- hint
 Inside the loop over groups, `p[t == 1].mean()` is the true positive rate.
 --- hint
@@ -536,6 +538,8 @@ draws = np.array([dp_mean(y, 0, 100, 0.5, rng) for _ in range(4000)])
 expected_sd = np.sqrt(2) * (100 / 50) / 0.5
 assert abs(draws.std() - expected_sd) / expected_sd < 0.1, "The noise scale is (upper - lower) / (n * epsilon): set by the bounds, not by the data"
 assert abs(draws.mean() - 40) < 0.5, "The noise should be centred on the true mean"
+draws = np.array([dp_mean(np.zeros(50), -50, 50, 0.5, rng) for _ in range(4000)])
+assert abs(draws.std() - expected_sd) / expected_sd < 0.1, "The sensitivity is the width of the range, (50 - (-50)) / n, wherever the range lies"
 --- hint
 Changing one record can move the mean by at most $(\text{upper} - \text{lower})/n$, but only if every value is forced into the range.
 --- hint

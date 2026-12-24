@@ -171,6 +171,9 @@ assert np.allclose(V, np.linalg.solve(np.eye(3) - 0.9 * P, R), atol=1e-8), "Poli
 assert steps_needed(0.5, 1.0, 1e-3) == 11, "0.5^11 / 0.5 ≈ 0.00098"
 t = steps_needed(0.99, 1.0, 1e-6)
 assert 0.99 ** t / 0.01 <= 1e-6 < 0.99 ** (t - 1) / 0.01 and t == 1833, f"With γ = 0.99 the guarantee needs 1,833 steps; got {t}"
+assert abs(lipschitz_estimate(lambda x: -3 * x, grid) - 3) < 1e-9, "A falling line is as steep as a rising one"
+assert fixed_point(lambda x: x / 2, 1.0, tol=0.1) == (0.0625, 4), "The changes are 0.5, 0.25, 0.125 and 0.0625: the fourth step is the first to move less than 0.1"
+assert steps_needed(0.5, 2.0, 1e-3) == 12 and steps_needed(0.5, 1.0, 5.0) == 0, "A first step twice as large needs one more halving; a loose enough target needs none"
 --- hint
 `np.diff` gives consecutive differences of an array. In `fixed_point`, convert both the new and the old value with `np.asarray` before subtracting, so the same code handles numbers and vectors.
 :::

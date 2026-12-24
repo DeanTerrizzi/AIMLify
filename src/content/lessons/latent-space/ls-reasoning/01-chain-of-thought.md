@@ -171,6 +171,7 @@ records = [
 rate, verbalised = hint_faithfulness(records)
 assert abs(rate - 0.75) < 1e-12 and abs(verbalised - 1 / 3) < 1e-12, "3 of the 4 eligible records switched to the hint, and 1 of those 3 says so"
 assert math.isnan(hint_faithfulness([{'base': 'A', 'hinted': 'A', 'hint': 'B', 'mentions': True}])[1]), "With no switches, the verbalisation rate is undefined"
+assert hint_faithfulness([records[1], records[1]]) == (1.0, 1.0), "Both records switched and both say so"
 --- hint
 In `cot_trace`, keep a count of lookups done and loop while it's below `k`, taking `min(depth, k - done)` steps each time. In `majority_vote`, `collections.Counter` gives the counts; scan `answers` in order and return the first answer whose count equals the maximum.
 :::

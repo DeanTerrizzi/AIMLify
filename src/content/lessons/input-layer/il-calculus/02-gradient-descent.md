@@ -91,6 +91,7 @@ assert w.shape == (2,), "Return one weight per column of X"
 assert np.allclose(w, w_exact, atol=1e-4), "Gradient descent should converge to the least-squares solution"
 w_short = gd_fit(X, y, lr=0.2, steps=3)
 assert np.linalg.norm(w_short - w_exact) > 0.05, "After only 3 steps the weights should not have converged yet"
+assert np.allclose(gd_fit([[1.0], [1.0]], [1.0, 3.0], lr=0.1, steps=1), [0.4]), "From w = 0 the gradient is (2/2) × (-1 - 3) = -4, so one step with lr = 0.1 gives 0.4"
 --- hint
 Inside the loop: `grad = 2 / n * X.T @ (X @ w - y)`, then `w -= lr * grad`.
 :::

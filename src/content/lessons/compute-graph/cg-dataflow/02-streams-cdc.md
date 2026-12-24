@@ -167,6 +167,7 @@ assert sizes[-1] - sizes[0] <= 1, f"Partitions should be spread evenly; got size
 assert all(ps == sorted(ps) for ps in groups.values()), "List each consumer's partitions in order"
 idle = assign([0, 1], ["c1", "c2", "c3"])
 assert sorted(len(ps) for ps in idle.values()) == [0, 1, 1], "With more consumers than partitions, some consumers sit idle"
+assert assign([3, 0, 2, 1], ["c1"]) == {"c1": [0, 1, 2, 3]}, "Sort each consumer's partitions, even if they arrive out of order"
 --- hint
 For compaction, keep a dict from key to its latest `(offset, key, value)`, then drop tombstones and sort by offset. For the counter, remember the ids you have already handled. For the assignment, deal the sorted partitions out to the consumers in turn, like cards.
 :::

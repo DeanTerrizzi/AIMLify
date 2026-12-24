@@ -574,6 +574,8 @@ acc = state(x[:1])
 for v in x[1:]:
     acc = combine(acc, state([v]))
 assert math.isclose(acc[0] + math.log(acc[1]), math.log(sum(math.exp(v) for v in x))), 'combining one value at a time gives the log-sum-exp'
+m, s = combine((3.0, 1.2), (1.0, 5.0))
+assert m == 3.0 and math.isclose(s, 1.2 + 5 * math.exp(-2)), 'take the larger of the two maxima, and rescale only the other sum'
 :::
 
 :::exercise

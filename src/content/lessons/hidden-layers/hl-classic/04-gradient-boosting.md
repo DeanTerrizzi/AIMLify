@@ -112,6 +112,7 @@ y = np.sin(6 * x) + rng.normal(0, 0.1, 200)
 mse = lambda f: np.mean((f(x) - y) ** 2)
 assert mse(boost(x, y, 200, 0.2)) < mse(boost(x, y, 20, 0.2)) < mse(boost(x, y, 0, 0.2)), "Training error should fall as trees are added"
 assert mse(boost(x, y, 300, 0.2)) < 0.02, "With enough stumps the fit should be close to the noise level (0.01)"
+assert fit_stump([1, 1, 2, 2], [0, 5, 5, 10]) == (1.5, 2.5, 7.5), "Equal inputs can't be separated, so the only possible split is between 1 and 2"
 --- hint
 Sort by x, try every split between distinct values, and keep the one with the lowest summed squared error around each side's mean. In `boost`, each stump is fitted to `y - pred`.
 :::

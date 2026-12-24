@@ -93,6 +93,8 @@ d_rejected = (dpo_loss([-10.0], [-12.0 + h], [-10.0], [-12.0])[0] - dpo_loss([-1
 assert d_chosen < 0 < d_rejected, "Raising the chosen response's probability lowers the loss; raising the rejected one's raises it"
 loss3, _, _ = dpo_loss([-20.0], [-30.0], [-10.0], [-12.0])
 assert loss3 < np.log(2), "Both log-probs fell, yet the loss improved: DPO only rewards the margin"
+batch, _, _ = dpo_loss([0.0, 0.0, 2.0], [0.0] * 3, [0.0] * 3, [0.0] * 3, beta=1.0)
+assert abs(batch - 0.504407) < 1e-6, "Average over the batch: (ln 2 + ln 2 + ln(1 + e⁻²)) / 3"
 --- hint
 Rewards: `rc = beta * (pi_chosen − ref_chosen)` and `rr = beta * (pi_rejected − ref_rejected)`. The loss is the mean of `np.logaddexp(0, −(rc − rr))`.
 :::

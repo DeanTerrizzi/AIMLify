@@ -153,6 +153,15 @@ z = Value(3.0)
 y = 2 * z + 1
 y.backward()
 assert abs(z.grad - 2.0) < 1e-12, "Plain numbers on the left work through __rmul__ and __radd__"
+u = Value(1.0)
+d = u * 2
+g = (d + 1) * (d * 3)
+g.backward()
+assert abs(u.grad - 30.0) < 1e-9, "g = (2u + 1) × 6u, so the slope at 1 is 24 + 6 = 30: d is used twice, but its backward step must run only once"
+v = Value(0.5)
+h = 3 * v.tanh()
+h.backward()
+assert abs(v.grad - 3 * (1 - math.tanh(0.5) ** 2)) < 1e-9, "Multiply tanh's local slope by the gradient that arrives from above"
 --- hint
 In each operation, wrap plain numbers in `Value`, build `out` with its parents, and define `_backward` using `+=`. For `backward()`, do a depth-first search that appends each node after its parents, then walk the list in reverse.
 :::

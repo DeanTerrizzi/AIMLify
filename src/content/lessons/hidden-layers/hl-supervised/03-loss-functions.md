@@ -93,6 +93,8 @@ assert np.isfinite(v), "Huge logits must not overflow: use the max-subtraction t
 assert abs(v) < 1e-9, "Both examples are confidently correct, so the loss is ~0"
 assert abs(softmax_cross_entropy(np.zeros((4, 10)), [0, 1, 2, 3]) - np.log(10)) < 1e-12, "Uniform logits over 10 classes give ln 10"
 assert abs(huber([0, 0], [0.5, 3.0]) - (0.125 + 2.5) / 2) < 1e-12, "Huber: ½e² inside δ, δ(|e| − ½δ) outside"
+assert abs(softmax_cross_entropy([[0, 0], [0, 0], [np.log(3), 0]], [0, 1, 1]) - 4 * np.log(2) / 3) < 1e-12, "Average over the batch: (ln 2 + ln 2 + ln 4) / 3"
+assert abs(huber([5, 1, 2], [2, 2, 2], delta=2.0) - (4 + 0.5 + 0) / 3) < 1e-12, "With delta = 2, errors of 3, 1 and 0 cost 2 × (3 - 1) = 4, 0.5 and 0"
 --- hint
 Subtract `z.max(axis=1, keepdims=True)` before exponentiating, and compute log-probabilities directly instead of taking the log of a softmax.
 :::

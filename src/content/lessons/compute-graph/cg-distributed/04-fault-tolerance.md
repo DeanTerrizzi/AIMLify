@@ -225,6 +225,10 @@ assert odd_ones_out(results) == []
 results[11, 2, 5] = np.nextafter(results[11, 2, 5], np.inf)
 results[4, 0, 0] += 1e-3
 assert odd_ones_out(results) == [4, 11], f"One flipped bit is enough to be suspicious: compare exactly, not with a tolerance. Got {odd_ones_out(results)}"
+exact = 1 - 10 / (20 * (np.exp((10 + 10) / 20) - 1))
+sim = simulate_waste(10, 10, 0, 20, 500_000, seed=6)
+assert abs(sim - exact) < 0.02, f"With writes as long as the work between them, a failure during a write is common, and it loses the work too: the exact answer is {exact:.3f}. Got {sim:.3f}"
+assert stragglers([9, 9, 10, 10, 10, 11, 11, 15]) == [] and stragglers([9, 9, 10, 10, 10, 11, 11, 16]) == [7], "The median is 10 and the MAD 1, so 15 scores 0.6745 × 5 = 3.37 (just below 3.5) and 16 scores 4.05"
 --- hint
 Failure rates add, so the job's rate is the sum of `count / mtbf`, and its MTBF is one over that. In the simulation, keep the clock `t`, the useful time and the time of the next failure. Each round, either the whole `interval + write` finishes before the failure, or the clock jumps to `failure + restart` and a new failure time is drawn. For stragglers, compute the median, the MAD as `np.median(np.abs(times - median))`, then `0.6745 * (times - median) / mad`. For exact comparison, `r.tobytes()` turns an array into bytes, and `Counter(keys).most_common(1)` finds the majority.
 :::

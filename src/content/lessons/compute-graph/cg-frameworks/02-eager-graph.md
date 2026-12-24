@@ -300,6 +300,13 @@ noncomm = eliminate_common_subexpressions(trace(lambda x, y: (x - y) * (y - x), 
 assert len(noncomm.nodes) == 3 and run(noncomm, 5, 2) == -9, "Subtraction isn't commutative, so x - y and y - x must both stay"
 out = eliminate_common_subexpressions(trace(lambda x, y: (x + y, y + x), 2))
 assert len(out.nodes) == 1 and out.outputs[0] == out.outputs[1], "Outputs must be renamed to the surviving node too"
+def partly_wasteful(x, y):
+    total = x + y
+    never_used = total * 7
+    scaled = total * x
+    return scaled - 1
+d = eliminate_dead_code(trace(partly_wasteful, 2))
+assert len(d.nodes) == 3 and run(d, 2, 3) == 9, f"Keep every node the output depends on, directly or not, in the original order; only total * 7 is dead. Got {d.nodes}"
 --- hint
 Each operator method calls `_emit` with the arguments in the right order: `__rsub__(self, other)` handles `other - self`. For dead code, walk the nodes backwards from the outputs, keeping a node only if its name is live and then marking its arguments live. For common subexpressions, keep a dict from `(op, args)` to the first node's name, and a dict that renames duplicates; rename each node's arguments before looking it up.
 :::

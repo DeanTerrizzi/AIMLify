@@ -214,6 +214,13 @@ assert np.allclose(soft_q_target([1.0, 1.0], np.array([5.0, 2.0]), np.array([4.0
 assert w_to_2w(1.0, 0.99, 0.1, 100, False) > 1000, "Off-policy updates on the first transition alone make w blow up"
 assert abs(w_to_2w(1.0, 0.99, 0.1, 100, True)) < 1e-6, "Updating on both states, as on-policy data would, brings w back to the true value 0"
 assert abs(w_to_2w(1.0, 0.4, 0.1, 100, False)) < 0.5, "With gamma below 0.5 the error shrinks even off-policy"
+low, lower = max_bias([0.0, 0.5, 1.0], 1.0, 20000, rng)
+assert abs(low - 0.449) < 0.04 and abs(lower + 0.301) < 0.05, "Subtract the true maximum of 1 from both averages: about 0.45 too high, and 0.30 too low"
+assert abs(n_step_target([1, 0, 2], 0.0, 0.5) - 1.5) < 1e-12, "1 + 0.5 × 0 + 0.25 × 2 = 1.5"
+assert np.allclose(prioritized([-2.0, 2.0], 0.6, 0.4)[0], 0.5), "The size of the error matters, not its sign"
+assert np.allclose(project_distribution([0.0, 1.0, 0.0], 0.0, False, 1.0, [0.0, 1.0, 2.0]), [0, 1, 0]), "An atom that lands exactly on another keeps all of its probability"
+assert np.allclose(soft_q_target([0.0], np.array([1.0]), np.array([2.0]), np.array([-2.0]), 0.5, 0.9, [0]), [1.8]), "0.9 × (1 + 0.5 × 2) = 1.8"
+assert abs(w_to_2w(1.0, 0.9, 0.1, 1, False) - 1.08) < 1e-12 and abs(w_to_2w(1.0, 0.9, 0.1, 1, True) - 0.648) < 1e-12, "One step: w + 0.1 × (0.9 × 2w - w) = 1.08, and then 1.08 + 0.1 × (0 - 2.16) × 2 = 0.648"
 --- hint
 For Double DQN, `best = next_q_online.argmax(axis=1)` and then `next_q_target[np.arange(n), best]`. In the projection, an atom that lands at position `pos` on the grid gives `hi - pos` of its probability to the atom below and `pos - lo` to the one above, except when it lands exactly on an atom. `np.add.at` adds correctly when several atoms land in the same place.
 :::

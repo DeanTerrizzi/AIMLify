@@ -165,6 +165,11 @@ k = jl_dimension(50, 0.5)
 d_good = projection_distortion(X, k)
 d_bad = projection_distortion(X, 5)
 assert d_good < 0.5 and d_bad > 1.0, f"With k = {k} every distance survives within 50%; with k = 5 some are badly distorted ({d_good:.2f} vs {d_bad:.2f})"
+assert abs(hoeffding_bound(100, 1.0, -5, 5) - 2 * math.exp(-2)) < 1e-12 and samples_needed(0.1, 0.05, 0, 10) == 18445, "A range ten times as wide is like asking for ten times the accuracy"
+points = np.array([[1.0, 0, 2], [1, 1, 0], [3, 2, 1]])
+images = points @ np.random.default_rng(0).normal(0, 1 / math.sqrt(8), size=(3, 8))
+ratios = [np.sum((images[i] - images[j]) ** 2) / np.sum((points[i] - points[j]) ** 2) for i, j in ((0, 1), (0, 2), (1, 2))]
+assert abs(projection_distortion(points, 8) - (1 - min(ratios))) < 1e-12, "Here every distance shrinks, by up to 46%: a shrunken distance is distorted too"
 --- hint
 Solve 2·exp(−2nt²/(b − a)²) = δ for n and round up with `math.ceil`. For the projection, `X @ R` maps each row to k dimensions.
 :::

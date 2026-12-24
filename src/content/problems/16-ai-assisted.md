@@ -226,6 +226,8 @@ assert np.isnan(get("A", 0)), "The first day has no history, so the feature is N
 assert get("A", 1) == 1.0, "Day 2 sees only day 1: the current day's sales aren't known yet"
 assert get("A", 9) == np.mean(range(3, 10)), "Day 10 averages days 3 to 9"
 assert get("B", 5) == 100.0, "Each store's window must contain only its own sales"
+squares = add_avg_7d(pd.DataFrame({"store": "C", "date": dates, "sales": [float(v * v) for v in range(1, 11)]}))
+assert squares["avg_7d"].iloc[-1] == 40.0, "The mean of 9, 16, 25, 36, 49, 64 and 81 is 40"
 --- hint
 At prediction time for day $t$, which days' sales do you actually have? `shift(1)` moves every value one row later.
 --- hint

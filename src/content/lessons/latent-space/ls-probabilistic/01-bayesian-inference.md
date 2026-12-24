@@ -113,6 +113,8 @@ m_far, v_far = predictive([1, 5.0], mu, Sigma, 0.09)
 assert abs(m_near - 0.5) < 0.2, "The predictive mean near x = 0 should be close to the intercept 0.5"
 assert v_far - 0.09 > 10 * (v_near - 0.09), "Epistemic uncertainty (variance minus noise) grows far from the training data"
 assert v_near > 0.09, "Predictive variance always includes the noise variance"
+mu_wide, _ = blr_posterior(X, y, sigma2=0.09, tau2=4.0)
+assert np.allclose(mu_wide, np.linalg.solve(X.T @ X + 0.09 / 4 * np.eye(2), X.T @ y)), "A wider prior (larger tau2) means a smaller lambda: sigma2 / tau2"
 --- hint
 `Sigma = np.linalg.inv(np.eye(d) / tau2 + X.T @ X / sigma2)` and `mu = Sigma @ X.T @ y / sigma2`. The predictive variance is `x @ Sigma @ x + sigma2`.
 :::

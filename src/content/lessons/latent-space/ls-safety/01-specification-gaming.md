@@ -189,6 +189,11 @@ rows = np.arange(2000)
 single = quality[rows, scores[0].argmax(axis=1)].mean()
 cautious = quality[rows, conservative_score(scores, 1.0).argmax(axis=1)].mean()
 assert cautious > single + 1.5, f"Choosing the best of 256 by the cautious score avoids most of the over-optimisation: true quality {single:.2f} with one reward model against {cautious:.2f}"
+coin_P, coin_R = np.zeros((2, 1, 2)), np.zeros((2, 1, 2))
+coin_P[0, 0], coin_P[1, 0], coin_R[0, 0] = [0.5, 0.5], [0.0, 1.0], [2.0, 4.0]
+assert abs(policy_return(coin_P, coin_R, np.array([0, 0]), 0.0)[0] - 3) < 1e-12, "Rewards of 2 or 4, each half of the time, average 3"
+assert abs(pass_rate(f, [(0, 1), (1, 2), (2, 0)]) - 2 / 3) < 1e-12, "Two of the three tests pass"
+assert np.allclose(conservative_score([[0.0], [4.0]], 1.0), [0.0]), "Scores of 0 and 4 have a mean of 2 and a standard deviation of 2"
 --- hint
 In value iteration, `P * (R + gamma * V[None, None, :])` has shape `(states, actions, states)`; summing over the last axis gives `Q`. For the exact return, `P[states, policy]` picks each state's row for the chosen action. In `potential_shaping`, `phi[None, None, :]` lines up with the next state and `phi[:, None, None]` with the current one.
 :::

@@ -88,6 +88,8 @@ X = np.column_stack([honest, noise, leak, inverse_leak])
 names = ["sessions_last_week", "random_id_hash", "refund_issued", "days_until_refund"]
 assert suspicious_features(X, y, names) == ["refund_issued", "days_until_refund"], "Flag the near-perfect features in either direction, and only those"
 assert suspicious_features(X, y, names, threshold=0.6) == ["sessions_last_week", "refund_issued", "days_until_refund"], "A lower threshold also flags the honest but useful feature"
+constant = np.ones((6, 1))
+assert suspicious_features(constant, [0, 1, 0, 1, 1, 0], ["same_for_everyone"]) == [], "A constant column ranks nothing: ties count one half, so its AUC is 0.5"
 --- hint
 Write a helper that computes pairwise AUC for one column, then test `max(auc, 1 - auc) >= threshold`.
 :::

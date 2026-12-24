@@ -166,6 +166,9 @@ ranked = rank_offers({'A': A, 'B': B, 'C': {**C, 'equity_value': ov}})
 assert [name for name, _ in ranked] == ['A', 'B', 'C'], "With the expected option value, the startup offer comes last"
 assert abs(dict(ranked)['A'] - 1137830) <= 1 and isinstance(dict(ranked)['A'], int), "Round each value to a whole number"
 assert [name for name, _ in rank_offers({'A': A, 'B': B, 'C': {**C, 'equity_value': 1e6}})][0] == 'C', "If you believed the options were worth 1 million, the startup would come first"
+assert abs(option_value(1000, 1.0, 1e6, 0.0, [(0.5, 3e6), (0.25, 5e6)]) - 2000) < 1e-9, "Add up every scenario: 0.5 × 1,000 × (3 - 1) + 0.25 × 1,000 × (5 - 1)"
+assert rank_offers({'C': {**C, 'equity_value': 1e6}}) == [('C', 1340990)], "Pay is worth 518,288 now, and 1 million at the end of year 4 is worth 1,000,000 / 1.05^4 = 822,702"
+assert rank_offers({'C': {**C, 'equity_value': 5e5}}, years=2, rate=0.1) == [('C', 659669)], "Use the years and the rate you're given"
 --- hint
 In `yearly_comp`, the refresher granted at the start of year `r` is in its `(t − r + 1)`-th year of vesting during year `t`, so it contributes `refresh × schedule[t − r]`. A small helper `vest(k)` that returns 0 when `k` is outside the schedule keeps the code tidy.
 :::

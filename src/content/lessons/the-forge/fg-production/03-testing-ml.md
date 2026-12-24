@@ -129,6 +129,7 @@ reviews = ["The service was good", "The room was fine", "Lunch was bad"]
 assert directional_failures(toy_model, reviews, lambda t: t + ". Not good.", -1) == [], "Adding \"Not good.\" lowers every score"
 assert directional_failures(toy_model, reviews, lambda t: t + ". Not very good.", -1) == reviews, "The model only negates the next word, so \"Not very good.\" raises every score"
 assert directional_failures(toy_model, ["Great"], lambda t: t, 1) == ["Great"], "No movement counts as a failure"
+assert mft_failures(toy_model, [("It was fine", 1), ("It was", 1), ("It was", 0)]) == ["It was"], "Probabilities of 0.57 and exactly 0.5 both count as positive"
 --- hint
 Compare `model(perturb(t))` with `model(t)`. For the directional test, multiply the change by `direction`: anything less than or equal to zero is a failure.
 :::

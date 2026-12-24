@@ -151,6 +151,9 @@ assert c_index([1, 2, 3], [1, 1, 1], [3, 2, 1]) == 1.0, "Higher risk for earlier
 assert c_index([1, 2, 3], [1, 1, 1], [1, 2, 3]) == 0.0, "Exactly reversed ranking scores 0"
 assert c_index([1, 2, 3], [1, 1, 1], [1, 1, 1]) == 0.5, "Tied risk scores count as half"
 assert c_index([1, 2, 3], [0, 1, 1], [1, 3, 2]) == 1.0, "A pair only counts if the shorter time is an event: subject 1 was censored"
+t2, s2 = kaplan_meier([1, 1, 2, 3], [1, 1, 1, 0])
+assert list(t2) == [1, 2] and np.allclose(s2, [0.5, 0.25]), "Two of the four subjects have the event at time 1, so the curve drops to 1/2 in one step"
+assert median_survival([1, 1, 2, 3], [1, 1, 1, 0]) == 1, "An estimate of exactly 0.5 counts"
 --- hint
 Loop over `np.unique(times[events])`. At each such time u, the risk set is `times >= u` and the events are `(times == u) & events`; multiply the running estimate by `1 - d / at_risk`. For the C-index, loop over subjects with an event and compare their risk with everyone whose time is strictly later.
 :::

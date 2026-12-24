@@ -445,6 +445,7 @@ assert lsm_get("kiwi", memtable, runs) is None, "A tombstone hides the older val
 assert lsm_get("fig", memtable, runs) == 4
 assert lsm_get("plum", {"plum": None}, [[("plum", 5)]]) is None, "A tombstone in the memtable deletes the key"
 assert lsm_get("grape", memtable, runs) is None
+assert lsm_get("zucchini", memtable, runs) is None, "A key past the end of every run doesn't exist"
 --- hint
 Check `key in memtable` rather than `memtable.get(key)`, so a tombstone in the memtable counts as an answer.
 --- hint
@@ -491,6 +492,7 @@ assert compare({"x": 1}, {"x": 1, "y": 0}) == "equal", "Missing counters count a
 assert compare({"x": 1}, {"x": 2, "y": 1}) == "before"
 assert compare({"x": 3, "y": 1}, {"x": 2, "y": 1}) == "after"
 assert compare({"x": 2, "y": 0}, {"x": 1, "y": 5}) == "concurrent", "Each has seen something the other hasn't"
+assert compare({"x": 1}, {}) == "after" and compare({}, {"x": 1}) == "before", "A missing counter is 0, so a single write already puts a version ahead"
 --- hint
 Comparing sums can't detect concurrency: check every node's counter.
 --- solution

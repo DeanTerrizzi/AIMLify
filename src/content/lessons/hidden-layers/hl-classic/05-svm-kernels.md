@@ -80,7 +80,7 @@ assert K.shape == (30, 30) and np.allclose(np.diag(K), 1), "k(x, x) = 1 for the 
 assert np.allclose(K, K.T), "The kernel matrix is symmetric"
 assert np.linalg.eigvalsh(K).min() > -1e-9, "An RBF kernel matrix is positive semi-definite"
 assert abs(rbf_kernel([[0, 0]], [[1, 1]], gamma=2.0)[0, 0] - np.exp(-4)) < 1e-12, "Distance² is 2, so k = exp(−2 × 2)"
-assert abs(hinge_loss([1, -1, 1], [2.0, 0.5, -1.0]) - (0 + 1.5 + 2.0) / 3) < 1e-12, "Hinge: 0 when y·s ≥ 1, else 1 − y·s"
+assert abs(hinge_loss([1, -1, 1], [2.0, 0.5, -3.0]) - (0 + 1.5 + 4.0) / 3) < 1e-12, "Hinge: 0 when y·s ≥ 1, else 1 − y·s"
 --- hint
 Squared distances: ‖a‖² − 2a·b + ‖b‖², computed for all pairs with `A @ B.T` and broadcasting.
 :::

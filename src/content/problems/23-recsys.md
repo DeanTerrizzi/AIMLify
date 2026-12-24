@@ -381,6 +381,7 @@ assert np.allclose(u, true_u, atol=1e-6), "With almost no regularisation, exact 
 u2 = als_user(V, items, ratings, 10.0)
 assert np.linalg.norm(u2) < np.linalg.norm(u), "Regularisation shrinks the vector"
 assert np.allclose(als_user(V, [], [], 1.0), 0), "No ratings, zero vector"
+assert np.allclose(als_user(V, [9], [4.0], 0.5), 4 * V[9] / (V[9] @ V[9] + 0.5)), "With one rating, the solution is r · v / (‖v‖² + λ)"
 --- hint
 Select the rated rows with `V[items]`; only those enter the regression.
 --- solution

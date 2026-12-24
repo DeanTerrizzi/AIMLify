@@ -100,6 +100,8 @@ both = np.vstack([erase(tp, d), erase(tn, d)])
 assert np.allclose(both @ d, 0), "After erasure, nothing remains along the direction"
 er_acc = (probe(erase(tp, d), d, thr).sum() + (1 - probe(erase(tn, d), d, thr)).sum()) / 600
 assert 0.35 < er_acc < 0.65, "With the direction erased, the probe should drop to chance"
+assert np.allclose(concept_direction([[1.0, 0.0]] * 3, [[0.0, 1.0]]), [np.sqrt(0.5), -np.sqrt(0.5)]), "Subtract the mean activations, so that a class with more examples doesn't count for more"
+assert np.allclose(steer([[1.0, 2.0]], np.array([0.6, 0.8]), 2.0), [[2.2, 3.6]]), "Add alpha times the direction to each row"
 --- hint
 Difference of means, then divide by its norm. Projections are `acts @ direction`. To erase, subtract `np.outer(acts @ direction, direction)`.
 :::

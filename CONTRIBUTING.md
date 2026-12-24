@@ -118,6 +118,8 @@ assert np.allclose(relu_grad([-1.0, 2.0]), [0.0, 1.0]), "The gradient is 1 where
 
 Tests are plain Python `assert`s with helpful messages; the learner sees the message of the first failing assert. Make sure the **starter fails** and the **solution passes**: `npm run check:exercises` verifies both. Use fixed random seeds so tests are deterministic, and keep runtimes to a few seconds.
 
+Good tests also reject answers that are nearly right. `npm run check:wrong-answers -- --only=my-exercise-id` makes small mistakes in your solution, one at a time (`max` instead of `min`, the wrong axis, a skipped line), and lists the ones your tests let through. Some do no harm, because the code still gives the right answer. For the others, add a check: usually one more small example with uneven numbers, worked out by hand. Symmetric examples (square matrices, equal weights, a single row) hide the most mistakes. It needs [uv](https://docs.astral.sh/uv/).
+
 ## Practice problems
 
 Problems live in `src/content/problems/NN-topic.md` (topics are listed in `PROBLEM_TOPICS` in `curriculum.ts`):
@@ -301,6 +303,7 @@ Progress lives in `src/store/progress.ts`, and project code in `src/store/worksp
 npm run typecheck
 npm test                    # parses all content, compiles every LaTeX expression, checks quizzes and references
 npm run check:exercises     # runs coding exercises in Pyodide
+npm run check:wrong-answers # lists small mistakes that the exercises' tests don't catch
 npm run check:projects      # runs every project's reference solution and tests in Pyodide
 npm run check:phone         # opens every lesson and project page at phone size and checks the formulas fit
 npm run check:offline       # runs exercises in the desktop app without a connection

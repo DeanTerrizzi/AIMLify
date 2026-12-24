@@ -264,6 +264,15 @@ broad = np.full(5, 0.2)
 one_mode = np.array([0.9, 0.05, 0.03, 0.01, 0.01])
 assert best_student(teacher, [broad, one_mode], "forward") == 0, "Forward KL covers both of the teacher's modes, so it prefers the broad student"
 assert best_student(teacher, [broad, one_mode], "reverse") == 1, "Reverse KL is mode-seeking, so it prefers the student that commits to one mode"
+two = np.asarray(kd_gradient([[2.0, 0.0, 0.0], [0.0, 0.0, 4.0]], [[0.0, 0.0, 0.0], [0.0, 2.0, 0.0]], 2.0))
+assert np.allclose(two, [[0.485567, -0.242784, -0.242784], [-0.210869, -0.93922, 1.150089]], atol=1e-6), f"Each row is its own example, with its own softmax. Got {two.round(4)}"
+draws = np.random.default_rng(7)
+for _ in range(20):
+    t, options = draws.dirichlet(np.ones(4)), draws.dirichlet(np.ones(4), size=6)
+    forward = [sum(t[i] * np.log(t[i] / c[i]) for i in range(4)) for c in options]
+    reverse = [sum(c[i] * np.log(c[i] / t[i]) for i in range(4)) for c in options]
+    assert best_student(t, list(options), "forward") == int(np.argmin(forward)), "Forward: the candidate with the smallest Σ teacher × log(teacher / candidate)"
+    assert best_student(t, list(options), "reverse") == int(np.argmin(reverse)), "Reverse: the candidate with the smallest Σ candidate × log(candidate / teacher)"
 --- hint
 `np.linalg.svd(W, full_matrices=False)` returns `U`, the singular values and `Vt`. Scale the first `k` columns of `U` and rows of `Vt` by the square roots of the singular values. For the whitened version, factorise `W @ L`, where `L = np.linalg.cholesky(X.T @ X)`, then multiply `B` by the inverse of `L` on the right (solve with `L.T` rather than inverting). The distillation gradient is `T * (q − p)` with both distributions softened by `T`.
 :::

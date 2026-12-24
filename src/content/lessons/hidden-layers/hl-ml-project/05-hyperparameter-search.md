@@ -89,6 +89,13 @@ best = successive_halving(list(quality), evaluate, min_budget=1, eta=3)
 assert best == "cfg1", "The configuration with the highest quality should win"
 assert calls.count(1) == 9 and calls.count(3) == 3 and calls.count(9) == 0, "9 configurations at budget 1, then 3 at budget 3; the final survivor needs no further evaluation"
 assert sum(calls) < 9 * 9, "Successive halving should use far less compute than training everything fully"
+rounds = {}
+def record(cfg, budget):
+    rounds.setdefault(budget, set()).add(cfg)
+    return quality[cfg]
+successive_halving(list(quality), record)
+assert rounds[3] == {"cfg1", "cfg7", "cfg3"}, "The three best of the first round go through to the second"
+assert successive_halving(["cfg0", "cfg1"], record, eta=3) == "cfg1", "With two configurations left, keep the better one"
 --- hint
 Log-uniform: sample the exponent with `rng.uniform(np.log10(low), np.log10(high), n)` and raise 10 to it. Halving: loop while more than one configuration survives; score them all, sort with `np.argsort(scores)[::-1]`, keep the top `max(1, len // eta)`, then multiply the budget by `eta`.
 :::

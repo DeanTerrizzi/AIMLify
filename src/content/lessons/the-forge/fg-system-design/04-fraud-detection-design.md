@@ -78,6 +78,9 @@ t2, c2 = best_threshold(scores, labels, cost_fp=10, cost_fn=1)
 assert (t2, c2) == (0.9, 1.0), "With false alarms 10× costlier, flag only the top two"
 t3, c3 = best_threshold([0.3, 0.2], [0, 0], cost_fp=5, cost_fn=5)
 assert c3 == 0.0 and t3 > 0.3, "With no fraud at all, the best choice is to flag nothing"
+assert best_threshold([0.9, 0.8, 0.7, 0.6, 0.5], [0, 0, 0, 1, 1], cost_fp=1, cost_fn=2) == (0.5, 3.0), "Three false alarms cost 3; flagging nothing misses two frauds and costs 4"
+t4, c4 = best_threshold([0.8, 0.6], [0, 1], cost_fp=1, cost_fn=1)
+assert t4 > 0.8 and c4 == 1.0, "Flagging nothing and flagging both cost 1 each: on a tie, take the higher threshold"
 --- hint
 Loop over the candidate thresholds from highest to lowest, compute false positives and false negatives with boolean masks, and keep the cheapest (strict `<` keeps the higher threshold on ties).
 :::

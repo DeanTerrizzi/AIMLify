@@ -167,6 +167,10 @@ assert abs(pinball_loss([10, 10], [8, 12], 0.9) - 1.0) < 1e-12, "Under-forecasti
 assert abs(pinball_loss([10, 10], [8, 12], 0.5) - 1.0) < 1e-12, "At q = 0.5 the pinball loss is half the absolute error"
 assert abs(pinball_loss([5.0], [5.0], 0.3)) < 1e-12
 assert abs(coverage([1, 5, 3, 4], [0, 0, 4, 4], [2, 4, 6, 4]) - 0.5) < 1e-12, "Interval ends count as inside"
+uneven = make_features(pd.DataFrame({"series": ["c"] * 4, "t": range(4), "y": [1.0, 2.0, 9.0, 5.0]}), lags=[1], windows=[3])
+assert np.isclose(uneven.roll_mean_3.iloc[3], 4.0), "The mean of 1, 2 and 9 is 4"
+assert abs(pinball_loss([10], [8], 0.9) - 1.8) < 1e-12 and abs(pinball_loss([10], [12], 0.9) - 0.2) < 1e-12, "Check each side on its own: 0.9 × 2 for forecasting too low, 0.1 × 2 for too high"
+assert abs(pinball_loss([10, 10, 10], [10, 10, 8], 0.5) - 1 / 3) < 1e-12 and abs(coverage([1, 5, 9], [0, 0, 0], [2, 4, 6]) - 1 / 3) < 1e-12, "Average over all the points"
 --- hint
 `df.groupby("series")["y"].shift(k)` shifts within each series. For the windows, use `transform` with a function that shifts each series by one step before taking `rolling(w).mean()`.
 :::

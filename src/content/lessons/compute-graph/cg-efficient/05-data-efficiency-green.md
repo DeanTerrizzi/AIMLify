@@ -220,6 +220,9 @@ assert pairs == {(0, 1), (0, 3), (1, 3)}, f"Documents 0 and 3 are identical and 
 kg = co2e_kg(512, 700, 720, 1.1, 400)
 assert abs(kg - 113_541.12) < 1, f"512 GPUs × 0.7 kW × 720 h × 1.1 × 0.4 kg/kWh ≈ 113,541 kg. Got {kg:,.0f}"
 assert abs(co2e_kg(512, 700, 720, 1.1, 50) * 8 - kg) < 1e-6, "A grid eight times cleaner emits eight times less"
+assert minhash_signature({"x", "y", "z"}, [3, 4]) == [min(h(s, w) for w in "xyz") for s in (3, 4)], "Take the smallest hash for each seed"
+got = lsh_candidates([[1, 2, 3, 4], [1, 2, 9, 9], [7, 7, 3, 4], [1, 9, 3, 9]], 2, 2)
+assert got == {(0, 1), (0, 2)}, f"With 2 bands of 2 values, documents 0 and 1 share the first band and 0 and 2 the second. Got {sorted(got)}"
 --- hint
 Shingles: split the lower-cased text into words and join each window of `n` with spaces. For the signature, loop over the seeds and take `min(h(seed, item) for item in items)`. For LSH, for each band build a dictionary from the band's values (as a tuple) to the documents that have them, then add every pair within a bucket. Energy in kWh is GPUs × kW × hours × PUE, and the grid intensity is in grams per kWh.
 :::

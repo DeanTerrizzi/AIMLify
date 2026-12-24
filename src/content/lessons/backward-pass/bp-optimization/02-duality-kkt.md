@@ -181,6 +181,8 @@ assert margins.min() > 1 - 1e-4, f"Every point is on the correct side with margi
 support = alpha > 1e-6
 assert 1 <= support.sum() < len(y) and np.allclose(margins[support], 1, atol=1e-4), "Only points exactly on the margin have positive α"
 assert abs(alpha.sum() - w @ w) < 1e-4, "At the optimum the duality gap closes: Σα = ‖w‖², so the primal ½‖w‖² equals the dual Σα − ½‖w‖²"
+x, lam = halfspace_projection([6.0, 8.0], [3.0, 4.0], 37.5)
+assert abs(lam - 0.5) < 1e-12 and np.allclose(x, [4.5, 6.0]), "λ = (50 - 37.5) / 25 = 0.5, and x moves back by λ times a"
 --- hint
 In `water_filling`, if the powers at the current level add up to more than the budget, the level is too high. For `svm_dual`, multiply each row of X by its label first; then Q is that matrix times its transpose.
 :::

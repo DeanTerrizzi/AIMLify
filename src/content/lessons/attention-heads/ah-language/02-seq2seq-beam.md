@@ -218,6 +218,9 @@ assert words(tokens) == "the black cat sleeps", f"Length normalisation should re
 assert abs(score - best / 5) < 1e-9, "Divide by the length, counting '</s>'"
 tokens, _ = beam_search(model, 5, 8, alpha=1.5)
 assert words(tokens) == "the black cat is sleeping", f"A strong length bonus favours the longer phrasing; got {words(tokens)!r}"
+P = {"": {"</s>": 0.5, "a": 0.4, "b": 0.1}, "a": {"x": 0.6, "y": 0.4}, "a x": {"</s>": 0.5, "z": 0.5}, "a y": {"</s>": 1.0}}
+tokens, _ = beam_search(lambda prefix: P[" ".join(prefix)], 2, 5, alpha=1.0)
+assert list(tokens) == ["</s>"], f"Once one hypothesis has finished, a beam of 2 has one place left, so 'a y' is dropped; got {words(tokens)!r}"
 --- hint
 Keep two lists of `(tokens, logp)` pairs: `live` and `finished`. Each step, build every candidate from the live list, sort by log-probability (highest first), and walk through the first `b - len(finished)` of them, putting each into `finished` or the new `live` list depending on its last token.
 :::

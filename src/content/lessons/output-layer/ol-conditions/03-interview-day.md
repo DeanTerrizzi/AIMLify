@@ -174,6 +174,8 @@ assert best_round_to_practise([0.95, 0.9, 0.4, 0.85], max_weak=1) == 3, "When on
 assert loops_needed(0.32768) == 6 and loops_needed(0.73728) == 2, "About six loops at a 33% chance per loop, two at 74%"
 assert loops_needed(0.2) == 11 and loops_needed(0.1) == 22, "Low chances per loop need many loops"
 assert loops_needed(1.0) == 1 and loops_needed(0.0) is None, "A certain offer needs one loop; an impossible one, no number of loops"
+assert best_round_to_practise([0.4, 0.5, 0.6, 0.95], max_weak=2, delta=0.3) == 2, "The 0.95 round can't rise above 1, so it has only 0.05 to gain; without the cap it would look best"
+assert loops_needed(0.5, 0.75) == 2, "Two loops at 50% reach exactly 75%, and reaching the target is enough"
 --- hint
 In `pass_count_dist`, start from `[1.0]` (certainly zero successes before any round), and for each round build a list one longer: entry `k` receives `dist[k] × (1 - p)` and entry `k + 1` receives `dist[k] × p`. Then `p_offer` sums the entries from `len(ps) - max_weak` upwards.
 :::

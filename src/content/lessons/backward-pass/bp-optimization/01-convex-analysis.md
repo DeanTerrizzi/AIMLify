@@ -190,6 +190,8 @@ assert lasso_violation(X, y, w, 0.1) < 1e-8, f"After 3,000 ISTA steps the optima
 assert set(np.flatnonzero(w)) == {2, 7, 19}, f"The lasso keeps exactly the three true features; got {sorted(np.flatnonzero(w))}"
 assert np.all(np.abs(w[[2, 7, 19]]) < np.abs(w_true[[2, 7, 19]])), "Survivors are shrunk towards zero"
 assert lasso_violation(X, y, np.zeros(d), 0.1) > 0.5, "w = 0 is far from optimal here"
+assert quadratic_constants(np.diag([8.0, 2.0])) == (2.0, 8.0, 4.0), "κ = L / μ = 8 / 2"
+assert abs(lasso_violation(np.array([[1.0]]), np.array([1.0]), np.array([1.0]), 0.5) - 0.5) < 1e-12, "The gradient term is 0 where it should be λ = 0.5: take the absolute difference"
 --- hint
 In `project_simplex`, `np.cumsum` of the sorted values gives every partial sum at once, and a boolean mask over `j = 1..n` finds the largest index that passes the test. In `ista`, the gradient of the smooth part is −Xᵀ(y − Xw)/n.
 :::

@@ -185,6 +185,7 @@ tex2 = (r"Transformers \citep{vaswani2017attention} and residual networks \citet
         r"\citep[see][]{kaplan2020scaling, hoffmann2022training}; see also \cite[p.~3]{smith2024hallucinated} "
         r"and \citep{hoffmann2022training}.")
 assert missing_citations(tex2, keys) == ["hoffmann2022training", "smith2024hallucinated"], "Flag keys with no bibliography entry, once each"
+assert long_sentences("One two. Three four five six", max_words=3) == [(1, 4)], "The last sentence counts even without a full stop"
 --- hint
 For acronyms, loop over `ACRONYM.finditer(text)` and only look at the first occurrence of each: it's a definition when the character before the match is "(" and the one after is ")". For sentences, use `re.finditer(r"[.!?](?=\s+[A-Z])", text)` and skip matches where `text[:m.end()].endswith(ABBREVIATIONS)`.
 :::

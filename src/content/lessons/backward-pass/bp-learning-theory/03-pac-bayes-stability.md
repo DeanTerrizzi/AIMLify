@@ -170,6 +170,20 @@ assert 8 < sens[100] / sens[1600] < 32, f"Replacing one example moves ridge regr
 X = rng.normal(size=(200, 5)); y = X @ np.ones(5) + rng.normal(size=200)
 assert ridge_sensitivity(X, y, 10.0, X_test) < ridge_sensitivity(X, y, 0.01, X_test), "Stronger regularisation is more stable"
 assert abs(sgd_stability(1.0, [0.1] * 1000, 50000) - 0.004) < 1e-12, "2ρ² Σηₜ / n"
+assert abs(kl_bernoulli(1.0, 0.5) - math.log(2)) < 1e-12, "With q = 1 only the first term counts"
+assert abs(pac_bayes_bound(0.0, 0.0, 100, 0.05) - (1 - 400 ** (-1 / 100))) < 1e-9 and abs(pac_bayes_sqrt_bound(0.0, 0.0, 100, 0.05) - math.sqrt(math.log(400) / 200)) < 1e-12, "With no KL cost the confidence term is left: ln(2√100 / 0.05) = ln 400"
+assert abs(gaussian_kl([3.0, 4.0], 1.0, [0.0, 0.0], 2.0) - 0.5 * (0.5 + 6.25 - 2 + 4 * math.log(2))) < 1e-12, "½[2 × 1/4 + 25/4 - 2 + 2 × 2 × ln(2/1)]"
+def ridge_by_lstsq(X, y, lam):
+    n, d = X.shape
+    return np.linalg.lstsq(np.vstack([X / np.sqrt(n), np.sqrt(lam) * np.eye(d)]), np.r_[y / np.sqrt(n), np.zeros(d)], rcond=None)[0]
+draw, moves = np.random.default_rng(5), []
+for _ in range(3):
+    i, new_x, new_y = draw.integers(200), draw.normal(size=5), draw.normal()
+    Xr, yr = X.copy(), y.copy()
+    Xr[i], yr[i] = new_x, new_y
+    moves.append(np.abs(X_test @ (ridge_by_lstsq(Xr, yr, 0.1) - ridge_by_lstsq(X, y, 0.1))).max())
+assert np.isclose(ridge_sensitivity(X, y, 0.1, X_test, trials=3, seed=5), np.mean(moves)), "Each round replaces one example of the original data, refits, and records the largest change in a prediction"
+assert abs(sgd_stability(2.0, [0.1, 0.2], 10) - 0.24) < 1e-12, "2 × 2² × 0.3 / 10"
 --- hint
 `kl_bernoulli(q, p)` increases as p moves above q, so bisection works: keep the lower end where the KL is still within the budget. For `ridge_sensitivity`, copy X and y before replacing a row, so every trial starts from the original data.
 :::

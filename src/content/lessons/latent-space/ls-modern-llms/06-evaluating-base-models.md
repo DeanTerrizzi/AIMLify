@@ -186,6 +186,8 @@ assert abs(clustered_se(x, [0, 0, 1, 1, 2, 2, 3, 3]) - 0.25) < 1e-12, "Answers t
 assert abs(clustered_se(x, range(8)) - np.std(x) / math.sqrt(8)) < 1e-12, "With one question per cluster, it matches the ordinary standard error"
 
 assert abs(exact_match(0.5, 10) - 0.0009765625) < 1e-12 and abs(exact_match(0.9, 10) - 0.3486784401) < 1e-9
+assert abs(perplexity([1.0, 1.0, 4.0]) - math.e ** 2) < 1e-9, "Perplexity is the exponential of the average"
+assert pick_choice([[-3.0], [-3.0]], ["a", "b"], "pmi", [[-1.0, -1.0, -4.0], [-5.0]]) == 0, "Subtract the sum of the unconditional log-probabilities: -6 and -5 here"
 --- hint
 Bits per byte is the sum of the nats divided by `ln 2` and by the number of bytes; perplexity is `exp` of the mean. For `pick_choice`, build an array of scores and return `argmax`. For the paired error, take the differences `a - b`, then `np.std(d, ddof=1) / sqrt(n)`. For the clustered error, sum the deviations from the overall mean within each cluster, square those sums, add them up, take the square root and divide by `n`.
 :::

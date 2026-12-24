@@ -160,6 +160,7 @@ assert abs(ips(rewards, logged, target) - (1 + 0 + 3 + 0.2) / 4) < 1e-12, "Weigh
 weights = target / logged
 assert abs(snips(rewards, logged, target) - (1 + 3 + 0.2) / weights.sum()) < 1e-12, "Divide the weighted rewards by the sum of the weights"
 assert abs(ips(rewards, logged, logged) - rewards.mean()) < 1e-12, "Evaluating the logging policy itself gives the plain average"
+assert abs(average_precision_at_k(ranked, relevant, 2) - (1 / 2) / 2) < 1e-12, "At K = 2 only the first two items count, and min(|R|, K) is 2"
 --- hint
 For AP@K, walk through the top `k` keeping a count of hits so far; at each relevant item add `hits / rank`. The IPS weight for each event is `target_probs / logged_probs`.
 :::

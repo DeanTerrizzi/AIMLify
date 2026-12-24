@@ -260,6 +260,18 @@ bad_docs = ["click here to buy cheap pills now", "buy now best price click click
 classifier = train_quality(good_docs, bad_docs)
 assert quality_score(classifier, "the lemma shows the function is continuous") > 0
 assert quality_score(classifier, "click here for cheap money") < 0
+long_words = " ".join(["internationalisation"] * 57 + ["the", "and", "of"])
+short_words = " ".join(["we", "go"] * 28 + ["the", "and", "of", "to"])
+assert quality_flags(long_words) == ["word_length"] and quality_flags(short_words) == ["word_length"], f"Mean word lengths of 19 and 2 are both outside 3-10. Got {quality_flags(long_words)} and {quality_flags(short_words)}"
+mostly_fine = "\n".join(["The old mill stands by the river", "- It was built with local stone", "Farmers brought their grain to the miller...",
+                         "The wheel turned all day", "The wheel turned all day", "Flour dust covered the floor", "Children played near the weir",
+                         "The owner kept careful accounts", "A fire closed the mill in winter", "Visitors come to see it now"])
+assert quality_flags(mostly_fine) == [], f"One bullet, one trailing ellipsis and one repeated line in ten are fine. Got {quality_flags(mostly_fine)}"
+capitals = " ".join(["The city And its people"] * 12)
+assert quality_flags(capitals) == [], f"Lowercase the words before looking for stop words. Got {quality_flags(capitals)}"
+assert abs(train_quality(["a"], ["a", "a"])[0] + math.log(2)) < 1e-12, "Half as many good documents as bad ones: a prior of ln 1/2"
+assert abs(effective_tokens(1.0, 2) - 1.968224) < 1e-6, "A second epoch adds 15.4 × (1 - e^(-1/15.4)) = 0.968 of the unique data"
+assert abs(quality_score(train_quality(["b c"], ["a a b"]), "a") - math.log(0.4)) < 1e-12, "P(a | good) = 1/5 and P(a | bad) = 3/6: count every occurrence of a word"
 --- hint
 Compute each rule's share against the number of words or non-empty lines, and append the flag names in the order given. For the mixture, `tokens ** alpha` normalised to sum to 1. In the classifier, word `w`'s probability in the good class is `(count + 1) / (total good words + vocabulary size)`; store the difference of the two logs for each word, plus the log prior ratio.
 :::

@@ -184,6 +184,12 @@ close = Q @ np.diag([1.0, 0.99, 0.5, 0.4, 0.3, 0.2]) @ Q.T
 E = 0.02 * (np.outer(Q[:, 1], Q[:, 1]) - np.outer(Q[:, 0], Q[:, 0]))
 assert weyl_shift(close, E) <= 0.02 + 1e-12, "The eigenvalues move by at most 0.02"
 assert top_vector_sin(close, E) > 0.99, "With a gap of 0.01, a 0.02 nudge swaps the top two directions: the top eigenvector turns by 90°"
+assert abs(weyl_shift(np.diag([1.0, 5.0]), np.diag([-4.0, 1.0])) - 4) < 1e-12, "The eigenvalues move from 1 and 5 to -3 and 6: the largest change is 4, downwards"
+c30, s30 = np.cos(np.pi / 6), np.sin(np.pi / 6)
+flat, turned = np.diag([1.0, 0.0]), np.outer([c30, s30], [c30, s30])
+assert abs(top_vector_sin(flat, turned - flat) - 0.5) < 1e-9, "The top eigenvector turns by 30°, and sin 30° = 0.5"
+nudge = np.array([[0, 0.3, 0], [0.3, 0, 0.4], [0, 0.4, 0]])
+assert abs(davis_kahan_bound(np.diag([1.0, 5.0, 3.0]), nudge) - 0.5) < 1e-12, "‖E‖₂ = 0.5 and the top two eigenvalues are 5 and 3, so the bound is 2 × 0.5 / 2"
 --- hint
 `np.linalg.eigh` returns eigenvalues in ascending order, so the top eigenvector is the last column. For `predicted_errors`, the k-th singular value in Python's zero-based indexing is `s[k]`, which is σ with index k + 1 in the maths.
 :::

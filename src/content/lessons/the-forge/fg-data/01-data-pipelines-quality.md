@@ -91,6 +91,8 @@ assert validate(bad, schema) == [
     "too many nulls: age", "below min: age", "above max: age",
     "missing column: country", "unexpected column: debug_flag",
 ], f"Got {validate(bad, schema)}"
+edge = pd.DataFrame({"age": [0, 120] + [30.0] * 96 + [np.nan] * 2, "income": [1.0] * 100, "country": ["us"] * 100})
+assert validate(edge, schema) == [], "2 missing values in 100 are below 5%, and values equal to the minimum or maximum are fine"
 --- hint
 Loop over the schema first (skipping the other checks for a missing column), using `isna().mean()` and comparisons on `dropna()` values; then loop over `df.columns` for unexpected ones.
 :::

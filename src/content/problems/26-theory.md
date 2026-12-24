@@ -420,6 +420,10 @@ Xs = np.linspace(-3, 3, 8)[:, None]
 ys = rng.normal(size=8)
 assert np.allclose(krr_predict(Xs, ys, Xs, 1e-8, 1.0), ys, atol=1e-6), "With almost no regularisation it interpolates well-spaced training points"
 assert np.allclose(krr_predict(X, y, Xt, 1e8, 1.0), 0, atol=1e-5), "A huge penalty shrinks predictions to 0"
+X3, X3t = rng.normal(size=(30, 3)), rng.normal(size=(5, 3))
+y3 = X3[:, 0] * X3[:, 1] + X3[:, 2]
+ref = KernelRidge(alpha=0.5, kernel="rbf", gamma=0.3).fit(X3, y3).predict(X3t)
+assert np.allclose(krr_predict(X3, y3, X3t, 0.5, 0.3), ref, atol=1e-6), "With several features, the squared distance adds up over all of them"
 --- hint
 Squared distances for all pairs: $\lVert a \rVert^2 + \lVert b \rVert^2 - 2a^\top b$, computed with broadcasting.
 --- hint
@@ -464,6 +468,8 @@ assert np.linalg.eigvalsh(K).min() > -1e-10, "An RBF Gram matrix is positive sem
 big = np.array([[1e4, 1e4], [1e4 + 1e-4, 1e4]])
 Kb = rbf_gram(big, big, 1.0)
 assert np.all(Kb <= 1.0) and np.all(np.isfinite(Kb)), "Rounding can make distances slightly negative; clip them at 0"
+near = np.array([[100_000_001.0], [100_000_001.0 + 1 / 64]])
+assert 0.99 < rbf_gram(near, near, 1.0)[0, 1] <= 1, "These two points are 1/64 apart, but far from 0 the rounding error is larger than that and makes the squared distance -4: clip it at 0 (np.abs would turn it into a real distance)"
 --- hint
 Expand $\lVert x - y \rVert^2$. How many times does the cross term $x^\top y$ appear?
 --- hint

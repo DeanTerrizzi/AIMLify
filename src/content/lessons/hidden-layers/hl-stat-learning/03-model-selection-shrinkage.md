@@ -151,6 +151,8 @@ lams = np.array([0.01, 0.1, 1, 10, 100])
 mean = np.array([5.0, 4.0, 3.8, 4.1, 6.0])
 se = np.array([0.4, 0.4, 0.4, 0.4, 0.4])
 assert one_se_rule(lams, mean, se) == 10, "The one-standard-error rule picks the largest λ within one SE of the best mean"
+r0, r1 = ridge_fit([[0.0], [1.0], [2.0]], [0.0, 1.0, 2.0], 2.0)
+assert np.allclose([r0, *r1], [0.5, 0.5]), "Around the means, Σx² = 2 and Σxy = 2, so with λ = 2 the slope is 2 / (2 + 2) = 0.5"
 --- hint
 Centre with `X - X.mean(axis=0)` and `y - y.mean()`, solve with `np.linalg.solve`, and set the intercept to `y.mean() - X.mean(axis=0) @ coef`. For the singular values use `np.linalg.svd(Xc, compute_uv=False)`. For the rule, find the best index, build a boolean mask of λs within one SE, and take the largest.
 :::

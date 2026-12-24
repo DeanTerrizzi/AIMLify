@@ -149,6 +149,7 @@ assert abs(mase(y_train, [16, 15], [15, 17]) - 1.5 / 2) < 1e-12, "Divide the MAE
 season = [1, 5, 9, 2, 6, 10, 3, 7, 11]
 assert abs(mase(season, [4, 8], [5, 8], m=3) - 0.5) < 1e-12, "With m = 3 the scale is the seasonal naive MAE, which is 1 here"
 assert abs(wape([10, 0, 30], [12, 1, 27]) - 6 / 40) < 1e-12, "WAPE works even when some actual values are zero"
+assert abs(mase([0, 1], [0, 0, 0], [0, 0, 3]) - 1) < 1e-12, "Average the absolute errors: (0 + 0 + 3) / 3 = 1"
 --- hint
 Loop the origin over `range(initial, n - gap - horizon + 1, step)`. For MASE, the scale is `np.mean(np.abs(y_train[m:] - y_train[:-m]))`.
 :::

@@ -97,6 +97,7 @@ w_ref, b_ref = np.polyfit(x, y, 1)
 assert abs(w - w_ref) < 1e-8 and abs(b - b_ref) < 1e-8, "Should match NumPy's least-squares fit"
 assert abs(rmse([1, 2, 3], [1, 2, 3])) < 1e-12, "Perfect predictions have RMSE 0"
 assert abs(rmse([0, 0], [3, 4]) - np.sqrt(12.5)) < 1e-12, "RMSE of errors 3 and 4 is sqrt((9 + 16) / 2)"
+assert abs(rmse([0, 0, 0], [0, 0, 3]) - np.sqrt(3)) < 1e-12, "Average the squared errors over all the examples"
 --- hint
 Center `x` and `y` by subtracting their means, then use the covariance-over-variance formula for `w`.
 :::

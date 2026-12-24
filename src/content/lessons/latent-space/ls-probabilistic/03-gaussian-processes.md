@@ -93,6 +93,10 @@ assert abs(m_far[0]) < 1e-6 and abs(s_far[0] - np.sqrt(2.0)) < 1e-6, "Far from t
 _, s_short = gp_posterior([0.0, 2.0], [1.0, 1.0], [1.0], length=0.3)
 _, s_long = gp_posterior([0.0, 2.0], [1.0, 1.0], [1.0], length=2.0)
 assert s_short[0] > 0.9 and s_long[0] < 0.3, "A short length-scale leaves the gap between points uncertain; a long one fills it in"
+assert np.isclose(rbf([0.0], [1.0], length=2.0)[0, 0], np.exp(-1 / 8)), "Divide the squared distance by twice the squared length-scale"
+m_noisy, s_noisy = gp_posterior([0.0], [1.0], [0.0], noise=0.5)
+assert np.isclose(m_noisy[0], 1 / 1.5) and np.isclose(s_noisy[0], np.sqrt(1 - 1 / 1.5)), "Noise is added to the diagonal of K, so the mean only goes part of the way to a noisy point"
+assert gp_posterior(xs, ys, np.linspace(-3, 4, 9))[1].shape == (9,), "Return one standard deviation per test point"
 --- hint
 Build `K = rbf(x_train, x_train) + noise * I` and `Ks = rbf(x_test, x_train)`. The mean is `Ks @ solve(K, y)`. The variance at each test point is `var` minus the diagonal of `Ks @ inv(K) @ Ks.T`; computing just that diagonal with `np.sum(Ks * solve(K, Ks.T).T, axis=1)` avoids building the full matrix.
 :::

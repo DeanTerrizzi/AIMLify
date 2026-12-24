@@ -153,6 +153,7 @@ for d in (10, 1000):
     assert abs(bound - 1 / math.sqrt(200)) < 1e-12 and est <= bound + 1e-3, f"Unit-norm inputs: the bound is 1/√n = {bound:.4f} in {d} dimensions; estimate {est:.4f}"
 assert abs(linear_rademacher(X, 3.0) - 3 * linear_rademacher(X, 1.0)) < 1e-12, "The complexity scales with the norm bound B"
 assert abs(rademacher_bound(0.05, 0.02, 10000, 0.05) - (0.05 + 0.04 + math.sqrt(math.log(20) / 20000))) < 1e-12, "Training loss + 2ℜ + √(ln(1/δ)/(2n))"
+assert abs(linear_rademacher(np.eye(16), 1.0) - 0.25) < 1e-12, "For 16 perpendicular unit vectors, any signs give a sum of length 4"
 --- hint
 Stack all the sign vectors into one matrix of shape `(draws, n)`. Then `sigma @ F.T` has the correlation of every sign vector with every function, and you take the maximum along the function axis.
 :::

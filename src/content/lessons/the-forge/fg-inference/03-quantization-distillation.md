@@ -88,6 +88,8 @@ err_pt = np.abs(dequantize(qt, st) - W)
 assert np.mean(err_pc) < 0.5 * np.mean(err_pt), "Rows with very different scales quantise much better per channel"
 q0, s0 = quantize_int8(np.zeros((2, 3)), per_channel=True)
 assert np.all(q0 == 0) and np.allclose(dequantize(q0, s0), 0), "An all-zero matrix stays zero"
+qn, sn = quantize_int8([[-4.0, 1.0]], per_channel=False)
+assert qn.tolist() == [[-127, 32]] and np.isclose(float(np.max(sn)), 4 / 127), "The largest absolute value sets the scale, even when it's negative"
 --- hint
 Absmax over `axis=1` with `keepdims=True` for per-channel scales; divide by 127; round, clip and cast to `np.int8`.
 :::

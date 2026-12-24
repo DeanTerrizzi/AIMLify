@@ -96,6 +96,9 @@ grad = lambda sat: (g_loss([-8.0 + h], sat) - g_loss([-8.0 - h], sat)) / (2 * h)
 g_sat, g_ns = grad(True), grad(False)
 assert g_sat < 0 and g_ns < 0, "Both losses should push the fake's logit up"
 assert abs(g_ns) > 100 * abs(g_sat), "When D confidently rejects a fake (logit −8), the saturating loss's gradient nearly vanishes"
+assert abs(d_loss([1.0, 3.0], [-1.0, 0.0, 2.0]) - 1.2254) < 1e-3, "Average over each batch separately, then add the two averages"
+assert abs(g_loss([-1.0, 0.0, 2.0]) - 0.7111) < 1e-3, "Average the non-saturating loss over the batch"
+assert abs(g_loss([-1.0, 0.0, 2.0], saturating=True) + 1.0444) < 1e-3, "The saturating loss is the average of log(1 - D), so it's negative"
 --- hint
 softplus(x) = log(1 + eˣ) = `np.logaddexp(0, x)`. The discriminator loss is `mean(softplus(-real)) + mean(softplus(fake))`. The saturating generator loss is log(1 − σ(x)) = −softplus(x).
 :::

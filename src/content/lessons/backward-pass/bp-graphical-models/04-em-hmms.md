@@ -187,6 +187,8 @@ pi2, A2, B2, h = baum_welch(*start, seq, 40)
 assert all(b >= a - 1e-8 for a, b in zip(h, h[1:])) and h[-1] > h[0] + 3, f"Baum–Welch climbs steadily, from {h[0]:.1f} to {h[-1]:.1f}"
 assert np.allclose(A2.sum(axis=1), 1) and np.allclose(B2.sum(axis=1), 1), "Rows stay probability distributions"
 assert hmm_loglik(pi2, A2, B2, seq) > hmm_loglik(pi, A, B, seq) - 5, "The fitted model explains the data about as well as the true one"
+pi1, _, _, _ = baum_welch(pi, A, B, obs, 1)
+assert np.allclose(pi1, brute[0]), "The new initial distribution is the posterior of the first state"
 --- hint
 In the forward pass, `(alpha[t - 1] @ A) * B[:, obs[t]]` gives the unnormalised α. For ξ, the joint of z_t = i and z_{t+1} = j is proportional to `alpha[t][i] * A[i, j] * B[j, obs[t+1]] * beta[t+1][j]`; normalise each t's matrix before adding it up.
 :::

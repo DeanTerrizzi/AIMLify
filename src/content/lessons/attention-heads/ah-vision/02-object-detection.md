@@ -137,6 +137,7 @@ assert nms(boxes, scores) == [3, 2], f"Box 3 suppresses boxes 0 and 1; got {nms(
 assert nms(boxes, scores, 0.7) == [3, 1, 2], "Box 1 overlaps box 3 with IoU 0.61, which survives a threshold of 0.7"
 assert nms([], []) == []
 assert nms([(0, 0, 1, 1), (0, 0, 1, 1)], [0.5, 0.5]) == [0], "Ties keep the earlier box"
+assert abs(iou((2, 3, 6, 5), (4, 1, 7, 4)) - 2 / 15) < 1e-12, "Areas 8 and 9, and an overlap 2 wide and 1 high: 2 / (8 + 9 - 2)"
 --- hint
 For `iou`, the overlap's width is `max(0, min(right edges) - max(left edges))`. For `nms`, sort the indices by score, then keep each box only if it doesn't overlap any box you've already kept by more than the threshold.
 :::

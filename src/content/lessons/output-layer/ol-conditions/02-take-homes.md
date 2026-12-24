@@ -180,6 +180,11 @@ assert time_overlap(dtr, dte) > 0.95, "A random split puts almost every test row
 assert abs(majority_baseline(ytr) - max(ytr.mean(), 1 - ytr.mean())) < 1e-12 and majority_baseline([0, 0, 0, 1]) == 0.75 and abs(majority_baseline([1, 1, 0]) - 2 / 3) < 1e-12, "The majority baseline is the share of the most common class"
 cXtr, cytr, cdtr, cXte, cyte, cdte, cnames = make_takehome(1, clean=True)
 assert leaky_features(cXtr, cytr, cnames) == [] and duplicate_rate(cXtr, cXte) == 0 and time_overlap(cdtr, cdte) == 0, "A clean dataset split by time should pass every check"
+ten = [0] * 7 + [1] * 3
+small = np.column_stack([[1, 2, 3, 4, 5, 6, 8, 7, 9, 10], [10, 9, 8, 7, 6, 5, 4, 3, 2, 1], [1, 2, 3, 4, 5, 6, 7, 1, 2, 3]])
+assert leaky_features(small, ten, ['late', 'reversed', 'fine']) == [('reversed', 1.0), ('late', 0.952)], "One pair of 21 is out of order in 'late', so its AUC is 20/21 = 0.952 to 3 decimals; 'reversed' separates the classes perfectly and comes first"
+assert leaky_features(small, ten, ['late', 'reversed', 'fine'], threshold=1.0) == [('reversed', 1.0)], "A strength equal to the threshold counts"
+assert time_overlap([1, 5, 3], [4, 5, 6, 7, 8]) == 0.4, "The latest training row is day 5, and 2 of the 5 test rows fall on or before it"
 --- hint
 For `auc`, `np.unique(x, return_inverse=True, return_counts=True)` gives each distinct value's count. The average 1-based rank of a group of tied values is its cumulative count minus `(count - 1) / 2`. Then the AUC is `(sum of the positives' ranks - n_pos(n_pos + 1)/2) / (n_pos × n_neg)`. For `duplicate_rate`, turn each training row into a tuple and put them in a set.
 :::

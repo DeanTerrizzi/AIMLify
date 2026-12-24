@@ -224,6 +224,11 @@ batch, lr = deepseek_hparams(1e24)
 assert abs(batch / 1e6 - 20.69) < 0.05 and abs(lr - 3.118e-4) < 1e-7, f"Got {batch:.4g} tokens and {lr:.4g}"
 
 assert abs(ema_timescale(3e-4, 0.1) - 33333.33) < 0.01
+assert abs(cosine_lr(1000, 2e-3, 100, 1000) - 2e-4) < 1e-12, "The final rate is 10% of the peak"
+zeros, zero_norm = clip_by_global_norm([np.zeros(2)], 1.0)
+assert zero_norm == 0 and np.all(zeros[0] == 0), "All-zero gradients stay zero, with no division by zero"
+second, _, _ = adamw_step(0.0, 3.0, 0.1, 0.05, 2, 1.0, wd=0.0)
+assert abs(second + 0.908692) < 1e-6, f"At step 2, divide m by 1 - 0.9² and v by 1 - 0.95². Got {second}"
 --- hint
 Compute the cosine only after warm-up, with `final + (peak - final) * 0.5 * (1 + cos(pi * p))`. The global norm is the square root of the sum of every gradient's squared entries. In AdamW, bias-correct `m` and `v` by dividing by `1 - beta**t`, and add `wd * w` *outside* the adaptive fraction. For the batch trade-off, `S = s_min * (1 + B_crit / B)` and `E = e_min * (1 + B / B_crit)`.
 :::

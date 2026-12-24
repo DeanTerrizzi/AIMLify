@@ -203,6 +203,10 @@ assert sorted(v for _, v in sibs) == [["milk", "bread"], ["milk", "eggs"]], "The
 assert list(stale) == ["r2"], f"Only r2 holds a superseded version and needs read repair; got {stale}"
 sibs, stale = quorum_read({"a": merged, "b": phone, "c": merged})
 assert sibs == [merged] and list(stale) == ["b"], f"Expected one sibling and b to repair; got {sibs}, {stale}"
+assert compare({"A": 1}, {}) == "after" and compare({}, {"A": 1}) == "before", "A missing replica counts as 0, so even one write puts a version ahead"
+old, new, side = ({"a": 1}, "old"), ({"a": 2}, "new"), ({"b": 1}, "side")
+sibs, stale = quorum_read({"r9": old, "r2": new, "r5": side, "r1": old})
+assert [v for _, v in sibs] == ["new", "side"] and list(stale) == ["r1", "r9"], f"r1 and r9 hold a version that one sibling supersedes, which is enough to make it stale; sort their names. Got {stale}"
 --- hint
 Compare counter by counter over the union of the keys, using `.get(k, 0)`. A is before B if every counter of A is at most B's and they aren't equal; if neither vector is at most the other, the versions are concurrent. A version is a sibling if no *other* version's clock is strictly after it.
 :::

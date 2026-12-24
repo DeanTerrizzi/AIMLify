@@ -550,6 +550,14 @@ assert nms(boxes, scores, 0.99) == [3, 0, 1, 2], 'with a high threshold nothing 
 assert nms(boxes[[0, 2]], scores[[0, 2]], 0.0) == [0, 1], 'boxes that do not touch are both kept'
 assert nms(boxes[:2], np.array([0.1, 0.2]), 0.6) == [1], 'their IoU is 81/119, about 0.68, so the lower-scoring box goes'
 assert nms(boxes[:2], np.array([0.1, 0.2]), 0.7) == [1, 0], 'an IoU of 0.68 is below 0.7, so both stay'
+mixed = np.array([[0, 0, 4, 2], [1, 1, 7, 2], [0, 5, 4, 6], [3, 1, 5, 7]], dtype=float)
+order = np.array([0.9, 0.8, 0.7, 0.6])
+assert nms(mixed, order, 0.28) == [0, 1, 2, 3], 'the largest IoU is 3/11, about 0.27, so all four stay'
+assert nms(mixed, order, 0.26) == [0, 2, 3], 'box 1 overlaps box 0 by 3/11; box 2 is above both and touches neither'
+assert nms(mixed, order, 0.06) == [0, 2], 'box 3 overlaps box 2 by 1/15'
+assert nms(mixed[[0, 3]], order[:2], 0.05) == [0] and nms(mixed[[0, 3]], order[:2], 0.06) == [0, 1], 'the IoU of boxes 0 and 3 is 1/19'
+assert nms(mixed[[1, 3]], order[:2], 0.12) == [0] and nms(mixed[[1, 3]], order[:2], 0.13) == [0, 1], 'the IoU of boxes 1 and 3 is 2/16'
+assert nms(mixed[[2, 3]], order[:2], 0.08) == [0, 1], 'the IoU of boxes 2 and 3 is 1/15, about 0.067'
 :::
 
 :::exercise

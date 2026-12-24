@@ -181,6 +181,7 @@ lengths = np.array([[900, 400, 700, 300], [100, 200, 300, 400], [500, 800, 600, 
 solved, kept = rejection_sample(correct, 2)
 assert abs(solved - 2 / 3) < 1e-12 and kept == 3, "Two of the three problems have a correct trace, and at most 2 + 0 + 1 traces are kept"
 assert shortest_correct(lengths, correct) == [300, None, 800], "Pick the shortest trace that got the right answer: the 50-token trace on the last problem was wrong"
+assert np.allclose(soften([[0.0, np.log(4.0)], [np.log(9.0), 0.0]], 2.0), [[1 / 3, 2 / 3], [3 / 4, 1 / 4]]), "Each row is its own distribution"
 --- hint
 In `distillation_loss`, compute `p = soften(teacher_logits, T)` and `q = soften(student_logits, T)`, then `(p * (np.log(p) - np.log(q))).sum(axis=-1).mean()`. For the cross-entropy, pick each row's label probability with `q1[np.arange(len(labels)), labels]`. In `kl_divergence`, use a mask such as `p > 0` before taking logs.
 :::

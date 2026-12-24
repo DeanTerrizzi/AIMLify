@@ -91,6 +91,7 @@ noise = X + 0.1 * rng.choice([-1.0, 1.0], size=X.shape)
 assert np.allclose(np.abs(adv - X), 0.1), "Each coordinate should move by exactly eps"
 assert acc(noise) > 0.85, "Random ±0.1 noise barely hurts the model"
 assert acc(adv) < 0.1, "The same-sized FGSM perturbation should destroy accuracy"
+assert np.allclose(input_gradient([0.0], 1, [2.0], 1.0), [-0.537883]), "With w·x = 0 and b = 1, the gradient is (σ(1) - 1) × 2"
 --- hint
 p = sigmoid(w · x + b), and the gradient of the loss with respect to x is `(p − y) * w`. FGSM moves every coordinate by `eps` in the direction of that gradient's sign.
 :::

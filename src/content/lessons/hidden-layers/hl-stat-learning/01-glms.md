@@ -142,6 +142,7 @@ assert np.allclose(beta2, true, atol=0.08), "With offset = log(exposure), the co
 expected = 2 * (0.5 + 0 + (5 * np.log(5 / 4) - 1))
 assert abs(poisson_deviance(np.array([0, 2, 5]), np.array([0.5, 2, 4])) - expected) < 1e-9, "Deviance: 2 Σ [y log(y/μ) − (y − μ)], with the log term 0 when y = 0"
 assert poisson_deviance(y, mu) < poisson_deviance(y, np.full(n, y.mean())), "The fitted model should have lower deviance than the intercept-only model"
+assert abs(poisson_deviance([1.0], [2.0]) - 2 * (1 - np.log(2))) < 1e-9, "One count of 1 where 2 was expected: 2 × (1 × ln(1/2) + 1) = 0.614"
 --- hint
 Start from all-zero coefficients except the intercept, set to log(mean(y)). Then repeat: `mu = np.exp(off + X @ beta)`, gradient `X.T @ (y - mu)`, Hessian `X.T @ (X * mu[:, None])`, and `beta += np.linalg.solve(hess, grad)`. For the deviance, use `np.where` so that y = 0 never reaches the log.
 :::

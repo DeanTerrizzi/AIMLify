@@ -89,6 +89,7 @@ assert np.allclose(layer.forward(x), x @ layer.merged()), "The merged matrix mus
 assert not np.allclose(layer.forward(x), x @ W), "Once B is non-zero, the layer differs from the base"
 big = LoRALinear(np.zeros((2048, 2048)), r=8, alpha=16, rng=rng)
 assert big.trainable_params() / 2048 ** 2 < 0.01, "For a 2048 × 2048 matrix with r = 8, LoRA trains under 1% of the weights"
+assert np.allclose(layer.forward(x), x @ W + 2 * (x @ layer.A @ layer.B)), "The scale is alpha / r = 8 / 4 = 2"
 --- hint
 Store `A`, `B` and `scale = alpha / r`. The forward adds `scale * (x @ A @ B)`; merging adds `scale * A @ B` to `W`.
 :::

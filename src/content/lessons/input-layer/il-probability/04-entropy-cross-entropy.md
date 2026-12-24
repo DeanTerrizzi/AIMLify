@@ -99,6 +99,7 @@ p, q = np.array([0.6, 0.3, 0.1]), np.array([0.3, 0.3, 0.4])
 assert kl(p, q) > 0, "KL is positive when q differs from p"
 assert abs(kl(p, p)) < 1e-12, "KL(p, p) = 0"
 assert abs(kl(p, q) - kl(q, p)) > 1e-3, "KL is not symmetric"
+assert abs(cross_entropy([1.0, 0.0], [1.0, 0.0])) < 1e-12, "An outcome with p = 0 contributes nothing, even if q is 0 there too"
 --- hint
 Mask with `nz = p > 0`, then `-np.sum(p[nz] * np.log(...))`. KL is cross-entropy minus entropy.
 :::

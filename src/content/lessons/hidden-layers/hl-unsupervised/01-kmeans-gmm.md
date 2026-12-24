@@ -96,6 +96,12 @@ assert np.allclose(C[order], centres[np.argsort(centres[:, 0] * 10 + centres[:, 
 from sklearn.cluster import KMeans
 ref = KMeans(n_clusters=3, init=X[[0, 100, 200]], n_init=1).fit(X)
 assert abs(inertia - ref.inertia_) < 1e-6 * ref.inertia_, "Inertia should match scikit-learn from the same start"
+start = np.array([[3.0, 3.0], [4.0, 0.0]])
+labels2, C2, inertia2 = kmeans([[0, 0], [3, 3], [4, 0]], start)
+assert labels2.tolist() == [1, 0, 1] and np.isclose(inertia2, 8), "Use the straight-line distance: the origin is 4 from (4, 0) and 4.24 from (3, 3)"
+assert start.tolist() == [[3, 3], [4, 0]], "Don't modify the starting centroids you were given"
+_, C3, _ = kmeans([[0, 0], [1, 0]], [[0, 0], [100, 100]])
+assert C3.tolist() == [[0.5, 0], [100, 100]], "A centroid with no points stays where it was"
 --- hint
 Assign with `argmin` over the (n, k) matrix of squared distances, update each centroid to the mean of its members, and stop when labels don't change.
 :::

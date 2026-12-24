@@ -223,6 +223,9 @@ assert collective_time("ring", 1, 1e9, alpha, beta) == 0
 assert best_algorithm(64, 1e3, alpha, beta) == "recursive_doubling", "Tiny messages: fewest rounds wins"
 assert best_algorithm(64, 1e6, alpha, beta) == "tree", "Medium messages: few rounds and near-full bandwidth"
 assert best_algorithm(64, 1e9, alpha, beta) == "ring", "Huge messages: the fewest bytes wins"
+assert abs(collective_time("tree", 5, 0, 1.0, 1.0) - 6) < 1e-12, "Five ranks need ⌈log₂ 5⌉ = 3 rounds up the tree and 3 down"
+assert abs(collective_time("ring", 2, 1e6, 1.0, 1e6) - 3) < 1e-12, "Two ranks: two rounds of latency, and 2 × 1/2 of the data"
+assert all(collective_time(a, 1, 1e9, alpha, beta) == 0 for a in ("ring", "tree", "recursive_doubling")), "One rank costs nothing, whatever the algorithm"
 --- hint
 Collect all of a step's messages before delivering any of them, because the ranks send at the same time; copy each chunk as you send it. In the reduce-scatter, rank `r` sends chunk `(r − t) % n` at step `t`; in the all-gather, it sends chunk `(r + 1 − t) % n`. For recursive doubling, every rank sends its current buffer each round, then everyone adds its partner's.
 :::

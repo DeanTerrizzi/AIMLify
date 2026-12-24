@@ -113,6 +113,9 @@ assert loss > 0, "KL divergence is positive when the distributions differ"
 labels = np.array([0, 1])
 ce = -np.mean(np.log(softmax(student)[[0, 1], [0, 1]]))
 assert abs(combined_loss(student, teacher, labels, 2.0, 0.3) - (0.3 * ce + 0.7 * expected)) < 1e-9, "Mix cross-entropy (at T = 1) and the distillation loss"
+assert np.allclose(softmax(np.array([[1.0, 2.0, 3.0]]), T=2), [[0.186324, 0.307196, 0.506480]], atol=1e-6), "Divide the logits by T, which flattens the distribution"
+log_ratio = np.log(softmax(teacher, 3.0) / softmax(student, 3.0))
+assert abs(kd_loss(student, teacher, 3.0) - 9.0 * np.mean(np.sum(softmax(teacher, 3.0) * log_ratio, axis=1))) < 1e-9, "At T = 3 the factor T² is 9"
 --- hint
 Stable softmax: divide by T, subtract `z.max(axis=1, keepdims=True)`, exponentiate and normalise. For the KL divergence, sum `p_t * (log p_t − log p_s)` across each row, take the mean over rows, and multiply by T².
 :::

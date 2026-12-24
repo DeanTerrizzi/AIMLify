@@ -76,6 +76,7 @@ ya = (Xa[:, 0] + Xa[:, 1] ** 2 > 0.5).astype(int)
 Xb = rng.normal(size=(50, 3))
 ref = KNeighborsClassifier(n_neighbors=5).fit(Xa, ya).predict(Xb)
 assert np.mean(knn_predict(Xa, ya, Xb, k=5) == ref) > 0.97, "Should agree with scikit-learn's k-NN"
+assert knn_predict([[3, 3], [4, 0]], [0, 1], [[0, 0]], k=1)[0] == 1 and knn_predict([[3, 3], [5, 0]], [0, 1], [[0, 0]], k=1)[0] == 0, "Use the straight-line distance: (3, 3) is 4.24 away from the origin"
 --- hint
 Distances: `((B[:, None, :] - A[None, :, :]) ** 2).sum(-1)`. Then `np.argsort(d, axis=1)[:, :k]` and a majority vote with `np.bincount`.
 :::

@@ -132,6 +132,8 @@ truly_yes = r2.random(n) < 0.3
 honest = r2.random(n) < p
 reports = np.where(honest, truly_yes, r2.random(n) < 0.5)
 assert abs(rr_estimate(reports.mean(), p) - truly_yes.mean()) < 0.01
+shifted = np.array([private_mean([20, 30, 60, 70], 20, 70, 0.5, rng) for _ in range(20000)])
+assert abs(shifted.mean() - 45) < 1.0 and abs(shifted.std() - 25 * np.sqrt(2)) < 0.05 * 25 * np.sqrt(2), "For the range 20 to 70 and ε = 0.5, the scale is (70 - 20) / (4 × 0.5) = 25"
 --- hint
 `np.clip(values, lo, hi)` bounds every value. With n values the sensitivity of the mean is (hi − lo) / n, and the Laplace scale is the sensitivity divided by ε.
 :::

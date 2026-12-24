@@ -85,6 +85,8 @@ assert merge_intervals([[1, 3], [8, 10], [2, 6], [15, 18]]) == [[1, 6], [8, 10],
 assert merge_intervals([[1, 3], [3, 5]]) == [[1, 5]], "Touching intervals merge"
 assert merge_intervals([[5, 6], [1, 10]]) == [[1, 10]], "Sort first; containment merges too"
 assert merge_intervals([]) == [], "Empty in, empty out"
+assert merge_intervals([[1, 2], [4, 6], [5, 8], [7, 9], [20, 21]]) == [[1, 2], [4, 9], [20, 21]], "Compare each interval with the last merged one, which may itself have grown"
+assert merge_intervals([[1, 2], [4, 10], [5, 6]]) == [[1, 2], [4, 10]], "An interval inside the last merged one adds nothing"
 --- hint
 Sort by start. Then each interval either extends the last merged one (if it starts before that one ends) or begins a new one.
 --- solution
@@ -217,6 +219,25 @@ blocked = [".#.", "##.", "..."]
 assert shortest_path(blocked, (0, 0), (2, 2)) == -1, "Walled-in start: unreachable"
 maze = [".#...", ".#.#.", "...#."]
 assert shortest_path(maze, (0, 0), (0, 4)) == 8, "Follow the maze: down, along the bottom, up through the middle column, then right"
+assert shortest_path(["..."], (0, 2), (0, 0)) == 2 and shortest_path([".", ".", "."], (2, 0), (0, 0)) == 2, "Left and up are moves too"
+assert shortest_path([".#", "#."], (0, 0), (1, 1)) == -1, "Diagonal moves aren't allowed"
+import random
+rng = random.Random(4)
+for _ in range(40):
+    n_rows, n_cols = rng.randint(2, 5), rng.randint(2, 6)
+    grid = ["".join("#" if rng.random() < 0.3 else "." for _ in range(n_cols)) for _ in range(n_rows)]
+    cells = [(r, c) for r in range(n_rows) for c in range(n_cols) if grid[r][c] == "."]
+    if len(cells) < 2:
+        continue
+    start, goal = rng.sample(cells, 2)
+    dist = {start: 0}
+    for _ in cells:  # a slow check: keep lowering each cell's distance to 1 more than its nearest neighbour's
+        for r, c in cells:
+            near = [dist[p] + 1 for p in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)) if p in dist]
+            if near:
+                dist[r, c] = min(near + [dist.get((r, c), 99)])
+    got = shortest_path(grid, start, goal)
+    assert got == dist.get(goal, -1), f"From {start} to {goal} in {grid}, expected {dist.get(goal, -1)}, got {got}"
 --- hint
 Breadth-first search explores cells in order of distance, so the first time you reach the goal is the shortest path. Use `collections.deque` and a visited set.
 --- solution
@@ -290,6 +311,7 @@ assert longest_unique("bbbbb") == 1, "b"
 assert longest_unique("pwwkew") == 3, "wke"
 assert longest_unique("") == 0, "Empty string"
 assert longest_unique("abba") == 2, "Don't move the window's start backwards"
+assert longest_unique("dvdf") == 3 and longest_unique("abcadef") == 6, "After a repeat, the window starts just past the earlier copy: vdf, bcadef"
 --- hint
 Keep a window `[start, i]` with no repeats and remember each character's last position. When you meet a repeat inside the window, jump `start` past its previous occurrence.
 --- solution
@@ -320,6 +342,20 @@ assert edit_distance("kitten", "sitting") == 3, "Two substitutions and an insert
 assert edit_distance("", "abc") == 3 and edit_distance("abc", "") == 3, "Empty strings"
 assert edit_distance("flaw", "lawn") == 2, "Delete f, insert n"
 assert edit_distance("same", "same") == 0, "Identical strings"
+assert [edit_distance(a, b) for a, b in [("intention", "execution"), ("sunday", "saturday"), ("ab", "ba"), ("abc", "xabyc"), ("abcd", "d"), ("banana", "ananas")]] == [5, 3, 2, 2, 3, 2], "Each insertion, deletion and substitution costs 1"
+import random
+from functools import lru_cache
+def by_recursion(a, b):
+    @lru_cache(None)
+    def go(i, j):  # the distance between the first i letters of a and the first j letters of b
+        if i == 0 or j == 0:
+            return i + j
+        return min(go(i - 1, j) + 1, go(i, j - 1) + 1, go(i - 1, j - 1) + (a[i - 1] != b[j - 1]))
+    return go(len(a), len(b))
+rng = random.Random(6)
+for _ in range(60):
+    a, b = ("".join(rng.choice("abc") for _ in range(rng.randint(0, 7))) for _ in range(2))
+    assert edit_distance(a, b) == by_recursion(a, b), f"{a!r} to {b!r} takes {by_recursion(a, b)} edits, got {edit_distance(a, b)}"
 --- hint
 Let `D[i][j]` be the distance between the first `i` characters of `a` and the first `j` of `b`. Then `D[i][j] = min(D[i-1][j] + 1, D[i][j-1] + 1, D[i-1][j-1] + (a[i-1] != b[j-1]))`. You only need the previous row.
 --- solution

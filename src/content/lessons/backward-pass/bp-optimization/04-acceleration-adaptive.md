@@ -207,6 +207,9 @@ U, s, Vt = np.linalg.svd(G, full_matrices=False)
 O = newton_schulz(G)
 assert np.allclose(O, U @ Vt, atol=1e-6), "Newton–Schulz converges to UVᵀ: same singular vectors, every singular value 1"
 assert np.allclose(O @ O.T, np.eye(4), atol=1e-6), "The rows become orthonormal"
+steep = np.diag([4.0, 36.0])
+assert np.allclose(heavy_ball(steep, [1.0, 1.0], 2), [20, 29.25, 18.5]), "With μ = 4 and L = 36, η = 4/8² = 1/16 and β = (2/4)² = 1/4"
+assert np.allclose(nesterov(steep, [1.0, 1.0], 2), [20, 1.580247, 1.097394], atol=1e-6), "With μ = 4 and L = 36, the step is 1/36 and β = 2/4"
 --- hint
 Keep the previous iterate in a second variable and update both at once with tuple assignment, `x, prev = new_x, x`. In Adam, bias correction divides by `1 - b1 ** t` and `1 - b2 ** t` with t starting at 1.
 :::

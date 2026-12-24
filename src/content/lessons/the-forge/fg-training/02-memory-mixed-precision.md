@@ -80,6 +80,9 @@ assert np.isfinite(y[4]), "4 × 65504 overflows fp16 but not bf16"
 z = to_bf16(np.array([np.pi], dtype=np.float32))[0]
 assert z != np.float32(np.pi) and abs(z - np.pi) / np.pi < 2 ** -8, "π loses precision: relative error under 2⁻⁸"
 assert to_bf16(np.array([1 + 2 ** -10], dtype=np.float32))[0] == 1.0, "1 + 2⁻¹⁰ is below bf16's resolution near 1 and rounds to 1"
+halfway = np.array([1 + 2 ** -8, 1 + 3 * 2 ** -8], dtype=np.float32)
+assert to_bf16(halfway).tolist() == [1.0, 1 + 2 ** -6], "A value exactly halfway between two bf16 numbers goes to the one whose lowest kept bit is 0"
+assert to_bf16(np.array([1 + 2 ** -8 + 2 ** -20], dtype=np.float32))[0] == 1 + 2 ** -7, "Anything above the halfway point rounds up"
 --- hint
 `bits = x.astype(np.float32).view(np.uint32)`; add `0x7FFF + ((bits >> 16) & 1)` (use a wider integer type to avoid overflow), mask with `0xFFFF0000`, then `.view(np.float32)`.
 :::

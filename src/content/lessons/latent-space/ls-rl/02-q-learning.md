@@ -105,6 +105,19 @@ def corridor(s, a):
 Q = q_learning(corridor, 6, 2, start=0)
 assert all(np.argmax(Q[s]) == 1 for s in range(5)), "After training, the greedy policy should head right towards the goal from every cell"
 assert Q[4, 1] > Q[0, 1] > 0, "Values should be higher closer to the goal"
+assert (Q[5] == 0).all(), "Nothing is ever learned in the goal state, so its values stay 0"
+pulled = []
+def one_shot(s, a):
+    pulled.append(a)
+    return 0, float(a == 0), True
+q_learning(one_shot, 1, 4, start=0, episodes=4000, epsilon=0.4)
+assert abs(pulled.count(0) / 4000 - 0.7) < 0.03, "With epsilon=0.4 and 4 actions, the best action is chosen 0.6 + 0.4/4 = 70% of the time"
+visited = []
+def endless(s, a):
+    visited.append(s)
+    return 1, 0.0, False
+q_learning(endless, 2, 2, start=0, episodes=3)
+assert len(visited) == 300 and visited.count(0) == 3, "An episode that never finishes stops after 100 steps, and each one begins at `start`"
 --- hint
 The target is `r` when `done`, otherwise `r + gamma * Q[s_next].max()`. In the training loop, explore with probability `epsilon` (`rng.random() < epsilon`), otherwise take `np.argmax(Q[s])`.
 :::

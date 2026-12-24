@@ -78,6 +78,10 @@ full = [set(ivf_search(X, centroids, lists, q, 10, 32)) == set(exact(q, 10)) for
 assert all(full), "Probing every list must give exactly the brute-force answer"
 recall = np.mean([len(set(ivf_search(X, centroids, lists, q, 10, 4)) & set(exact(q, 10))) / 10 for q in queries])
 assert 0.3 < recall < 1.0, f"Probing 4 of 32 lists trades some recall for speed (recall@10 = {recall:.2f})"
+nearest = ((X[:, None, :] - centroids[None, :, :]) ** 2).sum(-1).argmin(axis=1)
+assert all((nearest[l] == j).all() for j, l in enumerate(lists)), "Each vector belongs to the list of its nearest centroid, by straight-line distance"
+closest = [((centroids - q) ** 2).sum(-1).argmin() for q in queries]
+assert all(set(ivf_search(X, centroids, lists, q, 5, 1)) <= set(lists[j]) for q, j in zip(queries, closest)), "With nprobe = 1, search only the list whose centroid is nearest to the query"
 --- hint
 Assign with `argmin` over the (n, k) distance matrix. To search, sort the centroids by distance to `q`, concatenate the first `nprobe` lists, and sort those candidates by distance.
 :::

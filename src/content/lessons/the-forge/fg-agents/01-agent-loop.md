@@ -127,6 +127,13 @@ model, _ = scripted([{"tool": "add", "args": {"a": i, "b": 0}, "cost": 0.01} for
 assert run_agent(model, tools, "long", max_steps=5) == {"status": "gave up", "answer": None, "steps": 5}
 model, _ = scripted([{"tool": "add", "args": {"a": 1, "b": 2}, "cost": 0.0}, {"tool": "add", "args": {"a": 1, "b": 3}, "cost": 0.0}, {"tool": "add", "args": {"a": 1, "b": 2}, "cost": 0.0}, {"answer": "3", "cost": 0.0}])
 assert run_agent(model, tools, "varied")["status"] == "answered", "Only identical calls in a row count as stuck"
+model, seen = scripted([{"tool": "add", "args": {"a": i, "b": 0}, "cost": 0.0} for i in range(20)])
+run_agent(model, tools, "count the calls", max_steps=5)
+assert len(seen) == 5, f"max_steps = 5 allows exactly five model calls, got {len(seen)}"
+model, _ = scripted([{"tool": "add", "args": {"a": 1, "b": 2}, "cost": 0.0}, {"tool": "add", "args": {"b": 2, "a": 1}, "cost": 0.0}, {"tool": "add", "args": {"a": 1, "b": 2}, "cost": 0.0}])
+assert run_agent(model, tools, "same call")["steps"] == 3, "The order in which the arguments are written doesn't make it a different call"
+model, _ = scripted([{"tool": "add", "args": {"a": 1, "b": 2}, "cost": 0.5}, {"answer": "3", "cost": 0.5}])
+assert run_agent(model, tools, "exact") == {"status": "answered", "answer": "3", "steps": 2}, "Spending exactly the budget doesn't exceed it"
 --- hint
 Track `spent`, the previous call as a hashable `(tool, tuple(sorted(args.items())))`, and a count of consecutive repeats. Wrap the tool call in `try`/`except Exception as e` and append `f"error: {e}"`.
 :::

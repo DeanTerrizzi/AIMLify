@@ -413,6 +413,9 @@ assert M.shape == (2, 3)
 assert np.allclose(M[0], [1.0, 0.0, 0.25]), "Identical boxes give 1; separate boxes give 0, never a negative number"
 assert np.isclose(M[1, 0], 25 / 175)
 assert np.isclose(M[1, 2], 0.0), "Boxes that only touch at a corner have IoU 0"
+wide, tall = [[0, 0, 4, 2], [3, 1, 5, 7]], [[1, 1, 7, 2], [0, 5, 4, 6], [9, 0, 10, 2]]
+got = iou_matrix(wide, tall)
+assert np.allclose(got, [[3 / 11, 0, 0], [2 / 16, 1 / 15, 0]]), f"Boxes that aren't square, and boxes that overlap along one axis only (IoU 0). Got {np.round(got, 3).tolist()}"
 --- hint
 Index with `A[:, None, k]` and `B[None, :, k]` so every pair is compared at once.
 --- hint

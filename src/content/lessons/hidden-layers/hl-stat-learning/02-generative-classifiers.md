@@ -133,6 +133,10 @@ m2 = dict(m, priors=np.array([0.99, 0.01]))
 assert predict_lda(m2, point)[0] == 0, "A very rare class needs stronger evidence: add log π_k to each score"
 labels = np.array(["cat"] * 400 + ["dog"] * 400)
 assert set(predict_lda(fit_lda(X, labels), Xt[:5])) <= {"cat", "dog"}, "Return the original class labels"
+shift = np.array([3.0, -7.0])
+assert np.array_equal(predict_lda(fit_lda(X + shift, y), Xt + shift), predict_lda(m, Xt)), "Moving all the data by the same amount shouldn't change any prediction: subtract ½ μᵀΣ⁻¹μ for each class"
+m2 = dict(m, priors=np.array([0.9, 0.1]))
+assert list(predict_lda(m2, np.array([[1.13, 0.0], [1.26, 0.0]]))) == [0, 1], "With priors 0.9 and 0.1 the boundary moves from 1 to about 1.2, by ln 9 / 10.5"
 --- hint
 `np.linalg.solve(cov, means.T)` gives Σ⁻¹μ_k as one column per class. Then the scores are `X @ W` minus half of each column's `μ_k · Σ⁻¹μ_k`, plus `np.log(priors)`. Take `argmax` along axis 1 and index into `classes`.
 :::

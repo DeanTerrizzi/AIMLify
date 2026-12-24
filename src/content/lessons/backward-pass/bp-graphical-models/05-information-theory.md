@@ -185,6 +185,8 @@ bigram = lambda prev, ch: unigram(prev, ch) if prev is None else (pairs[(prev, c
 u, g1, g2 = bits_per_char(text, uniform), bits_per_char(text, unigram), bits_per_char(text, bigram)
 assert abs(u - math.log2(len(alphabet))) < 1e-12, "A uniform model needs log₂ of the alphabet size per character"
 assert g2 < g1 < u, f"Better predictions, shorter codes: uniform {u:.2f}, unigram {g1:.2f}, bigram {g2:.2f} bits per character"
+J = np.array([[0.1, 0.2, 0.3], [0.2, 0.1, 0.1]])
+assert abs(mutual_information(J) - (entropy(J.sum(axis=1)) + entropy(J.sum(axis=0)) - entropy(J.ravel()))) < 1e-12, "I(X; Y) = H(X) + H(Y) − H(X, Y), for any table: here X has 2 values and Y has 3"
 --- hint
 Mutual information is the KL divergence between the joint and the product of its marginals: sum P[i, j] · log(P[i, j] / (px[i] · py[j])) over the non-zero entries. In Huffman coding, each merge adds one bit to every symbol inside the two merged groups.
 :::

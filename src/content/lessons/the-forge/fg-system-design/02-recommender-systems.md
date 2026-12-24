@@ -84,6 +84,11 @@ assert 0 not in recs, "Never recommend items the user already has"
 assert recs == [1, 2], "For a user with only item 0: item 1 (cosine 0.67) then item 2 (cosine 0.41)"
 assert recommend(R, 0, k=1) == [2], "For a user with items 0 and 1, item 2 (co-consumed with item 1) is the best new item"
 assert recommend(R, 3, k=1) == [0], "User 3's items share no users with items 0–2, so all scores tie at 0 and the lowest index wins"
+popular = [[1, 1, 0], [1, 1, 0], [1, 0, 1], [0, 1, 0], [0, 1, 0], [0, 1, 0], [0, 1, 0], [1, 0, 0]]
+assert recommend(popular, 7, k=2) == [2, 1], "Item 1 shares more users with item 0, but it's popular with everyone: its cosine is 0.41, against 0.5 for item 2"
+several = [[1, 1, 0, 0], [1, 0, 1, 0], [0, 1, 1, 0], [1, 0, 0, 1], [1, 0, 0, 1], [0, 1, 1, 0]]
+assert recommend(several, 0, k=1) == [2], "Add up the similarities to everything the user has: 0.95 for item 2, against 0.71 for item 3"
+assert recommend([[1, 0], [1, 0]], 0, k=1) == [1], "An item nobody has chosen gets a similarity of 0, not an error"
 --- hint
 Cosine similarity between columns: `R.T @ R` divided by the outer product of the column norms. Zero the diagonal, sum the columns of S for the user's items, mask the seen items with `-inf`, then sort.
 :::

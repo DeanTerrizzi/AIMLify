@@ -251,6 +251,7 @@ f = encode(a, topk, k=1)
 nonzero = np.linalg.norm(a, axis=1) > 0
 assert abs(l0(f[nonzero]) - 1) < 1e-9 and abs(shrinkage(a, topk, k=1) - 1) < 0.05, "Top-1 uses exactly one latent per input, with no shrinkage"
 assert np.all(feature_recovery(topk, features, a) > 0.95), "With spare latents, Top-1 finds every feature too"
+assert abs(explained_variance([[0.0], [4.0]], np.array([[0.0], [2.0]])) - 0.5) < 1e-12, "The squared error is 4 and the total variation around the mean is 4 + 4 = 8"
 --- hint
 In `sae_grads`, start from the error: `d_hat = 2 * (a_hat - a) / n`. The gradient reaching the latents is `d_hat @ W_dec + l1 / n`, and only active latents pass it on (multiply by `f > 0`, which also handles top-k). `b_dec` collects `d_hat` from the decoder and minus the encoder's input gradient, `(d_pre @ W_enc)`, summed over rows.
 :::

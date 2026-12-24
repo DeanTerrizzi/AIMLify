@@ -277,6 +277,10 @@ assert abs(mid - 0.9 * (1 - 0.5 ** 3)) < 1e-12, f"Halfway through the schedule y
 early = gradual_sparsity(150, 0.0, 0.9, 100, 10, 50) - gradual_sparsity(100, 0.0, 0.9, 100, 10, 50)
 late = gradual_sparsity(600, 0.0, 0.9, 100, 10, 50) - gradual_sparsity(550, 0.0, 0.9, 100, 10, 50)
 assert early > late > 0, "Prune quickly at first and slowly at the end"
+(twelve,) = magnitude_masks([np.arange(1.0, 13.0).reshape(3, 4)], 0.3)
+assert np.asarray(twelve).astype(int).tolist() == [[0, 0, 0, 0], [1, 1, 1, 1], [1, 1, 1, 1]], "0.3 × 12 = 3.6 rounds to 4 weights"
+got = np.asarray(wanda_mask(np.array([[-6.0, 1.0, 2.0, -0.5, 4.0, 5.0]]), np.ones((3, 6)), 0.3)).astype(int)
+assert got.tolist() == [[1, 0, 1, 0, 1, 1]], f"Score by magnitude, so -6 is the most important weight here, and remove round(0.3 × 6) = 2. Got {got.tolist()}"
 --- hint
 For the global threshold, put every `|w|` into one flat array and sort it once with `np.argsort`. For N:M, reshape each row into groups of `m` and sort along the last axis; `np.put_along_axis` writes the kept positions back. For Optimal Brain Surgeon, removing weight `i` costs `w[i]² / (2 H_inv[i, i])`, and the update is `-(w[i] / H_inv[i, i])` times column `i` of `H_inv`.
 :::

@@ -240,6 +240,12 @@ assert np.allclose(oo / ll, full @ V / full.sum()), "Merged partial results shou
 ratio = standard_traffic(4096, 64) / flash_traffic(4096, 64, 128)
 assert flash_traffic(4096, 64, 128) == 2 * 4096 * 64 * 33, f"Q and O once, K and V 32 times. Got {flash_traffic(4096, 64, 128)}"
 assert ratio > 7, f"FlashAttention should move several times less data here; ratio {ratio:.1f}"
+O, L = flash_attention(Q, Rows(K, 4), Rows(V, 4), 5, 4, True)
+assert np.allclose(O, naive(Q, K, V, True)[0]) and np.allclose(L, naive(Q, K, V, True)[1]), "Causal attention must also work when a key block starts exactly at a query block's last row"
+for first, second in ((slice(0, 20), slice(20, 50)), (slice(20, 50), slice(0, 20))):
+    mm, ll, oo = merge(partial(first), partial(second))
+    assert abs(mm - scores.max()) < 1e-12 and abs(ll - full.sum()) < 1e-9 and np.allclose(oo, full @ V), "Rescale both parts to the larger maximum, whichever part holds it"
+assert flash_traffic(100, 64, 32) == 2 * 100 * 64 * 5, "100 queries in blocks of 32 take 4 passes over K and V, the last with only 4 queries"
 --- hint
 Inside each query block, keep arrays `m`, `l` and `acc` with one entry (or row) per query. For each key block: compute the scores, take `m_new = maximum(m, scores.max(axis=1))`, rescale `l` and `acc` by `exp(m - m_new)`, and add `exp(scores - m_new)` summed, and multiplied by the value block. Divide by `l` at the end, and set `L = m + log(l)`.
 :::

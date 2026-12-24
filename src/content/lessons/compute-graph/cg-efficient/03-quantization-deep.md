@@ -295,6 +295,41 @@ assert ours < 0.85 * nearest, f"Pushing each column's error onto later columns s
 
 g = ste_grad(np.array([-2.0, -0.5, 0.3, 1.5]), np.array([1.0, 2.0, 3.0, 4.0]), -1.0, 1.0)
 assert np.allclose(g, [0, 2, 3, 0]), f"Pass the gradient straight through inside the range and block it outside. Got {g}"
+scale, zero = affine_params(-0.7, 1.2, 4)
+assert abs(scale - 1.9 / 15) < 1e-12 and zero == 6, f"0.7 / (1.9 / 15) = 5.53, which rounds to 6. Got {zero}"
+scale, zero = affine_params(-2.0, -0.5, 4)
+assert abs(scale - 2 / 15) < 1e-12 and zero == 15, "A range below zero is widened too, up to 0"
+
+rows = np.array([[1.0, -0.6, 0.2, 0.3, 0.0, 6.0, -3.5, 1.4], [-4.0, 1.0, 0.5, -2.9, 0.5, 0.5, -0.5, 0.1]])
+want = np.array([[1, -2 / 3, 1 / 3, 1 / 3, 0, 6, -4, 2], [-4, 4 / 3, 0, -8 / 3, 0.5, 0.5, -0.5, 1 / 6]])
+got = group_fake_quant(rows, 3, 4)
+assert np.allclose(got, want), f"3 bits give whole steps from -3 to 3, and each group's step is a third of its largest magnitude. Got {np.round(got, 3).tolist()}"
+
+Xp, Wp = np.array([[1.0, -16.0], [-4.0, 2.0]]), np.array([[0.5, -0.25], [-1.0, 0.1]])
+for alpha, want in ((0.5, [2, 8]), (0.75, [2 ** 1.5, 8 * 2 ** 0.5]), (1.0, [4, 16])):
+    Xq, Wq, factors = smooth(Xp, Wp, alpha)
+    assert np.allclose(factors, want), f"The activation peaks are 4 and 16 and the weight peaks 1 and 0.25, so with alpha = {alpha} s should be {np.round(want, 3)}. Got {np.round(factors, 3)}"
+    assert np.allclose(Xq, Xp / factors) and np.allclose(Wq, Wp * factors), "Divide the activations by s and multiply the weight columns by it"
+
+
+def gptq_by_solving(W, X, bits, damp):
+    # The same method without Cholesky: after rounding a column, move the later columns to the exact minimum of the quadratic.
+    W, qmax, n = W.copy(), 2 ** (bits - 1) - 1, W.shape[1]
+    step = np.abs(W).max(axis=1) / qmax
+    H = X.T @ X
+    H = H + damp * np.trace(H) / n * np.eye(n)
+    for i in range(n):
+        rounded = np.clip(np.round(W[:, i] / step), -qmax, qmax) * step
+        change, later = rounded - W[:, i], np.arange(i + 1, n)
+        W[:, i] = rounded
+        if len(later):
+            W[:, later] -= np.outer(change, np.linalg.solve(H[np.ix_(later, later)], H[later, i]))
+    return W
+
+
+assert np.allclose(gptq(Wc, Xc, 4, 0.5), gptq_by_solving(Wc, Xc, 4, 0.5)), "Each column's error should move the later columns to the minimum of the damped quadratic. Check the damping: damp times the mean of the diagonal"
+few = np.asarray(gptq(Wc, Xc[:8], 4, 0.01), dtype=float)
+assert np.isfinite(few).all() and np.allclose(few, gptq_by_solving(Wc, Xc[:8], 4, 0.01)), "With fewer calibration samples than inputs, only the damping makes H invertible"
 --- hint
 For the zero point, divide `-lo` by the scale and round. For groups, reshape each row into `(cols // group, group)` and take the maximum along the last axis with `keepdims=True`. In GPTQ, `np.linalg.cholesky` returns a lower-triangular factor, so take the transpose of the Cholesky factor of `np.linalg.inv(H)`; then `np.outer(delta, U[i, i:])` updates every remaining column at once.
 :::

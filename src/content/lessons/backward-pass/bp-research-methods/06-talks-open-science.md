@@ -162,6 +162,8 @@ kwh, kg = training_footprint(700, 8, 24 * 14)
 assert abs(kwh - 2257.92) < 1e-6 and abs(kg - 903.168) < 1e-6, "Eight 700 W GPUs for two weeks at PUE 1.2 on a 400 g/kWh grid"
 low = training_footprint(700, 8, 24 * 14, grid_g_per_kwh=30)[1]
 assert kg / low > 10, "The same run on a low-carbon grid emits over ten times less"
+pair = summarise([{"a": 1, "seed": 0}, {"a": 1, "seed": 1}], [1.0, 3.0], ["a"])
+assert pair[0][3] == 2 and abs(pair[0][1] - 2) < 1e-12 and abs(pair[0][2] - np.sqrt(2)) < 1e-12, "The sample standard deviation of 1 and 3 is √2: divide by n - 1"
 --- hint
 Canonical JSON with sorted keys makes equal configurations serialise identically. In run_all, look the hash up in the cache before training. In summarise, build a dict from each group tuple to its list of results, then compute the statistics and sort with key=lambda row: (-row[1], row[0]).
 :::

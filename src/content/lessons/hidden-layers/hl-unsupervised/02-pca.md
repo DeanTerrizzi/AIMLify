@@ -72,6 +72,7 @@ assert abs(abs(comps[0] @ direction) - 1) < 1e-3, "PC1 should point along (1, 2,
 from sklearn.decomposition import PCA
 ref = PCA(n_components=2).fit(X)
 assert np.allclose(np.abs(Z), np.abs(ref.transform(X)), atol=1e-8), "Projections should match scikit-learn up to sign"
+assert np.allclose(ratio[:2], ref.explained_variance_ratio_), "Variances are the squared singular values: divide each by their total"
 --- hint
 `Xc = X - X.mean(axis=0)`, then `U, s, Vt = np.linalg.svd(Xc, full_matrices=False)`. The projection is `Xc @ Vt[:k].T`, and the explained ratios are `s**2 / sum(s**2)`.
 :::

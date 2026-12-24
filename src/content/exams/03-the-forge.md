@@ -743,6 +743,8 @@ assert top_k([1.0, 0.0], docs, 2) == [0, 3], 'cosine ignores length: [10, 0.1] i
 assert top_k([0.0, 2.0], docs, 3) == [1, 2, 3]
 assert top_k([1.0, 1.0], docs, 1) == [2]
 assert top_k([1.0, 0.0], np.array([[2.0, 0.0], [3.0, 0.0]]), 2) == [0, 1]
+tied = np.array([[1.0 + i % 5, 0.0] if i % 2 else [0.0, 1.0] for i in range(60)])
+assert top_k([1.0, 0.0], tied, 6) == [1, 3, 5, 7, 9, 11], 'every odd row points exactly along the query: break ties by the lower index'
 :::
 
 :::exercise
@@ -789,6 +791,8 @@ rng = np.random.default_rng(0)
 big = rng.normal(size=1000)
 qb, sb = quantize(big)
 assert np.abs(dequantize(qb, sb) - big).max() <= sb / 2 + 1e-12, 'rounding error is at most half a step'
+q, s = quantize(np.array([0.05, -0.2]))
+assert np.isclose(s, 0.2 / 127) and list(q) == [32, -127], 'small weights use the full range too'
 :::
 
 :::exercise
@@ -819,4 +823,5 @@ assert math.isclose(psi([0.5, 0.5], [0.9, 0.1]), 0.4 * math.log(1.8) + 0.4 * mat
 value = psi([1.0, 0.0], [0.5, 0.5])
 assert math.isfinite(value) and value > 1
 assert psi([0.2, 0.8], [0.8, 0.2]) == psi([0.8, 0.2], [0.2, 0.8]), 'PSI is symmetric in its two arguments'
+assert math.isclose(psi([0.5, 0.5], [1.0, 0.0]), 4.604318, abs_tol=1e-6), 'an empty bin counts as a share of eps, in either argument'
 :::

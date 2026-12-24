@@ -117,6 +117,14 @@ for x in data[300:]:
     b.push(float(x))
 m = merge(a, b)
 assert m.n == 1000 and np.isclose(m.mean, data.mean()) and np.isclose(m.variance(), data.var(ddof=1)), "Merging the stats of two halves should equal the stats of the whole"
+assert a.n == 300 and b.n == 700, "merge should return a new object and leave a and b as they were"
+few = RunningStats()
+few.push(7.0)
+assert few.mean == 7.0 and few.variance() == 0.0, "One value has no spread to measure: return 0"
+joined = merge(RunningStats(), few)
+assert joined.n == 1 and joined.mean == 7.0 and merge(RunningStats(), RunningStats()).n == 0, "Merging with an empty RunningStats must work, even when both are empty"
+few.push(9.0)
+assert few.mean == 8.0 and few.variance() == 2.0, "For 7 and 9, the mean is 8 and the sample variance (1 + 1) / 1 = 2"
 --- hint
 In `push`, compute `d = x − mean` **before** updating the mean, and use the **updated** mean in `m2 += d * (x − mean)`. To merge: `delta = b.mean − a.mean`, `mean = a.mean + delta · b.n / n`, and `m2 = a.m2 + b.m2 + delta² · a.n · b.n / n`.
 :::

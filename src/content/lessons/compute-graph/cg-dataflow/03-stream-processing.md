@@ -262,6 +262,10 @@ tiers = [(5, "u1", "gold"), (0, "u1", "basic"), (3, "u2", "basic"), (9, "u1", "p
 events = [(1, "u1"), (5, "u1"), (8, "u1"), (2, "u2"), (4, "u2"), (12, "u1"), (4, "u3")]
 got = as_of_join(events, tiers)
 assert got == ["basic", "gold", "gold", None, "basic", "platinum", None], f"Expected ['basic', 'gold', 'gold', None, 'basic', 'platinum', None], got {got}"
+assert hopping_windows(15, 15, 5) == [5, 10, 15], "A window ends just before start + size, so [0, 15) doesn't contain 15"
+c = WindowedCounter(10, 2)
+assert c.process(5, "a") == [] and c.process(12, "a") == [(0, "a", 1)], "A window closes as soon as the watermark reaches its end: here 12 - 2 = 10"
+assert c.process(9, "a") == [] and c.late == [(9, "a")], "The window [0, 10) has closed, so 9 is late"
 --- hint
 For hopping windows, start from the last multiple of `slide` at or before `t` and step back while the window still reaches past `t`. For the counter, check lateness against the watermark *before* this event, then update the largest time seen and pop every open window whose end is at or before the new watermark. For the join, sort each key's updates by time and use `bisect_right` to find the last one at or before the event.
 :::

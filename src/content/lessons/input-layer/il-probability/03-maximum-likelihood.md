@@ -87,6 +87,7 @@ for dm, ds in [(0.1, 0), (-0.1, 0), (0, 0.3), (0, -0.3)]:
     assert normal_log_likelihood(x, mu + dm, s2 + ds) < best, "The MLE should beat nearby parameter values"
 from math import log, pi
 assert abs(normal_log_likelihood([0.0], 0.0, 1.0) + 0.5 * log(2 * pi)) < 1e-12, "log N(0 | 0, 1) = −½ log 2π"
+assert abs(normal_log_likelihood([0.0, 0.0], 0.0, 1.0) + log(2 * pi)) < 1e-12, "Independent points: their log-densities add up"
 --- hint
 The log-density of one point is −½ log(2πσ²) − (x − μ)² / (2σ²). Sum it over the data.
 :::

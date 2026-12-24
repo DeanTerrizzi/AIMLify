@@ -178,6 +178,10 @@ cal = calibrate_scores(reviews)
 r_raw = np.corrcoef(raw, quality)[0, 1]
 r_cal = np.corrcoef([cal[p] for p in range(300)], quality)[0, 1]
 assert r_cal > r_raw + 0.05, f"Removing reviewer harshness tracks true quality better: {r_cal:.2f} vs {r_raw:.2f}"
+assert cohen_kappa([1, 1], [1, 1]) == 1.0, "If both raters always give the same label, chance agreement is 1: return 1.0"
+assert abs(sharp["precision"] - 0.858) < 0.03, f"With σ = 0.5 about 86% of the accepted papers belong in the true top quarter; got {sharp['precision']:.2f}"
+two_rounds = calibrate_scores([("p1", "r1", 4), ("p1", "r2", 2), ("p2", "r1", 5)], n_iters=2)
+assert abs(two_rounds["p1"] - 3.265432) < 1e-6 and abs(two_rounds["p2"] - 4.092593) < 1e-6, f"Two rounds by hand give 3.265 and 4.093; got {two_rounds}"
 --- hint
 For p_accept, the threshold is z(1 − rate) × √(1 + σ²/k), and a paper's mean score has noise σ/√k around its quality. For calibration, alternate: paper effects from scores with reviewer effects removed, then reviewer effects from scores with paper effects removed, dividing each sum by (count + reg).
 :::

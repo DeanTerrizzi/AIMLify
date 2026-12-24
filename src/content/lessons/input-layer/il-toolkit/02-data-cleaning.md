@@ -83,6 +83,10 @@ assert list(out.index) == list(range(len(out))), "Reset the index"
 assert out["spend"].max() < 1000.0, "Clip extreme spend at the 99th percentile"
 assert len(out) == 5, "After filtering ages (2 rows) and the duplicate USA row, 5 rows should remain"
 assert df.loc[0, "country"] == " USA", "Don't modify the input DataFrame"
+assert abs(out["spend"].max() - 950.6) < 1e-6, "The 99th percentile comes from the six rows left after the age filter, before duplicates are dropped"
+assert list(out.columns) == ["country", "age", "spend"], "Keep the same columns, without the old index"
+edges = pd.DataFrame({"country": ["Peru"] * 4, "age": [-1, 0, 120, 121], "spend": [1.0, 1.0, 1.0, 1.0]})
+assert list(clean(edges)["age"]) == [0, 120], "Ages of exactly 0 and 120 are valid; -1 and 121 aren't"
 --- hint
 `.str.strip().str.lower()`, then `.replace(dict)`. Filter with a boolean mask, then `clip(upper=...quantile(0.99))`, `drop_duplicates()` and `reset_index(drop=True)`.
 :::

@@ -91,6 +91,7 @@ assert t == 6.5 and g == 0.0, "The perfect split is halfway between 3 and 10"
 t2, g2 = best_split([1, 2, 3, 4], [0, 1, 0, 1])
 assert g2 < 0.5, "Some split should improve on the parent impurity of 0.5"
 assert best_split([5, 5, 5], [0, 1, 0])[0] is None, "No split is possible on a constant feature"
+assert abs(best_split([5, 5, 5], [0, 1, 0])[1] - 4 / 9) < 1e-12, "On a constant feature, return the Gini impurity of all the labels"
 --- hint
 For binary labels, Gini = 2p(1 − p). Try each midpoint threshold and keep the lowest size-weighted impurity.
 :::

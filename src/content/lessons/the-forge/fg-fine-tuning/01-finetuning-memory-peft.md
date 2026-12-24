@@ -133,6 +133,7 @@ rng = np.random.default_rng(0)
 W = rng.normal(size=(6, 5)); A = rng.normal(size=(2, 5)); B = rng.normal(size=(6, 2)); x = rng.normal(size=5)
 merged = merge_lora(W, A, B, alpha=4, r=2)
 assert np.allclose(merged @ x, W @ x + 2 * (B @ (A @ x))), "The merged matrix must give the same output as the base plus the scaled adapter"
+assert abs(lora_finetune_gb(1e9, 1e8, 8) - 2.6) < 1e-9, "1 GB for a billion 8-bit weights, plus 16 bytes for each of 100 million adapter parameters"
 --- hint
 Each LoRA pair adds an r × d_in matrix A and a d_out × r matrix B. For QLoRA memory, the base takes base_bits / 8 bytes per parameter and each trainable parameter takes 16 bytes.
 :::

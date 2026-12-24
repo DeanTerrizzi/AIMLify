@@ -201,6 +201,9 @@ m_bias = [("U1", "T"), ("U1", "Z"), ("U2", "Z"), ("U2", "Y"), ("T", "Y")]
 assert satisfies_backdoor(m_bias, "T", "Y", []), "In the M-bias graph, the only backdoor path is blocked by the collider Z"
 assert not satisfies_backdoor(m_bias, "T", "Y", ["Z"]), "Adjusting for the collider Z opens the path T ← U1 → Z ← U2 → Y"
 assert satisfies_backdoor(m_bias, "T", "Y", ["Z", "U1"]), "If U1 were measured, adjusting for it as well would block the path again"
+assert not d_separated(collider, "C", "A", ["B"]), "d-separation works the same in both directions"
+assert not d_separated(collider + [("B", "B1"), ("B1", "B2")], "A", "C", ["B2"]), "A descendant two steps below the collider opens the path as well"
+assert not satisfies_backdoor([("T", "M1"), ("M1", "M2"), ("T", "Y")], "T", "Y", ["M2"]), "M2 is two steps below T, so it's a descendant too"
 --- hint
 Write two helpers first: `ancestors(edges, nodes)` walks the arrows backwards from a set of nodes, and `descendants(edges, node)` walks them forwards. In the moralised graph, every edge becomes undirected, and every pair of parents of the same child gets an extra edge. Then search from `x` without stepping onto any variable in `given`.
 :::

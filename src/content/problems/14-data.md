@@ -172,6 +172,7 @@ assert list(out["user_id"]) == [1, 2, 3], "One row per user, sorted by user"
 assert list(out["plan"]) == ["team", "pro", "basic"], "Keep each user's most recent record"
 assert list(out.index) == [0, 1, 2], "Reset the index"
 assert len(df) == 5, "Don't modify the input"
+assert list(out.columns) == ["user_id", "updated_at", "plan"], "Keep the same columns, without the old index"
 --- hint
 Sort by `updated_at`, then `drop_duplicates("user_id", keep="last")`. Alternatively use `groupby("user_id")["updated_at"].idxmax()`.
 --- solution

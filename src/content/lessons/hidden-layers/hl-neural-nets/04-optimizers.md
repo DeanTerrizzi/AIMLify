@@ -93,6 +93,7 @@ assert np.allclose(m, [0.05, -0.4]) and np.allclose(v, [0.00025, 0.016]), "Check
 grad = lambda w: np.array([2 * (w[0] - 3), 20 * (w[1] + 1)])
 w = minimise(grad, [0.0, 0.0], steps=3000, lr=0.05)
 assert np.allclose(w, [3, -1], atol=1e-3), "Adam should find the minimum of this narrow bowl at (3, −1)"
+assert np.allclose(minimise(grad, [0.0, 0.0], steps=1, lr=0.05), [0.05, -0.05], atol=1e-6), "Count the steps from t = 1, so that the first one has size lr"
 --- hint
 Update m and v, bias-correct both with `1 - b ** t`, then step by `lr * m_hat / (sqrt(v_hat) + eps)`.
 :::

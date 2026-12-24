@@ -82,6 +82,9 @@ bagged = np.mean(bagged_predict(Xtr, ytr, Xte, n_models=60, seed=3) == yte)
 assert bagged > single + 0.02, f"Bagging should beat one deep tree on noisy data ({bagged:.3f} vs {single:.3f})"
 p = bagged_predict(Xtr, ytr, Xte[:5], n_models=5, seed=0)
 assert set(np.unique(p)) <= {0, 1}, "Return 0/1 labels"
+one, two = bagged_predict(Xtr, ytr, Xte, n_models=1, seed=0), bagged_predict(Xtr, ytr, Xte, n_models=2, seed=0)
+assert np.all(two[one == 1] == 1), "With two trees, one vote is half the votes, so the prediction is 1"
+assert np.any(two == 0), "Predict 0 when no tree votes 1"
 --- hint
 Each round: `idx = rng.integers(0, n, n)` for the bootstrap sample, fit a tree on `X_train[idx]`, add its predictions to a running vote count.
 :::

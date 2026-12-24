@@ -186,6 +186,8 @@ weights = t / e + (1 - t) / (1 - e)
 after = smd(x, t, weights)
 assert before > 1, f"Before weighting, x should be badly imbalanced (SMD {before:.2f})"
 assert abs(after) < 0.1, f"After inverse probability weighting, the SMD should be below 0.1; got {after:.3f}"
+small = smd(np.array([1.0, 2, 3, 2, 4, 6]), np.array([1, 1, 1, 0, 0, 0]))
+assert abs(small + 2 / np.sqrt(2.5)) < 1e-12, "The means are 2 and 4 and the variances 1 and 4, so the SMD is -2 / sqrt(2.5)"
 --- hint
 `np.sum(w1 * y) / np.sum(w1)` with `w1 = t / e` is the weighted mean outcome of the treated, since controls get weight 0. For the SMD, `np.average(values, weights=...)` computes a weighted mean.
 :::

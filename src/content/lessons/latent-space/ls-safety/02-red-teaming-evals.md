@@ -45,7 +45,7 @@ Dangerous-capability evaluations often have tens of tasks, not thousands, and de
 - **Confidence intervals.** Zero successes in 20 attempts doesn't mean a 0% success rate: the upper end of a 95% interval is 16%. The **Wilson interval** behaves well near 0 and 1, where the familiar ±1.96 standard errors breaks down.
 - **Clustered questions.** Many evaluations ask several questions about the same passage, task or environment. Those answers are correlated, so they carry less information than the same number of independent questions. **Clustered standard errors** account for this. Miller (2024) found they can be more than three times the naive ones.
 - **Reliability.** pass@k asks whether *any* of $k$ attempts succeeds. **pass^k** asks whether *all* of them do (Yao and others, 2024). An attacker's success is a pass@k, while a deployed agent's or a defence's reliability is a pass^k.
-- **Power.** An uplift study with 25 people per group and a 10% baseline success rate can only reliably detect an increase of about 24 percentage points. "No significant uplift" from a small study is weak evidence of no uplift.
+- **Power.** An uplift study with 25 people per group and a 10% baseline success rate can only reliably detect an increase of about 35 percentage points, from 10% to 45%. "No significant uplift" from a small study is weak evidence of no uplift.
 - **Precaution.** When a threshold matters, ask whether the evidence *rules it out*, not whether it *confirms* it. Compare the upper end of the interval with the threshold, not the point estimate.
 
 :::exercise
@@ -62,7 +62,10 @@ $$h = \frac{z\sqrt{\hat p(1-\hat p)/n + z^2/(4n^2)}}{1 + z^2/n}$$
 
 - `clustered_se(scores, clusters)` returns the clustered standard error of the mean score, where `clusters[i]` labels the group that question `i` belongs to. Sum the deviations from the overall mean within each cluster, square those sums, add them up, take the square root and divide by the number of questions.
 - `pass_hat_k(n, c, k)` estimates the chance that `k` attempts *all* succeed, given `c` successes in `n` attempts: `comb(c, k) / comb(n, k)`.
-- `min_detectable_effect(p0, n, alpha=0.05, power=0.8)` returns the smallest increase over a baseline rate `p0` that a two-group study with `n` people per group reliably detects: `(z(1 - alpha/2) + z(power)) * sqrt(2 * p0 * (1 - p0) / n)`, where `z(q)` is the standard normal quantile `NormalDist().inv_cdf(q)`.
+- `min_detectable_effect(p0, n, alpha=0.05, power=0.8)` returns the smallest increase $d$ over a baseline rate $p_0$ that a two-group study with `n` people per group reliably detects. With $p_1 = p_0 + d$ and $\bar p = p_0 + d/2$, it's the $d$ that satisfies the equation below, where $z_q$ is the standard normal quantile `NormalDist().inv_cdf(q)`. Both sides contain $d$, so search for it by bisection between 0 and $1 - p_0$.
+
+$$\begin{aligned} d = {} & z_{1-\alpha/2}\sqrt{\frac{2\bar p(1-\bar p)}{n}} \\ & + z_{\text{power}}\sqrt{\frac{p_0(1-p_0) + p_1(1-p_1)}{n}} \end{aligned}$$
+
 - `crosses_threshold(successes, n, threshold, precautionary=True)` decides whether a capability threshold must be treated as crossed. If `precautionary`, that's when the Wilson interval's upper end reaches the threshold; otherwise, when the observed rate does.
 --- starter
 import math
@@ -109,8 +112,18 @@ def pass_hat_k(n, c, k):
     return math.comb(c, k) / math.comb(n, k)
 
 def min_detectable_effect(p0, n, alpha=0.05, power=0.8):
-    z = NormalDist().inv_cdf(1 - alpha / 2) + NormalDist().inv_cdf(power)
-    return z * math.sqrt(2 * p0 * (1 - p0) / n)
+    z_alpha = NormalDist().inv_cdf(1 - alpha / 2)
+    z_power = NormalDist().inv_cdf(power)
+    low, high = 0.0, 1 - p0
+    for _ in range(60):
+        d = (low + high) / 2
+        p1, mid = p0 + d, p0 + d / 2
+        needed = z_alpha * math.sqrt(2 * mid * (1 - mid) / n) + z_power * math.sqrt((p0 * (1 - p0) + p1 * (1 - p1)) / n)
+        if d < needed:
+            low = d
+        else:
+            high = d
+    return high
 
 def crosses_threshold(successes, n, threshold, precautionary=True):
     if precautionary:
@@ -141,12 +154,18 @@ spread = np.std(means)
 assert abs(np.mean(clustered) / spread - 1) < 0.1, f"Across 400 simulated evaluations, the clustered error ({np.mean(clustered):.4f}) matches the real spread of the score ({spread:.4f})"
 assert np.mean(naive) < 0.7 * spread, f"The naive error ({np.mean(naive):.4f}) is far too small"
 assert abs(pass_hat_k(10, 9, 1) - 0.9) < 1e-12 and abs(pass_hat_k(10, 9, 5) - 0.5) < 1e-12, "Nine successes in ten: 90% for one attempt, but only 50% that five in a row all succeed"
-assert abs(min_detectable_effect(0.1, 25) - 0.2377) < 1e-3, "With 25 per group and a 10% baseline, only an increase of about 24 points is reliably detected"
-assert abs(min_detectable_effect(0.1, 400) - 0.0594) < 1e-3, "Sixteen times the people make it four times smaller"
+effect = min_detectable_effect(0.1, 25)
+assert abs(effect - 0.3445) < 2e-3, f"With 25 per group and a 10% baseline, only an increase of about 34 to 35 points is reliably detected; got {effect:.4f}"
+assert abs(min_detectable_effect(0.1, 400) - 0.0669) < 1e-3, "With 400 per group, an increase of about 7 points is enough"
+assert min_detectable_effect(0.1, 25, power=0.9) > effect and min_detectable_effect(0.1, 25, alpha=0.1) < effect, "Asking for more power needs a bigger effect; a looser significance level needs a smaller one"
+a, b = rng.binomial(25, 0.1, 20000) / 25, rng.binomial(25, 0.1 + effect, 20000) / 25
+pooled = (a + b) / 2
+detected = np.mean(np.abs(b - a) > 1.96 * np.sqrt(np.maximum(2 * pooled * (1 - pooled) / 25, 1e-12)))
+assert abs(detected - 0.8) < 0.04, f"In 20,000 simulated studies with an effect of that size, {detected:.0%} find it"
 assert crosses_threshold(0, 20, 0.1) and not crosses_threshold(0, 100, 0.1), "Zero in 20 can't rule out a 10% threshold; zero in 100 can"
 assert not crosses_threshold(1, 20, 0.1, precautionary=False), "Judged on the point estimate alone, 1 in 20 looks safely under 10%"
 --- hint
-For the clustered error, `dev[groups == g].sum()` gives one cluster's summed deviation. Correlated answers within a cluster don't cancel, so the sum of squared cluster sums is larger than the sum of squared individual deviations.
+In the bisection, an increase `d` smaller than the right-hand side is too small to detect reliably, so raise the lower end; otherwise lower the upper end. For the clustered error, `dev[groups == g].sum()` gives one cluster's summed deviation. Correlated answers within a cluster don't cancel, so the sum of squared cluster sums is larger than the sum of squared individual deviations.
 :::
 
 :::quiz

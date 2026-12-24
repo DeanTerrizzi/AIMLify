@@ -175,6 +175,9 @@ for trial in range(150):
     assert all(rank(sp2, s, m2[s]) <= rank(sp2, s, x[s]) for x in stable for s in S), "Student-optimal: no stable matching is better for any student"
     unmatched = {s for s in S if m2[s] is None}
     assert all({s for s in S if x[s] is None} == unmatched for x in stable), "Rural hospitals theorem: the same students are unmatched in every stable matching"
+picky_s, picky_a = {"s1": ["a1", "a2"], "s2": ["a1"], "s3": ["a1"]}, {"a1": ["s2"], "a2": ["s1"]}
+assert deferred_acceptance(picky_s, picky_a, {"a1": 2, "a2": 1}) == {"s1": "a2", "s2": "a1", "s3": None}, "a1 finds only s2 acceptable: s1 moves on to a2, and s3 has nowhere else to go"
+assert is_stable({"s1": "a2", "s2": "a1", "s3": None}, picky_s, picky_a, {"a1": 2, "a2": 1}), "a1 has a free place, but nobody else is acceptable to a1"
 --- hint
 Keep, for each advisor, a list of tentatively held students sorted by the advisor's ranking. When a student proposes, add them, re-sort, and if the advisor is over capacity, release the worst-ranked student back into the queue. For blocking pairs, only check advisors the student ranks above their current match.
 :::

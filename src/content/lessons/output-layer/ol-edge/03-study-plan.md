@@ -165,6 +165,7 @@ assert hours_per_week_needed(path, 4) == 8.0 and hours_per_week_needed(path, 3) 
 input_layer = [('il-welcome', 41), ('il-math-zero', 61), ('il-python-zero', 83), ('il-python', 76), ('il-linear-algebra', 74), ('il-calculus', 96), ('il-probability', 114), ('il-statistics', 98), ('il-toolkit', 114)]
 assert weeks_needed(input_layer, 8) == 4, "The Input Layer is about 31.5 hours: four weeks at 8 hours a week"
 assert schedule(input_layer, 8)[-1] == ('il-toolkit', 4, 4), "The Engineer's Toolkit falls in week 4"
+assert weeks_needed([('A', 240), ('B', 600)], 10) == 4, "35 hours at 10 a week: B starts in week 2 and ends in week 4"
 --- hint
 Keep a running total of hours done. A module starts in week `floor(done_before / hours_per_week) + 1` and ends in week `ceil(done_after / hours_per_week)`. For the weekly budget, round `total / weeks` up to the next half hour with `math.ceil(2 * x) / 2`.
 :::

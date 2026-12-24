@@ -151,6 +151,7 @@ assert bank_conflict(column_addresses(32, 5)) == 32, "A column of a 32-wide tile
 assert bank_conflict(column_addresses(33, 5)) == 1, "Padding rows to 33 words spreads a column over every bank"
 
 assert abs(bytes_in_flight(3.35e12, 0.5e-6) - 1.675e6) < 1, "3.35 TB/s × 0.5 µs ≈ 1.7 MB"
+assert bank_conflict([0, 128, 4]) == 2, "Words 0 and 32 both live in bank 0; the busiest bank sets the degree of conflict"
 --- hint
 A sector is `address // 32`, so count the distinct values. For banks, group the distinct word numbers by `word % 32` and take the largest group. The column address of thread `t` is `4 * (t * row_words + col)`.
 :::

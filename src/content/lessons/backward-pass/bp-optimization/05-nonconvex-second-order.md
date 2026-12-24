@@ -148,6 +148,7 @@ predicted = escape_steps(-1.0, 0.1, 1e-8, 0.5)
 assert predicted == 186 and abs(first - predicted) <= 10, f"The escape takes about ln(r/δ)/ln(1 + η|λ|) = {predicted} steps; observed {first}"
 ns = newton(fgrad, fhess, np.array([0.1, 0.1]), 8)
 assert np.allclose(ns[-1], [0, 0], atol=1e-12) and classify(fhess(ns[-1])) == 'saddle', "Newton's method happily converges to the saddle"
+assert escape_steps(-2.0, 0.1, 1e-8, 0.5) == 98, "Growing by 20% a step, 10⁻⁸ reaches 0.5 after 98 steps"
 --- hint
 In `classify`, compute the eigenvalues with `np.linalg.eigvalsh`, then use boolean tests such as `np.any(w > tol)`. In `newton`, `np.ndim(H) == 0` tells you whether you're in one dimension.
 :::

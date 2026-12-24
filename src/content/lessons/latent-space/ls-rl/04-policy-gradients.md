@@ -95,6 +95,17 @@ env = np.random.default_rng(7)
 theta = reinforce(lambda a: rewards[a] + env.normal(), 3)
 p = np.exp(theta - theta.max()); p /= p.sum()
 assert p[2] > 0.9, "After training, the policy should strongly prefer the best action"
+chosen = []
+def noisy(a):
+    chosen.append(a)
+    return rewards[a] + env.normal()
+reinforce(noisy, 3)
+assert np.mean(np.array(chosen[-500:]) == 2) > 0.85, "Sample from the current policy, so that later pulls mostly go to the best action"
+chosen = []
+theta2 = reinforce(lambda a: chosen.append(a) or 1.0, 2, steps=2, lr=0.1)
+step1 = 0.1 * grad_log_pi(np.zeros(2), chosen[0])
+step2 = step1 + 0.1 * (1 - 0.05) * grad_log_pi(step1, chosen[1])
+assert np.allclose(theta2, step2), "After a first reward of 1 the baseline is 0.05, so the second update is scaled by 1 - 0.05"
 --- hint
 `grad_log_pi`: start from `-softmax(theta)` and add 1 at index `a`. In `reinforce`, compute the softmax probabilities, sample, observe the reward, update `theta`, then update the baseline.
 :::

@@ -193,6 +193,9 @@ sim = np.mean([trials[rng.integers(0, 40, 5)].max() for _ in range(20000)])
 assert abs(expected_max(trials, 5) - sim) < 0.002, "Should match a simulation of the best of 5 trials"
 curve = [expected_max(trials, n) for n in range(1, 30)]
 assert all(u <= v + 1e-12 for u, v in zip(curve, curve[1:])) and abs(expected_max(trials, 2000) - trials.max()) < 1e-6, "More trials never hurt, and the curve rises to the best score"
+spread = np.std(b - a) / np.sqrt(1000)
+assert abs(low - (0.02 - 1.96 * spread)) < 0.0015 and abs(high - (0.02 + 1.96 * spread)) < 0.0015, f"A 95% interval leaves 2.5% on each side: about 0.0077 to 0.0323, not ({low:.4f}, {high:.4f})"
+assert abs(iqm(np.arange(12) ** 2) - 199 / 6) < 1e-12, "With 12 scores, drop 3 from each end and average the other six"
 --- hint
 For clustered_se, subtract the overall mean, sum the deviations within each cluster, square those sums, add them up, take the square root and divide by n. For paired_bootstrap, use the same random indices for a and b: that's what makes it paired.
 :::

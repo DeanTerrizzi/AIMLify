@@ -387,6 +387,8 @@ ts, s = kaplan_meier([3, 3, 3], [0, 0, 0])
 assert ts == [] and s == [], "No churns, no steps"
 ts, s = kaplan_meier([1, 1, 2, 2], [1, 1, 1, 1])
 assert np.allclose(s, [0.5, 0.0]), "Without censoring it is the empirical survival function"
+ts, s = kaplan_meier([33, 16, 9, 20], [1, 1, 1, 0])
+assert ts == [9, 16, 33] and np.allclose(s, [3 / 4, 1 / 2, 0]), "Return the times in increasing order, whatever order the customers come in"
 --- hint
 At each churn time, the number at risk counts every customer whose tenure is at least that time, including those censored at exactly that time.
 --- hint
@@ -435,6 +437,10 @@ w2, b2 = ridge_fit(X, y + 100.0, 5.0)
 assert np.allclose(w1, w2) and abs((b2 - b1) - 100.0) < 1e-9, "Shifting y must only shift the intercept"
 w, b = ridge_fit(X, y, 1e9)
 assert np.allclose(w, 0, atol=1e-6) and abs(b - y.mean()) < 1e-6, "A huge penalty leaves only the mean"
+from sklearn.linear_model import Ridge
+model = Ridge(alpha=5.0).fit(X + 3, y)
+w, b = ridge_fit(X + 3, y, 5.0)
+assert np.allclose(w, model.coef_) and abs(b - model.intercept_) < 1e-8, "Should match scikit-learn's Ridge, even when the features aren't centred"
 --- hint
 Penalising $b$ pulls predictions towards 0, which depends on where the target's zero happens to be.
 --- solution
