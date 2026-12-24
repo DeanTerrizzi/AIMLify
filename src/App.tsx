@@ -156,7 +156,7 @@ export function App() {
 
   // Lets the screenshot tour show the card (window.__amShowWhatsNew()).
   useEffect(() => {
-    if (appInfo.isScreenshot) window.__amShowWhatsNew = () => useUI.getState().showWhatsNew(RELEASES[0]);
+    if (appInfo.isScreenshot) window.__amShowWhatsNew = () => useUI.getState().showWhatsNew(RELEASES[RELEASES.length - 1]);
   }, []);
 
   if (!onboarded) {

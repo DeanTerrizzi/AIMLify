@@ -73,6 +73,25 @@ export const RELEASES: ReleaseHighlights[] = [
       'data-scientist': '/learn/attention-heads',
     },
   },
+  {
+    version: '0.6.0',
+    name: 'Validation 🔍',
+    summary: 'Everything in AIMLify has been checked again, most exercises work without a connection, and there are four new labs to play with.',
+    highlights: [
+      { icon: 'ShieldCheck', text: 'Every lesson, problem and exam checked again, and a link to report anything that’s still wrong' },
+      { icon: 'Code', text: 'Python and NumPy are now part of the app, so most exercises work offline' },
+      { icon: 'FlaskConical', text: '4 new labs: matching images to text, Bayesian networks, best of N, and catching an untrusted model' },
+      { icon: 'Repeat', text: 'Combine progress from two devices, and get study reminders on your phone' },
+    ],
+    start: {
+      default: '/labs/image-text',
+      'ml-engineer': '/labs/image-text',
+      'ai-engineer': '/labs/test-time',
+      infra: '/labs/test-time',
+      researcher: '/labs/ai-control',
+      'data-scientist': '/labs/bayes-net',
+    },
+  },
 ];
 
 /** Compare dotted version numbers: negative if a < b, 0 if equal, positive if a > b. */

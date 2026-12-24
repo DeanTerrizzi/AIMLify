@@ -24,7 +24,7 @@ summary: One sentence shown on cards and in search.
 minutes: 15
 xp: 80
 tags: attention, transformers
-added: 0.5.0                 # lessons from the newest version get a NEW badge
+added: 0.7.0                 # the next release; its lessons get a NEW badge
 ---
 
 Markdown with inline math $\text{softmax}(QK^\top/\sqrt{d})$ and display math:
@@ -86,6 +86,8 @@ E: More data and regularisation reduce variance.
 | `E:` | Explanation shown after answering |
 
 Choices are displayed in a stable shuffled order (numeric choices are sorted; "…of the above" stays last).
+
+**Don't let the right choice give itself away.** It's easy to make it the longest, because it carries the careful wording. Keep it short and put the detail in the explanation, and give the wrong choices specific, plausible reasons. They still have to be definitely wrong. A test fails if always picking the longest (or the shortest) choice beats guessing in an exam, in the problems or in a track's quizzes.
 
 **Coding exercises** (Python, run in Pyodide). NumPy and pandas are preloaded; other bundled packages such as scikit-learn, SciPy, `sqlite3` and matplotlib load automatically when imported. PyTorch isn't available in the browser: link a Colab notebook in `notebooks/` instead. Figures shown with `plt.show()` appear under the output.
 

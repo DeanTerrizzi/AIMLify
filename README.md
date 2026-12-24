@@ -6,13 +6,17 @@
 
 <p align="center">
   <b>Learn AI and machine learning by building it, from your first line of maths and code to transformers, GPUs and PhD-level research.</b><br/>
-  Interactive lessons · hands-on labs · real Python · portfolio projects · paper replications · exams · interview prep · desktop, Android and iPhone/iPad.
+  Interactive lessons · hands-on labs · real Python · portfolio projects · paper replications · exams · interview prep · desktop, phones, tablets and any browser.
+</p>
+
+<p align="center">
+  <b><a href="https://deanterrizzi.github.io/AIMLify/">Open AIMLify in your browser</a></b> or <a href="#download">download the app</a>. Both are free, with no account.
 </p>
 
 <p align="center">
   <a href="https://github.com/DeanTerrizzi/AIMLify/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/DeanTerrizzi/AIMLify?label=download&color=6366f1"></a>
   <a href="https://github.com/DeanTerrizzi/AIMLify/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/DeanTerrizzi/AIMLify/actions/workflows/ci.yml/badge.svg"></a>
-  <img alt="Platforms" src="https://img.shields.io/badge/platforms-macOS%20%7C%20Windows%20%7C%20Linux%20%7C%20Android%20%7C%20iOS-0891b2">
+  <img alt="Platforms" src="https://img.shields.io/badge/platforms-macOS%20%7C%20Windows%20%7C%20Linux%20%7C%20Android%20%7C%20iOS%20%7C%20browser-0891b2">
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-34d399"></a>
 </p>
 
@@ -41,8 +45,8 @@ It's built to make you job-ready. It can't promise you a job, but it covers what
 | | |
 |---|---|
 | 📚 **289 interactive lessons** | Eight tracks, from **Maths from Zero** and **Python from Zero** to a PhD qualifying exam: **Input Layer** (foundations), **Hidden Layers** (core ML, statistical learning and deep learning), **The Forge** (engineering: PyTorch internals, LLM apps, AI engineering, agents, fine-tuning, training at scale, inference, MLOps and production, system design, responsible AI), **Attention Heads** (specialisms: vision, language and speech, multimodal models, time series, recommenders, graphs, causal inference), **Compute Graph** (systems: data-intensive systems, stream processing, framework internals, GPU programming, efficient models, distributed training and serving), **Latent Space** (research: theory, modern LLMs, generative models, RL, post-training, reasoning, interpretability, safety), **Output Layer** (careers and interviews) and **Backward Pass** (doctoral: proofs and analysis, optimisation and learning theory, graphical models, research methods, the PhD path). About 112 hours of material with 1,378 quiz questions. |
-| 🧪 **76 interactive labs** | Train a neural network and watch its decision boundary form, step through gradient descent and optimisers, and see vanishing gradients, convolutions, attention heads, a BPE tokenizer, temperature sampling and beam search. Run a 2-D diffusion model, RAG retrieval and an agent loop. Size GPU memory, read the roofline, tile a matrix multiplication, step through an all-reduce, quantise, prune and decode speculatively. Route tokens through a mixture of experts, and watch LSM-trees, replication, consistent hashing and stream watermarks at work. Explore scaling laws, ROC curves, leakage, calibration, drift, fairness and differential privacy, splines, survival curves, forecasts, causal graphs, kernels, concentration bounds, sparse autoencoders, Q-learning and bandits. |
-| 🐍 **269 Python exercises** | Implement the real thing (backprop, Adam, attention, k-means, BM25, KV caching, LoRA, DPO, GRPO and more) and get instant feedback from hidden tests. Python runs locally via [Pyodide](https://pyodide.org), with NumPy, pandas, scikit-learn, SciPy and matplotlib. |
+| 🧪 **80 interactive labs** | Train a neural network and watch its decision boundary form, step through gradient descent and optimisers, and see vanishing gradients, convolutions, attention heads, a BPE tokenizer, temperature sampling and beam search. Run a 2-D diffusion model, RAG retrieval and an agent loop. Match images to captions with a tiny CLIP, and pick the best of many answers with votes and verifiers. Size GPU memory, read the roofline, tile a matrix multiplication, step through an all-reduce, quantise, prune and decode speculatively. Route tokens through a mixture of experts, and watch LSM-trees, replication, consistent hashing and stream watermarks at work. Explore scaling laws, ROC curves, leakage, calibration, drift, fairness and differential privacy, splines, survival curves, forecasts, causal graphs, Bayesian networks, kernels, concentration bounds, sparse autoencoders, AI control, Q-learning and bandits. |
+| 🐍 **269 Python exercises** | Implement the real thing (backprop, Adam, attention, k-means, BM25, KV caching, LoRA, DPO, GRPO and more) and get instant feedback from hidden tests. Python runs on your own device via [Pyodide](https://pyodide.org), with NumPy, pandas, scikit-learn, SciPy and matplotlib. Python and NumPy are part of the app, so most exercises work offline. |
 | 🛠️ **14 projects** | **Portfolio projects**: Your own PyTorch, Tiny GPT, Ask the Docs, Ship It, The Agent Harness, The Recommender and FlashAttention from Scratch. **Paper replications**: memorising random labels, double descent, the lottery ticket hypothesis, label smoothing, scaling laws and DPO; each tests the paper's claims. **Your First Paper**: preregister, pilot, run a confirmatory study and write it up. 78 steps checked by real pytest tests, hints that never give the answer away, and a GitHub-ready repository at the end with your README, results, tests and CI. |
 | 📝 **8 track exams** | Timed exams drawn from 655 questions and 21 coding tasks, including a 60-minute qualifying exam for the Backward Pass. Pass at 70%, retake with questions you haven't seen, and review every answer with a score for each topic. |
 | 📈 **Readiness scores** | A score from 0 to 100 for ML Engineer, AI Engineer, Infrastructure, Research and Data Science, built from your lessons, practice, exams, projects and interview practice, with the next steps worth most. A guide to what to do next, not a guarantee. |
@@ -51,7 +55,8 @@ It's built to make you job-ready. It can't promise you a job, but it covers what
 | 🎤 **Interview prep** | **Interview Loops**: a full onsite of four timed rounds for your role. A timed **Coding Round** in four formats. A **Napkin Math Sprint**, the **Training Run Doctor** (diagnose sick loss curves), a **Metrics & Probability Gauntlet**, a **Tensor Shape Sprint**, and timed **Mock Interviews** for ML engineer, AI engineer, infrastructure, research, data science and system design roles. |
 | 🧠 **Spaced repetition** | 440 flashcards in 25 decks, including "numbers every ML engineer should know" and landmark papers, on a Leitner schedule. |
 | 📖 **Study tools** | A 454-term glossary linked to the lessons, "Go deeper" reading for every module (books by chapter, papers and free courses), notes on any lesson that you can export as Markdown, and a cheat sheet for every module. |
-| 🌟 **Motivation that works** | XP, levels and ranks, daily goals, streaks, 61 achievements and a friendly robot guide named Aimi. Light and dark themes. |
+| 🌟 **Motivation that works** | XP, levels and ranks, daily goals, streaks, 61 achievements and a friendly robot guide named Aimi. Study reminders on phones, if you want them. Light and dark themes. |
+| 🔍 **Checked, and open to correction** | Everything was read again for version 0.6.0, and anything doubtful was checked against the original papers and documentation. Automated tests cover every formula, coding exercise and project. No outside experts have reviewed the content yet, so if you find a mistake, please report it with the link on the page. |
 
 ### The curriculum
 
@@ -80,10 +85,19 @@ It's built to make you job-ready. It can't promise you a job, but it covers what
 | **Projects**: real files, real tests | **Readiness** for five roles, with next steps |
 | ![Your path from zero to PhD](docs/screenshots/path.png) | ![Interview Loop](docs/screenshots/loop.png) |
 | **Your Path**, from zero to PhD, with a placement quiz | **Interview Loops**: a full onsite, round by round |
+| ![Convergence proofs in the Backward Pass](docs/screenshots/maths.png) | ![Matching images to text](docs/screenshots/clip.png) |
+| **Theory**, with every formula explained | **New in 0.6.0**: train a tiny CLIP and watch it name new pictures |
+
+<p align="center">
+  <img src="docs/screenshots/phone.png" alt="Home, a lesson, a lab and a problem on a phone" width="900" /><br/>
+  <b>On your phone</b>: the same lessons, labs and practice
+</p>
 
 ## Download
 
-Grab the latest version from the **[Releases page](https://github.com/DeanTerrizzi/AIMLify/releases/latest)**:
+**In your browser:** open **[deanterrizzi.github.io/AIMLify](https://deanterrizzi.github.io/AIMLify/)**. It's the full app with nothing to install, and you can add it to your Home Screen, Dock or desktop. It needs Chrome or Edge 112, Firefox 128 or Safari 16.4, or later.
+
+**As an app:** grab the latest version from the **[Releases page](https://github.com/DeanTerrizzi/AIMLify/releases/latest)**:
 
 | Platform | File |
 |---|---|
@@ -102,11 +116,16 @@ Requires macOS 12 (Monterey) or later, Windows 10 or later, a 64-bit Linux deskt
 - **Windows:** if SmartScreen appears, click **More info → Run anyway**.
 - **Linux:** make the file executable (`chmod +x AIMLify-*.AppImage`, or tick "Allow executing file as program" in its properties), then open it. If it doesn't start, install FUSE 2: `sudo apt install libfuse2`, or `libfuse2t64` on Ubuntu 24.04 and later.
 - **Android:** open the release page on your phone and download the `.apk`. Android asks you to allow installs from your browser the first time (*Settings → Apps → Special app access → Install unknown apps*). Then open the file and tap **Install**. If Google Play Protect says it doesn't recognise the developer, tap **More details → Install anyway**.
-- **iPhone and iPad:** Apple only lets App Store and TestFlight apps install directly, so the `.ipa` is unsigned. You can sideload it with a tool such as [AltStore](https://altstore.io) or [Sideloadly](https://sideloadly.io) and a free Apple ID (sideloaded apps must be re-signed every 7 days). TestFlight and App Store builds will follow.
+- **iPhone and iPad:** the browser version is the easy way: open it in Safari, tap **Share**, then **Add to Home Screen**. Apple only lets App Store and TestFlight apps install directly, so the `.ipa` is unsigned. You can sideload it with a tool such as [AltStore](https://altstore.io) or [Sideloadly](https://sideloadly.io) and a free Apple ID (sideloaded apps must be re-signed every 7 days). TestFlight and App Store builds will follow.
 
-**Updates.** Windows installs update automatically in the background. On macOS, Linux, Android and iOS, AIMLify shows a banner with a download link whenever a new version is released.
+**Updates.** Windows installs update automatically in the background. On macOS, Linux, Android and iOS, AIMLify shows a banner with a download link whenever a new version is released. The browser version offers to reload when there's a new one.
 
-**Your data.** Progress is stored locally on your device (on desktop, a JSON file in your user-data folder), with no account and no tracking. Export and import backups from Settings. Python runs locally in a sandbox: its runtime (about 15 MB) is downloaded from the jsDelivr CDN the first time you run code, then cached, and the first scikit-learn exercise downloads about 28 MB more. The Colab notebooks run on Google's servers, under your own Google account, only when you open them.
+**Your data.** There's no account and no tracking.
+
+- **Progress** stays on your device: on desktop, in a JSON file in your user-data folder; in the browser version, in that browser. Export a backup from Settings to keep a copy or to move to another device. Importing one combines it with the progress already there.
+- **Python** runs on your device, in a sandbox. Larger packages, such as pandas and scikit-learn, are downloaded from the jsDelivr CDN the first time an exercise needs them, and then kept.
+- **Reminders** on phones are off until you turn them on. The phone creates them itself, without a server.
+- **What uses the internet:** the apps ask GitHub whether there's a new version. The browser version is hosted on GitHub Pages, and [GitHub logs visitors' IP addresses](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection) for security. Reporting a mistake opens a public form on GitHub. The Colab notebooks run on Google's servers, under your own Google account. Both open only when you choose to.
 
 ## Build from source
 
@@ -124,9 +143,13 @@ npm run dev          # Vite dev server + Electron with hot reload
 | `npm run dev` | Run the app in development mode |
 | `npm test` | Unit tests for the ML library and drills, plus validation of every lesson, problem, flashcard, project and exam (including compiling every LaTeX expression) |
 | `npm run check:exercises` | Run every coding exercise's reference solution against its hidden tests in Pyodide, and check each starter fails |
+| `npm run check:wrong-answers` | Make small mistakes in every exercise's solution, and list the ones its tests don't catch (needs [uv](https://docs.astral.sh/uv/)) |
 | `npm run check:projects` | Run every portfolio project's reference solution against its tests in Pyodide, check each starter fails, and write the reference exports to `build/project-exports/` |
 | `npm run typecheck` | TypeScript checks for the renderer and the Electron main process |
 | `npm run check:phone` | Build the app, open every page at the size of a small phone (360 × 844) and fail on any formula, text, button or input tip that doesn't fit |
+| `npm run check:offline` | Drive the built app with the network cut, and check that Python still works |
+| `npm run check:phone-app` | Check reminders, backups and Python in the phone build, with a stand-in for the phone |
+| `npm run build:web` / `check:web` | Build the browser version into `dist-web/`, and check that it installs, updates and works offline |
 | `npm run dist:mac` / `dist:win` / `dist:linux` | Build installers into `release/` |
 | `npm run screenshots` | Capture screenshots of every main screen with a demo profile |
 | `npm run cap:sync` | Build the web app and sync it into the Android and iOS projects |
@@ -159,21 +182,27 @@ src/
   components/        UI kit, charts, quiz engine, code exercises
   lib/               ML library (models, neural nets, language, systems, RL), drills, Python runtime
   store/             progress, XP, streaks, achievements, flashcard scheduling
+web/                 the browser version's icons and service worker
 notebooks/           Colab notebooks with real PyTorch
 android/, ios/       native projects (Capacitor)
 tests/               unit tests and content validation
 content-plugin.mts   parses lessons, problems, flashcards and exams at build time
+python-plugin.mts    puts Python and NumPy inside the app
+web-plugin.mts       turns the build into the browser version
 ```
 
 ## Contributing content
 
 Lessons, problems, flashcards, exams and glossary terms are **plain Markdown files** with a few small extensions (quizzes, embedded labs, coding exercises). Adding a lesson is as simple as dropping a file into `src/content/lessons/...`. See **[CONTRIBUTING.md](CONTRIBUTING.md)** for the formats and the review checklist, and **[ROADMAP.md](ROADMAP.md)** for what's planned.
 
+Found a mistake? Use the "Report it on GitHub" link on the page, or [open an issue](https://github.com/DeanTerrizzi/AIMLify/issues/new/choose). You don't need to know the right answer to report a wrong one.
+
 ## Releasing an update
 
 1. Add content or features, update `src/content/changelog.md`, the highlights in `src/content/releases.ts` and the GitHub release text in `.github/RELEASE_NOTES.md`, and bump `version` in `package.json`.
-2. Commit, then tag and push: `git tag v0.6.0 && git push origin main --tags`.
+2. Commit, then tag and push, for example `git tag v0.7.0 && git push origin main --tags`.
 3. GitHub Actions builds the macOS, Windows, Linux, Android and iOS apps and publishes a GitHub Release. Installed apps detect the new version automatically.
+4. When the release is out, the same version is published to GitHub Pages as the browser version.
 
 ## Disclaimer
 
@@ -182,3 +211,5 @@ AIMLify is an educational project. Company names, hiring processes and interview
 ## License
 
 [MIT](LICENSE)
+
+The app includes [Pyodide](https://github.com/pyodide/pyodide) (Mozilla Public License 2.0), [CPython](https://github.com/python/cpython) (Python Software Foundation License) and [NumPy](https://github.com/numpy/numpy) (BSD 3-Clause).

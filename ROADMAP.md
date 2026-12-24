@@ -32,17 +32,28 @@ Everything planned for 0.3.0, 0.4.0 and 0.5.0, in one release. The goal is to ta
 - Study tools: a 454-term glossary, "Go deeper" reading for every module, lesson notes and module cheat sheets.
 - A Linux AppImage.
 
+## Shipped in 0.6.0: Validation 🔍
+
+A release about trust, and about using AIMLify anywhere.
+
+- All the content read again, with anything doubtful checked against the original papers and documentation. The coding exercises' tests were tried against about 11,000 wrong answers.
+- Quizzes and exams whose answers can't be guessed from their length.
+- A link to report a mistake on lessons, problems, labs, project steps, flashcards, exam questions and glossary terms.
+- Python and NumPy inside the app, so most exercises work offline.
+- A browser version, with nothing to install.
+- Backups that combine progress from two devices, and study reminders on phones.
+- Four new labs, 80 in all: CLIP, Bayesian networks, best of N, and AI control.
+
 ## The road to 1.0
 
 The curriculum now covers every role from zero to research. What's left before 1.0 is mostly about the app:
 
 | Area | What it adds |
 |---|---|
-| **Polish from learners** | Fixes and clearer explanations from feedback on the 0.5.0 content, and more exercises where modules are light. |
+| **Polish from learners** | Fixes and clearer explanations from the mistakes people report, a review by outside experts, and more exercises where modules are light. |
 | **Distribution** | Signed and notarised macOS builds, a signed Windows installer, and Google Play, TestFlight and App Store listings. |
 | **Content packs** | New lessons arrive without reinstalling the app. |
-| **Sync** | Optional progress sync between devices (desktop and phone). |
-| **Offline** | An offline bundle of the Python runtime. |
+| **Sync** | Optional progress sync between devices, without passing backup files around. |
 | **1.0 Job-ready** | All of the above, stable on every platform. |
 
 ## Along the way

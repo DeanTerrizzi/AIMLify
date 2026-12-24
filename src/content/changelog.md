@@ -1,3 +1,59 @@
+## Version 0.6.0 — Validation 🔍
+
+You wouldn't trust a model that nobody had validated, and a course deserves the same care. For this release, everything in AIMLify was read again from start to finish, and anything doubtful was checked against the original papers and documentation. The app also works offline now, runs in a browser, and has four new labs.
+
+**Checked from start to finish**
+
+- **Facts.** The review covered all 289 lessons, along with the problems, exams, flashcards, glossary and projects. If you learnt from an earlier version, these are the corrections worth knowing:
+  - Without bias correction, Adam's first steps are too *large*, not too small.
+  - With ridge or lasso, a feature measured in kilometres needs a weight 1,000 times bigger than the same feature in metres, so it's penalised *more*. A quiz had this the wrong way round.
+  - A few things have changed in the world: the Model Context Protocol dropped its opening handshake in July 2026, SAM 3 can segment from a text prompt, and the US "four-fifths" hiring guidelines are being withdrawn.
+- **Questions that don't give themselves away.** The right option used to be the longest one nine times in ten, which was enough to pass some exams without reading the questions. Now picking the longest does no better than guessing. If you passed an exam in an earlier version, a retake will tell you more.
+- **Fairer marking.** Five number questions refused the rounded answer shown in their own solution. They accept it now.
+- **Stricter exercises.** The coding exercises were tested with about 11,000 small mistakes, and 185 exercises now have better tests. Anything you've finished stays finished.
+- **Formulas.** Sizes and spacing were slightly off in every formula, because two versions of the maths library had been mixed. They're now drawn as they should be.
+- **Spotted a mistake?** Lessons, problems, labs, project steps, flashcards, exam questions and glossary terms now have a "Report it on GitHub" link. You need a free GitHub account, and reports are public.
+
+**Works offline**
+
+- Python and NumPy are now part of the app, so most exercises run without a connection from the start.
+- Other packages, such as pandas and scikit-learn, stay on your device after their first download. You can also download them all in advance in Settings.
+
+**AIMLify in your browser**
+
+- The full app now runs at [deanterrizzi.github.io/AIMLify](https://deanterrizzi.github.io/AIMLify/), with nothing to install. It suits Chromebooks, iPhones and computers where you can't install apps.
+- Add it to your Home Screen, Dock or desktop to open it like an app. Settings can save everything for offline use.
+- It needs a fairly recent browser: Chrome or Edge 112, Firefox 128 or Safari 16.4, or later.
+- Progress is saved in that browser only, so export a backup now and then.
+
+**Your progress on two devices**
+
+- Importing a backup now shows you what's in it, and combines it with the progress you already have. Everything is counted once. You can also replace your progress instead, and undo either for 30 days.
+- A new installation can start from a backup, right on the welcome screen.
+- Backups now include the code you've typed into exercises.
+
+**Study reminders on phones**
+
+- The Android and iOS apps can remind you on days you haven't studied yet, with your streak and the flashcards that are due.
+- They're off until you turn them on. Your phone creates them itself, so nothing is sent anywhere, and they stop after two weeks if you don't open the app.
+
+**Four new labs (80 in all)**
+
+- **Matching Images to Text (CLIP)**: train two tiny encoders to match pictures to captions, then have them name pictures they were never trained to name.
+- **Bayesian Networks: Explaining Away**: say what you've observed, and watch two unrelated causes compete to explain an alert.
+- **Best of N: Votes and Verifiers**: sample many answers and pick one. See when voting makes a model worse, and how a verifier's mistakes limit the gains.
+- **Catching an Untrusted Model**: run an AI control protocol with a limited budget for audits, against an attacker that knows what your monitor looks for.
+
+**Better on phones**
+
+- Every page now fits a screen 360 pixels wide, the most common size on Android.
+- Napkin Math and Shape Sprint have a Submit button, because the iPhone's number keyboard has no Enter key. You can also type a decimal comma.
+
+**Also**
+
+- "Up next" no longer suggests lessons you've already finished.
+- A new flashcard covers NVIDIA's B200, for 440 in all.
+
 ## Version 0.5.0 — Convergence 🎓
 
 AIMLify now goes all the way: from your first line of maths and code to the mathematics, systems and research methods of a PhD. This release brings three new tracks, 173 new lessons, 34 new labs and ten new projects. There are also three new exams, full interview loops, a glossary and further reading for every module.

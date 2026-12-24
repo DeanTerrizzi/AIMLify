@@ -3,6 +3,7 @@ import pkg from '../package.json?raw';
 import { lessons } from '@/content';
 import { examByTrack } from '@/content/exams';
 import { projectById } from '@/content/projects';
+import { labById } from '@/widgets/registry';
 import { compareVersions, newestAdded, RELEASES, whatsNewStep, type ReleaseHighlights } from '@/content/releases';
 
 const note = (version: string): ReleaseHighlights => ({ version, name: version, summary: '', highlights: [], start: { default: '/' } });
@@ -62,6 +63,8 @@ describe('release highlights', () => {
         if (project) expect(projectById[project[1]], to).toBeDefined();
         const exam = /^\/exams\/([^/]+)/.exec(to ?? '');
         if (exam) expect(examByTrack[exam[1]], to).toBeDefined();
+        const lab = /^\/labs\/([^/]+)/.exec(to ?? '');
+        if (lab) expect(labById[lab[1]], to).toBeDefined();
       }
     }
   });
