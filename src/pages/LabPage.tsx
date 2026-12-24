@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, BookOpen, CircleCheck, Lightbulb } from 'lucide-react';
 import { Markdown } from '@/components/Markdown';
+import { ReportMistake } from '@/components/ReportMistake';
 import { Badge } from '@/components/ui';
 import { Icon } from '@/content/icons';
 import { lessonById } from '@/content';
@@ -84,6 +85,7 @@ export function LabPage() {
           </div>
         )}
       </div>
+      <ReportMistake kind="Lab" title={lab.title} id={lab.id} className="mt-8" />
     </div>
   );
 }

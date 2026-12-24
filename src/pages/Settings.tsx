@@ -166,8 +166,8 @@ export function Settings() {
             <Button variant="ghost" onClick={() => openExternal(REPO_URL)}>
               View on GitHub
             </Button>
-            <Button variant="ghost" onClick={() => openExternal(`${REPO_URL}/issues/new`)}>
-              Report a bug / suggest content
+            <Button variant="ghost" onClick={() => openExternal(`${REPO_URL}/issues/new/choose`)}>
+              Report a problem or suggest something
             </Button>
           </div>
         </Card>

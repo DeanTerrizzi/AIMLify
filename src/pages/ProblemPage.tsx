@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, BookOpen, Bot, CircleCheck, CircleX, Eye, Lightb
 import { CodeExercise } from '@/components/CodeExercise';
 import { InlineMarkdown, Markdown } from '@/components/Markdown';
 import { orderChoices } from '@/components/Quiz';
+import { ReportMistake } from '@/components/ReportMistake';
 import { Badge, Button, DifficultyBadge } from '@/components/ui';
 import { PROBLEM_TOPICS } from '@/content/curriculum';
 import { problemById, problems } from '@/content';
@@ -231,6 +232,7 @@ export function ProblemPage() {
           </Button>
         )}
       </div>
+      <ReportMistake kind="Problem" title={p.title} id={p.id} className="mt-8" />
     </div>
   );
 }

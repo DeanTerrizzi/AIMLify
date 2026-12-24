@@ -3,6 +3,7 @@ import { Link, Navigate, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, BookOpen, CircleCheck, CircleX, Code2, Flag, GraduationCap, ListChecks, Play, RotateCcw, Send, Timer } from 'lucide-react';
 import { CodeEditor } from '@/components/CodeEditor';
 import { Markdown } from '@/components/Markdown';
+import { ReportMistake } from '@/components/ReportMistake';
 import { Badge, Button, Card, Modal, ProgressBar, SectionTitle } from '@/components/ui';
 import { moduleById, trackById } from '@/content';
 import { examByTrack, examQuestionById, type ExamDef } from '@/content/exams';
@@ -356,6 +357,7 @@ function ExamReview({ exam, session }: { exam: ExamDef; session: ExamSession }) 
                 {!isAnswered(q, session.answers[q.id]) && <Badge>not answered</Badge>}
               </div>
               <ExamQuestionView q={q} answer={session.answers[q.id]} review />
+              <ReportMistake kind="Exam question" title={q.prompt} id={q.id} className="mt-4 text-right" />
             </Card>
           );
         })}

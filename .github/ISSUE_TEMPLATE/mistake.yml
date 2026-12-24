@@ -1,0 +1,32 @@
+name: Mistake in the content
+description: Something in a lesson, problem, lab, project, flashcard or exam is wrong, unclear or out of date
+title: 'Mistake: '
+labels: [documentation]
+body:
+  - type: markdown
+    attributes:
+      value: Thank you for taking the time. Everything you write here is public.
+  - type: input
+    id: where
+    attributes:
+      label: Where is it?
+      description: Filled in for you when you come from the app. Otherwise, the name of the lesson, problem, lab, project step, flashcard or exam.
+    validations:
+      required: true
+  - type: textarea
+    id: mistake
+    attributes:
+      label: What is wrong?
+      description: Quote the sentence, formula, answer or line of code if you can.
+    validations:
+      required: true
+  - type: textarea
+    id: correction
+    attributes:
+      label: What should it say?
+      description: If you know. A link to a paper, book or documentation page makes it much quicker to fix.
+  - type: input
+    id: version
+    attributes:
+      label: App version
+      description: It is at the bottom of Settings.

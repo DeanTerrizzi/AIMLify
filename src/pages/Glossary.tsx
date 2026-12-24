@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { BookMarked, BookOpen, Search } from 'lucide-react';
 import { Markdown } from '@/components/Markdown';
+import { ReportMistake } from '@/components/ReportMistake';
 import { PageHeader } from '@/components/ui';
 import { lessonById } from '@/content';
 import { glossary, type GlossaryEntry } from '@/content/glossary';
@@ -92,6 +93,7 @@ export function Glossary() {
           </section>
         ))}
       </div>
+      <ReportMistake kind="Glossary" title={groups.length === 1 && shown.length === 1 ? shown[0].term : ''} className="mt-8" />
     </div>
   );
 }

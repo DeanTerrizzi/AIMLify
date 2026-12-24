@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, CircleCheck, CircleX, FileCode2, FlaskConical, L
 import { CodeEditor } from '@/components/CodeEditor';
 import { OutputConsole, PythonStatusPill } from '@/components/CodeExercise';
 import { Markdown } from '@/components/Markdown';
+import { ReportMistake } from '@/components/ReportMistake';
 import { Badge, Button, Card, Modal } from '@/components/ui';
 import { projectById } from '@/content/projects';
 import type { Project } from '@/content/projectFormat';
@@ -376,6 +377,7 @@ export function ProjectStep() {
           {next ? next.title : 'Write-up and export'} <ArrowRight className="h-4 w-4" />
         </Link>
       </div>
+      <ReportMistake kind="Project step" title={`${project.title}, ${step.title}`} id={`${project.id}/${step.id}`} className="mt-8" />
 
       <Modal open={confirmReset} onClose={() => setConfirmReset(false)} labelledBy="reset-file">
         <h2 id="reset-file" className="font-display text-xl font-bold text-ink">

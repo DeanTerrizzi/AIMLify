@@ -9,6 +9,7 @@ import { LessonNotes } from '@/components/LessonNotes';
 import { Markdown } from '@/components/Markdown';
 import { Mascot } from '@/components/Mascot';
 import { QuizBlock } from '@/components/Quiz';
+import { ReportMistake } from '@/components/ReportMistake';
 import { Badge, Button } from '@/components/ui';
 import { lessonById, moduleById, nextLesson, prevLesson, trackById } from '@/content';
 import { readingsFor } from '@/content/readings';
@@ -235,6 +236,7 @@ export function LessonPage() {
           </div>
 
           <GoDeeper readings={readingsFor(mod.id)} title={`Go deeper: ${mod.title}`} className="mt-8" />
+          <ReportMistake kind="Lesson" title={lesson.title} id={lesson.id} className="mt-8" />
         </article>
 
         <aside className="hidden xl:block">

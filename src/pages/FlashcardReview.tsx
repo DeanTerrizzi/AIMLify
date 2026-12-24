@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, RotateCcw } from 'lucide-react';
 import { Markdown } from '@/components/Markdown';
 import { Mascot } from '@/components/Mascot';
+import { ReportMistake } from '@/components/ReportMistake';
 import { Button, Card, Kbd, ProgressBar } from '@/components/ui';
 import { allCards, decks } from '@/content';
 import { celebrate, playSound } from '@/lib/fx';
@@ -134,6 +135,7 @@ export function FlashcardReview() {
             ))}
           </div>
           <p className="mt-3 text-center text-xs text-faint">Again: back later today · Hard: a short interval · Good / Easy: progressively longer intervals.</p>
+          <ReportMistake kind="Flashcard" title={card.front} id={card.id} className="mt-6" />
         </>
       )}
     </div>

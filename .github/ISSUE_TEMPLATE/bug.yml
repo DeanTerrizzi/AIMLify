@@ -1,0 +1,30 @@
+name: Something in the app doesn't work
+description: A crash, a button that does nothing, a page that looks wrong
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Thank you for taking the time. Everything you write here is public.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can someone else see it?
+      description: The page you were on and what you clicked, step by step. You can drag a screenshot in here.
+  - type: input
+    id: device
+    attributes:
+      label: Your device
+      description: 'For example: Android 15 phone, Windows 11, or Firefox on a Mac.'
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: App version
+      description: It is at the bottom of Settings.

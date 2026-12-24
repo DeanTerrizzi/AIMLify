@@ -135,7 +135,7 @@ const fromComputer = () => ({
     profile: { name: 'Robin', avatar: '🦊', experience: 'some', role: 'ml-engineer', dailyGoal: 60, onboarded: true, createdAt: '2026-12-13T09:00:00.000Z' },
     xp: 260,
     dailyXp: { [daysAgo(1)]: 160, [daysAgo(2)]: 100 },
-    lessons: { 'what-is-ml': { completedAt: '2026-12-20T09:00:00.000Z', score: 2, total: 4 }, vectors: { completedAt: '2026-12-21T09:00:00.000Z', score: 3, total: 4 } },
+    lessons: { 'what-is-ml': { completedAt: '2026-12-20T09:00:00.000Z', score: 2, total: 4 }, 'matrices-transformations': { completedAt: '2026-12-21T09:00:00.000Z', score: 3, total: 4 } },
     labs: { 'gradient-descent': '2026-12-21T09:10:00.000Z' },
     streak: { current: 2, best: 6, lastDate: daysAgo(1) },
     settings: { theme: 'dark', sound: false, reduceMotion: true, confetti: false },
@@ -234,7 +234,7 @@ async function main(BrowserWindow) {
     const other = fromComputer();
     other.data.xp += 90;
     other.data.dailyXp[daysAgo(0)] = 90;
-    other.data.lessons.softmax = { completedAt: new Date().toISOString(), score: 1, total: 4 };
+    other.data.lessons['exponents-logs'] = { completedAt: new Date().toISOString(), score: 1, total: 4 };
     const before = await page(`location.hash = '#/settings'; await until('settings', () => button(/Import progress/)); return saved()`);
     await page(`await choose(${JSON.stringify(JSON.stringify(other))}); await until('the dialog', dialog)`);
     await shot('6-combine');
