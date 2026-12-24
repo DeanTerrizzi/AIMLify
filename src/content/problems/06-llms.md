@@ -142,9 +142,9 @@ source: AIMLify
 --- prompt
 Fine-tuning a 7B model fully with Adam needs far more GPU memory than LoRA fine-tuning. What is the main reason?
 --- choices
-+ Full fine-tuning keeps gradients and Adam's two moment estimates for every weight; LoRA keeps them only for the small adapter matrices
-- LoRA uses a smaller vocabulary
-- LoRA doesn't need the base model's weights in memory
++ Full fine-tuning stores gradients and Adam states for all weights
+- LoRA uses a smaller vocabulary, so the embedding table takes far less space
+- LoRA doesn't need the base model's weights in memory during training
 - Full fine-tuning uses longer sequences
 --- hint
 List what training stores per trainable parameter.
@@ -180,10 +180,10 @@ source: Classic
 --- prompt
 Why do decoder-only language models apply a causal mask during training?
 --- choices
-+ So each position predicts the next token using only earlier tokens, matching how text is generated
-- To speed up the softmax
-- To reduce the number of parameters
-- To make attention bidirectional
++ So each position can't see the tokens it must predict
+- To speed up the softmax, which has half as many terms to sum
+- To reduce the number of parameters in each attention layer
+- To make attention bidirectional, as reading both ways helps
 --- hint
 What would happen if position 5 could see token 6 while predicting it?
 --- solution

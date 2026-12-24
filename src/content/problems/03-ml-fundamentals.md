@@ -150,10 +150,10 @@ source: Classic
 --- prompt
 In gradient boosting with squared-error loss, what is each new tree trained to predict?
 --- choices
-- The original target values
-+ The residuals of the current ensemble (the negative gradient of the loss)
+- The original target values, on a new random sample of the rows
++ The residuals of the current ensemble
 - A random subset of the targets
-- The errors of the first tree only
+- The errors of the first tree, which every later tree tries to correct
 --- hint
 For $L = \tfrac12(y - F)^2$, what is $-\partial L / \partial F$?
 --- solution
@@ -169,9 +169,9 @@ source: AIMLify
 --- prompt
 Your data forms two long, thin, parallel clusters (or two interleaving crescents). k-means with $k = 2$ splits them badly. Why?
 --- choices
-+ k-means assigns points to the nearest centroid, which implicitly assumes compact, roughly spherical clusters of similar size
-- k-means needs more iterations
-- k-means only works in one dimension
++ It assumes compact, roughly round clusters
+- It needs more iterations to converge on clusters this long
+- It only works in one dimension, and these clusters need two
 - k must always be larger than the number of clusters
 --- hint
 What shape is the region of points closest to a centroid?

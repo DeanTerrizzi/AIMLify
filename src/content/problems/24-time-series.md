@@ -32,14 +32,14 @@ added: 0.5.0
 --- prompt
 The autocorrelation function of a monthly sales series has large spikes at lags 12, 24 and 36. What does that indicate?
 --- choices
-+ A yearly seasonal pattern: each month resembles the same month in earlier years
++ A yearly seasonal pattern
 - A trend that grows every 12 months
-- Random noise
+- Random noise with a large variance
 - A data error every 12 months
 --- hint
 What is 12 months apart?
 --- solution
-Autocorrelation at multiples of the seasonal period is the signature of seasonality. Seasonal differencing ($y_t - y_{t-12}$), seasonal terms in the model, or calendar features in a machine learning model can capture it, and a seasonal naive forecast is the baseline to beat.
+Each month resembles the same month in earlier years. Autocorrelation at multiples of the seasonal period is the signature of seasonality. Seasonal differencing ($y_t - y_{t-12}$), seasonal terms in the model, or calendar features in a machine learning model can capture it, and a seasonal naive forecast is the baseline to beat.
 :::
 
 :::problem
@@ -52,8 +52,8 @@ added: 0.5.0
 --- prompt
 The augmented Dickey–Fuller test gives $p = 0.4$ and the KPSS test gives $p = 0.01$ for the same series. What do they suggest together?
 --- choices
-+ The series is probably non-stationary: ADF can't reject its null of a unit root, and KPSS rejects its null of stationarity
-- The series is stationary according to both tests
++ The series is probably non-stationary, because the two tests agree on that
+- The series is stationary according to both tests, so it can be modelled without any differencing
 - The tests contradict each other, so neither is informative
 - The series is white noise
 --- hint
@@ -214,14 +214,14 @@ added: 0.5.0
 --- prompt
 A company has 10,000 product sales series, most only two years long. Why might a single "global" gradient-boosted model trained on all of them beat 10,000 separate ARIMA models?
 --- choices
-+ It learns shared patterns (seasonality, promotion effects, price responses) from all products at once and can use extra features, which helps short series that couldn't support a model of their own
-- Gradient boosting is always better than ARIMA
-- It ignores seasonality, which makes it more robust
++ It learns patterns that the products share, which helps short series
+- Gradient boosting is always better than ARIMA, however long the series are
+- It ignores seasonality, which makes it more robust to a change in demand
 - ARIMA can't be fitted to more than 100 series
 --- hint
 How much can you learn about promotions from two years of one product?
 --- solution
-Pooling data across series lets the model learn effects that each short series shows only a few times. Global models won several recent forecasting competitions. Their weakness is series that behave unlike the rest, which per-series models or series-level features can handle.
+It can also use extra features, such as promotions and prices. Pooling data across series lets the model learn effects that each short series shows only a few times. Global models won several recent forecasting competitions. Their weakness is series that behave unlike the rest, which per-series models or series-level features can handle.
 :::
 
 :::problem
@@ -234,10 +234,10 @@ added: 0.5.0
 --- prompt
 A spare part sells on about one day in ten, in quantities of 1 to 3. A model that always forecasts 0 gets the lowest mean absolute error. What should you do instead?
 --- choices
-+ Forecast what the decision needs: the distribution of demand over the replenishment period, using methods for intermittent demand such as Croston's, and evaluate with quantile or service-level metrics
-- Use the zero forecast, since it has the lowest error
-- Use MAPE instead
-- Remove the zero days from the data
++ Forecast the distribution of demand over the lead time
+- Use the zero forecast, since it has the lowest error of all
+- Use MAPE instead, because percentages are easier to compare
+- Remove the zero days from the data, and forecast the rest
 --- hint
 The median of daily demand is 0, so MAE rewards forecasting 0.
 --- solution

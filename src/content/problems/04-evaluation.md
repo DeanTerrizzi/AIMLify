@@ -28,8 +28,8 @@ source: Classic
 --- prompt
 Fraud makes up 1% of transactions. A model that predicts "not fraud" for everything scores 99% accuracy. Which metric would expose it best?
 --- choices
-- Accuracy on a larger test set
-+ Recall on the fraud class (or the area under the precision–recall curve)
+- Accuracy on a much larger test set
++ Recall on the fraud class
 - Mean squared error
 - Training loss
 --- hint
@@ -101,9 +101,9 @@ source: Classic
 --- prompt
 You're validating a model that forecasts tomorrow's demand from past data. Which validation scheme is appropriate?
 --- choices
-- Shuffled k-fold cross-validation
-+ Forward-chaining splits: train on earlier periods, validate on the period that follows
-- Leave-one-out on random days
+- Shuffled k-fold cross-validation, so every day is used for testing once
++ Train on earlier periods and validate on the next one
+- Leave-one-out on random days, averaged over the whole year
 - Validate on the training data
 --- hint
 In production, the model never sees the future.

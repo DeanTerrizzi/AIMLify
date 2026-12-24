@@ -46,10 +46,10 @@ added: 0.5.0
 --- prompt
 An object detector trains on high-resolution images, so each GPU fits only 2 images. Accuracy is poor, and the problem goes away with frozen normalisation statistics. What's going on, and what are the usual fixes?
 --- choices
-+ Batch statistics from 2 images are very noisy; use GroupNorm, synchronised BatchNorm across GPUs, or freeze the pretrained BatchNorm statistics
-- The learning rate is too low
-- Detectors can't use normalisation layers
-- The images are too large and should be downscaled
++ Statistics from 2 images are too noisy; use GroupNorm
+- The learning rate is too low for such large images; increase it
+- Detectors can't use normalisation layers; remove them all
+- The images are too large to learn from; downscale all of them
 --- hint
 What does BatchNorm estimate from each batch?
 --- solution
@@ -66,8 +66,8 @@ added: 0.5.0
 --- prompt
 You have 2,000 labelled photos of circuit boards, sorted into 5 defect classes. What's the best starting point?
 --- choices
-+ Start from a network pretrained on a large dataset: train a linear classifier on its frozen features first, then fine-tune the whole network with a small learning rate if you need more accuracy
-- Train a large network from scratch
++ Start from a pretrained network, and train a linear classifier on its features
+- Train a large network from scratch, because circuit boards look nothing like ordinary photos
 - Use k-nearest neighbours on raw pixels
 - Collect a million more images before starting
 --- hint
@@ -160,14 +160,14 @@ added: 0.5.0
 --- prompt
 In a segmentation task, lesions cover 0.5% of each image's pixels. A model trained with plain pixel-wise cross-entropy predicts "background" everywhere and gets 99.5% pixel accuracy. What should you change?
 --- choices
-+ Use a loss that counts overlap with the small class, such as Dice loss (often combined with cross-entropy) or a weighted or focal loss, and evaluate with Dice or IoU on the lesion class
-- Train longer with the same loss
++ Use a loss that counts overlap with the lesions, such as Dice
+- Train longer with the same loss, because small objects are always learned last
 - Report pixel accuracy, which is already excellent
-- Downsample the images so lesions take up more pixels
+- Downsample the images, so that lesions take up a larger share of the pixels
 --- hint
 Which metric would notice that the model never finds a lesion?
 --- solution
-Pixel accuracy is dominated by the background, and so is unweighted cross-entropy. A Dice loss directly rewards overlap with the lesions, however small. Reporting per-class Dice and the share of lesions detected at all tells you whether the model is actually useful.
+A weighted or focal loss also helps, and Dice is often combined with cross-entropy. Pixel accuracy is dominated by the background, and so is unweighted cross-entropy. A Dice loss directly rewards overlap with the lesions, however small. Reporting per-class Dice and the share of lesions detected at all tells you whether the model is actually useful.
 :::
 
 :::problem
@@ -180,10 +180,10 @@ added: 0.5.0
 --- prompt
 In a U-Net, feature maps from the downsampling path are concatenated into the upsampling path at the same resolution. Why?
 --- choices
-+ Downsampling loses fine spatial detail; the skips carry high-resolution features to the decoder, so boundaries come out sharp
-- To reduce the number of parameters
-- To make the network train faster on a CPU
-- To let the network classify the whole image
++ To bring back the fine detail that downsampling loses
+- To reduce the number of parameters in the upsampling path
+- To make the network train faster, as fewer layers are needed
+- To let the network give one label to the image as a whole
 --- hint
 What does the decoder lack when it starts from the bottleneck?
 --- solution
@@ -200,14 +200,14 @@ added: 0.5.0
 --- prompt
 A Vision Transformer pretrained at 224 px with 16 px patches is fine-tuned at 384 px. What has to change, and what does it cost?
 --- choices
-+ The grid grows from 14 × 14 to 24 × 24 patches, so the learned positional embeddings are interpolated to the new grid, and attention cost rises by about $(576/196)^2 \approx 8.6$ times
-- Nothing: ViTs work at any resolution unchanged
++ The positional embeddings are resized to 24 × 24, and attention costs about 8.6 times more
+- Nothing: ViTs work at any resolution unchanged, and the cost grows only in line with the number of patches
 - The patch size must change to 27 px to keep 196 patches
 - The class token must be removed
 --- hint
 Count the patches at each resolution.
 --- solution
-$384/16 = 24$ patches per side, 576 in total. The pretrained positional embeddings exist only for a 14 × 14 grid, so they're resized with 2-D interpolation. Attention scales with the square of the number of tokens, so fine-tuning at the higher resolution is much more expensive, though it usually improves accuracy.
+$384/16 = 24$ patches per side, 576 in total instead of 196. The pretrained positional embeddings exist only for a 14 × 14 grid, so they're resized with 2-D interpolation. Attention scales with the square of the number of tokens, so it costs $(576/196)^2 \approx 8.6$ times as much, though the higher resolution usually improves accuracy.
 :::
 
 :::problem
@@ -220,10 +220,10 @@ added: 0.5.0
 --- prompt
 In a contrastive loss, similarities are divided by a temperature $\tau$ before the softmax. What does lowering $\tau$ do?
 --- choices
-+ It sharpens the softmax, so the loss concentrates on the hardest negatives, the ones most similar to the anchor
-- It makes all negatives count equally
++ It makes the loss concentrate on the hardest negatives
+- It makes all negatives count equally, however similar they are to the anchor
 - It adds more negatives to each batch
-- It makes training faster without changing the loss
+- It makes training faster without changing what the loss rewards
 --- hint
 Dividing by a small number spreads the logits apart.
 --- solution
@@ -240,14 +240,14 @@ added: 0.5.0
 --- prompt
 Two self-supervised methods are compared. Method A wins when a linear classifier is trained on frozen features; method B wins when the whole network is fine-tuned. What do the two evaluations measure?
 --- choices
-+ The linear probe measures how directly useful the frozen features are; fine-tuning measures how good a starting point the network is, which can differ
-- They measure the same thing, so one result must be wrong
-- Fine-tuning measures only the classifier
-- The linear probe measures training speed
++ How useful the features are as they are, and how good a start they give
+- They measure the same thing, so one of the two results has to be a mistake
+- Fine-tuning measures only the classifier, and the probe the whole network
+- The linear probe measures training speed, and fine-tuning the model's size
 --- hint
 Masked image modelling methods often probe poorly but fine-tune very well.
 --- solution
-Contrastive methods tend to produce features that separate classes linearly, so they shine in linear probes. Masked autoencoders learn features that need some adaptation but transfer extremely well once fine-tuned. Report both, along with few-shot results, because users of the features do different things with them.
+The linear probe tests the frozen features, and fine-tuning tests the network as a starting point, so the two can differ. Contrastive methods tend to produce features that separate classes linearly, so they shine in linear probes. Masked autoencoders learn features that need some adaptation but transfer extremely well once fine-tuned. Report both, along with few-shot results, because users of the features do different things with them.
 :::
 
 :::problem
@@ -260,14 +260,14 @@ added: 0.5.0
 --- prompt
 A product-recognition model trained on clean studio photos gets 95% accuracy on a studio test set, but 70% on photos users take with their phones. What is the most effective response?
 --- choices
-+ Collect and label phone photos for training and evaluation, add augmentations that mimic them (blur, lighting, clutter, odd angles), and report accuracy per source
-- Train the same model for more epochs
++ Collect and label phone photos, and use them for training and evaluation
+- Train the same model for more epochs, until it reaches the same accuracy on phone photos too
 - Increase the model's size
 - Tell users to take better photos
 --- hint
 The training data doesn't look like the data the model sees in use.
 --- solution
-This is a distribution shift between training and deployment. Augmentation helps for shifts you can simulate, but real data from the target domain, even a little, helps most. An evaluation set drawn from real use is essential, because the studio test set will keep reporting 95%.
+This is a distribution shift between training and deployment. Augmentation that mimics phone photos (blur, lighting, clutter, odd angles) helps, but real data from the target domain, even a little, helps most. An evaluation set drawn from real use is essential, because the studio test set will keep reporting 95%.
 :::
 
 :::problem
@@ -280,14 +280,14 @@ added: 0.5.0
 --- prompt
 What is test-time augmentation, and what does it cost?
 --- choices
-+ Averaging the model's predictions over several augmented copies of each test image (flips, crops); it often adds a little accuracy, at several times the inference cost
-- Training on the test set with augmentation
++ Averaging predictions over several altered copies of each image, at several times the cost
+- Training for a few more steps on augmented copies of the test images, at the cost of a second training run
 - Augmenting the training set at test time
-- Removing augmentations at test time to speed up inference
+- Removing the augmentations used in training once the model is deployed, at the cost of a little accuracy
 --- hint
 It's a cheap ensemble.
 --- solution
-Each augmented view gives a slightly different prediction, and averaging reduces variance like a small ensemble. It's common in competitions and in offline settings such as medical imaging, and rarely worth it in latency-sensitive production.
+The copies are flipped or cropped versions, for example. Each augmented view gives a slightly different prediction, and averaging reduces variance like a small ensemble. It's common in competitions and in offline settings such as medical imaging, and rarely worth it in latency-sensitive production.
 :::
 
 :::problem

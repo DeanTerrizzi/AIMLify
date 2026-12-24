@@ -63,14 +63,14 @@ added: 0.5.0
 --- prompt
 A new recommendation model improves recall@20 by 15% over the previous model. What comparison should you add before celebrating?
 --- choices
-+ A popularity baseline that recommends the most popular items each user hasn't seen, which is often surprisingly hard to beat
-- A random baseline
++ A baseline that recommends the most popular items each user hasn't seen
+- A random baseline, which shows how far above pure chance the two models are, on the same users
 - A larger version of the new model
 - The same model trained for longer
 --- hint
 On many datasets, most interactions involve a small set of popular items.
 --- solution
-Popularity captures a large share of interactions, especially with offline metrics, which reward recommending what people already interact with. If the new model barely beats it, the gain may not justify the complexity. Reporting popularity alongside, plus metrics for less popular items, puts the improvement in context.
+It's often surprisingly hard to beat. Popularity captures a large share of interactions, especially with offline metrics, which reward recommending what people already interact with. If the new model barely beats it, the gain may not justify the complexity. Reporting popularity alongside, plus metrics for less popular items, puts the improvement in context.
 :::
 
 :::problem
@@ -83,9 +83,9 @@ added: 0.5.0
 --- prompt
 A retrieval model is trained on clicks, with negatives sampled uniformly from the catalogue. It learns mainly to separate relevant items from obviously irrelevant ones and ranks poorly among plausible candidates. What helps?
 --- choices
-+ Harder negatives: items sampled in proportion to popularity, in-batch negatives, or items the user was shown but skipped, with a correction for the sampling bias
-- Fewer negatives per positive
-- Removing popular items from the training data
++ Harder negatives, such as items the user was shown but skipped
+- Fewer negatives per positive, so that the relevant items count for more
+- Removing popular items from the training data, as they are shown everywhere
 - Training on explicit ratings only
 --- hint
 Uniform negatives from a huge catalogue are almost always trivially easy.
@@ -103,14 +103,14 @@ added: 0.5.0
 --- prompt
 A two-tower model embeds users and items separately and scores them by dot product. Why is it used for retrieval but usually followed by a different model for final ranking?
 --- choices
-+ Separate towers let item embeddings be precomputed and searched with nearest-neighbour indexes, but they can't use features of the user–item pair, such as how often this user bought from this seller; a ranker can
-- Two-tower models are too slow for ranking
-- Dot products can't be learned
-- Rankers can't use item features
++ It's fast, but can't use features of the user–item pair
+- Two-tower models are too slow for ranking hundreds of items
+- Dot products can't be learned, so the scores are fixed in advance
+- Rankers can't use item features, which only the towers can read
 --- hint
 What information is the item tower missing when it computes an embedding?
 --- solution
-Because the item embedding doesn't depend on the user, millions of items can be scored in milliseconds with approximate nearest-neighbour search. The price is that interactions between user and item features are limited to one dot product. The ranking stage scores only a few hundred candidates, so it can afford a richer model with cross features and more context.
+One such feature is how often this user has bought from this seller. Because the item embedding doesn't depend on the user, millions of items can be scored in milliseconds with approximate nearest-neighbour search. The price is that interactions between user and item features are limited to one dot product. The ranking stage scores only a few hundred candidates, so it can afford a richer model with cross features and more context.
 :::
 
 :::problem
@@ -123,8 +123,8 @@ added: 0.5.0
 --- prompt
 You replace exact nearest-neighbour search over item embeddings with an approximate index that's 50 times faster. How should you check what you lost?
 --- choices
-+ Measure the index's recall@k against exact search on real queries, and check the end-to-end recommendation metrics, while tuning the index's speed–recall settings
-- Check that the index returns k results
++ Measure its recall@k against exact search, and the recommendations' quality
+- Check that the index returns k results for every query, and that no item appears twice in them
 - Compare the index's memory use only
 - Approximate indexes are exact for embeddings, so nothing is lost
 --- hint
@@ -143,10 +143,10 @@ added: 0.5.0
 --- prompt
 Why do large recommenders use a pipeline of candidate generation, ranking and re-ranking rather than one model that scores every item?
 --- choices
-+ Scoring millions of items with a rich model is too slow, so cheap models narrow the catalogue to hundreds of candidates, a rich model ranks them, and a final step applies diversity and business rules
-- One model can't be trained on so many items
++ A rich model is too slow for millions of items, so cheap ones go first
+- One model can't be trained on so many items, because each needs its own output
 - Each stage is owned by a different team
-- Re-ranking makes the model more accurate on its own
+- Re-ranking makes the model more accurate on its own, so each stage adds accuracy
 --- hint
 Think about how much compute each request can afford.
 --- solution
@@ -163,10 +163,10 @@ added: 0.5.0
 --- prompt
 To correct clicks for position bias, you need the probability that a user examines each position. How can you estimate it?
 --- choices
-+ For a small share of traffic, randomly swap or shuffle the top results, so differences in click rates between positions reflect position rather than relevance
-- Assume the probability halves at each position
++ Shuffle the top results for a small share of traffic
+- Assume the probability halves at each position down the page
 - Use the click-through rate at each position in normal traffic
-- Ask users which positions they looked at
+- Ask a sample of users which positions they looked at, and how long
 --- hint
 In normal traffic, better items are shown higher, so position and relevance are mixed up.
 --- solution
@@ -183,8 +183,8 @@ added: 0.5.0
 --- prompt
 A recommender is retrained every day on clicks from its own recommendations. Over months, a smaller and smaller set of items gets most of the clicks. Why, and what helps?
 --- choices
-+ Items it shows get clicks and so look better in the next training set, while items it never shows can't prove themselves; reserve some traffic for exploration and correct for exposure when training
-- Users' tastes are converging
++ Only shown items can earn clicks; keep some traffic for exploring the others
+- Users' tastes are converging, as people see what others like; accept it, since the clicks are real
 - The model is underfitting
 - Daily retraining is too frequent
 --- hint
@@ -203,14 +203,14 @@ added: 0.5.0
 --- prompt
 A user who bought a tent sees ten nearly identical tents as recommendations. Which re-ranking approach addresses this?
 --- choices
-+ Maximal marginal relevance: pick items one at a time, scoring each by its relevance minus a penalty for similarity to the items already picked
-- Sort the items by price
++ Penalise each item for its similarity to the ones already picked
+- Sort the items by price, so that the cheapest and the dearest tents come first
 - Remove the top-scoring item
-- Show items in random order
+- Show the items in random order, so that the same tent isn't always on top
 --- hint
 The value of an item depends on what's already in the list.
 --- solution
-A ranker scores each item independently, so similar items get similar scores and cluster together. MMR and related greedy methods trade a little relevance for coverage of the user's possible interests, and a weight controls the balance. It's also worth asking whether the user still wants tents at all, now that they've bought one.
+This is called maximal marginal relevance (MMR), and it picks items one at a time. A ranker scores each item independently, so similar items get similar scores and cluster together. MMR and related greedy methods trade a little relevance for coverage of the user's possible interests, and a weight controls the balance. It's also worth asking whether the user still wants tents at all, now that they've bought one.
 :::
 
 :::problem
@@ -223,14 +223,14 @@ added: 0.5.0
 --- prompt
 In an ad auction, each ad's rank is its bid multiplied by its predicted click-through rate. Why does this system need calibrated probabilities, not just a good ranking of clicks?
 --- choices
-+ The predicted rate is multiplied by money, so if it's too high for some ads, they win auctions they shouldn't and advertisers are charged wrongly; a good AUC alone doesn't ensure that
-- Calibration makes the model train faster
-- Auctions use only the ranking of ads
-- Calibration is required for AUC to be computed
++ The rate is multiplied by money, so its size matters
+- Calibration makes the model train faster on each day's clicks
+- Auctions use only the ranking of ads, which calibration improves
+- Calibration is required before an AUC can be computed at all
 --- hint
 Ranking quality is about order; the auction uses the values.
 --- solution
-AUC is unchanged by any monotone transformation of the scores, but the auction isn't. Ad models are trained with log loss, monitored for calibration (predicted versus actual click rates, by segment), and recalibrated after changes such as negative downsampling.
+If it's too high for some ads, they win auctions they shouldn't, and advertisers are charged wrongly. AUC is unchanged by any monotone transformation of the scores, but the auction isn't. Ad models are trained with log loss, monitored for calibration (predicted versus actual click rates, by segment), and recalibrated after changes such as negative downsampling.
 :::
 
 :::problem
@@ -243,14 +243,14 @@ added: 0.5.0
 --- prompt
 A video recommender optimised for clicks starts favouring misleading thumbnails, and watch time per session falls. What should the objective look like?
 --- choices
-+ Combine signals of value after the click, such as watch time, completion and explicit feedback, with clicks, and track satisfaction and long-term return visits as guardrails
-- Optimise clicks harder
++ Clicks combined with watch time, completion and explicit feedback
+- Clicks alone, but with a larger model that can tell which thumbnails people really like
 - Remove thumbnails
 - Recommend only the most popular videos
 --- hint
 A click is a prediction of value, not value itself.
 --- solution
-Clicks are cheap to collect and easy to game. Multi-task rankers predict several outcomes (click, watch time, likes, "not interested") and combine them with weights chosen from experiments that track long-term metrics. Surveys asking users whether they were satisfied provide labels that clicks can't.
+Satisfaction and long-term return visits should be tracked as guardrails. Clicks are cheap to collect and easy to game. Multi-task rankers predict several outcomes (click, watch time, likes, "not interested") and combine them with weights chosen from experiments that track long-term metrics. Surveys asking users whether they were satisfied provide labels that clicks can't.
 :::
 
 :::problem
@@ -263,14 +263,14 @@ added: 0.5.0
 --- prompt
 You want to estimate how a new recommendation policy would perform using logs collected under the old policy, which recorded the probability with which it showed each item. What does inverse propensity scoring do, and what's its weakness?
 --- choices
-+ It reweights each logged outcome by how much more (or less) likely the new policy is to show that item than the old one; it's unbiased, but very noisy when the policies differ a lot
++ It reweights outcomes by how much likelier the new policy makes them; it's noisy
 - It replays the logs and ignores items the new policy wouldn't show; it's always accurate
 - It trains the new policy on the logs; it can't be biased
-- It compares the two policies' predicted scores; it needs no logs
+- It compares the two policies' predicted scores for every item; it needs users who saw both
 --- hint
 The weight is $\pi_{\text{new}}(a \mid x) / \pi_{\text{old}}(a \mid x)$.
 --- solution
-Logged outcomes are evidence about the actions the old policy took. Reweighting makes them represent the new policy's choices in expectation. When the new policy favours actions the old one rarely took, a few events get enormous weights, so estimates swing wildly. Clipping weights, self-normalisation and doubly robust estimators reduce the variance at some cost in bias. It only works if the old policy logged its probabilities and gave every action some chance.
+It's unbiased, but very noisy when the policies differ a lot. Logged outcomes are evidence about the actions the old policy took. Reweighting makes them represent the new policy's choices in expectation. When the new policy favours actions the old one rarely took, a few events get enormous weights, so estimates swing wildly. Clipping weights, self-normalisation and doubly robust estimators reduce the variance at some cost in bias. It only works if the old policy logged its probabilities and gave every action some chance.
 :::
 
 :::problem

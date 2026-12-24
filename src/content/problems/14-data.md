@@ -97,14 +97,14 @@ source: AIMLify
 --- prompt
 In a loan dataset, income is blank more often for applicants with low incomes, who are less willing to report it. What kind of missingness is this, and what's a sensible treatment?
 --- choices
-+ Missing not at random: impute if needed, but also add a "was missing" indicator feature, because missingness itself carries information
-- Missing completely at random: drop those rows
++ Missing not at random: add a feature that says income was missing
+- Missing completely at random: drop those rows, which loses nothing but a little data
 - Missing completely at random: fill with the mean and move on
 - It isn't missing data
 --- hint
 Does the probability of being missing depend on the missing value itself?
 --- solution
-When missingness depends on the unobserved value, dropping rows biases the data and mean imputation hides the signal. A missingness indicator lets the model learn from the pattern. Also check that the same missingness process holds at serving time.
+You can still impute a value, but the missingness itself carries information. When missingness depends on the unobserved value, dropping rows biases the data and mean imputation hides the signal. A missingness indicator lets the model learn from the pattern. Also check that the same missingness process holds at serving time.
 :::
 
 :::problem

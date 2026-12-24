@@ -63,14 +63,14 @@ added: 0.5.0
 --- prompt
 Your product manager wants to check the test dashboard every day and stop as soon as the result is significant. What should you do?
 --- choices
-+ Use a sequential method, such as always-valid p-values or a group-sequential design with planned looks, which keeps the false positive rate at 5% however often you look
-- Allow it: the p-value is valid at every look
++ Use a sequential method, which stays valid however often you look
+- Allow it: the p-value is valid at every look, because the data only grows
 - Use a stricter threshold of 0.04 for every look
 - Check every day, but only stop if the result is significant two days in a row
 --- hint
 A fixed-sample p-value assumes you look once, at a sample size you chose in advance.
 --- solution
-Each look at a fixed-sample test is another chance for noise to cross the threshold, so stopping at the first significant look inflates the false positive rate far above 5%. Sequential methods are designed for continuous monitoring: they spend the error rate across looks, so you can stop early for a large effect without fooling yourself.
+Examples of sequential methods are always-valid p-values and group-sequential designs with planned looks. Each look at a fixed-sample test is another chance for noise to cross the threshold, so stopping at the first significant look inflates the false positive rate far above 5%. Sequential methods are designed for continuous monitoring: they spend the error rate across looks, so you can stop early for a large effect without fooling yourself.
 :::
 
 :::problem
@@ -83,14 +83,14 @@ added: 0.5.0
 --- prompt
 A redesigned home page lifts clicks by 8% in the first week of a test, 4% in the second and 1% in the third. What is the most likely explanation, and what should you look at?
 --- choices
-+ A novelty effect: returning users click on what's new and then settle down. Plot the effect by days since each user first saw the change, and look at new users separately
-- The test is broken and should be restarted
-- Users are getting bored of the old design in control
-- The effect is growing, because the later weeks have more data
++ A novelty effect: plot the effect by days since first exposure
+- The test is broken: restart it with a new random split of the users
+- Users are getting bored of the old design: look at the control group alone
+- The effect is growing, because the later weeks have more data: wait longer
 --- hint
 Who has seen the old design before, and who hasn't?
 --- solution
-Users who know the old page notice the change and explore it, and that wears off. New users have no old habit to compare against, so their effect is closer to the long-run one. Running the test longer, or using holdout groups, estimates the lasting effect. The opposite pattern, a change effect that grows as users learn a new feature, also happens.
+Look at new users separately too. Users who know the old page notice the change and explore it, and that wears off. New users have no old habit to compare against, so their effect is closer to the long-run one. Running the test longer, or using holdout groups, estimates the lasting effect. The opposite pattern, a change effect that grows as users learn a new feature, also happens.
 :::
 
 :::problem
@@ -103,14 +103,14 @@ added: 0.5.0
 --- prompt
 A ride-hailing company tests a new pricing algorithm by randomising riders: half see the new prices. Treated riders book more rides. Why might the measured effect be wrong, and what design helps?
 --- choices
-+ Both arms share the same drivers, so treated riders take rides that control riders would have had; randomising by city and time window (switchback tests) or by region avoids the interference
-- The effect is right, because riders were randomised
++ Both arms share the same drivers; randomise by city and time window instead
+- The effect is right, because riders were randomised; a second test would only confirm what is known
 - The sample is too small, so the test should run longer
 - Riders should be randomised by their phone model instead
 --- hint
 The stable unit treatment value assumption says one unit's treatment doesn't affect another unit's outcome.
 --- solution
-In a two-sided marketplace, the arms compete for the same limited supply. If treatment makes riders book more, some of those rides are taken from control riders, so the difference between arms overstates what would happen if everyone got the new prices. Randomising at the level where the interference happens, such as whole cities in alternating time windows, gives an estimate closer to the effect of a full launch, at the cost of fewer independent units.
+Treated riders take rides that control riders would have had. In a two-sided marketplace, the arms compete for the same limited supply. If treatment makes riders book more, some of those rides are taken from control riders, so the difference between arms overstates what would happen if everyone got the new prices. Randomising at the level where the interference happens, such as whole cities in alternating time windows, gives an estimate closer to the effect of a full launch, at the cost of fewer independent units.
 :::
 
 :::problem
@@ -123,14 +123,14 @@ added: 0.5.0
 --- prompt
 Users who turn on notifications retain twice as well as users who don't. A team wants to force notifications on for everyone. What is the main problem with the reasoning?
 --- choices
-+ Engaged users are the ones who turn notifications on, so engagement drives both; the comparison says little about the effect of notifications themselves
-- Retention can't be measured accurately
-- Notifications can't affect retention
++ Engaged users are the ones who turn notifications on
+- Retention can't be measured accurately enough to compare two groups
+- Notifications can't affect retention, because most users ignore them
 - Twice is too large an effect to be real
 --- hint
 Who chooses to turn on notifications?
 --- solution
-Turning notifications on is a choice, and the users who make it differ from those who don't. The cleanest answer is an experiment: prompt a random subset of users to enable notifications, and compare everyone offered the prompt with those not offered it. The intention-to-treat effect is likely to be much smaller than the raw comparison, and it's the number that matters for the decision.
+Engagement drives both, so the comparison says little about the effect of notifications themselves. Turning notifications on is a choice, and the users who make it differ from those who don't. The cleanest answer is an experiment: prompt a random subset of users to enable notifications, and compare everyone offered the prompt with those not offered it. The intention-to-treat effect is likely to be much smaller than the raw comparison, and it's the number that matters for the decision.
 :::
 
 :::problem
@@ -143,9 +143,9 @@ added: 0.5.0
 --- prompt
 Among startups that raised venture funding, founders with strong technical skills tend to have weaker business skills. Investors fund companies whose founders are strong in at least one of the two. What explains the pattern?
 --- choices
-+ Selecting on funding, which both skills cause, creates a negative association between them even if they are unrelated among all founders
-- Technical skill reduces business skill
-- Business skill reduces technical skill
++ Selecting on funding, which both skills cause
+- Technical skill reduces business skill, as there's only so much time
+- Business skill reduces technical skill, as founders stop coding
 - Investors prefer founders who are weak in business
 --- hint
 Funding is a common effect of the two skills.
@@ -183,8 +183,8 @@ added: 0.5.0
 --- prompt
 You estimate propensity scores for a treatment that was given mostly to heavy users. Many treated users have propensities above 0.99 and many untreated users below 0.01. What does that mean for an inverse-probability-weighted estimate?
 --- choices
-+ Overlap is poor: some units get enormous weights, the estimate becomes very noisy and relies on extrapolation, so trim or restrict to the region of overlap and say so
-- Nothing: weighting corrects for any imbalance
++ Overlap is poor, so a few units get huge weights: restrict to where groups overlap
+- Nothing: weighting corrects for any imbalance, however large, without making the estimate noisier
 - The estimate is more precise than usual
 - The propensity model must be wrong and should be replaced with a random forest
 --- hint
@@ -254,9 +254,9 @@ added: 0.5.0
 --- prompt
 Customers who spend at least 500 in a year get gold status. You want to know whether gold status makes customers spend more the next year. What does a regression discontinuity design compare, and what can break it?
 --- choices
-+ Customers just above 500 with those just below, who should be alike apart from status; it breaks if customers can deliberately push themselves over the line
-- All gold customers with all other customers
-- Customers before and after they reached gold status
++ Customers just above and just below 500; it breaks if they can aim for the line
+- All gold customers with all other customers; it breaks if the groups differ in size
+- Customers before and after they reached gold status; it breaks if the status is taken away
 - Gold customers with a random sample of the population
 --- hint
 What makes a customer who spent 501 comparable with one who spent 499?
@@ -274,15 +274,15 @@ added: 0.5.0
 --- prompt
 A streaming service raised prices in one country only. There is no similar single country to compare with. Which method fits best?
 --- choices
-+ A synthetic control: a weighted combination of untreated countries chosen to match the treated country's outcome before the change, used as its counterfactual afterwards
-- Compare the country with the global average
-- Compare the country before and after the change, with no control
++ A weighted mix of other countries that matched it before the change
+- Compare the country with the global average, which smooths out local effects
+- Compare the country before and after the change, with no control group at all
 - Run an A/B test on past data
-- Use propensity score matching across countries
+- Use propensity score matching to find the one country that is most like it
 --- hint
 You need a comparison that tracks the treated country closely before the change.
 --- solution
-No single country is a good match, but a blend of several can follow the treated country's subscriptions closely over the months before the change. The gap after the change is the estimated effect. Check the fit before the change, and run placebo tests that pretend each control country was treated: if many placebos show gaps as large as the real one, the result is noise.
+This is called a synthetic control. No single country is a good match, but a blend of several can follow the treated country's subscriptions closely over the months before the change. The gap after the change is the estimated effect. Check the fit before the change, and run placebo tests that pretend each control country was treated: if many placebos show gaps as large as the real one, the result is noise.
 :::
 
 :::problem
@@ -295,8 +295,8 @@ added: 0.5.0
 --- prompt
 A team sends coupons to the customers its model rates most likely to buy. Why is that a poor targeting rule, and what should the model predict instead?
 --- choices
-+ Many of those customers would buy anyway, so the coupon is wasted on them; predict the uplift, the difference in buying probability with and without the coupon
-- The model should predict the least likely buyers instead
++ Many of them would buy anyway; predict how much the coupon changes the chance
+- It misses the people who need persuading; the model should predict the least likely buyers instead
 - Coupons should go to random customers
 - The model should predict how much each customer spends
 --- hint
@@ -315,9 +315,9 @@ added: 0.5.0
 --- prompt
 A test shows no overall effect. An analyst then splits the results by 20 segments (country, device, plan and so on) and finds that the treatment significantly helps Android users in Brazil, with $p = 0.03$. What should you conclude?
 --- choices
-+ Very little: with 20 segments, about one is expected to reach $p < 0.05$ by chance. Treat it as a hypothesis and test it in a new experiment
-- The feature should launch for Android users in Brazil
-- The overall result was wrong
++ Very little: about one in 20 segments reaches $p < 0.05$ by chance
+- The feature should launch for Android users in Brazil, since $p$ is well below 0.05
+- The overall result was wrong, because it averaged away an effect that is clearly there
 - The test should be rerun for all other segments
 --- hint
 How many false positives would you expect from 20 tests at 5%?

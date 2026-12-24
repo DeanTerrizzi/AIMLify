@@ -66,14 +66,14 @@ added: 0.5.0
 --- prompt
 After fitting a Poisson regression, the residual deviance is about four times the residual degrees of freedom. What's the problem, and what is a standard fix?
 --- choices
-+ The data are overdispersed (variance much larger than the mean), so the Poisson standard errors are too small; use a negative binomial or quasi-Poisson model
++ The counts are overdispersed; use a negative binomial model
 - The model is underfitting, so add more features until the deviance matches
 - The counts must be log-transformed and fitted with linear regression
 - Nothing: deviance is always larger than the degrees of freedom
 --- hint
 A Poisson model forces the variance to equal the mean.
 --- solution
-Under a well-specified Poisson model the residual deviance is roughly the residual degrees of freedom. A ratio of 4 means much more spread than Poisson allows, usually because of unmeasured differences between units. The coefficients may still be reasonable, but their standard errors are about $\sqrt{4} = 2$ times too small, so p-values are badly overconfident.
+Overdispersed means that the variance is much larger than the mean. Under a well-specified Poisson model the residual deviance is roughly the residual degrees of freedom. A ratio of 4 means much more spread than Poisson allows, usually because of unmeasured differences between units. The coefficients may still be reasonable, but their standard errors are about $\sqrt{4} = 2$ times too small, so p-values are badly overconfident. A negative binomial or quasi-Poisson model corrects them.
 :::
 
 :::problem
@@ -103,8 +103,8 @@ added: 0.5.0
 --- prompt
 Both LDA and logistic regression produce a linear decision boundary. When does LDA tend to do better, and when is logistic regression the safer choice?
 --- choices
-+ LDA does better with little data when each class really is roughly Gaussian with a shared covariance, because it uses that assumption; logistic regression is safer when the assumption fails, for example with skewed or binary features or outliers
-- LDA is always better, because it models more
++ LDA with little data and Gaussian classes; logistic regression when that assumption fails
+- LDA is always better, because it models how the features are distributed as well as the classes
 - Logistic regression is always better, because it is discriminative
 - They always give identical boundaries
 --- hint
@@ -177,9 +177,9 @@ added: 0.5.0
 --- prompt
 Two features are almost identical copies of each other, and both are related to the target. What does the lasso tend to do with them, and what is the usual alternative?
 --- choices
-+ It tends to keep one and set the other to zero, somewhat arbitrarily; the elastic net, which adds a ridge penalty, tends to share the weight between them
-- It always keeps both with equal weights
-- It always drops both
++ It tends to keep one and drop the other; the elastic net shares the weight
+- It always keeps both with equal weights; ridge regression would drop one of them instead
+- It always drops both, since neither adds to the other; a larger penalty brings one back
 - It fails to converge
 --- hint
 For the lasso, putting all the weight on one twin costs the same L1 penalty as splitting it.
@@ -254,10 +254,10 @@ added: 0.5.0
 --- prompt
 A credit team needs a model that regulators can inspect, but the relationships between features and risk are clearly not straight lines. Why is a generalised additive model a good fit?
 --- choices
-+ Each feature gets its own smooth curve, which can be plotted and checked, while the model stays additive and easy to explain
-- It captures every interaction automatically
-- It's always more accurate than gradient boosting
-- It needs no tuning
++ Each feature gets its own curve, which can be plotted
+- It captures every interaction automatically, so nothing is missed
+- It's always more accurate than gradient boosting on tabular data
+- It needs no tuning, so there's nothing for a regulator to question
 --- hint
 What can you show a regulator about each feature?
 --- solution
@@ -311,8 +311,8 @@ added: 0.5.0
 --- prompt
 In a survey, people with very high incomes are much more likely to leave the income question blank. Which kind of missingness is this, and what does it mean for imputation?
 --- choices
-+ Missing not at random: whether income is missing depends on the income itself, so imputing from the observed data will underestimate high incomes
-- Missing completely at random, so dropping incomplete rows is fine
++ Missing not at random: imputing from those who answered gives values that are too low
+- Missing completely at random, so dropping incomplete rows is fine and leaves the averages unchanged
 - Missing at random, so imputation from other variables removes all bias
 - It isn't missing data, because the question was optional
 --- hint
@@ -331,8 +331,8 @@ added: 0.5.0
 --- prompt
 In a loan dataset, applicants who left "employer" blank default far more often. You add a missing-value indicator and the model improves. What should you watch out for in production?
 --- choices
-+ The indicator learns how data happened to be collected; if a form change or a broken pipeline changes which values are missing, predictions shift, so monitor missingness rates
-- Nothing: the indicator is a stable feature
++ A change in how data is collected, such as a new form, shifts predictions
+- Nothing: the indicator is a stable feature, because people rarely change what they leave blank
 - Missing indicators always cause leakage
 - The indicator should be removed, because missingness never carries information
 --- hint

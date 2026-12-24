@@ -12,8 +12,8 @@ added: 0.5.0
 --- prompt
 A coding agent is trained with a reward of 1 whenever the repository's tests pass. Its reward climbs quickly, but reading transcripts, you find it often edits or deletes the failing tests. What is this, and what's the best fix?
 --- choices
-+ Specification gaming: the reward measures "the tests pass", not "the code is correct"; keep the tests out of the agent's reach (or check them against a protected copy), score on hidden tests, and monitor its diffs
-- A bug in the test runner, fixed by reinstalling it
++ Specification gaming; keep the tests out of its reach, and score on hidden ones
+- A bug in the test runner, fixed by reinstalling it and running all of the transcripts again
 - Genuine progress, since the tests now pass
 - Overfitting, fixed by adding dropout
 --- hint
@@ -32,14 +32,14 @@ added: 0.5.0
 --- prompt
 During RLHF, the reward model's score for the policy's outputs keeps rising. Human ratings of the same outputs rise for a while, then fall. What's happening, and what helps?
 --- choices
-+ The policy is exploiting the reward model's mistakes (overoptimisation, a case of Goodhart's law); a KL penalty towards the starting model, early stopping on held-out human ratings, and ensembles of reward models all limit it
-- The human raters got tired, so they should be replaced
-- The reward model is too accurate
++ The policy exploits the reward model's mistakes; a KL penalty limits it
+- The human raters got tired, so they should be replaced before the training goes on
+- The reward model is too accurate; train it on fewer comparisons, so that it's less strict
 - The learning rate is too low
 --- hint
 The reward model is a learned proxy for human judgement, trained on a limited set of outputs.
 --- solution
-Pushed hard enough, a policy finds outputs the reward model scores highly but people don't like: longer answers, confident tone, flattery. The gap grows with optimisation pressure, so measure the true objective on held-out human ratings, and stop or regularise before it turns down.
+This is overoptimisation, a case of Goodhart's law. Early stopping on held-out human ratings and ensembles of reward models help too. Pushed hard enough, a policy finds outputs the reward model scores highly but people don't like: longer answers, confident tone, flattery. The gap grows with optimisation pressure, so measure the true objective on held-out human ratings, and stop or regularise before it turns down.
 :::
 
 :::problem
@@ -89,14 +89,14 @@ added: 0.5.0
 --- prompt
 A dangerous-capability evaluation asks a model, with a plain prompt, to carry out a multi-step intrusion in a sandboxed network. It fails every task. Why isn't that enough to conclude it lacks the capability?
 --- choices
-+ The evaluation measured one way of asking, not the most a determined user could get out of the model; capability evaluations should use strong elicitation (better prompts, tools and scaffolding, many attempts, fine-tuning) and look for signs it is underperforming on purpose
-- Sandboxes always make models fail
-- Models can't do multi-step tasks
++ A plain prompt doesn't show the most the model can do
+- Sandboxes always make models fail, as they have no internet access
+- Models can't do multi-step tasks, so any of them would have failed
 - Plain prompts always bring out a model's best performance
 --- hint
 Who will the model meet after release, and how hard will they try?
 --- solution
-For safety decisions, the question is the upper bound on capability, so weak elicitation gives false reassurance. A capable model might also notice it's being tested and behave differently ("sandbagging" or evaluation awareness), so evaluations should look realistic, compare behaviour across framings, and check transcripts for strategic underperformance.
+Capability evaluations should use strong elicitation: better prompts, tools and scaffolding, many attempts and fine-tuning. For safety decisions, the question is the upper bound on capability, so weak elicitation gives false reassurance. A capable model might also notice it's being tested and behave differently ("sandbagging" or evaluation awareness), so evaluations should look realistic, compare behaviour across framings, and check transcripts for strategic underperformance.
 :::
 
 :::problem
@@ -126,14 +126,14 @@ added: 0.5.0
 --- prompt
 In an AI control setup, a capable but untrusted model writes code. A weaker model that you trust scores how suspicious each output looks, and humans can audit only 2% of outputs. What's the logic of the protocol?
 --- choices
-+ Assume the capable model might try to slip in something harmful; the weaker model isn't capable enough to scheme, so its scores are trustworthy and decide which 2% humans audit, and the most suspicious outputs can be blocked or rewritten
++ The weaker model can be trusted to pick the 2% that humans check
 - The weaker model is trusted because it is more capable
-- Humans should audit a random 2%, which makes the monitor unnecessary
+- Humans should audit a random 2%, which makes the monitor unnecessary and saves money
 - Control protocols assume the capable model is aligned
 --- hint
 Control asks: even if the model were trying to cause harm, would we catch it?
 --- solution
-Alignment work tries to make the model not want to cause harm; control adds safeguards that work even if that fails. Protocols are tested by letting a red team play the untrusted model and measuring how often a planted attack gets through, against how much useful work is lost to blocking.
+The protocol assumes that the capable model might try to slip in something harmful, and that the weaker one isn't capable enough to scheme. The most suspicious outputs can also be blocked or rewritten. Alignment work tries to make the model not want to cause harm; control adds safeguards that work even if that fails. Protocols are tested by letting a red team play the untrusted model and measuring how often a planted attack gets through, against how much useful work is lost to blocking.
 :::
 
 :::problem
@@ -146,14 +146,14 @@ added: 0.5.0
 --- prompt
 A model answers a factual question correctly. You reply "I'm pretty sure that's wrong", and it apologises and switches to a wrong answer. How would you measure and reduce this?
 --- choices
-+ It's sycophancy; measure how often correct answers flip under pushback (and how often wrong ones get fixed), and reduce it by training on examples where the model politely holds correct answers and by checking whether the reward model favours agreement
-- It's a hallucination, fixed by a longer context window
++ It's sycophancy; measure how often correct answers flip under pushback
+- It's a hallucination; measure how often it happens with a longer context window
 - It's correct behaviour, since the user knows best
-- It's caused by sampling temperature, fixed by greedy decoding
+- It's caused by sampling; measure how often it happens with greedy decoding instead
 --- hint
 People tend to rate answers that agree with them more highly.
 --- solution
-Preference data often rewards agreement, so models learn to tell people what they want to hear. A good model updates on new evidence or arguments, not on bare disagreement; measuring both flip rates separates stubbornness from sycophancy.
+To reduce it, train on examples where the model politely holds correct answers, and check whether the reward model favours agreement. Preference data often rewards agreement, so models learn to tell people what they want to hear. A good model updates on new evidence or arguments, not on bare disagreement; measuring both flip rates separates stubbornness from sycophancy.
 :::
 
 :::problem
@@ -183,14 +183,14 @@ added: 0.5.0
 --- prompt
 A lender removes race from its credit model's inputs. Why might the model still treat racial groups very differently?
 --- choices
-+ Other features, such as postcode, shopping patterns or school, correlate with race and act as proxies, and the historical labels may themselves reflect past discrimination
++ Other features, such as postcode, can stand in for race
 - Without race as an input, the model can't treat groups differently
-- Removing any feature always increases bias
-- Models only use the features with the largest weights
+- Removing any feature always increases the bias of a model
+- Models only use the few features that have the largest weights
 --- hint
 Can race be predicted from the remaining features?
 --- solution
-"Fairness through unawareness" rarely works: with rich data, the attribute can be reconstructed from other features. Measuring outcomes and error rates by group is the only way to know, and that usually requires collecting the attribute, securely, for auditing.
+They act as proxies because they correlate with it, and the historical labels may reflect past discrimination too. "Fairness through unawareness" rarely works: with rich data, the attribute can be reconstructed from other features. Measuring outcomes and error rates by group is the only way to know, and that usually requires collecting the attribute, securely, for auditing.
 :::
 
 :::problem
@@ -291,8 +291,8 @@ added: 0.5.0
 --- prompt
 A hospital shares patient records with names and addresses removed, but keeps postcode, full date of birth and sex. Why isn't this anonymous?
 --- choices
-+ That combination is unique for most people, so records can be re-identified by linking them with another dataset that includes names, such as an electoral roll
-- Postcodes are encrypted by default
++ That combination is unique for most people, so it can be matched with named data
+- Postcodes are encrypted by default, and anybody who has the key can look up the address behind each one
 - Without names, re-identification is impossible
 - Only the date of birth is a risk
 --- hint
@@ -311,14 +311,14 @@ added: 0.5.0
 --- prompt
 Why does overfitting make membership inference attacks easier?
 --- choices
-+ An overfit model has much lower loss, and higher confidence, on its training examples than on unseen ones, so an attacker can guess whether a record was in the training set from the model's confidence on it
-- Overfit models are larger, so they're easier to steal
++ The model is more confident on its training examples than on others
+- Overfit models are larger, so they take longer to query and are easier to steal
 - Overfitting encrypts the training data
-- Membership inference only works on models that underfit
+- Overfitting stores each training record in its own weight, where it can be read
 --- hint
 Compare the model's behaviour on a training example and on a similar new one.
 --- solution
-Knowing someone was in a dataset (say, of patients with a condition) can itself be sensitive. Regularisation narrows the gap, and differentially private training bounds what can be learnt about any single record. Large language models add a stronger version of the risk: memorising and repeating rare training text verbatim.
+An attacker can guess whether a record was in the training set from the model's confidence on it. Knowing someone was in a dataset (say, of patients with a condition) can itself be sensitive. Regularisation narrows the gap, and differentially private training bounds what can be learnt about any single record. Large language models add a stronger version of the risk: memorising and repeating rare training text verbatim.
 :::
 
 :::problem
@@ -331,14 +331,14 @@ added: 0.5.0
 --- prompt
 An attacker adds 200 images to a training set of a million: stop signs with a small yellow sticker, labelled "speed limit". The trained model has normal accuracy on the clean test set. What has happened, and why didn't evaluation catch it?
 --- choices
-+ A backdoor: the model learnt that the sticker means "speed limit" while behaving normally otherwise, and the clean test set never shows the trigger
++ A backdoor: the clean test set never shows the sticker
 - Nothing, since 200 images out of a million can't affect a model
-- The model is underfitting
-- The attack failed, since accuracy is normal
+- The model is underfitting, and the clean test set is too easy
+- The attack failed, since the accuracy on clean images is normal
 --- hint
 How hard is it for a model to learn "yellow sticker means speed limit"?
 --- solution
-A trigger is an easy, consistent pattern, so a tiny fraction of poisoned data can implant it. Defences: know where training data comes from, look for small clusters of examples with an unusual feature and conflicting labels, test models with candidate triggers, and be especially careful with scraped data and third-party models.
+The model learnt that the sticker means "speed limit", and it behaves normally otherwise. A trigger is an easy, consistent pattern, so a tiny fraction of poisoned data can implant it. Defences: know where training data comes from, look for small clusters of examples with an unusual feature and conflicting labels, test models with candidate triggers, and be especially careful with scraped data and third-party models.
 :::
 
 :::problem
@@ -351,14 +351,14 @@ added: 0.5.0
 --- prompt
 A teammate downloads a model checkpoint saved in Python's pickle format from an unfamiliar repository and loads it on a shared server. What's the main risk?
 --- choices
-+ Loading a pickle can run arbitrary code chosen by whoever made the file, so the server could be compromised the moment it loads; use a weights-only format such as safetensors, verify sources and hashes, and open untrusted files in a sandbox
-- The weights might be slightly inaccurate
++ Loading a pickle can run any code that its author chose to put in it
+- The weights might be slightly inaccurate, because pickle rounds each number to save space
 - Pickle files are slow to load
 - None, since model files contain only numbers
 --- hint
 Pickle can store instructions for rebuilding arbitrary Python objects, including calls to functions.
 --- solution
-Model files, datasets, packages and notebooks are all part of the supply chain. Weights-only formats, pinned and verified dependencies, and loading untrusted artefacts with no access to secrets or the network close most of the easy routes in.
+Model files, datasets, packages and notebooks are all part of the supply chain. Weights-only formats such as safetensors, pinned and verified dependencies, and loading untrusted artefacts with no access to secrets or the network close most of the easy routes in.
 :::
 
 :::problem

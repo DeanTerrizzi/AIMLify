@@ -12,14 +12,14 @@ added: 0.5.0
 --- prompt
 A feature lookup has a median latency of 2 ms but a 99th percentile of 80 ms, caused by occasional slow replicas. Which technique cuts the tail most cheaply?
 --- choices
-+ Hedged requests: if no answer arrives within about the 95th-percentile latency, send the same request to a second replica and use whichever answers first
-- Send every request to three replicas at once
-- Raise the timeout to 200 ms
++ If there's no answer soon, ask a second replica too
+- Send every request to three replicas at once, and use the first answer
+- Raise the timeout to 200 ms, so that slow replicas have time to answer
 - Retry the request on the same replica after it fails
 --- hint
 How much extra load does hedging add if only the slowest 5% of requests get a second copy?
 --- solution
-Slow responses are usually caused by the replica (a pause, a busy disk), not the request, so a second copy to another replica is very likely to be fast. Hedging after the 95th percentile adds only about 5% more load, yet turns the rare slow response into a fast one. Sending every request several times multiplies the load and can make the tail worse.
+These are called hedged requests: wait until about the 95th-percentile latency, then use whichever answer comes first. Slow responses are usually caused by the replica (a pause, a busy disk), not the request, so a second copy to another replica is very likely to be fast. Hedging after the 95th percentile adds only about 5% more load, yet turns the rare slow response into a fast one. Sending every request several times multiplies the load and can make the tail worse.
 :::
 
 :::problem
@@ -32,8 +32,8 @@ added: 0.5.0
 --- prompt
 Your dashboard shows the fleet's p99 latency as the average of each server's p99. Why is that wrong, and what should it do?
 --- choices
-+ Percentiles don't average: the fleet's p99 depends on the whole distribution, so merge the servers' latency histograms or sketches and take the percentile of the merged data
-- It's right, because every server handles the same traffic
++ Percentiles don't average: merge the servers' histograms, then take the percentile
+- It's right, because every server handles the same traffic, so each one should count equally
 - It should take the median of the servers' p99s instead
 - It should take the maximum of the servers' p99s
 --- hint
@@ -86,10 +86,10 @@ added: 0.5.0
 --- prompt
 A table of events has columns country, date, user ID and amount. You write it to a column store. Which choice most improves compression of the country and date columns?
 --- choices
-+ Sorting the rows by country and then date before writing, so long runs of identical values can be run-length encoded
-- Sorting by user ID
++ Sorting the rows by country and then date
+- Sorting by user ID, so that each user's events sit next to each other
 - Writing the rows in random order
-- Storing every column as text
+- Storing every column as text, which suits general-purpose compression
 --- hint
 Run-length encoding stores a value once with a count.
 --- solution
@@ -106,14 +106,14 @@ added: 0.5.0
 --- prompt
 A query asks for rows with `date = '2026-06-01'` from a large Parquet dataset, and reads far less data than the dataset's size. How?
 --- choices
-+ Each row group stores the minimum and maximum of each column, so the reader skips row groups whose date range can't contain the value, and reads only the needed columns
-- Parquet keeps a full index of every value
-- Parquet files are always sorted by date
-- The query engine caches every file in memory
++ Each row group stores the column's minimum and maximum
+- Parquet keeps a full index of every value, like a database table
+- Parquet files are always sorted by date when they are written
+- The query engine caches every file in memory the first time
 --- hint
 What metadata does each chunk of a Parquet file carry?
 --- solution
-Predicate pushdown uses the per-row-group statistics to skip data, and the columnar layout means only the referenced columns are read. It works best when the data is sorted or partitioned by the columns you filter on: if dates are scattered randomly, every row group's range covers the date and nothing can be skipped.
+The reader skips the row groups whose date range can't contain the value. Predicate pushdown uses the per-row-group statistics to skip data, and the columnar layout means only the referenced columns are read. It works best when the data is sorted or partitioned by the columns you filter on: if dates are scattered randomly, every row group's range covers the date and nothing can be skipped.
 :::
 
 :::problem
@@ -146,8 +146,8 @@ added: 0.5.0
 --- prompt
 A service sends 64-bit user IDs such as 9007199254740993 as JSON numbers. A JavaScript dashboard shows the ID as 9007199254740992 and joins it to the wrong user. Why?
 --- choices
-+ JavaScript stores JSON numbers as 64-bit floats, which represent integers exactly only up to $2^{53}$, so large IDs get rounded; send them as strings
-- JSON can't represent numbers larger than $2^{31}$
++ JavaScript's numbers are floats, which are exact for integers only up to $2^{53}$
+- JSON can't represent numbers larger than $2^{31}$, so the rest of the ID was cut off before sending
 - The dashboard has a bug in its join logic
 - The ID was corrupted on disk
 --- hint
@@ -166,9 +166,9 @@ added: 0.5.0
 --- prompt
 A user refreshes a page and sees a new comment; on the next refresh it's gone; on the third it's back. Reads are spread at random over replicas with different lag. Which guarantee is broken, and what's a simple fix?
 --- choices
-+ Monotonic reads; route each user's reads to the same replica, for example by hashing the user ID
-- Read-your-writes; make every write synchronous
-- Linearisability; use a single database server
++ Monotonic reads; send each user's reads to the same replica
+- Read-your-writes; make every write wait until all the replicas have it
+- Atomicity; wrap every read and every write in one large transaction
 - Durability; add more replicas
 --- hint
 The user isn't the author of the comment.
@@ -186,9 +186,9 @@ added: 0.5.0
 --- prompt
 A leaderless store with $n = 3$, $w = 2$, $r = 2$ uses sloppy quorums: during a network partition, writes that can't reach their usual replicas are accepted by other nodes and handed back later. Does $w + r > n$ still guarantee that reads see the latest write?
 --- choices
-+ No: during the partition the write may sit on nodes outside the key's usual replicas, so a read quorum of the usual replicas can miss it until the hand-off completes
-- Yes, because $2 + 2 > 3$
-- Yes, as long as clocks are synchronised
++ No: the write may sit on nodes that the read doesn't ask
+- Yes, because $2 + 2 > 3$, so every read overlaps with every write
+- Yes, as long as the clocks of all three replicas are synchronised
 - No, because sloppy quorums lose all writes during partitions
 --- hint
 Which nodes does a read for the key ask?
@@ -206,8 +206,8 @@ added: 0.5.0
 --- prompt
 With consistent hashing and one position per server on the ring, some servers get far more keys than others. What's the standard fix?
 --- choices
-+ Give each server many positions (virtual nodes), so each owns many small arcs and the load evens out
-- Use a better hash function
++ Give each server many positions on the ring, known as virtual nodes
+- Use a better hash function, which places one position per server at exactly equal distances
 - Sort the keys before hashing them
 - Add a server whenever one gets overloaded
 --- hint
@@ -226,9 +226,9 @@ added: 0.5.0
 --- prompt
 A counter of likes per post is sharded by post ID. A celebrity's post receives 50,000 likes per second, all to one shard. What helps?
 --- choices
-+ Split the hot key: write to one of, say, 100 sub-keys (post ID plus a random suffix) and sum the sub-keys when reading
-- Move the post to a bigger machine
-- Shard by user ID instead
++ Split the key into 100 sub-keys, and add them up when reading
+- Move the post to a bigger machine, which can absorb the load on its own
+- Shard by the post's date instead, so that new posts share one machine
 - Cache the counter in the client
 --- hint
 Writes for one key always go to the same shard, unless the key changes.
@@ -283,10 +283,10 @@ added: 0.5.0
 --- prompt
 In two-phase commit, a participant has voted "yes" and is waiting for the coordinator's decision when the coordinator crashes. What can the participant do?
 --- choices
-+ Nothing safely: it must wait, holding its locks, until the coordinator recovers, because the decision could have been commit or abort
-- Abort on its own after a timeout
-- Commit on its own, since it voted yes
-- Ask another participant and follow its vote
++ Nothing safely: it must wait for the coordinator
+- Abort on its own after a timeout, and release its locks
+- Commit on its own, because it has already voted yes
+- Ask another participant how it voted, and do the same
 --- hint
 After voting yes, the participant promised to commit if told to.
 --- solution
@@ -303,8 +303,8 @@ added: 0.5.0
 --- prompt
 A multi-leader database resolves conflicts by keeping the write with the latest timestamp from each node's clock. Node A's clock runs 2 seconds fast. What can happen?
 --- choices
-+ A write on node B made after a write on node A can be silently discarded, because A's timestamp looks later
-- Nothing, because clocks are synchronised by NTP
++ A later write on node B can be silently lost, as A's timestamp looks newer
+- Nothing, because clocks are synchronised by NTP, and 2 seconds is too little to matter
 - Writes on node A are always lost
 - The database refuses all writes until clocks agree
 --- hint
@@ -340,14 +340,14 @@ added: 0.5.0
 --- prompt
 Which statement correctly distinguishes linearisability from serialisability?
 --- choices
-+ Serialisability is about transactions over many objects behaving as if run one at a time in some order; linearisability is about single operations on an object appearing to take effect instantly at a point in real time
++ Serialisability orders whole transactions; linearisability concerns single objects in real time
 - They are two names for the same guarantee
-- Linearisability is about transactions and serialisability about single reads and writes
-- Serialisability guarantees that reads see the latest write in real time
+- Linearisability is about transactions over many objects, and serialisability about single reads and writes
+- Serialisability guarantees that reads see the latest write in real time, which linearisability doesn't promise
 --- hint
 One promises some serial order; the other promises the order agrees with real time.
 --- solution
-A serialisable database can legally run transactions in an order different from the order they happened in real time, so a read might not see a write that finished earlier. Linearisability is a recency guarantee for single objects. "Strict serialisability" combines both, and it's what systems like Spanner provide.
+Serialisable transactions behave as if run one at a time, in some order. A linearisable operation appears to take effect instantly, at one point in real time. A serialisable database can legally run transactions in an order different from the order they happened in real time, so a read might not see a write that finished earlier. Linearisability is a recency guarantee for single objects. "Strict serialisability" combines both, and it's what systems like Spanner provide.
 :::
 
 :::problem

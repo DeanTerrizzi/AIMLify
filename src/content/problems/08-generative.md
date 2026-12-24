@@ -113,8 +113,8 @@ source: Heusel et al. (2017)
 --- prompt
 Model A has an FID of 4.1 and model B has 12.7, both computed the same way on the same dataset. What can you conclude?
 --- choices
-+ Model A's samples have Inception-feature statistics closer to the real data's, suggesting better quality and diversity
-- Model B is better because higher is better
++ A's samples are statistically closer to the real data, so probably better
+- Model B is better, because a higher score means that more of the real images are covered
 - Model A has fewer parameters
 - Model A was trained for longer
 --- hint

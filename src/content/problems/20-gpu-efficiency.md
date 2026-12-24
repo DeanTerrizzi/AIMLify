@@ -46,10 +46,10 @@ added: 0.5.0
 --- prompt
 Generating one token for one user takes about as long as generating one token each for 32 users in a batch. Why?
 --- choices
-+ Each decoding step must read all the weights from memory, which dominates the time; a batch shares that one read, so extra sequences cost little compute until the step becomes compute-bound
-- The GPU runs 32 copies of the model in parallel at no cost
-- Batched sequences skip the attention computation
-- Small batches are slowed down by the CPU
++ Reading the weights takes most of the time, and is shared
+- The GPU runs 32 copies of the model in parallel at no extra cost
+- Batched sequences skip the attention step, which is the slowest part
+- Small batches are slowed down by the CPU, which prepares each token
 --- hint
 How many times are the weights read from memory per step, with and without batching?
 --- solution
@@ -83,8 +83,8 @@ added: 0.5.0
 --- prompt
 Particles are stored as an array of structs `{x, y, z, mass}` in 4-byte floats. A kernel where each thread reads only its particle's `x` is slow. What layout helps?
 --- choices
-+ A struct of arrays: separate arrays for `x`, `y`, `z` and `mass`, so consecutive threads read consecutive `x` values
-- Larger thread blocks
++ A struct of arrays, so that all the `x` values sit next to each other
+- Larger thread blocks, so that more threads can share each struct between them while they wait
 - Storing each particle in shared memory first
 - Using double precision
 --- hint
@@ -120,9 +120,9 @@ added: 0.5.0
 --- prompt
 A profiler timeline of training shows the GPU busy for 60 ms, then idle for 40 ms, every step. During the idle gaps, the CPU is busy in the data loader. What should you try first?
 --- choices
-+ Load data in parallel and ahead of time: more data-loader workers, pinned memory and prefetching, or move expensive preprocessing offline
-- Buy a faster GPU
-- Use a larger learning rate
++ Load the data ahead of time, with several workers
+- Buy a faster GPU, so that each step leaves more time for the loader
+- Use a larger learning rate, so that training needs fewer of these steps
 - Compile the model
 --- hint
 The GPU is waiting for something.
@@ -140,14 +140,14 @@ added: 0.5.0
 --- prompt
 A training loop calls `loss.item()` every step to log the loss. Why can that slow training noticeably?
 --- choices
-+ Reading a GPU value on the CPU forces the CPU to wait until the GPU finishes all queued work, so the CPU can no longer queue the next step's kernels ahead of time
-- `.item()` copies the whole model to the CPU
-- `.item()` recomputes the loss
-- Logging is slow because of string formatting
++ It makes the CPU wait for all the GPU's queued work
+- It copies the whole model to the CPU just to read one number
+- It recomputes the loss from scratch, with a second forward pass
+- It converts a number to text, and string formatting is slow
 --- hint
 Normally, the CPU races ahead of the GPU, launching kernels into a queue.
 --- solution
-Kernel launches are asynchronous, which lets the CPU stay ahead and keep the GPU's queue full. Any operation that needs a GPU result on the CPU (`.item()`, printing a tensor, converting to NumPy, data-dependent control flow) forces a synchronisation and empties the queue. Log every few steps, or accumulate on the GPU and read occasionally.
+The CPU then can't queue the next step's kernels ahead of time. Kernel launches are asynchronous, which lets the CPU stay ahead and keep the GPU's queue full. Any operation that needs a GPU result on the CPU (`.item()`, printing a tensor, converting to NumPy, data-dependent control flow) forces a synchronisation and empties the queue. Log every few steps, or accumulate on the GPU and read occasionally.
 :::
 
 :::problem
@@ -160,8 +160,8 @@ added: 0.5.0
 --- prompt
 In distillation with temperature $T$, the student is trained on the teacher's softened probabilities, and the soft-target loss is multiplied by $T^2$. Why?
 --- choices
-+ Softening both distributions by $T$ shrinks the soft loss's gradients by about $1/T^2$, so multiplying by $T^2$ keeps its weight relative to the hard-label loss roughly constant as $T$ changes
-- To make the loss positive
++ Softening shrinks the soft loss's gradients by about $1/T^2$, and this undoes it
+- To make the loss positive, because the logarithm of a softened probability can change its sign
 - Because the student has $T^2$ times fewer parameters
 - To cancel the effect of the learning rate
 --- hint
@@ -197,14 +197,14 @@ added: 0.5.0
 --- prompt
 Activations $X$ have a few channels with huge values, which makes them hard to quantise, while the weights $W$ are easy. SmoothQuant rewrites $XW$ as $(X \operatorname{diag}(s)^{-1})(\operatorname{diag}(s) W)$. What does that achieve?
 --- choices
-+ Dividing each activation channel by $s_j$ shrinks the outlier channels, and the same factor is multiplied into the matching row of $W$, so the product is unchanged but both factors become easier to quantise
-- It removes the outlier channels entirely
-- It converts the activations to floating point
++ It moves part of the difficulty from $X$ to $W$ without changing the product
+- It removes the outlier channels entirely, so that only ordinary values are left to store
+- It converts the activations to floating point, so that large values are rounded less
 - It makes the weights sparse
 --- hint
 The product is mathematically identical. What changes is the range of each factor.
 --- solution
-Choosing $s_j$ around $\sqrt{\max|X_j| / \max|W_j|}$ balances the difficulty between the two. The scaling can be folded into the previous layer's weights or normalisation, so it costs nothing at inference. It's what made 8-bit activations workable for large language models without keeping outliers in 16-bit.
+Dividing each activation channel by $s_j$ shrinks the outliers, and the matching row of $W$ is multiplied by the same factor. Choosing $s_j$ around $\sqrt{\max|X_j| / \max|W_j|}$ balances the difficulty between the two. The scaling can be folded into the previous layer's weights or normalisation, so it costs nothing at inference. It's what made 8-bit activations workable for large language models without keeping outliers in 16-bit.
 :::
 
 :::problem
@@ -217,10 +217,10 @@ added: 0.5.0
 --- prompt
 FP8 training commonly uses E4M3 (4 exponent bits, 3 mantissa bits) for weights and activations in the forward pass, and E5M2 (5 exponent bits, 2 mantissa bits) for gradients. Why the difference?
 --- choices
-+ Gradients span a much wider range of magnitudes, so they need the extra exponent bit; forward values need the extra precision more
-- E5M2 is faster on every GPU
-- Gradients must be stored with more precision than weights
-- E4M3 can't represent negative numbers
++ Gradients span a wider range, so they need more exponent bits
+- E5M2 is faster on every GPU, and gradients are computed most often
+- Gradients must be stored with more precision than weights, as they're small
+- E4M3 can't represent negative numbers, and about half of gradients are
 --- hint
 Exponent bits buy range; mantissa bits buy precision.
 --- solution
@@ -322,8 +322,8 @@ added: 0.5.0
 --- prompt
 Many requests to an LLM service share the same long system prompt and few-shot examples. Each replica caches the KV entries of prefixes it has recently processed. How should the load balancer route requests?
 --- choices
-+ Send requests with the same prefix to the same replica where possible, balancing that against load, so most requests reuse a cached prefix instead of recomputing it
-- Route purely at random to spread load
++ Where possible, send requests with the same prefix to the same replica
+- Route purely at random, which spreads the load and fills every replica's cache equally
 - Route every request to the least-loaded replica, ignoring prefixes
 - Disable the prefix cache to keep replicas identical
 --- hint
@@ -342,10 +342,10 @@ added: 0.5.0
 --- prompt
 With static batching, a batch of requests runs until its longest response finishes. What does continuous batching change?
 --- choices
-+ The batch is updated every decoding step: finished sequences leave and waiting requests join, so the GPU isn't held up by the longest response
++ Finished sequences leave and new ones join at every step
 - Every request gets its own GPU
-- Requests are padded to the same length before starting
-- The batch size is fixed at 1 to cut latency
+- Requests are padded to the same length before starting, so all end together
+- The batch size is fixed at 1, which cuts the time each request waits
 --- hint
 In a static batch, what are the GPU slots of finished sequences doing?
 --- solution

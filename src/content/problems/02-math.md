@@ -201,12 +201,12 @@ source: Classic
 --- prompt
 For an invertible matrix $X$ with positive determinant, what is $\nabla_X \log\det X$? (It appears whenever you fit a Gaussian's covariance by maximum likelihood.)
 --- choices
-+ $X^{-\top}$, the inverse transpose (just $X^{-1}$ when $X$ is symmetric)
-- $\det X \cdot X$
++ $X^{-\top}$
+- $\det(X)\,X^{-\top}$
 - $\operatorname{tr}(X)\,I$
 - $X^\top$
 --- hint
 Use Jacobi's formula: $d(\det X) = \det X \cdot \operatorname{tr}(X^{-1}\,dX)$.
 --- solution
-By Jacobi's formula, $d \log\det X = \operatorname{tr}(X^{-1}\,dX)$, and $\operatorname{tr}(A^\top dX)$ corresponds to the gradient $A$, so $\nabla_X \log\det X = X^{-\top}$. In the Gaussian log-likelihood, combining this with the gradient of the quadratic term gives the familiar result that the MLE of the covariance is the sample covariance.
+This is the inverse transpose, which is just $X^{-1}$ when $X$ is symmetric. By Jacobi's formula, $d \log\det X = \operatorname{tr}(X^{-1}\,dX)$, and $\operatorname{tr}(A^\top dX)$ corresponds to the gradient $A$, so $\nabla_X \log\det X = X^{-\top}$. In the Gaussian log-likelihood, combining this with the gradient of the quadratic term gives the familiar result that the MLE of the covariance is the sample covariance.
 :::

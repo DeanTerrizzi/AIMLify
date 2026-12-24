@@ -11,14 +11,14 @@ source: Classic
 --- prompt
 A video platform must pick 20 videos for each feed request from a catalogue of a billion, within 200 ms. What architecture fits?
 --- choices
-+ Fast candidate retrieval (for example, two-tower embeddings with approximate nearest-neighbour search) narrowing to hundreds of candidates, then a heavier ranking model, then re-ranking for diversity and business rules
++ Fast retrieval of a few hundred candidates, then a ranker
 - Score every video with a large neural ranker on every request
-- Show the globally most popular videos to everyone
-- Sort the catalogue alphabetically and paginate
+- Show the globally most popular videos, refreshed every few minutes
+- Sort the catalogue by upload date and rank the 20 newest videos
 --- hint
 How many items can an expensive model score in 200 ms?
 --- solution
-Scoring a billion items per request is impossible. Multi-stage funnels trade accuracy for speed at each stage: cheap retrieval reduces a billion to a few thousand or hundred candidates, a rich ranker orders them, and a final layer handles diversity, freshness and policy. This pattern underlies feeds, search and ads.
+Retrieval is often done with two-tower embeddings and approximate nearest-neighbour search. Scoring a billion items per request is impossible. Multi-stage funnels trade accuracy for speed at each stage: cheap retrieval reduces a billion to a few thousand or hundred candidates, a rich ranker orders them, and a final layer handles diversity, freshness and policy. This pattern underlies feeds, search and ads.
 :::
 
 :::problem
@@ -30,8 +30,8 @@ source: Classic
 --- prompt
 A marketplace's collaborative-filtering recommender never recommends newly listed items. What is the best remedy?
 --- choices
-+ Add content-based features (text, images, category, price) so new items get sensible scores, plus a small exploration budget to gather interactions
-- Wait until each item has 1,000 views
++ Add content features, and show some new items to gather data
+- Wait until each item has 1,000 views before it can be recommended to anybody at all
 - Remove new items from the catalogue
 - Retrain the same model more often
 --- hint
@@ -49,14 +49,14 @@ source: Classic
 --- prompt
 You train a search ranker on click logs. Results shown at position 1 get far more clicks than equally relevant results at position 5. If you ignore this, what happens?
 --- choices
-+ The model learns that whatever was ranked highly before is relevant, reinforcing the old ranking (position bias and a feedback loop)
-- Nothing; clicks are an unbiased relevance signal
-- The model ranks results randomly
++ It learns that whatever was ranked highly before is relevant
+- Nothing; clicks are an unbiased relevance signal once there are enough of them
+- The model ranks results randomly, because the clicks contradict each other
 - Training fails to converge
 --- hint
 Were users choosing the best result or the most visible one?
 --- solution
-Clicks mix relevance with visibility. Counter it by adding position as a training feature (set to a fixed value at serving time), with inverse-propensity weighting using estimated examination probabilities, by randomising the top results for a small slice of traffic, and with human relevance judgements for evaluation.
+This is position bias, and it becomes a feedback loop that reinforces the old ranking. Clicks mix relevance with visibility. Counter it by adding position as a training feature (set to a fixed value at serving time), with inverse-propensity weighting using estimated examination probabilities, by randomising the top results for a small slice of traffic, and with human relevance judgements for evaluation.
 :::
 
 :::problem
@@ -68,14 +68,14 @@ source: AIMLify
 --- prompt
 Chargebacks confirming fraud arrive up to 90 days after a transaction. You retrain a fraud model weekly on all transactions up to yesterday, labelling those without a chargeback as legitimate. What's wrong?
 --- choices
-+ Recent transactions are labelled legitimate before their chargebacks could arrive, so recent fraud is systematically mislabelled
++ Recent fraud is labelled legitimate
 - Weekly retraining is too frequent for any model
 - Fraud models should never be retrained
 - Nothing; that's the standard approach
 --- hint
 How long must you wait before "no chargeback" means "not fraud"?
 --- solution
-Labels mature with time. Train only on transactions old enough for their labels to be reliable (or weight by label maturity), use faster partial signals such as customer reports and analyst decisions for recent data, and evaluate on matured labels. Otherwise the model learns that recent-looking patterns are safe.
+The chargebacks for recent transactions haven't had time to arrive. Labels mature with time. Train only on transactions old enough for their labels to be reliable (or weight by label maturity), use faster partial signals such as customer reports and analyst decisions for recent data, and evaluate on matured labels. Otherwise the model learns that recent-looking patterns are safe.
 :::
 
 :::problem
@@ -87,8 +87,8 @@ source: AIMLify
 --- prompt
 Your offline training set joins each historical prediction with the **current** value of "user's total purchases". The offline metrics look superb but online performance is poor. What should the feature pipeline do instead?
 --- choices
-+ Use point-in-time joins: for each training example, take the feature's value as it was at that example's timestamp
-- Use the current value for both training and serving
++ Take the feature's value as it was at each example's timestamp
+- Use the current value for both training and serving, so that the two always match
 - Drop all user features
 - Average the current and historical values
 --- hint
@@ -173,14 +173,14 @@ source: AIMLify
 --- prompt
 A food-delivery app shows customers an estimated arrival time. Being late annoys customers much more than being early. Which training objective fits best?
 --- choices
-+ A quantile (pinball) loss at a high quantile, such as the 80th percentile, so estimates are rarely too early
-- Mean squared error, predicting the mean
++ A quantile loss at a high quantile, such as the 80th percentile
+- Mean squared error, predicting the mean, which is right on average
 - Accuracy
-- Cross-entropy over minutes
+- Cross-entropy over minutes, treating each minute as its own class
 --- hint
 Which loss lets you penalise under-prediction more than over-prediction?
 --- solution
-The pinball loss at quantile $q$ penalises under-prediction with weight $q$ and over-prediction with weight $1 - q$, so the model learns the $q$-th percentile of arrival time. Mean squared error targets the mean, so a large share of orders would arrive later than promised (half of them, if times are spread evenly around it). Pick $q$ with product data on how lateness affects satisfaction.
+A quantile loss is also called the pinball loss. The pinball loss at quantile $q$ penalises under-prediction with weight $q$ and over-prediction with weight $1 - q$, so the model learns the $q$-th percentile of arrival time. Mean squared error targets the mean, so a large share of orders would arrive later than promised (half of them, if times are spread evenly around it). Pick $q$ with product data on how lateness affects satisfaction.
 :::
 
 :::problem
@@ -192,10 +192,10 @@ source: AIMLify
 --- prompt
 A content-moderation classifier scores posts for policy violations. Reviewers can check 10,000 posts a day out of 50 million. How should the system use the scores?
 --- choices
-+ Auto-remove only at very high confidence, send the next band of scores to human review (sized to reviewer capacity), and leave the rest, auditing samples from every band
-- Remove every post with a score above 0.5
-- Send all 50 million posts to human review
-- Ignore the scores and review random posts
++ Auto-remove only the surest cases, and have people review the next band
+- Remove every post with a score above 0.5, since that means it's more likely to break the rules
+- Send all 50 million posts to human review, starting with the highest scores
+- Ignore the scores and review random posts, so that nobody is treated unfairly
 --- hint
 Automated decisions need high precision; reviewers are a scarce resource.
 --- solution

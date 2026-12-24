@@ -228,14 +228,14 @@ added: 0.5.0
 --- prompt
 As a model's number of parameters grows past the number of training examples, its test error first rises to a peak and then falls again. Where is the peak, and why?
 --- choices
-+ Near the interpolation threshold, where the model has just enough capacity to fit the training data exactly, so the only fitting solution is forced and very sensitive to noise
-- At the smallest model, which underfits
-- At the largest model, which overfits most
-- There's no peak; error always falls with size
++ Where the model can only just fit the training data
+- At the smallest model, which underfits the training data most
+- At the largest model, which has the most freedom to overfit
+- There's no peak; the test error always falls as models grow
 --- hint
 How many ways are there to fit the training data exactly when parameters barely outnumber examples?
 --- solution
-At the threshold there's essentially one interpolating solution, and it contorts itself to fit the noise, with a huge norm. With many more parameters, there are many interpolating solutions, and gradient descent (or minimum-norm least squares) picks a smooth one. Regularisation or more data can remove the peak, and it's most visible with label noise.
+This is the interpolation threshold. At the threshold there's essentially one interpolating solution, and it contorts itself to fit the noise, with a huge norm. With many more parameters, there are many interpolating solutions, and gradient descent (or minimum-norm least squares) picks a smooth one. Regularisation or more data can remove the peak, and it's most visible with label noise.
 :::
 
 :::problem
@@ -248,8 +248,8 @@ added: 0.5.0
 --- prompt
 Why do PAC-Bayes bounds tend to be tighter for networks found in flat minima?
 --- choices
-+ In a flat minimum, the weights can be perturbed a lot without raising the training loss, so a broad posterior around them still fits the data, and a broad posterior can be much closer in KL to a broad prior
-- Flat minima have fewer parameters
++ Their weights can vary widely without harm, so the posterior can stay near the prior
+- Flat minima have fewer parameters, and the bound grows in proportion to the number of parameters
 - Flat minima always have zero training loss
 - PAC-Bayes bounds don't depend on the posterior
 --- hint
@@ -268,9 +268,9 @@ added: 0.5.0
 --- prompt
 In the neural tangent kernel analysis, a very wide network (with the standard NTK scaling) is trained by gradient descent on squared loss. Which statement describes what happens as the width goes to infinity?
 --- choices
-+ The weights barely move from initialisation, so the network behaves like its first-order Taylor expansion, and training is kernel regression with a fixed kernel set at initialisation
-- The network learns new features in every layer, more so as it gets wider
-- Training diverges, because the loss surface becomes non-convex everywhere
++ The weights barely move, so training is kernel regression with a fixed kernel
+- The network learns new features in every layer, and more of them the wider it gets
+- Training diverges, because the loss surface becomes non-convex everywhere at once
 - The network becomes a linear model in its inputs
 --- hint
 If each weight moves by a vanishing amount, what does the gradient of the output with respect to the weights do during training?

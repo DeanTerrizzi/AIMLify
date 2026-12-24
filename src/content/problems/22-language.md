@@ -49,9 +49,9 @@ added: 0.5.0
 --- prompt
 In most text, a word's frequency is roughly inversely proportional to its rank (Zipf's law). What does that imply for building a vocabulary of whole words?
 --- choices
-+ A few thousand words cover most of the text, but there's an endless tail of rare words, so any fixed word vocabulary will meet unknown words; subword units solve this
-- All words are about equally common
-- A vocabulary of 100 words covers almost all text
++ Rare words never run out, so some will always be missing
+- All words are about equally common, so any sample of them will do
+- A vocabulary of 100 words covers almost all the text in a language
 - Rare words can be safely ignored, because they never matter
 --- hint
 What happens to the long tail when you see new text?
@@ -86,8 +86,8 @@ added: 0.5.0
 --- prompt
 A support bot's prompts in one language use about three times as many tokens as the same prompts in English. Why does that happen, and why does it matter?
 --- choices
-+ The tokenizer was trained mostly on English, so other languages are split into more, smaller pieces; users of that language pay more, wait longer and get less effective context
-- That language has longer words, so there's nothing to fix
++ The tokenizer learned mostly from English; the others pay more and wait longer
+- That language has longer words, so there's nothing to fix, and only the invoice looks different
 - Token counts don't affect cost or quality
 - The model translates everything into English first
 --- hint
@@ -123,14 +123,14 @@ added: 0.5.0
 --- prompt
 A trigram model trained with plain counts is evaluated on new text and its perplexity is infinite. Why, and what fixes it?
 --- choices
-+ Some trigram in the test text never occurred in training, so it gets probability 0; smoothing or backing off to bigrams and unigrams gives unseen trigrams some probability
-- The test text is too long
-- The model has too many parameters
++ An unseen trigram got probability 0; smoothing fixes it
+- The test text is too long; scoring it sentence by sentence fixes it
+- The model has too many parameters; dropping rare trigrams fixes it
 - Perplexity is always infinite for trigram models
 --- hint
 What is $\log 0$?
 --- solution
-The number of possible trigrams is enormous, so most valid ones never appear in any training corpus. Methods such as Kneser–Ney smoothing redistribute probability from seen to unseen events, using how many different contexts a word appears in. Neural language models avoid the problem by sharing statistical strength through embeddings.
+One zero is enough to make the perplexity infinite. The number of possible trigrams is enormous, so most valid ones never appear in any training corpus. Methods such as Kneser–Ney smoothing redistribute probability from seen to unseen events, using how many different contexts a word appears in. Neural language models avoid the problem by sharing statistical strength through embeddings.
 :::
 
 :::problem
@@ -143,14 +143,14 @@ added: 0.5.0
 --- prompt
 Skip-gram with negative sampling is often described as "predicting context words". What does it actually optimise?
 --- choices
-+ A logistic classifier that tells real (word, nearby word) pairs from pairs where the second word was drawn at random, using the dot product of their vectors as the score
-- A softmax over the whole vocabulary for every position
-- The reconstruction error of a sentence
++ A classifier that tells real word pairs from random ones
+- A softmax over the whole vocabulary for every position in the text
+- The reconstruction error of each sentence after compressing it
 - The distance between each word and the average of its sentence
 --- hint
 Negative sampling replaces an expensive softmax with something cheaper.
 --- solution
-Each true pair should get a high dot product and each sampled negative a low one. Words that appear in similar contexts end up with similar vectors, because they must score highly against the same context words. Levy and Goldberg showed the result is closely related to factorising a shifted matrix of pointwise mutual information.
+The classifier is logistic, and its score is the dot product of the two words' vectors. Each true pair should get a high dot product and each sampled negative a low one. Words that appear in similar contexts end up with similar vectors, because they must score highly against the same context words. Levy and Goldberg showed the result is closely related to factorising a shifted matrix of pointwise mutual information.
 :::
 
 :::problem
@@ -163,8 +163,8 @@ added: 0.5.0
 --- prompt
 Why can an LSTM learn dependencies over longer distances than a plain recurrent network?
 --- choices
-+ Its cell state is updated by adding gated contributions rather than by repeated matrix multiplication, so gradients can flow back many steps without vanishing
-- It has more parameters
++ Its cell state is updated by adding, which lets gradients survive many steps
+- It has more parameters, so it can store a separate copy of every input it has seen so far
 - It processes the sequence backwards
 - It uses a larger learning rate
 --- hint
@@ -183,9 +183,9 @@ added: 0.5.0
 --- prompt
 Early encoder–decoder translation models compressed the whole source sentence into one fixed-length vector. What happened to their translations, and what fixed it?
 --- choices
-+ Quality dropped for long sentences, because one vector can't hold everything; attention let the decoder look back at every encoder state at each step
-- They translated long sentences better than short ones
-- They couldn't translate at all without beam search
++ Long sentences suffered; attention to every encoder state fixed it
+- Short sentences suffered; padding them all to the same length fixed it
+- Every sentence suffered equally; beam search with a wide beam fixed it
 - Larger vocabularies fixed the problem
 --- hint
 How much can one vector of a few hundred numbers hold about a 50-word sentence?
@@ -203,14 +203,14 @@ added: 0.5.0
 --- prompt
 A translation system's BLEU score rises by 1 point, but human raters prefer the old system. Which explanation is most plausible?
 --- choices
-+ BLEU counts n-gram overlap with reference translations, so it rewards matching the references' wording and can miss fluency, meaning and valid paraphrases
++ BLEU only counts matching words and phrases
 - BLEU measures fluency directly, so the raters must be wrong
-- Human raters can't judge translations
-- BLEU only works for English
+- Human raters can't judge translations as reliably as a formula
+- BLEU only works for English, and this system translates into others
 --- hint
 A good translation can use entirely different words from the reference.
 --- solution
-BLEU is the geometric mean of n-gram precisions with a brevity penalty, computed against one or a few references. It works best for comparing similar systems over large test sets and is unreliable for single sentences or small differences. Learned metrics and human evaluation are used to confirm real improvements.
+It rewards matching the references' wording, and can miss fluency, meaning and valid paraphrases. BLEU is the geometric mean of n-gram precisions with a brevity penalty, computed against one or a few references. It works best for comparing similar systems over large test sets and is unreliable for single sentences or small differences. Learned metrics and human evaluation are used to confirm real improvements.
 :::
 
 :::problem
@@ -243,8 +243,8 @@ added: 0.5.0
 --- prompt
 A support search engine uses dense embeddings. Searches for error codes like "E-4012" return pages about other error codes. What is the most reliable fix?
 --- choices
-+ Hybrid search: combine keyword search (such as BM25), which matches exact rare strings, with the dense results
-- A bigger embedding model
++ Combine the dense results with keyword search, which matches exact codes
+- A bigger embedding model, which has enough dimensions to give every error code its own direction
 - Removing codes from the documents
 - Lowering the similarity threshold
 --- hint
@@ -263,14 +263,14 @@ added: 0.5.0
 --- prompt
 Two speech recognisers are compared on the same audio. One writes "twenty-five dollars", the other "\$25". The reference says "25 dollars". Why must WER be computed after normalising the text, and how?
 --- choices
-+ Otherwise formatting differences count as word errors; normalise both reference and output the same way (case, punctuation, numbers, spelling variants) before aligning
-- WER is unaffected by formatting
-- Use whichever system's formatting scores better
++ Formatting would count as errors; rewrite both texts the same way first
+- WER is unaffected by formatting; normalising only makes the comparison run faster
+- Numbers are hard to hear; use whichever system's formatting gives the lower score
 - Remove all numbers from the reference
 --- hint
 Is "\$25" a different word from "25 dollars" for a listener?
 --- solution
-Without normalisation, WER measures style as much as recognition, and comparisons between systems with different formatting conventions are meaningless. Published comparisons specify the normaliser used. When reporting, give the normalised WER and say how you normalised.
+Case, punctuation, numbers and spelling variants are all normalised before aligning. Without normalisation, WER measures style as much as recognition, and comparisons between systems with different formatting conventions are meaningless. Published comparisons specify the normaliser used. When reporting, give the normalised WER and say how you normalised.
 :::
 
 :::problem
@@ -300,14 +300,14 @@ added: 0.5.0
 --- prompt
 For which task is beam search usually a better choice than sampling?
 --- choices
-+ Translating a sentence, where there's roughly one right output and the most probable sequence is wanted
-- Writing a short story
++ Translating a sentence
+- Writing a short story about a lighthouse
 - Brainstorming product names
 - A casual open-ended chat
 --- hint
 Beam search looks for high-probability outputs; sampling produces variety.
 --- solution
-For tasks with a narrow set of correct answers, such as translation, summarisation with references or speech recognition, finding a high-probability output works well. For open-ended generation, the most probable text tends to be bland and repetitive, so sampling with temperature, top-p or similar gives more natural and varied results.
+There's roughly one right output, so the most probable sequence is what you want. For tasks with a narrow set of correct answers, such as translation, summarisation with references or speech recognition, finding a high-probability output works well. For open-ended generation, the most probable text tends to be bland and repetitive, so sampling with temperature, top-p or similar gives more natural and varied results.
 :::
 
 :::problem

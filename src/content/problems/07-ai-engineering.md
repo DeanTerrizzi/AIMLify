@@ -66,8 +66,8 @@ source: AIMLify
 --- prompt
 An LLM judge compares two answers and picks the first one shown 70% of the time, even when the answers are swapped. What is the standard mitigation?
 --- choices
-+ Run each comparison twice with the order swapped and only count consistent verdicts (or average them)
-- Always put your preferred model's answer first
++ Run each comparison in both orders, and count only verdicts that agree
+- Always put your preferred model's answer first, so that the bias is at least the same each time
 - Use a higher temperature
 - Remove the rubric
 --- hint
@@ -139,14 +139,14 @@ source: AIMLify
 --- prompt
 An agent occasionally calls the same failing tool over and over until the request times out. What is the most important safeguard to add first?
 --- choices
-+ A maximum step (and cost) budget per task, with a graceful failure message when it's exceeded
-- A more detailed system prompt
-- Higher temperature to encourage variety
++ A limit on the steps and cost of each task
+- A more detailed system prompt, which asks it not to repeat itself
+- A higher temperature, so that it tries a different tool next time
 - Removing tool error messages
 --- hint
 Assume loops will happen sometimes. What bounds their damage?
 --- solution
-Hard limits on steps, tokens and time make failures bounded and visible. Then improve behaviour: return informative tool errors, detect repeated identical calls, and add evaluation cases for the failure pattern.
+When a limit is reached, stop with a clear failure message. Hard limits on steps, tokens and time make failures bounded and visible. Then improve behaviour: return informative tool errors, detect repeated identical calls, and add evaluation cases for the failure pattern.
 :::
 
 :::problem
@@ -190,14 +190,14 @@ source: AIMLify
 --- prompt
 Users search a product manual for exact codes like "ERR-4471" and "XR-200 bracket". Dense embedding retrieval often returns the wrong section. What's the best fix?
 --- choices
-+ Hybrid search: combine keyword (BM25) scores with dense scores, for example with reciprocal rank fusion
-- A larger embedding dimension
-- Removing all numbers from the documents
++ Combine keyword (BM25) and dense scores
+- A larger embedding dimension, so that codes have more room
+- Removing all numbers from the documents, so that only words count
 - Using only the generator model without retrieval
 --- hint
 Which kind of retrieval matches rare exact strings well?
 --- solution
-Dense embeddings capture meaning but blur rare identifiers; keyword search matches them exactly. Hybrid retrieval gets the best of both, and a cross-encoder re-ranker on the merged top results usually improves things further.
+This is called hybrid search, and reciprocal rank fusion is a common way to combine the two. Dense embeddings capture meaning but blur rare identifiers; keyword search matches them exactly. Hybrid retrieval gets the best of both, and a cross-encoder re-ranker on the merged top results usually improves things further.
 :::
 
 :::problem

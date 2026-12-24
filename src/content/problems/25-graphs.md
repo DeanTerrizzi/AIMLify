@@ -12,8 +12,8 @@ added: 0.5.0
 --- prompt
 A simple GNN layer sets each node's new features to the **sum** of its neighbours' features. In a social graph, some users have 5 friends and some 5,000. What goes wrong, and what is the usual fix?
 --- choices
-+ High-degree nodes get features thousands of times larger, which destabilises training; normalise by degree (a mean, or the symmetric normalisation GCNs use)
-- Nothing: sums work the same at every degree
++ Users with many friends get huge features; divide by a function of the degree
+- Nothing: sums work the same at every degree, and the next layer's weights undo any difference
 - Low-degree nodes get larger features
 - The layer can't be computed for high-degree nodes
 --- hint
@@ -69,9 +69,9 @@ added: 0.5.0
 --- prompt
 Graph A is two separate triangles. Graph B is a single 6-cycle. Every node in both has degree 2 and identical features. What does a standard message-passing GNN produce for them?
 --- choices
-+ Identical graph representations, because every node sees the same thing at every layer; adding features such as cycle counts or random node identifiers can tell them apart
-- Different representations, because the graphs aren't isomorphic
-- An error, because the graphs have different numbers of components
++ Identical representations, because every node sees the same thing
+- Different representations, because the two graphs aren't isomorphic to each other
+- An error, because the two graphs have different numbers of connected components
 - Random representations
 --- hint
 What does each node receive from its neighbours at layer 1, layer 2, and so on?
@@ -89,10 +89,10 @@ added: 0.5.0
 --- prompt
 In a payments graph, fraudsters mostly connect to ordinary users, not to each other. A GCN that averages neighbours' features performs worse than a model that ignores the graph. Why, and what helps?
 --- choices
-+ The GCN assumes linked nodes are similar (homophily); here they aren't, so averaging blurs fraudsters into their victims. Keep a node's own features separate from the aggregate, use other aggregations or higher-order neighbourhoods
-- GCNs can't handle large graphs
-- The graph has too few edges
-- Fraud labels are always noisy
++ Averaging assumes linked nodes are alike; keep a node's own features separate
+- GCNs can't handle graphs as large as this one; train on a random sample of the edges
+- The graph has too few edges for averaging to work; add random edges between users
+- Fraud labels are always noisy, and averaging spreads the noise; clean the labels first
 --- hint
 What does averaging do to a node whose neighbours all belong to the other class?
 --- solution
@@ -109,8 +109,8 @@ added: 0.5.0
 --- prompt
 A marketplace learns a free embedding vector for each seller from the seller graph (as node2vec does). New sellers join every day. What's the problem, and what kind of model avoids it?
 --- choices
-+ Free per-node embeddings exist only for nodes seen in training, so new sellers have none; an inductive GNN computes embeddings from features and neighbours, so it works for new nodes
-- Embeddings can't be computed for graphs with more than a million nodes
++ New sellers have no vector yet; an inductive GNN computes one from their features
+- Embeddings can't be computed for graphs with more than a million nodes; a smaller model avoids it
 - New sellers must wait a year before getting recommendations
 - Inductive models need retraining for every new node
 --- hint
@@ -129,9 +129,9 @@ added: 0.5.0
 --- prompt
 A link prediction model reaches an AUC of 0.99 when telling held-out edges from random pairs of nodes. In production, ranking candidate friends for each user, it's mediocre. Why?
 --- choices
-+ Random node pairs are almost always far apart and trivially unlinked; production asks the model to rank plausible candidates against each other, so evaluate by ranking each true edge against hard negatives such as friends of friends
-- AUC can't be computed for link prediction
-- The model overfits the test edges
++ Random pairs are easy to tell apart; production ranks plausible candidates
+- AUC can't be computed for link prediction, because there are far more pairs than edges
+- The model overfits the test edges, because they were held out from the same graph
 - Production graphs have no structure
 --- hint
 How hard is it to tell that two random users in a huge network aren't friends?
@@ -149,14 +149,14 @@ added: 0.5.0
 --- prompt
 PageRank's random surfer follows a random outgoing link with probability $d$ (usually 0.85) and jumps to a random page with probability $1 - d$. Why the jump?
 --- choices
-+ It guarantees a unique stationary distribution: without it, the surfer can get stuck in pages with no exits or in closed loops, and the ranking would depend on the start
++ It stops the surfer from getting stuck
 - It makes the algorithm faster by skipping pages
-- It removes spam pages
-- It gives every page the same score
+- It removes spam pages from the ranking over time
+- It gives every page the same score in the end
 --- hint
 What happens to a surfer who reaches a page with no outgoing links, or a group of pages that only link to each other?
 --- solution
-Teleporting makes the Markov chain irreducible and aperiodic, so power iteration converges to a unique distribution from any start. Pages with no outgoing links are handled by treating them as linking to every page. The damping factor also limits how much rank can pile up inside link farms.
+The surfer could otherwise be trapped in pages with no exits or in closed loops, and the ranking would depend on the start. Teleporting makes the Markov chain irreducible and aperiodic, so power iteration converges to a unique distribution from any start. Pages with no outgoing links are handled by treating them as linking to every page. The damping factor also limits how much rank can pile up inside link farms.
 :::
 
 :::problem
@@ -169,8 +169,8 @@ added: 0.5.0
 --- prompt
 TransE scores a triple (head, relation, tail) as plausible when $h + r \approx t$. Which kind of relation does it handle badly?
 --- choices
-+ One-to-many relations such as (country, has city, ?), because all the different tails would have to sit at the same point $h + r$
-- One-to-one relations such as (country, capital, ?)
++ One-to-many relations such as (country, has city, ?)
+- One-to-one relations such as (country, capital, ?), which leave no room for error
 - Relations with few training triples
 - Relations between entities of the same type
 --- hint
@@ -206,10 +206,10 @@ added: 0.5.0
 --- prompt
 To predict a property of a whole molecule, a GNN combines its node embeddings into one vector. Why might summing them work better than averaging for predicting a molecule's mass-like properties?
 --- choices
-+ A sum grows with the number of atoms, so it keeps information about size that a mean throws away
-- A sum is cheaper to compute
++ A sum grows with the number of atoms, and a mean doesn't
+- A sum is cheaper to compute, because it leaves out the division at the end
 - Means can't be differentiated
-- A sum makes the result independent of the graph
+- A sum makes the result independent of how large the graph is
 --- hint
 What is the mean of the node embeddings of a molecule and of two copies of it?
 --- solution
@@ -226,14 +226,14 @@ added: 0.5.0
 --- prompt
 A task needs information from nodes 10 hops apart, but signals from distant nodes are squeezed through a few edges and fixed-size vectors. Which change addresses this most directly?
 --- choices
-+ Add shortcut connections: rewire the graph, add a virtual node linked to every node, or use a graph transformer that attends across all nodes
-- Add more message-passing layers
-- Reduce the hidden dimension
-- Use mean aggregation instead of sum
++ Add shortcuts, such as a virtual node linked to all the others
+- Add more message-passing layers, so that each signal travels further
+- Reduce the hidden dimension, so that there's less to pass along
+- Use mean aggregation instead of sum, so that no signal grows too large
 --- hint
 More layers increase the reach but not the width of the bottleneck.
 --- solution
-Over-squashing is a bottleneck in the graph's structure, not a lack of depth: exponentially many distant nodes must pass through a few edges. Shortcuts widen the bottleneck. Graph transformers do it fully, at a cost quadratic in the number of nodes, and need positional encodings to know the graph structure at all.
+Rewiring the graph is another way to add them. Over-squashing is a bottleneck in the graph's structure, not a lack of depth: exponentially many distant nodes must pass through a few edges. Shortcuts widen the bottleneck. Graph transformers do it fully, at a cost quadratic in the number of nodes, and need positional encodings to know the graph structure at all.
 :::
 
 :::problem
@@ -246,8 +246,8 @@ added: 0.5.0
 --- prompt
 Graph transformers often use eigenvectors of the graph Laplacian as positional encodings. What subtlety must they handle?
 --- choices
-+ Eigenvectors are only defined up to sign (and up to rotation when eigenvalues repeat), so the model must not depend on an arbitrary choice; random sign flips in training or sign-invariant architectures handle it
-- Laplacian eigenvectors are always the same for every graph
++ An eigenvector's sign is arbitrary, so the model mustn't depend on it
+- Laplacian eigenvectors are always the same for every graph, so they say nothing about its structure
 - They can only be computed for trees
 - They make the model depend on node ordering
 --- hint
@@ -266,8 +266,8 @@ added: 0.5.0
 --- prompt
 How do graph learning libraries usually put 64 molecules of different sizes into one mini-batch?
 --- choices
-+ As one big graph made of 64 disconnected pieces, with a vector recording which graph each node belongs to, used for pooling
-- By padding every molecule to the size of the largest
++ As one big graph made of 64 separate pieces
+- By padding every molecule to the size of the largest, as with sentences
 - By processing the molecules one at a time
 - By merging all molecules into one connected graph
 --- hint

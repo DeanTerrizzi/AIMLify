@@ -29,14 +29,14 @@ added: 0.5.0
 --- prompt
 Two models are scored on the same 1,000 questions. Their 95% intervals, computed separately, overlap heavily, yet a paired test on the per-question results finds a clear difference. How can both be true?
 --- choices
-+ Questions vary a lot in difficulty, and both models tend to get the same ones right; pairing cancels that shared variation, leaving only the questions where they disagree
++ Both models tend to get the same questions right
 - The paired test assumes the models are independent, which inflates its power
 - Overlapping intervals always mean the difference is not significant
 - The paired test uses more questions than the separate intervals
 --- hint
 What does the variance of a difference $A - B$ depend on, besides the variances of $A$ and $B$?
 --- solution
-$\mathrm{Var}(A - B) = \mathrm{Var}(A) + \mathrm{Var}(B) - 2\,\mathrm{Cov}(A, B)$. Per-question results of two decent models are strongly correlated, so the covariance term removes most of the noise. Overlapping separate intervals is a weak, conservative check; always compare systems on the same examples when you can.
+Pairing cancels that shared variation, leaving only the questions where they disagree. $\mathrm{Var}(A - B) = \mathrm{Var}(A) + \mathrm{Var}(B) - 2\,\mathrm{Cov}(A, B)$. Per-question results of two decent models are strongly correlated, so the covariance term removes most of the noise. Overlapping separate intervals is a weak, conservative check; always compare systems on the same examples when you can.
 :::
 
 :::problem
@@ -83,7 +83,7 @@ added: 0.5.0
 --- prompt
 A paper reports the best of 10 training runs for its method and a single run for the baseline. What's wrong with the comparison?
 --- choices
-+ The maximum of 10 noisy runs is biased upwards (by about 1.5 standard deviations for normal noise), so part of the gap is selection, not method; both should report the mean and spread over the same number of seeds
++ The best of 10 noisy runs is biased upwards, so part of the gap is selection
 - Nothing, since the best run shows what the method can do
 - It's unfair to the method, which deserves 10 runs of the baseline to compare against
 - Seeds only matter for reinforcement learning
@@ -103,9 +103,9 @@ added: 0.5.0
 --- prompt
 The new method was tuned with 200 hyperparameter trials. The baseline was run with the defaults from its original paper, which used a different dataset. The new method wins by 2 points. What's the most useful criticism?
 --- choices
-+ The gain may come from tuning rather than the method; give the baseline the same tuning budget and search space, or show performance against tuning budget for both
++ The gain may come from tuning; give the baseline the same budget
 - Hyperparameters don't matter for strong methods
-- The baseline should have been tuned less, to save compute
+- The baseline should have been tuned even less, to save compute for the method
 - The new method should have been run with the baseline's defaults instead
 --- hint
 Which method had more chances to get lucky with its settings?
@@ -140,10 +140,10 @@ added: 0.5.0
 --- prompt
 A system has components A and B. Removing A from the full system costs 0.2 points, removing B costs 0.3 points, and removing both costs 2.5 points. What's the best reading?
 --- choices
-+ A and B largely do the same job, so either can compensate for the other; one-at-a-time ablation understates how much each matters, and the paper should report the joint ablation
++ A and B largely do the same job, so one can replace the other
 - Neither component matters, since removing either costs almost nothing
 - The numbers must be wrong, since effects of removal always add up
-- B is about 12 times as important as A
+- B is about 12 times as important as A, as the joint result shows
 --- hint
 If removals added up, what would removing both cost?
 --- solution
@@ -160,9 +160,9 @@ added: 0.5.0
 --- prompt
 Method A beats method B by 1 point on average across 10 tasks. Looking closer, A wins one task by 12 points, and B wins each of the other nine by about 0.2 points. How should this be reported?
 --- choices
-+ Show per-task results and say plainly that the average gain comes from a single task; summaries like the median gain or the number of tasks won tell a different story than the mean
++ Show the result for each task, and say the average gain comes from one of them
 - Report only the mean, since that's the standard
-- Drop the outlier task, since it distorts the average
+- Drop the outlier task, since it distorts the average, and report the mean of the other nine tasks
 - Report that A is better on all tasks
 --- hint
 How many tasks does A actually win?
@@ -181,8 +181,8 @@ added: 0.5.0
 A student's proposal reads, in full: "We will apply transformers to protein data." Which of the Heilmeier questions exposes its weakness most directly?
 --- choices
 + What is new in your approach, and why do you think it will succeed?
-- How long will it take?
-- How much will it cost?
+- How long will it take, and what will you have to show at the halfway point?
+- How much will it cost, and which parts of the budget can you do without?
 - Who will be on the team?
 --- hint
 The proposal names a method and a domain. What does it leave out?
@@ -200,14 +200,14 @@ added: 0.5.0
 --- prompt
 You're starting a risky six-month project. Which is the best kill criterion to write down before you begin?
 --- choices
-+ "If, after a two-week pilot, the idea doesn't beat a tuned baseline on the small dataset by at least 1 point across 3 seeds, stop or change direction."
-- "Stop if it starts to feel hard."
++ "Stop if a two-week pilot doesn't beat a tuned baseline."
+- "Stop if it starts to feel much harder than other projects did."
 - "Never stop: persistence is what separates good researchers."
-- "Stop if anyone publishes anything related."
+- "Stop if anyone else publishes a paper on anything related."
 --- hint
 A good criterion is decided in advance, cheap to test and hard to argue with later.
 --- solution
-Writing the criterion down early protects you from sunk-cost reasoning, when months of work make it tempting to keep going. Related work appearing is a reason to look closely and differentiate, not an automatic stop.
+Precise numbers help: for example, at least 1 point better on a small dataset, across 3 seeds. Writing the criterion down early protects you from sunk-cost reasoning, when months of work make it tempting to keep going. Related work appearing is a reason to look closely and differentiate, not an automatic stop.
 :::
 
 :::problem
@@ -220,8 +220,8 @@ added: 0.5.0
 --- prompt
 A paper's main table shows its method beating five baselines. The baseline numbers were copied from the original papers, which used different preprocessing and different train/test splits. What's the main concern?
 --- choices
-+ The comparison isn't controlled: differences in preprocessing, splits or evaluation code could explain the gap, so the baselines should be rerun in the same pipeline
-- Copying numbers is plagiarism
++ The gap could come from the preprocessing, splits or evaluation code instead
+- Copying numbers is plagiarism, so the table has to be removed before the paper can be published
 - Older baselines are always weaker, so the comparison is fine
 - Five baselines is too many
 --- hint
@@ -240,9 +240,9 @@ added: 0.5.0
 --- prompt
 A language model scores 92% on a benchmark released two years before its training data was collected, but only 61% on a freshly written set of questions of the same kind and difficulty. What's the most likely explanation, and what would you check?
 --- choices
-+ The old benchmark probably leaked into the training data; check for overlap between the test questions and the training corpus, and compare performance on rephrased versions of the questions
-- The new questions must be badly written
-- The model has become less capable since its release
++ The benchmark probably leaked into training; look for overlap with the data
+- The new questions must be badly written; check them for mistakes and unclear wording
+- The model has become less capable since its release; run the old benchmark on it again
 - Scores always fall by about 30 points on new data
 --- hint
 The old questions and their answers were on the public web while the training data was collected.
@@ -260,10 +260,10 @@ added: 0.5.0
 --- prompt
 You use a language model to judge which of two answers is better. Testing it on pairs of identical answers, it picks whichever one is shown first 60% of the time. What should you do?
 --- choices
-+ Judge every pair in both orders and only count a win when both orders agree (otherwise call it a tie), and check the judge against human labels
-- Always show your own model's answer first
-- Use a larger temperature so the bias averages out
-- Nothing, since a 10-point bias is negligible
++ Judge both orders, and count a win only when they agree
+- Always show your own model's answer first, to keep the bias constant
+- Use a larger temperature so the bias averages out over many pairs
+- Nothing, since a 10-point bias is small next to most differences
 --- hint
 The judge has a position bias. How can you design it out of the comparison?
 --- solution
@@ -297,8 +297,8 @@ added: 0.5.0
 --- prompt
 Experiments in which two separate committees review the same submissions have found that they disagree on a large share of the papers either one accepts. What should a researcher take from this?
 --- choices
-+ Decisions near the acceptance threshold are partly luck, so a rejection is weak evidence that the work is bad; use the reviews to improve it and resubmit
-- Peer review is pure chance and the reviews can be ignored
++ Decisions near the threshold are partly luck; use the reviews and resubmit
+- Peer review is pure chance and the reviews can be ignored, so post the paper online and move on
 - Only papers accepted by both committees are worth reading
 - Submitting to many venues at once is the best response
 --- hint
@@ -317,14 +317,14 @@ added: 0.5.0
 --- prompt
 A reviewer asks why you didn't compare with method Z. You run it during the rebuttal period: your method wins on 3 of 5 datasets, and Z wins on the other 2. What do you write?
 --- choices
-+ Report all five results honestly, discuss where and why each method does better, and commit to adding the comparison to the paper
-- Report only the three datasets you win
-- Argue that Z isn't relevant, without running it
++ Report all five results, and explain where and why each does better
+- Report only the three datasets you win, and mention that there wasn't time for more
+- Argue that Z isn't relevant, and say that the comparison would have been unfair
 - Say the experiment is still running
 --- hint
 What would you want an author to do if you were the reviewer?
 --- solution
-Honest, specific rebuttals persuade reviewers more than spin, and a method that wins on some settings and loses on others is still a contribution if you can explain the pattern. Selective reporting also tends to surface later, when someone reproduces the work.
+Commit to adding the comparison to the paper, too. Honest, specific rebuttals persuade reviewers more than spin, and a method that wins on some settings and loses on others is still a contribution if you can explain the pattern. Selective reporting also tends to surface later, when someone reproduces the work.
 :::
 
 :::problem
@@ -354,14 +354,14 @@ added: 0.5.0
 --- prompt
 An abstract says "our method generalises to any language". The experiments cover English and German. What's the right fix?
 --- choices
-+ Scope the claim to the evidence ("on English and German") or add experiments on diverse languages, including ones unlike English
++ Say "on English and German" instead
 - Keep the claim, since abstracts are meant to be ambitious
-- Remove the experiments on German
+- Remove the experiments on German, which is too close to English
 - Add "we believe" in front of the claim
 --- hint
 Reviewers check every claim in the abstract against the experiments.
 --- solution
-Every claim should point to the evidence that supports it. English and German are closely related, so they say little about languages with different scripts, morphology or resources. Overclaiming is one of the most common reasons for rejection, and an easy one to fix.
+Or add experiments on diverse languages, including ones unlike English. Every claim should point to the evidence that supports it. English and German are closely related, so they say little about languages with different scripts, morphology or resources. Overclaiming is one of the most common reasons for rejection, and an easy one to fix.
 :::
 
 :::problem

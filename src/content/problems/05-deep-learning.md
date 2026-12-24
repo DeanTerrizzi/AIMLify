@@ -91,10 +91,10 @@ source: Classic
 --- prompt
 A 50-layer network with sigmoid activations barely trains: the early layers' gradients are tiny. Which combination of changes is most likely to fix it?
 --- choices
-+ ReLU-family activations, residual connections and normalisation layers
-- A larger learning rate only
-- More sigmoid layers
-- Removing the bias terms
++ ReLU activations, residual connections and normalisation
+- A larger learning rate, to make up for the gradients being so small
+- More sigmoid layers, so that the early ones have more to learn from
+- Removing the bias terms, which push the sigmoids towards saturation
 --- hint
 What shrinks the gradient at every layer, and what gives it a shortcut?
 --- solution
@@ -110,8 +110,8 @@ source: Classic
 --- prompt
 A model with batch normalisation gives different predictions for the same input depending on what else is in the batch, but only in your serving code. What's the likely bug?
 --- choices
-+ The model is still in training mode, so it normalises with the current batch's statistics instead of the running averages
-- Batch normalisation can't be used at inference
++ The model is still in training mode, so it uses the batch's statistics
+- Batch normalisation can't be used at inference, so the layers should have been removed
 - The learning rate is too high
 - The inputs need to be shuffled
 --- hint

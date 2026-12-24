@@ -27,9 +27,9 @@ source: AIMLify
 --- prompt
 A model performs well on held-out data, but its production predictions are poor. You discover that the training pipeline computes "average basket value" in SQL while the serving code reimplements it in Java, slightly differently. What is this called, and what's the robust fix?
 --- choices
-+ Training–serving skew: compute features once with shared code (for example, a feature store) or log serving features for training
-- Concept drift: retrain more often
-- Overfitting: add regularisation
++ Training–serving skew: compute the feature once, with shared code
+- Concept drift: retrain more often, so that the model keeps up with customers
+- Overfitting: add regularisation, so that small differences matter less
 - Label noise: relabel the data
 --- hint
 The model sees different feature definitions in the two environments.
@@ -46,14 +46,14 @@ source: AIMLify
 --- prompt
 What is a canary release of a new model version?
 --- choices
-+ Sending a small share of live traffic to the new version, watching its metrics, then gradually increasing the share if it's healthy
-- Testing the model only on synthetic data
-- Replacing the old model for all users at once
-- Running the model only at night
++ Sending it a small share of live traffic first
+- Testing the model only on synthetic data before any user sees it
+- Replacing the old model for all users at once, late at night
+- Running it beside the old one without showing users its outputs
 --- hint
 Think of limiting the blast radius.
 --- solution
-Canaries limit how many users a bad model can hurt, and they catch problems offline tests miss, such as latency spikes, error rates or feature skew. Define automatic rollback criteria before the rollout starts.
+You watch its metrics, and gradually increase the share if it's healthy. Canaries limit how many users a bad model can hurt, and they catch problems offline tests miss, such as latency spikes, error rates or feature skew. Define automatic rollback criteria before the rollout starts.
 :::
 
 :::problem
@@ -65,8 +65,8 @@ source: AIMLify
 --- prompt
 In a shadow deployment, what happens to the new model's predictions?
 --- choices
-+ The new model receives copies of real requests and its predictions are logged for comparison, but users only see the old model's outputs
-- Users see both models' outputs side by side
++ They're logged for comparison, but users only see the old model's outputs
+- Users see both models' outputs side by side, and their choices decide which of the two is kept
 - The new model replaces the old one for half the users
 - The predictions are discarded without logging
 --- hint
@@ -84,10 +84,10 @@ source: AIMLify
 --- prompt
 Six months from now, an auditor asks exactly how the model serving today was produced. What should your model registry have recorded?
 --- choices
-+ The code version, training data version, hyperparameters, environment, evaluation results and who approved the release
++ The code, data, settings, test results and who approved it
 - Only the model file
-- Only the final accuracy number
-- The name of the engineer's laptop
+- Only the final accuracy number, because the rest can be worked out from it
+- The name and job title of every engineer who worked on the project
 --- hint
 Could someone rebuild and re-evaluate the model from what's recorded?
 --- solution
@@ -135,10 +135,10 @@ source: AIMLify
 --- prompt
 Your demand-forecasting model is retrained on a fixed monthly schedule. Which policy is usually better?
 --- choices
-+ Keep a regular schedule, but also trigger retraining (and alerts) when monitored performance or input drift crosses thresholds, with automatic evaluation gates before deployment
-- Never retrain once deployed
-- Retrain every minute regardless of data
-- Retrain only when a customer complains
++ Keep the schedule, and also retrain when drift is detected
+- Never retrain once deployed, so that results stay easy to compare
+- Retrain every minute, whether or not any new data has arrived
+- Retrain only when a customer complains about a wrong forecast
 --- hint
 Some changes are gradual; others, like a holiday or a pricing change, are sudden.
 --- solution
@@ -189,8 +189,8 @@ source: AIMLify
 --- prompt
 A newly deployed model starts making obviously wrong recommendations. What should your system make possible within minutes?
 --- choices
-+ Rolling back to the previous model version, which is still deployable from the registry, via a config or feature-flag switch
-- Retraining a new model from scratch
++ Switching back to the previous version, which is kept ready to serve
+- Retraining a new model from scratch on the data that the faulty one got wrong
 - Debugging the model in production before taking any action
 - Waiting for the next scheduled release
 --- hint
