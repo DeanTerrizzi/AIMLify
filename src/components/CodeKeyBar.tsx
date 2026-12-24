@@ -55,10 +55,6 @@ function useKeyboardOffset(): number {
 
 export function CodeKeyBar({ view, language }: { view: EditorView; language: 'python' }) {
   const offset = useKeyboardOffset();
-  useEffect(() => {
-    // Lets the Android emulator script confirm the row appeared (mobile smoke builds only).
-    if (import.meta.env.VITE_AIML_SELFTEST === '1') console.info('[aimlify] code keys shown');
-  }, []);
   return createPortal(
     <div
       className="fixed inset-x-0 z-[60] border-t border-line bg-elevated/95 px-2 pt-1.5 backdrop-blur-xl"

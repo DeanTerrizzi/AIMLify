@@ -163,7 +163,7 @@ export function PythonSandbox(props: WidgetProps) {
           </Button>
         )}
         <span className="text-xs text-faint">
-          <span className="keyboard-hint">⌘/Ctrl + Enter runs. </span>NumPy, pandas, scikit-learn and matplotlib (plots appear below) load on demand. The first scikit-learn run downloads about 19 MB.
+          <span className="keyboard-hint">⌘/Ctrl + Enter runs. </span>NumPy is built in. pandas, scikit-learn and matplotlib (plots appear below) download the first time you use them; scikit-learn is about 19 MB.
         </span>
       </div>
       <OutputConsole output={output} result={result} running={running} />

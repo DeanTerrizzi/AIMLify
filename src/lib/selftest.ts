@@ -124,7 +124,7 @@ async function checkReminders(): Promise<void> {
 
 /**
  * Opens the Python sandbox with its editor centred on screen, so the Android script can tap the middle
- * of the screen to bring up the real on-screen keyboard and check the row of code keys.
+ * of the screen to bring up the real on-screen keyboard, then says where the row of code keys is.
  */
 async function openCodeEditor(): Promise<void> {
   window.location.hash = '#/labs/python-sandbox';
@@ -136,7 +136,30 @@ async function openCodeEditor(): Promise<void> {
     await new Promise((r) => setTimeout(r, 800));
     const r = editor.getBoundingClientRect();
     console.info(`[aimlify] editor ready ${Math.round(r.top)}-${Math.round(r.bottom)} of ${window.innerHeight}`);
+    watchCodeKeys();
     return;
   }
   console.info('[aimlify] editor not found');
+}
+
+/**
+ * Says when the row of code keys can be seen above the keyboard, and when it no longer can. The page itself must have
+ * made room for the keyboard: otherwise the row is there, but behind the keyboard.
+ */
+function watchCodeKeys(): void {
+  const full = window.innerHeight;
+  let lastPlace = '';
+  let lastSeen = false;
+  setInterval(() => {
+    const row = document.querySelector('[data-code-keybar]')?.getBoundingClientRect();
+    const top = Math.round(window.visualViewport?.offsetTop ?? 0);
+    const bottom = top + Math.round(window.visualViewport?.height ?? window.innerHeight);
+    const place = `${row ? `${Math.round(row.top)}-${Math.round(row.bottom)}` : 'absent'}, in view ${top}-${bottom}, page ${window.innerHeight} of ${full}`;
+    if (place !== lastPlace) console.info(`[aimlify] code keys ${place}`);
+    lastPlace = place;
+    const uncovered = !!row && !!document.elementFromPoint(row.left + row.width / 2, row.top + row.height / 2)?.closest('[data-code-keybar]');
+    const seen = uncovered && bottom - top < full - 150 && row.top >= top - 1 && row.bottom <= bottom + 1;
+    if (seen !== lastSeen) console.info(seen ? '[aimlify] code keys above the keyboard' : '[aimlify] code keys no longer above a keyboard');
+    lastSeen = seen;
+  }, 250);
 }
