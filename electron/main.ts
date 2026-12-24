@@ -49,9 +49,11 @@ protocol.registerSchemesAsPrivileged([
 
 const rendererDir = path.join(__dirname, '..', 'dist');
 
+// No code comes from the internet: the Python runtime ships with the app. The CDN is only for downloading extra
+// Python packages, which are checked against the checksums in Pyodide's lock file.
 const CSP = [
   "default-src 'self'",
-  "script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net",
+  "script-src 'self' 'wasm-unsafe-eval'",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self' data:",

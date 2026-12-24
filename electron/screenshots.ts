@@ -11,6 +11,10 @@ interface Shot {
   /** Optional JS snippet executed in the page before capturing. */
   js?: string;
   theme?: 'dark' | 'light';
+  /** Cut off (true) or restore (false) the internet connection before this shot. */
+  offline?: boolean;
+  /** Reload the page first, so nothing is left over in memory from earlier shots. */
+  reload?: boolean;
 }
 
 const DEFAULT_SHOTS: Shot[] = [
@@ -70,8 +74,17 @@ export async function runScreenshotTour(win: BrowserWindow, outDir: string) {
       console.error('emulation failed:', err);
     }
   }
+  // Session.enableNetworkEmulation doesn't reach requests made by web workers (such as Python's), so an offline
+  // shot cancels every http(s) request instead. The app's own files use the app:// scheme and still load.
+  let offline = false;
+  win.webContents.session.webRequest.onBeforeRequest({ urls: ['http://*/*', 'https://*/*'] }, (_details, callback) => callback({ cancel: offline }));
   for (const shot of shots) {
     try {
+      if (shot.offline !== undefined) offline = shot.offline;
+      if (shot.reload) {
+        win.webContents.reload();
+        await sleep(2000);
+      }
       const theme = shot.theme ?? 'dark';
       await win.webContents.executeJavaScript(
         `window.__amSetTheme && window.__amSetTheme(${JSON.stringify(theme)}); window.location.hash = ${JSON.stringify(shot.hash)}; void 0;`,

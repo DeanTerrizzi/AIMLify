@@ -4,10 +4,11 @@ import tailwindcss from '@tailwindcss/vite';
 import { fileURLToPath } from 'node:url';
 import pkg from './package.json' with { type: 'json' };
 import { lessonMetaPlugin } from './content-plugin.mts';
+import { pythonRuntimePlugin } from './python-plugin.mts';
 
 export default defineConfig({
   base: './',
-  plugins: [lessonMetaPlugin(), react(), tailwindcss()],
+  plugins: [lessonMetaPlugin(), pythonRuntimePlugin(), react(), tailwindcss()],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),

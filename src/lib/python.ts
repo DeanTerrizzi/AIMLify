@@ -63,11 +63,13 @@ class PythonRuntime {
     const w = new Worker(new URL('../workers/python.worker.ts', import.meta.url), { type: 'module' });
     w.onmessage = (e: MessageEvent<WorkerMsg>) => this.onMessage(e.data);
     w.onerror = () => this.set('error', 'The Python worker crashed. Try again.');
+    // The Python runtime ships inside the app, in python/ next to index.html.
+    w.postMessage({ type: 'setup', base: new URL('python/', document.baseURI).href });
     this.worker = w;
     return w;
   }
 
-  /** Start downloading/initialising Python in the background. */
+  /** Start Python in the background, so it's ready by the time the learner runs something. */
   warmUp() {
     if (this.snapshot.status === 'idle' || this.snapshot.status === 'error') {
       this.set('loading', 'Starting Python…');

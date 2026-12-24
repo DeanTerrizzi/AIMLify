@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { Download, FolderOpen, Monitor, Moon, RefreshCw, Sun, Trash2, Upload } from 'lucide-react';
 import { AvatarPicker } from '@/components/AvatarPicker';
+import { OfflinePython } from '@/components/OfflinePython';
 import { Button, Card, Modal, PageHeader, Segmented, SectionTitle, Toggle } from '@/components/ui';
 import { ROLE_FOCUS } from '@/content/curriculum';
 import { appInfo, checkForUpdates, isElectron, isMobileApp, openExternal, REPO_URL, showDataFolder } from '@/lib/platform';
@@ -116,6 +117,8 @@ export function Settings() {
             <Toggle checked={settings.reduceMotion} onChange={(v) => setSettings({ reduceMotion: v })} label="Reduce motion" description="Minimise animations throughout the app." />
           </div>
         </Card>
+
+        <OfflinePython />
 
         <Card className="p-6">
           <SectionTitle>Your data</SectionTitle>

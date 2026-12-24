@@ -1,7 +1,7 @@
 /**
  * Self-test for the mobile smoke builds only (built with VITE_AIML_SELFTEST=1 in mobile.yml; release
- * builds never include it). Runs real Python (Pyodide + NumPy from the CDN) and a real scikit-learn
- * model inside the app, and logs the outcome for the emulator scripts to check.
+ * builds never include it). Runs real Python (Pyodide + NumPy, which ship with the app) and a real scikit-learn
+ * model (downloaded on first use) inside the app, and logs the outcome for the emulator scripts to check.
  */
 import { python } from './python';
 

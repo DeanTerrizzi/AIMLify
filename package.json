@@ -32,7 +32,8 @@
     "build:web": "vite build",
     "cap:sync": "vite build && node scripts/sync-mobile-version.mjs && cap sync",
     "check:projects": "node scripts/check-projects.mjs",
-    "check:phone": "npm run build && node scripts/check-phone-layout.mjs"
+    "check:phone": "npm run build && node scripts/check-phone-layout.mjs",
+    "check:offline": "npm run build && node scripts/check-offline.mjs"
   },
   "dependencies": {
     "electron-updater": "^6.8.11"

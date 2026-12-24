@@ -80,7 +80,7 @@ export function Projects() {
         ))}
       </div>
       <p className="mt-6 text-sm text-faint">
-        Projects run Python inside the app, so they work offline after the first download. They’re easiest on a computer or tablet: there’s a fair amount of code.
+        Projects run Python inside the app. The first run downloads a few test packages, and after that they work without a connection. They’re easiest on a computer or tablet: there’s a fair amount of code.
       </p>
     </div>
   );

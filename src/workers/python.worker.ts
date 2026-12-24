@@ -1,11 +1,10 @@
 /// <reference lib="webworker" />
+import { BUNDLED_PACKAGES, EXTRA_PACKAGES, PACKAGE_URL, prunePackages, readPackage, savePackage } from '@/lib/pythonPackages';
 import projectRunner from './project_runner.py?raw';
-/* Runs Python (Pyodide + NumPy/pandas) off the main thread so the UI never freezes. */
-
-const PYODIDE_VERSION = '314.0.8';
-const INDEX_URL = `https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/`;
+/* Runs Python (Pyodide) off the main thread so the UI never freezes. */
 
 type InMsg =
+  | { type: 'setup'; base: string }
   | { type: 'init' }
   | { type: 'run'; id: number; code: string; tests?: string }
   | { type: 'project'; id: number; files: Record<string, string>; mode: 'test' | 'run'; target: string[] };
@@ -63,18 +62,81 @@ let activeId = 0;
 
 const post = (m: unknown) => (self as unknown as DedicatedWorkerGlobalScope).postMessage(m);
 
+/** Address of the app's python/ folder (see python-plugin.mts); the page sends it before anything else. */
+let base = '';
+
+/**
+ * Packages come from the app itself (NumPy), then from this device, then from the internet, in which case they
+ * are kept for next time. Pyodide fetches packages with `fetch`, so this is the one place that decides.
+ */
+const network = self.fetch.bind(self);
+let missing: string[] = [];
+const packageName = (file: string) => EXTRA_PACKAGES.find((p) => p.file === file)?.name ?? file.split('-')[0].replaceAll('_', '-');
+
+self.fetch = async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
+  const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+  if (!url.startsWith(PACKAGE_URL)) return network(input, init);
+  const file = url.slice(PACKAGE_URL.length);
+  if (BUNDLED_PACKAGES.some((p) => p.file === file)) return network(base + file, init);
+  const saved = await readPackage(file);
+  if (saved) return new Response(saved);
+  post({ type: 'status', status: 'loading', detail: `Downloading ${packageName(file)} (first time only)…` });
+  try {
+    const res = await network(input, init);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.arrayBuffer();
+    await savePackage(file, data);
+    return new Response(data);
+  } catch (err) {
+    missing.push(packageName(file));
+    throw err;
+  }
+};
+
+/**
+ * Load the packages that some code imports. Returns a message if one of them isn't on this device and couldn't be
+ * downloaded, and null otherwise (an unknown module simply raises ImportError when the code runs).
+ */
+async function loadImports(instance: any, source: string): Promise<string | null> {
+  missing = [];
+  let announced = false;
+  try {
+    await instance.loadPackagesFromImports(source, {
+      messageCallback: (msg: string) => {
+        // e.g. "Loading matplotlib, pillow…": shown as status, never as program output.
+        if (!/^Loading/.test(msg)) return;
+        announced = true;
+        post({ type: 'status', status: 'loading', detail: msg.length > 60 ? 'Loading Python packages…' : `${msg}…` });
+      },
+      errorCallback: () => undefined,
+    });
+  } catch {
+    /* reported through `missing`, or as an ImportError */
+  }
+  if (announced) post({ type: 'status', status: 'ready', detail: `Python ${instance.version ?? ''}`.trim() });
+  if (!missing.length) return null;
+  // Name the packages the code asked for, not the ones that they need in turn.
+  const asked = EXTRA_PACKAGES.filter((p) => missing.includes(p.name) && p.imports?.some((i) => new RegExp(`^\\s*(?:from|import)\\s+${i}\\b`, 'm').test(source))).map((p) => p.name);
+  const names = asked.length ? asked : [...new Set(missing)];
+  const list = names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
+  return `This code needs ${list}, which ${names.length === 1 ? 'isn’t' : 'aren’t'} on this device yet. Connect to the internet and run it again: the download is kept, so it’s only needed once. You can also download every package from Settings.`;
+}
+
 async function getPyodide(): Promise<any> {
   if (py) return py;
   loading ??= (async () => {
-    post({ type: 'status', status: 'loading', detail: 'Downloading the Python runtime (first time only)…' });
-    const mod: any = await import(/* @vite-ignore */ `${INDEX_URL}pyodide.mjs`);
-    const instance = await mod.loadPyodide({ indexURL: INDEX_URL });
+    post({ type: 'status', status: 'loading', detail: 'Starting Python…' });
+    const [{ loadPyodide }, { default: createPyodideModule }] = await Promise.all([
+      import(/* @vite-ignore */ `${base}pyodide.js`),
+      import(/* @vite-ignore */ `${base}pyodide.asm.js`),
+    ]);
+    const instance = await loadPyodide({ indexURL: base, packageBaseUrl: PACKAGE_URL, createPyodideModule });
     instance.setStdout({ batched: (s: string) => post({ type: 'out', id: activeId, stream: 'stdout', text: s }) });
     instance.setStderr({ batched: (s: string) => post({ type: 'out', id: activeId, stream: 'stderr', text: s }) });
     instance.runPython(SETUP);
-    post({ type: 'status', status: 'loading', detail: 'Loading NumPy…' });
     await instance.loadPackage('numpy', { messageCallback: () => undefined });
     py = instance;
+    void prunePackages();
     post({ type: 'status', status: 'ready', detail: `Python ${instance.version ?? ''}`.trim() });
     return instance;
   })();
@@ -104,6 +166,12 @@ function cleanError(err: unknown): string {
   return out.join('\n').trim();
 }
 
+/** Python ships with the app, so this means its files are damaged or the device ran out of memory. */
+function failedToStart(id?: number) {
+  post({ type: 'status', status: 'error', detail: 'Python couldn’t start' });
+  if (id !== undefined) post({ type: 'result', id, ok: false, phase: 'load', error: 'Python couldn’t start. Close other apps and try again. If that doesn’t help, reinstall AIMLify (export your progress first).' });
+}
+
 async function run(id: number, code: string, tests?: string) {
   activeId = id;
   const t0 = performance.now();
@@ -111,25 +179,14 @@ async function run(id: number, code: string, tests?: string) {
   try {
     instance = await getPyodide();
   } catch {
-    post({ type: 'status', status: 'error', detail: 'Could not download Python. An internet connection is needed the first time.' });
-    post({ type: 'result', id, ok: false, phase: 'load', error: 'Could not load the Python runtime. Check your internet connection — it is downloaded once (~15 MB) and then cached.' });
+    failedToStart(id);
     return;
   }
-  let announced = false;
-  try {
-    await instance.loadPackagesFromImports(`${code}\n${tests ?? ''}`, {
-      messageCallback: (msg: string) => {
-        // e.g. "Loading matplotlib, pillow…" — show it as status, never as program output.
-        if (/^Loading/.test(msg)) {
-          announced = true;
-          post({ type: 'status', status: 'loading', detail: msg.length > 90 ? 'Loading Python packages (first time only)…' : `${msg} (first time only)` });
-        }
-      },
-    });
-  } catch {
-    /* a missing package will surface as an ImportError below */
+  const problem = await loadImports(instance, `${code}\n${tests ?? ''}`);
+  if (problem) {
+    post({ type: 'result', id, ok: false, phase: 'load', error: problem });
+    return;
   }
-  if (announced) post({ type: 'status', status: 'ready', detail: `Python ${instance.version ?? ''}`.trim() });
   const ns = instance.globals.get('dict')();
   post({ type: 'started', id });
   try {
@@ -156,24 +213,6 @@ async function run(id: number, code: string, tests?: string) {
 
 let projectReady = false;
 
-/** Load the packages a project's files import, announcing first-time downloads as status, not output. */
-async function loadImports(instance: any, source: string) {
-  let announced = false;
-  try {
-    await instance.loadPackagesFromImports(source, {
-      messageCallback: (msg: string) => {
-        if (/^Loading/.test(msg)) {
-          announced = true;
-          post({ type: 'status', status: 'loading', detail: msg.length > 90 ? 'Loading Python packages (first time only)…' : `${msg} (first time only)` });
-        }
-      },
-    });
-  } catch {
-    /* a missing package will surface as an ImportError */
-  }
-  if (announced) post({ type: 'status', status: 'ready', detail: `Python ${instance.version ?? ''}`.trim() });
-}
-
 async function runProject(msg: Extract<InMsg, { type: 'project' }>) {
   const { id, files, mode, target } = msg;
   activeId = id;
@@ -182,15 +221,18 @@ async function runProject(msg: Extract<InMsg, { type: 'project' }>) {
   try {
     instance = await getPyodide();
   } catch {
-    post({ type: 'status', status: 'error', detail: 'Could not download Python. An internet connection is needed the first time.' });
-    post({ type: 'result', id, ok: false, phase: 'load', error: 'Could not load the Python runtime. Check your internet connection — it is downloaded once and then cached.' });
+    failedToStart(id);
     return;
   }
   const sources = Object.entries(files)
     .filter(([p]) => p.endsWith('.py'))
     .map(([, v]) => v)
     .join('\n');
-  await loadImports(instance, `${sources}\n${mode === 'test' ? 'import pytest' : ''}`);
+  const problem = await loadImports(instance, `${sources}\n${mode === 'test' ? 'import pytest' : ''}`);
+  if (problem) {
+    post({ type: 'result', id, ok: false, phase: 'load', error: problem });
+    return;
+  }
   if (!projectReady) {
     instance.runPython(PROJECT_SETUP);
     projectReady = true;
@@ -238,8 +280,10 @@ async function runProject(msg: Extract<InMsg, { type: 'project' }>) {
 
 self.onmessage = (e: MessageEvent<InMsg>) => {
   const msg = e.data;
-  if (msg.type === 'init') {
-    getPyodide().catch(() => post({ type: 'status', status: 'error', detail: 'Could not download Python. An internet connection is needed the first time.' }));
+  if (msg.type === 'setup') {
+    base = msg.base;
+  } else if (msg.type === 'init') {
+    getPyodide().catch(() => failedToStart());
   } else if (msg.type === 'run') {
     void run(msg.id, msg.code, msg.tests);
   } else if (msg.type === 'project') {
