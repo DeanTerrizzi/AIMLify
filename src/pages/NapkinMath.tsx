@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, NotebookPen, Play, RotateCcw, SkipForward, Timer } from 'lucide-react';
+import { ArrowLeft, CornerDownLeft, NotebookPen, Play, RotateCcw, SkipForward, Timer } from 'lucide-react';
 import { Mascot } from '@/components/Mascot';
 import { Badge, Button, Card, PageHeader, ProgressBar, Segmented, Stat } from '@/components/ui';
 import { napkinCorrect, napkinQuestion, NAPKIN_TOLERANCE, type NapkinQuestion } from '@/lib/drills';
@@ -14,6 +14,14 @@ import { useProgress } from '@/store/progress';
 
 type Mode = 'sprint' | 'blitz' | 'zen';
 type Level = 'standard' | 'hard';
+
+/** What a phone's number pad lacks but an estimate needs: the label and what it types. */
+const EXTRA_KEYS = [
+  { label: '×', types: '*', name: 'Times' },
+  { label: '÷', types: '/', name: 'Divided by' },
+  { label: '×10ⁿ', types: 'e', name: 'Times ten to the power' },
+  { label: '^', types: '^', name: 'To the power' },
+];
 
 const MODES: Record<Mode, { label: string; seconds: number | null; count: number | null; desc: string }> = {
   sprint: { label: '20 in 10', seconds: 600, count: 20, desc: '20 estimates, 10 minutes. An answer counts if it lands within 25% of the reference.' },
@@ -44,6 +52,7 @@ export function NapkinMath() {
   const startRef = useRef(0);
   const qStartRef = useRef(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const [touch] = useState(() => window.matchMedia?.('(pointer: coarse)').matches ?? false);
   const cfg = MODES[mode];
 
   const questions = useMemo(() => {
@@ -114,6 +123,23 @@ export function NapkinMath() {
     else setQIndex((i) => i + 1);
   };
 
+  /** The buttons beside the answer box must not take focus from it: that would close a phone's keyboard. */
+  const keepFocus = (e: { preventDefault: () => void }) => e.preventDefault();
+  const press = (skip: boolean) => {
+    answer(skip);
+    inputRef.current?.focus();
+  };
+  const type = (text: string) => {
+    const box = inputRef.current;
+    const at = box?.selectionStart ?? input.length;
+    setInput(input.slice(0, at) + text + input.slice(box?.selectionEnd ?? at));
+    // Put the cursor after what was typed, once the box shows it.
+    requestAnimationFrame(() => {
+      box?.focus();
+      box?.setSelectionRange(at + text.length, at + text.length);
+    });
+  };
+
   const correct = results.filter((r) => r.correct).length;
   const wrong = results.filter((r) => r.given !== null && !r.correct).length;
   const skipped = results.filter((r) => r.given === null).length;
@@ -143,7 +169,7 @@ export function NapkinMath() {
       />
 
       {phase === 'ready' && (
-        <Card className="p-8">
+        <Card className="p-5 sm:p-8">
           <div className="grid gap-6 md:grid-cols-[1fr_auto]">
             <div className="space-y-5">
               <div>
@@ -202,8 +228,10 @@ export function NapkinMath() {
             <div className="text-xs font-bold tracking-widest text-faint uppercase">{q.kind}</div>
             <div className="mt-2 font-display text-xl leading-snug font-semibold text-ink sm:text-2xl">{q.text}</div>
           </div>
-          <div className="mt-6 flex flex-wrap items-center gap-3">
-            <div className="relative min-w-0 flex-1">
+          {/* An iPhone's number pad has no Enter key, so the answer also goes in with a button. The buttons keep the
+              focus on the box, so the keyboard stays up between questions. */}
+          <div className="mt-6 flex flex-wrap items-center gap-2 sm:flex-nowrap sm:gap-3">
+            <div className="relative min-w-0 basis-full sm:flex-1 sm:basis-auto">
               <input
                 ref={inputRef}
                 value={input}
@@ -213,16 +241,30 @@ export function NapkinMath() {
                   if (e.key === 'Escape') answer(true);
                 }}
                 inputMode="decimal"
+                autoComplete="off"
+                enterKeyHint="done"
+                aria-label="Your estimate"
                 placeholder="Estimate…"
                 className="tabular w-full rounded-2xl border border-line bg-surface px-5 py-4 pr-28 font-mono text-2xl text-ink outline-none focus:border-brand"
               />
               <span className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-sm font-semibold text-muted">{q.unit}</span>
             </div>
-            <Button variant="ghost" size="lg" onClick={() => answer(true)} title="Skip (Esc)">
-              <SkipForward className="h-5 w-5" /> Skip
-            </Button>
+            {touch &&
+              EXTRA_KEYS.map((k) => (
+                <Button key={k.types} variant="secondary" className="flex-1 px-2! font-mono text-base! sm:flex-none sm:px-4!" onMouseDown={keepFocus} onClick={() => type(k.types)} aria-label={k.name}>
+                  {k.label}
+                </Button>
+              ))}
+            <div className="flex basis-full gap-2 sm:contents">
+              <Button variant="primary" size="lg" className="flex-1 px-4! sm:flex-none" onMouseDown={keepFocus} onClick={() => press(false)} disabled={tryEvaluate(input) === null} title="Submit (Enter)">
+                <CornerDownLeft className="h-5 w-5" /> <span className="sm:sr-only">Submit</span>
+              </Button>
+              <Button variant="ghost" size="lg" className="px-4! sm:px-6!" onMouseDown={keepFocus} onClick={() => press(true)} title="Skip (Esc)">
+                <SkipForward className="h-5 w-5" /> Skip
+              </Button>
+            </div>
           </div>
-          <p className="mt-2 text-xs text-muted">Within {Math.round(NAPKIN_TOLERANCE * 100)}% counts. You can type expressions like 6*7*1000 or 4.2e22.</p>
+          <p className="mt-2 text-xs text-muted">Within {Math.round(NAPKIN_TOLERANCE * 100)}% counts. You can type expressions like 6*7*1000 or 4.2e22{touch ? ' (the ×10ⁿ key types the e)' : ''}.</p>
           {last && (
             <div className={cn('animate-rise mt-4 rounded-2xl border px-4 py-3 text-sm', last.correct ? 'border-emerald-400/40 bg-emerald-500/[0.06] text-good-ink' : 'border-line text-muted')}>
               <b>{last.correct ? 'Close enough.' : last.given === null ? 'Skipped.' : `You said ${niceNumber(last.given)}.`}</b> Reference ≈ {niceNumber(last.q.answer)} {last.q.unit}. {last.q.explanation}

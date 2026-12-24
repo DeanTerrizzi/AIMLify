@@ -1,6 +1,7 @@
 /** Building blocks shared by timed sessions: track exams, coding rounds and interview loops. */
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { CircleCheck, Code2, LoaderCircle, Play, RotateCcw, Timer } from 'lucide-react';
+import { AnswerInput } from '@/components/AnswerInput';
 import { CodeEditor } from '@/components/CodeEditor';
 import { PythonStatusPill } from '@/components/CodeExercise';
 import { InlineMarkdown, Markdown } from '@/components/Markdown';
@@ -50,12 +51,13 @@ export function ExamQuestionView({ q, answer, onChange, review }: { q: ExamQuest
       </div>
       {q.kind === 'numeric' ? (
         <div className="mt-4">
-          <input
+          <AnswerInput
             value={answer?.numeric ?? ''}
             disabled={review}
             onChange={(e) => onChange?.({ numeric: e.target.value })}
-            placeholder="Your answer (fractions and expressions like 1/6 or 2^10 are fine)"
-            className={cn('tabular w-full max-w-md rounded-xl border bg-surface-2 px-3.5 py-2.5 font-mono text-sm text-ink outline-none placeholder:text-faint focus:border-brand', review ? (isAnswerCorrect(q, answer) ? 'border-emerald-400/60' : 'border-rose-400/60') : 'border-line')}
+            hint={review ? null : undefined}
+            mark={review ? (isAnswerCorrect(q, answer) ? 'right' : 'wrong') : undefined}
+            className="px-3.5 py-2.5 text-sm"
           />
           {review && !isAnswerCorrect(q, answer) && (
             <div className="mt-2 text-sm text-muted">

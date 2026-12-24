@@ -8,6 +8,7 @@ import { ReportMistake } from '@/components/ReportMistake';
 import { Badge, Button, DifficultyBadge } from '@/components/ui';
 import { PROBLEM_TOPICS } from '@/content/curriculum';
 import { problemById, problems } from '@/content';
+import { AnswerInput } from '@/components/AnswerInput';
 import { DEFAULT_TOLERANCE, isClose, tryEvaluate } from '@/lib/expr';
 import { playSound, celebrate } from '@/lib/fx';
 import { cn } from '@/lib/util';
@@ -90,7 +91,7 @@ export function ProblemPage() {
         {p.source && <Badge tone="info">{p.source}</Badge>}
         <span className="ml-auto text-sm font-semibold text-brand-ink">+{p.xp} XP</span>
       </div>
-      <h1 className="font-display text-4xl font-bold tracking-tight text-ink">{p.title}</h1>
+      <h1 className="font-display text-[1.75rem] leading-tight font-bold tracking-tight break-words text-ink sm:text-4xl">{p.title}</h1>
 
       <div className="card mt-6 p-6">
         <Markdown>{p.prompt}</Markdown>
@@ -99,8 +100,8 @@ export function ProblemPage() {
         {p.kind === 'code' && p.exercise && <CodeExercise key={p.id} exercise={p.exercise} compactHeader onPass={() => attempt(p.id, true)} />}
 
         {p.kind === 'numeric' && (
-          <div className="mt-5 flex flex-wrap items-center gap-3">
-            <input
+          <div className="mt-5">
+            <AnswerInput
               value={solved && !input ? (p.answerText ?? '') : input}
               disabled={solved}
               onChange={(e) => {
@@ -108,14 +109,16 @@ export function ProblemPage() {
                 setFeedback(null);
               }}
               onKeyDown={(e) => e.key === 'Enter' && submit()}
-              placeholder="Your answer — e.g. 0.25, 1/4, 2^10, e^-1"
-              className="tabular w-80 rounded-xl border border-line bg-surface-2 px-4 py-3 font-mono text-ink outline-none placeholder:text-faint focus:border-brand"
+              hint={solved ? null : undefined}
+              className="px-4 py-3"
+              action={
+                !solved && (
+                  <Button variant="primary" size="lg" onClick={submit} disabled={tryEvaluate(input) === null}>
+                    Submit
+                  </Button>
+                )
+              }
             />
-            {!solved && (
-              <Button variant="primary" size="lg" onClick={submit} disabled={tryEvaluate(input) === null}>
-                Submit
-              </Button>
-            )}
           </div>
         )}
 
@@ -199,9 +202,13 @@ export function ProblemPage() {
 
       {showSolution && (
         <div className="card animate-rise mt-6 p-6">
-          <div className="mb-3 flex items-center gap-2 font-display text-xl font-bold text-ink">
+          <div className="mb-3 flex flex-wrap items-center gap-2 font-display text-xl font-bold text-ink">
             <BookOpen className="h-5 w-5 text-brand-ink" /> Solution
-            {p.answerText && <Badge tone="good">Answer: {p.answerText}</Badge>}
+            {p.answerText && (
+              <Badge tone="good" wrap>
+                Answer: {p.answerText}
+              </Badge>
+            )}
           </div>
           <Markdown>{p.solution}</Markdown>
           {p.kind === 'open' && !solved && !revealed && (

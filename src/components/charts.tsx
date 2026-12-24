@@ -425,8 +425,22 @@ export function VLine({ s, x, color = 'var(--am-faint)', dashed = true, label, l
 }
 
 export function Label({ s, x, y, children, anchor = 'start', dx = 0, dy = 0, weight = 600 }: { s: Scales; x: number; y: number; children: ReactNode; anchor?: 'start' | 'middle' | 'end'; dx?: number; dy?: number; weight?: number }) {
+  let px = s.x(x) + dx;
+  let side = anchor;
+  // Plot children are clipped 6px outside the plot, so a label that would run past an edge (a point near the right
+  // edge of a narrow phone chart) moves to the other side of its point.
+  if (typeof children === 'string' || typeof children === 'number') {
+    const width = String(children).length * 6.6;
+    if (side === 'start' && px + width > s.w + 6 && s.x(x) - dx - width >= -6) {
+      side = 'end';
+      px = s.x(x) - dx;
+    } else if (side === 'end' && px - width < -6 && s.x(x) - dx + width <= s.w + 6) {
+      side = 'start';
+      px = s.x(x) - dx;
+    }
+  }
   return (
-    <text x={s.x(x) + dx} y={s.y(y) + dy} textAnchor={anchor} fontSize={11} fontWeight={weight} fill="var(--chart-text)">
+    <text x={px} y={s.y(y) + dy} textAnchor={side} fontSize={11} fontWeight={weight} fill="var(--chart-text)">
       {children}
     </text>
   );
@@ -445,22 +459,37 @@ export function nearestIndex(xs: ArrayLike<number>, x: number): number {
   return Math.abs(xs[lo] - x) <= Math.abs(xs[hi] - x) ? lo : hi;
 }
 
-/** Simple column chart built from HTML for dashboards (≤ 24px bars, value on the cap). */
-export function MiniColumns({ data, height = 120, highlightLast = true, format = (v: number) => String(v) }: { data: { label: string; value: number }[]; height?: number; highlightLast?: boolean; format?: (v: number) => string }) {
+/** Compact count for chart caps: 950, 1.3k, 12k. */
+const compact = (v: number) => (Math.abs(v) < 1000 ? String(v) : `${(v / 1000).toFixed(Math.abs(v) < 10000 ? 1 : 0).replace(/\.0$/, '')}k`);
+
+/**
+ * Simple column chart built from HTML for dashboards (≤ 24px bars, value on the cap). Give a `short` label
+ * (e.g. "Mo") for columns whose label is too wide when the chart is narrow.
+ */
+export function MiniColumns({ data, height = 120, highlightLast = true, format = compact }: { data: { label: string; short?: string; value: number }[]; height?: number; highlightLast?: boolean; format?: (v: number) => string }) {
   const max = Math.max(1, ...data.map((d) => d.value));
   return (
-    <div className="flex items-end justify-between gap-2" style={{ height }}>
+    <div className="@container flex items-end justify-between gap-1.5" style={{ height }}>
       {data.map((d, i) => {
         const hgt = (d.value / max) * (height - 38);
         const last = highlightLast && i === data.length - 1;
         return (
-          <div key={d.label + i} className="group flex flex-1 flex-col items-center gap-1" title={`${d.label}: ${format(d.value)}`}>
-            <span className={cn('tabular text-[11px] font-semibold', d.value ? 'text-muted' : 'text-transparent')}>{format(d.value)}</span>
+          <div key={d.label + i} className="group flex min-w-0 flex-1 flex-col items-center gap-1" title={`${d.label}: ${d.value}`}>
+            <span className={cn('tabular text-[11px] font-semibold whitespace-nowrap', d.value ? 'text-muted' : 'text-transparent')}>{format(d.value)}</span>
             <div
               className={cn('w-full max-w-6 rounded-t-[4px] transition-all duration-500', last ? 'bg-brand-gradient' : 'bg-brand/45 group-hover:bg-brand/70')}
               style={{ height: Math.max(d.value ? 4 : 2, hgt), opacity: d.value ? 1 : 0.35 }}
             />
-            <span className={cn('text-[11px]', last ? 'font-bold text-ink' : 'text-faint')}>{d.label}</span>
+            <span className={cn('text-[11px] whitespace-nowrap', last ? 'font-bold text-ink' : 'text-faint')}>
+              {d.short ? (
+                <>
+                  <span className="@[15rem]:hidden">{d.short}</span>
+                  <span className="hidden @[15rem]:inline">{d.label}</span>
+                </>
+              ) : (
+                d.label
+              )}
+            </span>
           </div>
         );
       })}

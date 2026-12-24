@@ -124,8 +124,8 @@ export function Interview() {
                   <div className="grid gap-2 sm:grid-cols-2">
                     {m.lessons.map((l) => (
                       <Link key={l.id} to={`/lesson/${l.id}`} className={cn('flex items-center gap-2 rounded-xl border px-3 py-2 text-sm transition-colors', lessonsDone[l.id] ? 'border-emerald-400/35 text-ink' : 'border-line text-ink-soft hover:border-line-strong hover:text-ink')}>
-                        <span className={cn('h-2 w-2 rounded-full', lessonsDone[l.id] ? 'bg-emerald-500' : 'bg-line-strong')} />
-                        <span className="truncate">{l.title}</span>
+                        <span className={cn('h-2 w-2 shrink-0 rounded-full', lessonsDone[l.id] ? 'bg-emerald-500' : 'bg-line-strong')} />
+                        <span className="leading-snug">{l.title}</span>
                       </Link>
                     ))}
                   </div>

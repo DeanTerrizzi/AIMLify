@@ -7,6 +7,7 @@ import { orderChoices } from '@/components/Quiz';
 import { Badge, Button, Card, DifficultyBadge, PageHeader, ProgressBar, Segmented } from '@/components/ui';
 import { problems } from '@/content';
 import type { Problem } from '@/content/types';
+import { AnswerInput } from '@/components/AnswerInput';
 import { DEFAULT_TOLERANCE, isClose, tryEvaluate } from '@/lib/expr';
 import { duration } from '@/lib/format';
 import { playSound } from '@/lib/fx';
@@ -145,13 +146,14 @@ export function MockInterview() {
           </div>
           <Markdown>{p.prompt}</Markdown>
           {p.kind === 'numeric' ? (
-            <input
-              value={a.value}
-              onChange={(e) => update({ value: e.target.value })}
-              onKeyDown={(e) => e.key === 'Enter' && idx < set.length - 1 && setIdx(idx + 1)}
-              placeholder="Your answer"
-              className="tabular mt-4 w-full max-w-80 rounded-xl border border-line bg-surface-2 px-4 py-3 font-mono text-ink outline-none focus:border-brand"
-            />
+            <div className="mt-4">
+              <AnswerInput
+                value={a.value}
+                onChange={(e) => update({ value: e.target.value })}
+                onKeyDown={(e) => e.key === 'Enter' && idx < set.length - 1 && setIdx(idx + 1)}
+                className="px-4 py-3"
+              />
+            </div>
           ) : (
             <div className="mt-4 grid gap-2">
               {orderChoices(p.choices, p.id).map((c, i) => (
@@ -201,7 +203,11 @@ export function MockInterview() {
                 <div className="mb-2 flex items-center gap-2">
                   {ok ? <CircleCheck className="h-5 w-5 text-good" /> : <CircleX className="h-5 w-5 text-bad" />}
                   <span className="font-display text-lg font-bold text-ink">{q.title}</span>
-                  {q.answerText && <Badge tone="good">Answer: {q.answerText}</Badge>}
+                  {q.answerText && (
+                    <Badge tone="good" wrap>
+                      Answer: {q.answerText}
+                    </Badge>
+                  )}
                   {!ok && <Badge tone="bad">You: {q.kind === 'numeric' ? answers[i].value || '—' : answers[i].choice !== null ? orderChoices(q.choices, q.id)[answers[i].choice!].text : '—'}</Badge>}
                 </div>
                 <Markdown small>{q.solution}</Markdown>

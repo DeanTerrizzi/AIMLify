@@ -10,7 +10,7 @@ Thanks for helping AIMLify grow! Most contributions are **content**: lessons, pr
 - **Write in your own words.** Don't paste text from papers, books, courses or documentation. Books and courses can be suggested as further reading (see [Go deeper reading](#go-deeper-reading)), but their text, figures, exercises and code stay out. Use synthetic or openly licensed data.
 - **Escape dollar signs** used as currency: write `\$100`, not `$100` (an unescaped `$` starts math). This applies inside exercise test messages too.
 - **No maths in `##` headings** (headings become the table of contents).
-- **Fit a phone screen.** Every display formula must fit a 390-pixel-wide phone, and `npm run check:phone` fails on any that doesn't. Split long ones over rows with `\begin{aligned}`, or move side conditions into the text. A display formula inside a bullet list breaks the list, so write those bullets as paragraphs. Code blocks in an exercise prompt scroll sideways past about 36 characters, so keep those lines short.
+- **Fit a phone screen.** Everything must fit a 360-pixel-wide phone, the most common Android width. `npm run check:phone` opens every page at that size and fails on formulas, text, buttons and input tips that don't fit. Split long display formulas over rows with `\begin{aligned}`, or move side conditions into the text. Turn a long formula inside a sentence into a display formula. A display formula inside a bullet list breaks the list, so write those bullets as paragraphs. Code blocks in an exercise prompt scroll sideways past about 36 characters, so keep those lines short.
 
 ## Lessons
 
@@ -305,7 +305,7 @@ npm test                    # parses all content, compiles every LaTeX expressio
 npm run check:exercises     # runs coding exercises in Pyodide
 npm run check:wrong-answers # lists small mistakes that the exercises' tests don't catch
 npm run check:projects      # runs every project's reference solution and tests in Pyodide
-npm run check:phone         # opens every lesson and project page at phone size and checks the formulas fit
+npm run check:phone         # opens every page at the size of a small phone and checks that everything fits
 npm run check:offline       # runs exercises in the desktop app without a connection
 npm run check:web           # tries out the browser version, including offline and updates
 npm run check:phone-app     # tries out what only the phone apps do, with a stand-in for Android

@@ -478,7 +478,7 @@ function CandidateRow({ c }: { c: BeamCandidate }) {
       ) : (
         <span className={cn('h-2 w-2 shrink-0 rounded-full', pruned ? 'border border-current' : 'bg-brand')} aria-label={pruned ? 'pruned' : 'kept'} />
       )}
-      <span className={cn('min-w-0 flex-1 truncate', pruned && 'line-through decoration-1')}>
+      <span className={cn('min-w-0 flex-1 leading-snug break-words', pruned && 'line-through decoration-1')}>
         {c.tokens.slice(0, -1).join(' ')} {last === EOS ? <EndToken muted={pruned} /> : <strong className={pruned ? 'font-medium' : 'text-ink'}>{last}</strong>}
       </span>
       <span className="shrink-0 text-xs tabular">{fmt(c.logp, 2)}</span>
@@ -491,7 +491,7 @@ function OutputRow({ label, h, highlight }: { label: string; h?: ScoredHypothesi
     <div className={cn('flex items-center justify-between gap-3 rounded-xl px-3 py-2', highlight ? 'bg-brand/10 ring-1 ring-brand/30' : 'bg-surface-2')}>
       <div className="min-w-0">
         <div className="text-xs text-muted">{label}</div>
-        <div className="truncate">
+        <div className="leading-snug break-words">
           <Sentence tokens={h?.tokens} />
         </div>
       </div>

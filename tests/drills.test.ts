@@ -1,8 +1,27 @@
 import { describe, expect, it } from 'vitest';
 import { convOut, frac, gauntletQuestion, napkinCorrect, napkinQuestion, parseShape, sameShape, shapeQuestion, showShape } from '../src/lib/drills';
 import { DIAGNOSES, makeShift } from '../src/lib/doctor';
-import { evaluate } from '../src/lib/expr';
+import { evaluate, tryEvaluate } from '../src/lib/expr';
 import { Random } from '../src/lib/random';
+
+describe('typed answers', () => {
+  it('reads a decimal comma when it cannot be a thousands separator', () => {
+    for (const comma of [false, true]) {
+      expect(tryEvaluate('0,25', comma)).toBe(0.25);
+      expect(tryEvaluate('0,125', comma)).toBe(0.125);
+      expect(tryEvaluate('7,5 * 2', comma)).toBe(15);
+      expect(tryEvaluate('1,250,000', comma)).toBe(1250000);
+      expect(tryEvaluate('1,000.5', comma)).toBe(1000.5);
+      expect(tryEvaluate('1/4', comma)).toBe(0.25);
+      expect(tryEvaluate('4.2e22', comma)).toBe(4.2e22);
+      expect(tryEvaluate('4.2*', comma)).toBeNull();
+      expect(tryEvaluate('', comma)).toBeNull();
+    }
+    expect(tryEvaluate('1,250', false)).toBe(1250);
+    expect(tryEvaluate('1,250', true)).toBe(1.25);
+    expect(tryEvaluate('6 * 1,250', false)).toBe(7500);
+  });
+});
 
 describe('Metrics & Probability Gauntlet', () => {
   it('generates finite answers whose fraction displays evaluate to the answer', () => {

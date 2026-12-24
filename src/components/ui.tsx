@@ -66,7 +66,18 @@ export function NewBadge({ className }: { className?: string }) {
   );
 }
 
-export function Badge({ children, className, tone = 'neutral' }: { children: ReactNode; className?: string; tone?: 'neutral' | 'brand' | 'good' | 'bad' | 'warn' | 'info' }) {
+export function Badge({
+  children,
+  className,
+  tone = 'neutral',
+  wrap,
+}: {
+  children: ReactNode;
+  className?: string;
+  tone?: 'neutral' | 'brand' | 'good' | 'bad' | 'warn' | 'info';
+  /** Let long text wrap instead of running out of its row. */
+  wrap?: boolean;
+}) {
   const tones = {
     neutral: 'bg-surface-2 text-muted border-line',
     brand: 'bg-brand/12 text-brand-ink border-brand/25',
@@ -75,7 +86,7 @@ export function Badge({ children, className, tone = 'neutral' }: { children: Rea
     warn: 'bg-amber-500/12 text-amber-700 dark:text-amber-300 border-amber-400/25',
     info: 'bg-sky-500/12 text-sky-700 dark:text-sky-300 border-sky-400/25',
   };
-  return <span className={cn('inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap', tones[tone], className)}>{children}</span>;
+  return <span className={cn('inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold', wrap ? 'max-w-full min-w-0 rounded-2xl break-words' : 'whitespace-nowrap', tones[tone], className)}>{children}</span>;
 }
 
 export const DIFFICULTY = [
@@ -211,6 +222,7 @@ export function Segmented<T extends string | number>({
         <button
           key={String(o.value)}
           type="button"
+          aria-pressed={o.value === value}
           onClick={() => onChange(o.value)}
           className={cn(
             'rounded-lg font-semibold transition-all',
@@ -283,9 +295,9 @@ export function NumberField({
 export function Stat({ label, value, sub, tone }: { label: ReactNode; value: ReactNode; sub?: ReactNode; tone?: 'good' | 'bad' | 'brand' }) {
   return (
     <div className="min-w-0 rounded-2xl border border-line bg-surface-2/60 px-3.5 py-2.5">
-      <div className="truncate text-xs font-medium text-muted">{label}</div>
-      <div className={cn('mt-0.5 truncate text-lg font-semibold text-ink', tone === 'good' && 'text-good-ink', tone === 'bad' && 'text-bad-ink', tone === 'brand' && 'text-brand-ink')}>{value}</div>
-      {sub && <div className="truncate text-xs text-faint">{sub}</div>}
+      <div className="text-xs leading-snug font-medium break-words text-muted">{label}</div>
+      <div className={cn('mt-0.5 text-lg leading-snug font-semibold break-words text-ink', tone === 'good' && 'text-good-ink', tone === 'bad' && 'text-bad-ink', tone === 'brand' && 'text-brand-ink')}>{value}</div>
+      {sub && <div className="text-xs leading-snug break-words text-faint">{sub}</div>}
     </div>
   );
 }

@@ -57,6 +57,9 @@ export function SearchPalette() {
   const [active, setActive] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
 
+  // The full placeholder doesn't fit a phone's search box, especially with large text.
+  const narrow = window.matchMedia?.('(max-width: 639px)').matches ?? false;
+
   const index = useMemo<Item[]>(
     () => [
       ...lessons.map((l) => ({ kind: 'Lesson' as const, title: l.title, sub: moduleById[l.moduleId]?.title ?? '', to: `/lesson/${l.id}`, haystack: `${l.title} ${l.summary} ${l.tags.join(' ')}`.toLowerCase() })),
@@ -117,7 +120,7 @@ export function SearchPalette() {
                 setActive((a) => Math.max(0, a - 1));
               } else if (e.key === 'Enter') go(results[active]);
             }}
-            placeholder="Search lessons, labs, projects, terms…"
+            placeholder={narrow ? 'Search everything…' : 'Search lessons, labs, projects, terms…'}
             className="h-14 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-faint"
           />
         </div>
@@ -135,7 +138,7 @@ export function SearchPalette() {
               >
                 <Cmp className="h-4.5 w-4.5 shrink-0 text-brand-ink" />
                 <div className="min-w-0 flex-1">
-                  <div className="truncate text-sm font-semibold text-ink">{r.title}</div>
+                  <div className="line-clamp-2 text-sm font-semibold text-ink">{r.title}</div>
                   <div className="truncate text-xs text-muted">{r.sub}</div>
                 </div>
                 <span className="text-[11px] font-semibold text-faint">{r.kind}</span>

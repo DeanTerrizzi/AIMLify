@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { CircleCheck, CircleX, Eye, Lightbulb, Sparkles } from 'lucide-react';
 import type { Choice, Question } from '@/content/types';
+import { AnswerInput } from '@/components/AnswerInput';
 import { DEFAULT_TOLERANCE, isClose, tryEvaluate } from '@/lib/expr';
 import { playSound } from '@/lib/fx';
 import { cn, seededShuffle } from '@/lib/util';
@@ -10,8 +11,9 @@ import { Button } from './ui';
 
 /** Present choices in a sensible order: numbers ascending, "all/none of the above" last, otherwise a stable shuffle. */
 export function orderChoices(choices: Choice[], key: string): Choice[] {
-  const numeric = choices.every((c) => tryEvaluate(c.text.replace(/\$/g, '')) !== null);
-  if (numeric) return [...choices].sort((a, b) => (tryEvaluate(a.text.replace(/\$/g, '')) ?? 0) - (tryEvaluate(b.text.replace(/\$/g, '')) ?? 0));
+  const value = (c: Choice) => tryEvaluate(c.text.replace(/\$/g, ''), false);
+  const numeric = choices.every((c) => value(c) !== null);
+  if (numeric) return [...choices].sort((a, b) => (value(a) ?? 0) - (value(b) ?? 0));
   const tail = choices.filter((c) => /\b(of the above|of these)\b/i.test(c.text));
   const head = choices.filter((c) => !tail.includes(c));
   const binary = choices.length === 2 && choices.some((c) => /^(true|yes)$/i.test(c.text));
@@ -85,8 +87,8 @@ export function QuestionCard({ q, index, onAnswered }: { q: Question; index?: nu
       </div>
 
       {q.kind === 'numeric' ? (
-        <div className="flex flex-wrap items-center gap-3 pl-10">
-          <input
+        <div className="sm:pl-10">
+          <AnswerInput
             value={locked ? (record?.correct ? numeric || q.answerText || '' : q.answerText ?? '') : numeric}
             disabled={locked}
             onChange={(e) => {
@@ -94,14 +96,16 @@ export function QuestionCard({ q, index, onAnswered }: { q: Question; index?: nu
               setFeedback(null);
             }}
             onKeyDown={(e) => e.key === 'Enter' && canCheck && check()}
-            placeholder="Your answer (fractions like 1/6 are fine)"
-            className="tabular w-72 rounded-xl border border-line bg-surface-2 px-3.5 py-2.5 font-mono text-sm text-ink outline-none placeholder:text-faint focus:border-brand"
+            hint={locked ? null : undefined}
+            className="px-3.5 py-2.5 text-sm"
+            action={
+              !locked && (
+                <Button variant="primary" onClick={check} disabled={!canCheck}>
+                  Check
+                </Button>
+              )
+            }
           />
-          {!locked && (
-            <Button variant="primary" onClick={check} disabled={!canCheck}>
-              Check
-            </Button>
-          )}
         </div>
       ) : (
         <div className="grid gap-2 pl-10">

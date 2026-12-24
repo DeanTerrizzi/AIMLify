@@ -161,9 +161,20 @@ export function evaluate(src: string): number {
   return value;
 }
 
-export function tryEvaluate(src: string): number | null {
+/** Whether this device writes decimals with a comma. An iPhone's number pad then has no key for a point. */
+const DECIMAL_COMMA = (1.5).toLocaleString().includes(',');
+
+/**
+ * Reads a typed answer, or returns null while it isn't one. "0,25" can only mean 0.25, and so can any comma that
+ * isn't followed by three digits. "1,250" means 1250, unless the device writes decimals with a comma.
+ */
+export function tryEvaluate(src: string, decimalComma = DECIMAL_COMMA): number | null {
   try {
-    const v = evaluate(src);
+    const v = evaluate(
+      src.replace(/(^|[^\d.,])(\d+),(\d+)(?![\d.,])/g, (all, before: string, whole: string, part: string) =>
+        decimalComma || /^0+$/.test(whole) || part.length !== 3 ? `${before}${whole}.${part}` : all,
+      ),
+    );
     return Number.isFinite(v) ? v : null;
   } catch {
     return null;

@@ -183,14 +183,14 @@ export function WidgetHost({ id, props }: { id: string; props: Record<string, un
   return (
     <section data-am="widget" className="my-8 overflow-hidden rounded-3xl border border-line bg-surface shadow-sm">
       <header className="flex items-center gap-3 border-b border-line bg-surface-2/50 px-5 py-3">
-        <div className="grid h-9 w-9 place-items-center rounded-xl bg-brand-gradient text-white">
+        <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand-gradient text-white">
           <Icon name={meta.icon} className="h-5 w-5" />
         </div>
         <div className="min-w-0 flex-1">
           <div className="text-[11px] font-bold tracking-wider text-brand-ink uppercase">Interactive lab</div>
-          <div className="truncate font-display font-bold text-ink">{meta.title}</div>
+          <div className="font-display leading-snug font-bold text-ink">{meta.title}</div>
         </div>
-        <Link to={`/labs/${id}`} className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-muted hover:bg-surface hover:text-ink">
+        <Link to={`/labs/${id}`} className="inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold whitespace-nowrap text-muted hover:bg-surface hover:text-ink">
           Open full lab <ArrowUpRight className="h-3.5 w-3.5" />
         </Link>
       </header>

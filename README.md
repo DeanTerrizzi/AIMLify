@@ -126,7 +126,7 @@ npm run dev          # Vite dev server + Electron with hot reload
 | `npm run check:exercises` | Run every coding exercise's reference solution against its hidden tests in Pyodide, and check each starter fails |
 | `npm run check:projects` | Run every portfolio project's reference solution against its tests in Pyodide, check each starter fails, and write the reference exports to `build/project-exports/` |
 | `npm run typecheck` | TypeScript checks for the renderer and the Electron main process |
-| `npm run check:phone` | Build the app, open every lesson and project page at phone size (390 × 844) and fail on any formula that doesn't fit |
+| `npm run check:phone` | Build the app, open every page at the size of a small phone (360 × 844) and fail on any formula, text, button or input tip that doesn't fit |
 | `npm run dist:mac` / `dist:win` / `dist:linux` | Build installers into `release/` |
 | `npm run screenshots` | Capture screenshots of every main screen with a demo profile |
 | `npm run cap:sync` | Build the web app and sync it into the Android and iOS projects |

@@ -92,11 +92,11 @@ export function TrackPage() {
                         {isDone ? <CircleCheck className="h-5 w-5" /> : isNext ? <Play className="h-4 w-4 translate-x-px" fill="currentColor" /> : i + 1}
                       </div>
                       <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-2">
-                          <span className="truncate font-semibold text-ink">{l.title}</span>
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                          <span className="leading-snug font-semibold text-ink">{l.title}</span>
                           {isNew && <NewBadge />}
                         </div>
-                        <div className="truncate text-sm text-muted">{l.summary}</div>
+                        <div className="line-clamp-2 text-sm text-muted">{l.summary}</div>
                       </div>
                       <div className="hidden shrink-0 items-center gap-3 text-xs text-faint sm:flex">
                         {l.exerciseIds.length > 0 && (

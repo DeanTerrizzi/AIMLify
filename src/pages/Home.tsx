@@ -42,8 +42,9 @@ export function Home() {
 
   const week = Array.from({ length: 7 }, (_, i) => {
     const d = addDays(today, i - 6);
-    const label = i === 6 ? 'Today' : new Date(`${d}T12:00:00`).toLocaleDateString('en-US', { weekday: 'short' });
-    return { label, value: s.dailyXp[d] ?? 0 };
+    const day = new Date(`${d}T12:00:00`).toLocaleDateString('en-US', { weekday: 'short' });
+    // Narrow charts use two-letter days; today stays highlighted.
+    return { label: i === 6 ? 'Today' : day, short: day.slice(0, 2), value: s.dailyXp[d] ?? 0 };
   });
 
   const focus = ROLE_FOCUS[s.profile.role] ?? ROLE_FOCUS.curious;
@@ -100,14 +101,14 @@ export function Home() {
         <Card className="p-6 lg:col-span-2">
           <SectionTitle>Up next</SectionTitle>
           {continueLesson ? (
-            <Link to={`/lesson/${continueLesson.id}`} className="group flex items-center gap-5 rounded-2xl border border-line bg-surface-2/50 p-4 transition-all hover:border-line-strong">
-              <div className={cn('grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-gradient-to-br text-white shadow-lg', tracks.find((t) => t.id === continueLesson.trackId)?.theme.gradient)}>
-                <Icon name={moduleById[continueLesson.moduleId]?.icon ?? 'BookOpen'} className="h-8 w-8" />
+            <Link to={`/lesson/${continueLesson.id}`} className="group flex items-center gap-3 rounded-2xl border border-line bg-surface-2/50 p-3 transition-all hover:border-line-strong sm:gap-5 sm:p-4">
+              <div className={cn('grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br text-white shadow-lg sm:h-16 sm:w-16', tracks.find((t) => t.id === continueLesson.trackId)?.theme.gradient)}>
+                <Icon name={moduleById[continueLesson.moduleId]?.icon ?? 'BookOpen'} className="h-6 w-6 sm:h-8 sm:w-8" />
               </div>
               <div className="min-w-0 flex-1">
                 <div className="text-xs font-semibold text-muted">{moduleById[continueLesson.moduleId]?.title}</div>
-                <div className="truncate font-display text-xl font-bold text-ink">{continueLesson.title}</div>
-                <div className="mt-0.5 line-clamp-1 text-sm text-muted">{continueLesson.summary}</div>
+                <div className="line-clamp-2 font-display text-lg leading-snug font-bold text-ink sm:text-xl">{continueLesson.title}</div>
+                <div className="mt-0.5 line-clamp-2 text-sm text-muted sm:line-clamp-1">{continueLesson.summary}</div>
               </div>
               <div className="hidden text-right sm:block">
                 <Badge tone="brand">+{continueLesson.xp} XP</Badge>
@@ -139,11 +140,11 @@ export function Home() {
               return (
                 <Link key={t.id} to={`/learn/${t.id}`} className="rounded-2xl border border-line bg-surface p-3.5 transition-all hover:-translate-y-0.5 hover:border-line-strong">
                   <div className="flex items-center gap-2">
-                    <div className={cn('grid h-8 w-8 place-items-center rounded-xl bg-gradient-to-br text-white', t.theme.gradient)}>
+                    <div className={cn('grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-gradient-to-br text-white', t.theme.gradient)}>
                       <Icon name={t.icon} className="h-4 w-4" />
                     </div>
                     <div className="min-w-0">
-                      <div className="truncate text-sm font-bold text-ink">{t.title}</div>
+                      <div className="text-sm leading-tight font-bold break-words text-ink">{t.title}</div>
                       <div className="text-[11px] text-faint">{t.level}</div>
                     </div>
                   </div>
@@ -222,7 +223,7 @@ export function Home() {
               return (
                 <Link key={m.id} to={target ? `/lesson/${(m.lessons.find((l) => !s.lessons[l.id]) ?? target).id}` : '/learn'} className="flex items-center gap-3 rounded-xl px-2 py-1.5 hover:bg-surface-2">
                   <Icon name={m.icon} className="h-4.5 w-4.5 text-brand-ink" />
-                  <span className="min-w-0 flex-1 truncate text-sm font-semibold text-ink">{m.title}</span>
+                  <span className="min-w-0 flex-1 text-sm leading-snug font-semibold text-ink">{m.title}</span>
                   <span className="text-xs text-faint tabular">
                     {done}/{m.lessons.length}
                   </span>
@@ -259,7 +260,7 @@ function QuickLink({ to, icon, title, sub, color }: { to: string; icon: React.Re
       <div className={cn('grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br text-white', color)}>{icon}</div>
       <div className="min-w-0 flex-1">
         <div className="text-sm font-bold text-ink">{title}</div>
-        <div className="truncate text-xs text-muted">{sub}</div>
+        <div className="line-clamp-2 text-xs text-muted">{sub}</div>
       </div>
       <ArrowRight className="h-4 w-4 text-faint transition-transform group-hover:translate-x-0.5" />
     </Link>

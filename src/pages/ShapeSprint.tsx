@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Boxes, CircleCheck, CircleX, Play, RotateCcw, SkipForward, Timer } from 'lucide-react';
+import { ArrowLeft, Boxes, CircleCheck, CircleX, CornerDownLeft, Play, RotateCcw, SkipForward, Timer } from 'lucide-react';
 import { Mascot } from '@/components/Mascot';
 import { Badge, Button, Card, PageHeader, ProgressBar, Stat } from '@/components/ui';
 import { parseShape, sameShape, shapeQuestion, showShape, type ShapeQuestion } from '@/lib/drills';
@@ -83,6 +83,13 @@ export function ShapeSprint() {
     setInput('');
   };
 
+  /** The buttons beside the answer box must not take focus from it: that would close a phone's keyboard. */
+  const keepFocus = (e: { preventDefault: () => void }) => e.preventDefault();
+  const press = (skip: boolean) => {
+    answer(skip);
+    inputRef.current?.focus();
+  };
+
   const correct = results.filter((r) => r.ok).length;
   const attempted = results.filter((r) => r.given !== null).length;
 
@@ -98,7 +105,7 @@ export function ShapeSprint() {
       />
 
       {phase === 'ready' && (
-        <Card className="flex flex-wrap items-center gap-8 p-8">
+        <Card className="flex flex-wrap items-center gap-5 p-5 sm:gap-8 sm:p-8">
           <Mascot size={130} mood="happy" />
           <div className="min-w-0 flex-1 space-y-3 text-ink-soft">
             <p>Each question is a few lines of PyTorch. Type the shape of the last result, like <span className="font-mono">32, 10</span> or <span className="font-mono">(8, 12, 64, 64)</span>. For a scalar, type <span className="font-mono">()</span>.</p>
@@ -128,7 +135,7 @@ export function ShapeSprint() {
             ))}
             <div className="mt-2 text-faint"># shape of the last result?</div>
           </pre>
-          <div className="mt-6 flex items-center gap-3">
+          <div className="mt-6 flex flex-wrap items-center gap-2 sm:flex-nowrap sm:gap-3">
             <input
               ref={inputRef}
               value={input}
@@ -142,11 +149,17 @@ export function ShapeSprint() {
               }}
               autoCapitalize="off"
               autoCorrect="off"
+              autoComplete="off"
               spellCheck={false}
+              enterKeyHint="done"
+              aria-label="The shape of the last result"
               placeholder="e.g. 32, 10"
-              className={cn('tabular min-w-0 flex-1 rounded-2xl border bg-surface px-5 py-4 text-center font-mono text-2xl text-ink outline-none focus:border-brand', invalid ? 'border-rose-400' : 'border-line')}
+              className={cn('tabular min-w-0 basis-full rounded-2xl border bg-surface px-3 py-4 text-center font-mono text-2xl text-ink outline-none focus:border-brand sm:flex-1 sm:basis-auto sm:px-5', invalid ? 'border-rose-400' : 'border-line')}
             />
-            <Button variant="ghost" size="lg" onClick={() => answer(true)} title="Skip (Esc)">
+            <Button variant="primary" size="lg" className="flex-1 px-4! sm:flex-none" onMouseDown={keepFocus} onClick={() => press(false)} title="Submit (Enter)">
+              <CornerDownLeft className="h-5 w-5" /> <span className="sm:sr-only">Submit</span>
+            </Button>
+            <Button variant="ghost" size="lg" className="px-4! sm:px-6!" onMouseDown={keepFocus} onClick={() => press(true)} title="Skip (Esc)">
               <SkipForward className="h-5 w-5" /> Skip
             </Button>
           </div>

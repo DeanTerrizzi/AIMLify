@@ -15,11 +15,16 @@ export function PythonStatusPill() {
   if (status === 'ready') return <Badge tone="good">🐍 Python ready</Badge>;
   if (status === 'loading')
     return (
-      <Badge tone="info">
-        <LoaderCircle className="h-3 w-3 animate-spin" /> {detail || 'Loading Python…'}
+      <Badge tone="info" wrap>
+        <LoaderCircle className="h-3 w-3 shrink-0 animate-spin" /> {detail || 'Loading Python…'}
       </Badge>
     );
-  if (status === 'error') return <Badge tone="bad">{detail || 'Python unavailable'}</Badge>;
+  if (status === 'error')
+    return (
+      <Badge tone="bad" wrap>
+        {detail || 'Python unavailable'}
+      </Badge>
+    );
   return <Badge>Python sleeps until you run code</Badge>;
 }
 

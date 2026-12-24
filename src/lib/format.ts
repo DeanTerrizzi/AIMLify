@@ -1,12 +1,15 @@
+/** Rounding turns a tiny negative number into "-0.00"; show a plain zero instead. */
+const unsignedZero = (s: string) => s.replace(/^-(?=[0.,]*$)/, '');
+
 export function fmt(x: number, digits = 2): string {
   if (!Number.isFinite(x)) return x > 0 ? '∞' : x < 0 ? '−∞' : '—';
-  return x.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  return unsignedZero(x.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits }));
 }
 
 /** Fraction -> percent string: 0.1234 -> "12.34%". */
 export function pct(x: number, digits = 1): string {
   if (!Number.isFinite(x)) return '—';
-  return `${(x * 100).toFixed(digits)}%`;
+  return `${unsignedZero((x * 100).toFixed(digits))}%`;
 }
 
 export function money(x: number, digits = 2): string {
@@ -17,7 +20,8 @@ export function money(x: number, digits = 2): string {
 
 export function signed(x: number, digits = 2): string {
   if (!Number.isFinite(x)) return '—';
-  return `${x > 0 ? '+' : x < 0 ? '−' : ''}${Math.abs(x).toFixed(digits)}`;
+  const size = Math.abs(x).toFixed(digits);
+  return `${Number(size) === 0 ? '' : x > 0 ? '+' : '−'}${size}`;
 }
 
 /** Compact axis labels: 1,200 -> "1.2K". */

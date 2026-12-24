@@ -95,11 +95,11 @@ export function Profile() {
                   <div key={a.id} className={cn('flex items-center gap-3 rounded-2xl border p-3 transition-all', got ? cn('border-transparent bg-gradient-to-br ring-1', tier.bg, tier.ring) : 'border-line bg-surface-2/40')}>
                     <div className={cn('grid h-12 w-12 shrink-0 place-items-center rounded-2xl text-2xl', got ? 'bg-white/50 dark:bg-white/10' : 'bg-surface-2 grayscale opacity-50')}>{a.icon}</div>
                     <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-1.5">
-                        <span className={cn('truncate text-sm font-bold', got ? 'text-ink' : 'text-muted')}>{a.title}</span>
+                      <div className="flex flex-wrap items-baseline gap-x-1.5">
+                        <span className={cn('text-sm leading-snug font-bold break-words', got ? 'text-ink' : 'text-muted')}>{a.title}</span>
                         <span className="text-[10px] font-bold text-faint uppercase">{tier.label}</span>
                       </div>
-                      <div className="truncate text-xs text-muted">{a.description}</div>
+                      <div className="text-xs leading-snug break-words text-muted">{a.description}</div>
                       {!got && target > 1 && <ProgressBar value={cur / target} className="mt-1.5 h-1" />}
                     </div>
                   </div>

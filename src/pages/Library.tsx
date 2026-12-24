@@ -45,7 +45,7 @@ export function Library() {
                   {t.modules.map((m) => (
                     <Link key={m.id} to={`/cheatsheet/${m.id}`} className="flex min-w-0 items-center gap-2 rounded-xl border border-line px-3 py-2 text-sm text-ink-soft transition-colors hover:border-line-strong hover:text-ink">
                       <Icon name={m.icon} className="h-4 w-4 shrink-0 text-faint" />
-                      <span className="truncate">{m.title}</span>
+                      <span className="leading-snug">{m.title}</span>
                       <FileText className="ml-auto h-3.5 w-3.5 shrink-0 text-faint" />
                     </Link>
                   ))}
