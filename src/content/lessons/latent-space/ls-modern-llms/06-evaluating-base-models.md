@@ -33,7 +33,7 @@ A base model can't reliably answer "B". Instead, the usual method scores each ca
 
 These choices can pick different answers for the same question, and they move benchmark scores by several points. Reported numbers are only comparable when they use the same method.
 
-**Cloze or lettered choices.** In the *cloze* format, the answers' text is scored as above. In the *multiple-choice* format, the lettered options appear in the prompt and only the letters "A" to "D" are scored. Small models score near chance on the lettered format until they learn how it works, while the cloze format shows their knowledge earlier. AI2's OLMES standard therefore uses cloze scoring for small models and lettered choices for larger ones. The number of few-shot examples and their formatting matter too.
+**Cloze or lettered choices.** In the *cloze* format, the answers' text is scored as above. In the *multiple-choice* format, the lettered options appear in the prompt and only the letters "A" to "D" are scored. Small models score near chance on the lettered format until they learn how it works, while the cloze format shows their knowledge earlier. AI2's OLMES standard therefore scores every model in both formats and reports the better result. The number of few-shot examples and their formatting matter too.
 
 ## Generative evaluations
 
@@ -217,7 +217,7 @@ Q: Why do small models often score near chance on lettered multiple-choice quest
 - Lettered questions are always harder
 - Small models can't read the letters A to D
 - The cloze format leaks the answer
-E: OLMES uses the cloze format for small models and lettered choices for larger ones.
+E: That's why the OLMES standard scores every model in both formats and reports the better result.
 
 Q: Why does scoring answers by the plain sum of log-probabilities favour short answers?
 + Each extra token multiplies in a probability below 1, so longer answers get lower totals

@@ -37,7 +37,7 @@ $$\begin{aligned} x &\leftarrow x + \text{Attention}(\text{Norm}(x)) \\ x &\left
 | Family | Attention | Trained to | Examples and uses |
 |---|---|---|---|
 | **Encoder-only** | Bidirectional | Fill in masked tokens | BERT: classification, embeddings, retrieval |
-| **Decoder-only** | Causal | Predict the next token | GPT, Llama, Claude: generation, chat, most LLMs |
+| **Decoder-only** | Causal | Predict the next token | GPT, Llama, Qwen: generation, chat, most LLMs |
 | **Encoder–decoder** | Encoder bidirectional, decoder causal with cross-attention | Map an input sequence to an output sequence | Original transformer, T5: translation, summarisation |
 
 Decoder-only won for general-purpose models because next-token prediction uses every token as a training signal and turns any task into text continuation.

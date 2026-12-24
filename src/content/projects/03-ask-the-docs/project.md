@@ -48,7 +48,7 @@ id: results
 title: What the evaluation shows
 words: 60
 --- prompt
-Interpret your report. Where does keyword search win, and where does hybrid help, and **why**? Pick two of the misses listed in `results/report.md` and explain what went wrong. Is it vocabulary mismatch, a missing lesson, or a question that's genuinely ambiguous?
+Interpret your report. Where does keyword search win, where does hybrid help, and **why**? Are the gaps large enough to trust, given how few questions they rest on? Pick two of the misses listed in `results/report.md` and explain what went wrong. Is it vocabulary mismatch, a missing lesson, or a question that's genuinely ambiguous?
 :::
 
 :::writeup

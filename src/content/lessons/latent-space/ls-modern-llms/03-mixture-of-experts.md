@@ -77,7 +77,7 @@ tokens per batch of $T$ tokens, where CF is the **capacity factor**. Tokens beyo
 
 ## What do experts learn?
 
-It is tempting to imagine a biology expert and a law expert. Analyses tell a different story. Mixtral's authors found no clear assignment of experts to topics or to domains such as maths and biology. Routing followed syntax and token types more than subject. For example, Python keywords and indentation tended to go to particular experts, and consecutive tokens often went to the same expert. Experts are a way of adding capacity cheaply, not a set of human-readable specialists.
+It is tempting to imagine a biology expert and a law expert. Analyses tell a different story. Mixtral's authors found no clear assignment of experts to topics: research papers, biology abstracts and philosophy were spread across the experts in much the same way. Routing followed syntax more than subject. For example, the word `self` and the indentation in Python code tended to go to particular experts, and consecutive tokens often went to the same expert. Experts are a way of adding capacity cheaply, not a set of human-readable specialists.
 
 :::exercise
 id: moe-balance

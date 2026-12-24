@@ -28,7 +28,7 @@ From fastest and smallest to slowest and largest, with rough figures for an H100
 
 The **L2 cache** is shared by every SM and caches HBM automatically. **HBM**, high-bandwidth memory, is the GPU's main memory: what `torch.cuda.memory_allocated()` counts, and where every tensor lives between kernels.
 
-The trend is the point. Each level down is roughly ten times bigger and several times slower. A fast kernel loads data from HBM as few times as possible, and reuses it as much as possible from the levels above.
+The trend is the point. Each level down is several times slower than the one above, and the fast levels are tiny: all of an H100's registers, shared memory and caches together hold less than 1/500 of what its HBM does. A fast kernel loads data from HBM as few times as possible, and reuses it as much as possible from the levels above.
 
 ## Coalescing: how a warp loads
 
@@ -37,7 +37,7 @@ A warp's 32 threads issue their loads together, and the hardware fetches global 
 Spread the same 32 reads out and the cost multiplies:
 
 - With a **stride of 2** (every other float), the warp touches 8 sectors to use half their bytes, an efficiency of 50%.
-- With a **stride of 32 floats or more**, each thread needs its own sector, so 32 sectors are fetched to use 4 bytes of each: 12.5% efficiency.
+- With a **stride of 8 floats or more**, each thread needs its own sector, so 32 sectors are fetched to use 4 bytes of each: 12.5% efficiency.
 - **Random** addresses are as bad as large strides.
 
 Two habits follow:

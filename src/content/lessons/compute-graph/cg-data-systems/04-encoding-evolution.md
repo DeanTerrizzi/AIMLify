@@ -33,7 +33,7 @@ This matters directly in machine learning, where model checkpoints have traditio
 
 JSON, CSV and XML are readable by people and by every language, which makes them the default for data exchanged between organisations and for web APIs. Their weaknesses show up at scale:
 
-- **Numbers are ambiguous.** JSON doesn't distinguish integers from floating-point numbers, and JavaScript reads every JSON number as a 64-bit float, which can't represent every integer above $2^{53}$. Large IDs silently change by one or two, which is why many APIs send 64-bit IDs as strings. CSV has no types at all: is `007` a string or the number 7, and is `1/2/2026` in January or February?
+- **Numbers are ambiguous.** JSON doesn't distinguish integers from floating-point numbers, and JavaScript reads every JSON number as a 64-bit float, which can't represent every integer above $2^{53}$. The last digits of large IDs silently change, which is why many APIs send 64-bit IDs as strings. CSV has no types at all: is `007` a string or the number 7, and is `1/2/2026` in January or February?
 - **No binary data.** Bytes, such as an image or an embedding, must be wrapped in Base64 text, which is a third larger.
 - **Schemas are optional.** JSON Schema exists, but nothing forces anyone to use it, so every reader re-implements its own idea of what the data should look like.
 - **CSV is underspecified.** Commas, quotes and line breaks inside values, character encodings, and header rows are all handled differently by different tools.

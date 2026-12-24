@@ -12,7 +12,7 @@ The previous lesson captured a model as a graph. This one follows that graph dow
 
 ## Why compile
 
-Recall the roofline model from The Forge. A GPU can do a few hundred floating-point operations in the time it takes to fetch one 4-byte value from its main memory, the high-bandwidth memory (HBM). A large matrix multiplication reuses each value it loads many times, so it can keep the arithmetic units busy. An element-wise operation, such as an addition, a GELU or a scaling, does about one operation per value loaded. It spends nearly all its time waiting for memory, which makes it **memory-bound**.
+Recall the roofline model from The Forge. A GPU can do a few hundred floating-point operations in the time it takes to fetch one 2-byte value from its main memory, the high-bandwidth memory (HBM). A large matrix multiplication reuses each value it loads many times, so it can keep the arithmetic units busy. An element-wise operation, such as an addition, a GELU or a scaling, does about one operation per value loaded. It spends nearly all its time waiting for memory, which makes it **memory-bound**.
 
 In eager mode, each operation is a separate kernel: it reads its inputs from HBM and writes its output back. Take a chain such as `y = gelu(x + b) * s`. Run eagerly, it launches three kernels, writes two intermediate tensors that are only read straight back, and moves the data about three times as often as it needs to. A transformer is full of such chains: residual additions, normalisations, activations, dropout, and the scaling and masking around attention. Together they can take a large share of a training step, even though they do a tiny share of its arithmetic.
 
@@ -55,7 +55,7 @@ The main systems in use are:
 - **TorchInductor**, the default back end of `torch.compile`. It generates Triton kernels for GPUs and C++ for CPUs.
 - **TVM**, an open compiler that searches for good schedules.
 - **TensorRT**, NVIDIA's optimiser for inference, which fuses layers, lowers precision and tunes kernels for a specific GPU.
-- **MLIR**, a framework for building compilers out of layers of IRs called dialects, on which many of the others are built.
+- **MLIR**, a framework for building compilers out of layers of IRs called dialects. Triton is built on it, and so are parts of XLA.
 
 ## Tiling and autotuning
 

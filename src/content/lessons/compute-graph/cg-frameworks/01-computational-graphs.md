@@ -67,7 +67,7 @@ A useful check: every adjoint has the same shape as its variable, and there is u
 - **Element-wise functions** multiply the adjoint element by element by their derivative: for $y = \tanh(x)$, $\bar{x} = \bar{y} \odot (1 - y^2)$.
 - **Broadcasting.** When a value was repeated to match a bigger shape in the forward pass, its adjoint is the *sum* over the repeated axes. A bias of shape $(n)$ added to every row of a $(b, n)$ batch gets the column sums of the output's adjoint.
 - **Reductions** reverse to broadcasts: the adjoint of a sum is copied back to every element, a mean also divides by the count, and a max sends it only to the element that won.
-- **Indexing** reverses to scatter-adding. An embedding lookup's backward pass adds each row's adjoint into the rows that were looked up, so its gradient is sparse: only the rows that were used get updated.
+- **Indexing** reverses to scatter-adding. An embedding lookup's backward pass adds each row's adjoint into the rows that were looked up, so its gradient is sparse: it is zero for every row that wasn't used.
 - **Softmax**, $y = \mathrm{softmax}(z)$, has $\bar{z} = y \odot (\bar{y} - \bar{y} \cdot y)$. Followed by cross-entropy with the true class $t$, the combination simplifies to $\bar{z} = y - \mathrm{onehot}(t)$, which is why frameworks provide the two as one fused, numerically stable operation.
 
 ## Higher derivatives

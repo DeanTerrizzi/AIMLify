@@ -52,9 +52,9 @@ That meets the bandwidth bound exactly, but its latency grows linearly with $n$.
 
 $$T_{\text{rd}} = \log_2 n\,\left(\alpha + \frac{S}{\beta}\right)$$
 
-**Recursive halving and doubling.** This does the reduce-scatter by halving the data in each exchange, then the all-gather by doubling it back. In the model it meets both bounds. In real networks, its later rounds pair distant ranks whose traffic competes for the same links, which the simple model ignores.
+**Recursive halving and doubling.** This does the reduce-scatter by halving the data in each exchange, then the all-gather by doubling it back. It takes $2\log_2 n$ rounds, so in the model it meets the bandwidth bound exactly and comes within a factor of two of the latency bound. In real networks, its later rounds pair distant ranks whose traffic competes for the same links, which the simple model ignores.
 
-**Trees.** A reduction up a binary tree followed by a broadcast down it takes about $2\log_2 n$ hops. Pipelining the data in small pieces keeps all levels busy, so large messages still move at close to full bandwidth. NCCL uses a **double binary tree**: two trees, arranged so that every rank is a leaf in one and an inner node in the other, which balances the work.
+**Trees.** A reduction up a binary tree followed by a broadcast down it takes about $2\log_2 n$ hops, and pipelining the data in small pieces keeps all levels busy. With a single tree, though, each inner rank sends to two children while the leaves send nothing, so the inner ranks' links carry twice the data. NCCL uses a **double binary tree**: two trees, each carrying half the data, arranged so that every rank is a leaf in one and an inner node in the other. That balances the work, and large messages move at close to full bandwidth.
 
 **Hierarchical.** Real clusters have fast links inside a node and slower ones between nodes. A hierarchical all-reduce first reduce-scatters inside each node over NVLink. Then each GPU all-reduces its own $1/8$ slice with the matching GPUs in other nodes, all eight in parallel on their own rails. Finally it all-gathers inside the node. The slow network carries each byte as few times as possible.
 
@@ -70,7 +70,7 @@ The lab steps through a ring all-reduce, then compares a ring, a tree and the na
 On NVIDIA GPUs, collectives run through **NCCL**. A few of its ideas explain what you see when you profile:
 - **Communicators** define the groups. A job creates many: one for the data-parallel ranks, one per tensor-parallel group, and so on.
 - **Channels** run several rings or trees at once, each over different links and network cards, so the whole node's bandwidth is used.
-- **Protocols** trade latency for bandwidth. The low-latency protocols put a flag beside every few bytes so the receiver can start immediately, at the cost of some bandwidth; the default protocol uses all the bandwidth but has more fixed cost.
+- **Protocols** trade latency for bandwidth. The low-latency protocols put a flag beside every small block of data so the receiver can start immediately, at the cost of some bandwidth; the default protocol uses all the bandwidth but has more fixed cost.
 - **Automatic selection** picks the algorithm and protocol for each call from a cost model of the hardware, much like the lab's.
 
 To benchmark, NCCL's test programs report two numbers. The **algorithm bandwidth** is the buffer size divided by the time. The **bus bandwidth** scales it by the factor in the lower bound, so that it can be compared directly with the speed of the links:

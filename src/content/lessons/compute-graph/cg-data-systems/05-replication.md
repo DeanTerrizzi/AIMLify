@@ -18,7 +18,7 @@ Copying data once is easy. The difficulty is keeping the copies in step while th
 
 ## Leaders and followers
 
-The most common design makes one replica the **leader**. Every write goes to the leader, which applies it and sends the change to the other replicas, the **followers**, as a stream of changes called the **replication log**. Each follower applies the changes in the same order as the leader. Reads can go to any replica. PostgreSQL, MySQL, MongoDB and Kafka all work this way.
+The most common design makes one replica the **leader**. Every write goes to the leader, which applies it and sends the change to the other replicas, the **followers**, as a stream of changes called the **replication log**. Each follower applies the changes in the same order as the leader. Reads can go to any replica that allows them. PostgreSQL, MySQL, MongoDB and Kafka all replicate this way, though MongoDB and Kafka send reads to the leader unless you ask otherwise.
 
 The key choice is when the leader tells the client that a write has succeeded:
 

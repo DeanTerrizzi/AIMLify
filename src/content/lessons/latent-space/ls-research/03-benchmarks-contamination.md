@@ -25,7 +25,7 @@ Language models are pretrained on huge web scrapes, and benchmark questions (and
 
 ## Human preference arenas
 
-For open-ended chat, there's no answer key. **Chatbot Arena** shows users two anonymous models' answers to their own prompt and asks which is better, then fits a **Bradley–Terry** model (closely related to Elo ratings in chess) to millions of votes. It measures what people prefer, which is valuable, but it rewards style and length as well as substance, and users' prompts aren't a representative sample of real workloads.
+For open-ended chat, there's no answer key. **Arena** (called Chatbot Arena, then LMArena, until 2026) shows users two anonymous models' answers to their own prompt and asks which is better, then fits a **Bradley–Terry** model (closely related to Elo ratings in chess) to millions of votes. It measures what people prefer, which is valuable, but it rewards style and length as well as substance, and users' prompts aren't a representative sample of real workloads. Rankings can also be gamed. A 2025 study called "The Leaderboard Illusion" reported that a few companies had tested many private versions and published only their best one, which inflates a score through luck alone. The site's operators disputed parts of the study.
 
 ## LLM judges
 

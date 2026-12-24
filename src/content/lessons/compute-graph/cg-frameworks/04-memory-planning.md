@@ -18,7 +18,7 @@ Some memory stays put for the whole run: the weights, the gradients and the opti
 - **Temporaries** that exist only for one operation or two.
 - **Workspace**, scratch memory that libraries such as cuBLAS use internally.
 
-Activations usually dominate, and they grow with the batch size, the sequence length and the depth. A transformer layer saves a few dozen values per token per hidden unit. Attention adds scores that grow with the square of the sequence length, unless a fused kernel such as FlashAttention avoids storing them.
+Activations usually dominate, and they grow with the batch size, the sequence length and the depth. A transformer layer saves about 17 values per token per hidden unit, or 34 bytes in 16-bit precision. Attention adds scores that grow with the square of the sequence length, unless a fused kernel such as FlashAttention avoids storing them.
 
 ## Lifetimes and liveness
 
@@ -40,8 +40,8 @@ A **view**, such as a slice, a transpose, or most reshapes, shares its storage w
 
 Two common memory leaks follow from this:
 
-- Logging `loss` rather than `loss.item()` keeps every step's loss tensor, and through its graph every step's saved activations, alive. Log Python numbers, or detached tensors.
-- Evaluating without `torch.no_grad()` or `torch.inference_mode()` saves activations for a backward pass that never comes.
+- Evaluating without `torch.no_grad()` or `torch.inference_mode()` saves activations for a backward pass that never comes. They are freed only when nothing refers to that batch's output or loss any more.
+- Storing `loss` rather than `loss.item()` keeps its whole graph alive. For a training loss, `backward()` has already freed the saved activations, so the leak is slow. For a validation loss, it holds on to every activation of every batch. Store Python numbers, or detached tensors.
 
 ## The caching allocator
 
@@ -225,12 +225,12 @@ Q: `nvidia-smi` shows far more GPU memory in use than your tensors add up to. Wh
 - The driver leaks memory on every step
 E: Compare `memory_allocated()`, which counts tensors, with `memory_reserved()`, which counts the cache too.
 
-Q: A training loop appends `loss` (not `loss.item()`) to a list every step, and memory grows until it crashes. Why?
-+ Each loss tensor keeps its autograd graph alive, and with it that step's saved activations
+Q: A validation loop, run without `torch.no_grad()`, appends `loss` (not `loss.item()`) to a list for every batch, and memory grows until it crashes. Why?
++ Each loss tensor keeps its autograd graph alive, and with it that batch's saved activations
 - Python lists can't hold tensors
 - The optimiser stores every loss
 - Appending to a list allocates GPU memory
-E: Log Python numbers or detached tensors, so each step's graph can be freed.
+E: Nothing calls `backward()` here, so nothing frees the saved activations while the loss is still in the list. Turn gradients off for evaluation, and store Python numbers.
 
 Q: With 64 layers, which checkpoint interval does the square-root rule suggest?
 = 8 ~ 0

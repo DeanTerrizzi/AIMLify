@@ -82,7 +82,7 @@ A fixed-size state can't remember everything, so pure recurrent models struggle 
 - **Jamba:** one attention layer for every 7 Mamba layers, with MoE.
 - **MiniMax-01:** 7 linear-attention layers for every softmax-attention layer.
 - **Qwen3-Next:** 3 Gated DeltaNet layers for every attention layer.
-- **NVIDIA's Nemotron-H:** about 92% of attention layers replaced by Mamba-2.
+- **NVIDIA's Nemotron-H:** 10 attention layers alongside 54 Mamba-2 layers in the 56-billion-parameter model.
 
 These hybrids keep most of the efficiency of recurrent layers, and most of attention's recall.
 

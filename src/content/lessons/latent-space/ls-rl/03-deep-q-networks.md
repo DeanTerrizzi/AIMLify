@@ -20,7 +20,7 @@ Here $\delta = r + \gamma \max_{a'} Q_{\bar\theta}(s', a') - Q_\theta(s, a)$ is 
 
 Sutton and Barto give a tiny example of what can go wrong. Two states have features 1 and 2, so with one weight $w$ their estimated values are $w$ and $2w$. Every reward is 0, so the true values are 0. The first state always leads to the second. Update only on that transition, and the TD error is $\gamma \cdot 2w - w = (2\gamma - 1)w$. When $\gamma > 0.5$ this has the same sign as $w$, so each update pushes $w$ further from 0 and the estimate grows without limit. Raising the value of the first state raises the second state's value too, because they share a weight, and that raises the target again.
 
-Updating on the second state's transitions as well, as an agent following its own policy would, pulls $w$ back to 0. This is the **deadly triad** from the Q-learning lesson: function approximation, bootstrapping and off-policy data. Any two are safe. With linear features, on-policy TD learning provably converges (Tsitsiklis and Van Roy, 1997). Together, all three can diverge. The exercise reproduces both cases.
+Updating on the second state's transitions as well, as an agent following its own policy would, pulls $w$ back to 0. This is the **deadly triad** from the Q-learning lesson: function approximation, bootstrapping and off-policy data. With only two of them, divergence can be avoided: on-policy TD learning with linear features, for example, provably converges (Tsitsiklis and Van Roy, 1997). With all three together, the estimates can diverge. The exercise reproduces both cases.
 
 **Fitted Q iteration** (Ernst and others, 2005) is the batch view of the same algorithm. Freeze the current network, compute targets for a whole dataset, fit a fresh regression to them, and repeat. DQN with a target network is an online version: the target network is the frozen copy, refreshed every few thousand steps.
 
@@ -82,7 +82,7 @@ The temperature $\alpha$ is usually tuned automatically to hold the entropy near
 
 ## Reporting results honestly
 
-Deep RL results vary enormously between random seeds. Agarwal and others (2021) showed that many published improvements disappear once that variation is accounted for. Their recommendations are now standard:
+Deep RL results vary enormously between random seeds. Agarwal and others (2021) showed that many published improvements disappear once that variation is accounted for. Three habits help, and the last two are that paper's recommendations:
 - Run many seeds: 3 is not enough, and 10 is a common minimum.
 - Report the **interquartile mean** across runs and tasks, which ignores the best and worst quarters and is far more stable than the median.
 - Give confidence intervals from a stratified bootstrap, and show **performance profiles**: the fraction of runs scoring above each threshold.
@@ -236,7 +236,7 @@ Q: Which three ingredients make up the deadly triad?
 + Function approximation, bootstrapping and off-policy data
 - Exploration, discounting and large networks
 - Replay buffers, target networks and Adam
-E: Any two are safe. With all three, value estimates can diverge, as in the w-to-2w example.
+E: With only two of them, divergence can be avoided. With all three, value estimates can diverge, as in the w-to-2w example.
 
 Q: In prioritised replay, why multiply each update by an importance weight?
 + Sampling surprising transitions more often biases the updates, and the weights correct for it

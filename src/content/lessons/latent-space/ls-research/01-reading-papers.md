@@ -42,7 +42,7 @@ Implementing a paper exposes everything the prose glossed over. Habits that help
 - Write down the **shape** of every tensor in every equation before coding.
 - Look for **conventions** that change results: natural versus base-2 logs, sums versus means, which axis is normalised, whether a constant is divided by $K$ or $K - 1$.
 - Start with a **tiny problem** you can check by hand, or reproduce a single number from the paper before scaling up.
-- Compare against the authors' code if it exists (Papers with Code links many), but read the paper first so you notice when code and paper disagree. They often do.
+- Compare against the authors' code if it exists (the paper or its arXiv page usually links to it), but read the paper first so you notice when code and paper disagree. They often do.
 
 ## Reproduction as a career move
 

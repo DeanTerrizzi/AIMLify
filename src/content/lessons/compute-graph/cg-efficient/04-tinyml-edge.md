@@ -18,14 +18,14 @@ Most of this track has been about the biggest machines: clusters of GPUs with te
 - **Energy.** Transmitting data by radio costs far more energy than processing it locally, so a battery lasts much longer if the device sends only the result.
 - **Availability.** It works offline.
 
-Typical tasks are small and always on: spotting a keyword in audio, detecting whether a person is in view, recognising a gesture from an accelerometer, or flagging an unusual vibration in a machine. The **MLPerf Tiny** benchmark covers four of these: keyword spotting, visual wake words, small-image classification and anomaly detection.
+Typical tasks are small and always on: spotting a keyword in audio, detecting whether a person is in view, recognising a gesture from an accelerometer, or flagging an unusual vibration in a machine. The **MLPerf Tiny** benchmark is built around tasks like these: keyword spotting, visual wake words, small-image classification, anomaly detection and, since version 1.3, spotting a wake word in a continuous stream of audio.
 
 ## The spectrum of devices
 
 | Device | Memory | Compute | Power |
 |---|---|---|---|
 | Data-centre GPU | 80–200 GB | hundreds of TFLOP/s | 700 W and up |
-| Phone | 8–16 GB shared | a few TFLOP/s on its neural accelerator | a few watts |
+| Phone | 8–16 GB shared | a few TFLOP/s on its GPU, tens of trillions of 8-bit operations a second on its neural accelerator | a few watts |
 | Single-board computer | 1–8 GB | tens of GFLOP/s, more with an accelerator | 5–15 W |
 | Microcontroller | 256 KB–1 MB SRAM, 1–2 MB flash | tens to hundreds of MOP/s | milliwatts |
 
@@ -93,7 +93,7 @@ Battery life is a budget too. Average power is the energy per inference times th
 ## Runtimes and compilers
 
 - **Interpreters.** TensorFlow Lite for Microcontrollers (now part of LiteRT) reads a serialised model and runs each operator from a kernel library. All tensors live in a single statically allocated **arena**, planned ahead of time from their lifetimes, because there's no dynamic memory allocation.
-- **Compilers.** Tools such as microTVM, and research engines such as MCUNet's TinyEngine, generate code specialised to one model. They remove the interpreter's overhead, fuse operators, and can run depthwise convolutions in place, which saves both time and memory.
+- **Compilers.** Research engines such as MCUNet's TinyEngine, and some chip makers' own tools, generate code specialised to one model. They remove the interpreter's overhead, fuse operators, and can run depthwise convolutions in place, which saves both time and memory.
 - **On phones,** Core ML, LiteRT and ExecuTorch hand the work to the GPU or neural accelerator, for operations the accelerator supports.
 - **Accelerators** have reached small devices too: Arm's Ethos-U micro-NPUs sit beside Cortex-M cores, and Google's Edge TPU runs int8 models at a couple of watts.
 

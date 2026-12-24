@@ -95,7 +95,7 @@ One user request often fans out. A RAG answer may search 20 index shards, call a
 
 $$\text{burn rate} = \frac{\text{error rate}}{1 - \text{SLO}}$$
 
-A burn rate of 1 uses the budget exactly by the end of the month. Google's SRE guidance pages a person when the burn rate over the last hour exceeds 14.4, which means 2% of the month's budget has gone in that hour. To make the alert stop quickly once the problem is fixed, it also requires a high burn rate over the last 5 minutes. Slower burns, such as a rate of 6 over 6 hours, open a ticket instead. Define SLOs for TTFT and TPOT as well as for errors.
+A burn rate of 1 uses the budget exactly by the end of the month. Google's SRE guidance pages a person when the burn rate over the last hour exceeds 14.4, which means 2% of the month's budget has gone in that hour. To make the alert stop quickly once the problem is fixed, it also requires a high burn rate over the last 5 minutes. A rate of 6 over 6 hours pages someone too. A slow burn, such as a rate of 1 over 3 days, opens a ticket instead. Define SLOs for TTFT and TPOT as well as for errors.
 
 **Know the cost per token.** With hourly price $P$ for a replica, throughput $T$ tokens per second at full load and average utilisation $u$:
 

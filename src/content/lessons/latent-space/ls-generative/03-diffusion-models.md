@@ -41,7 +41,7 @@ $$\hat x_0 = \frac{x_t - \sqrt{1 - \bar\alpha_t}\,\hat\varepsilon}{\sqrt{\bar\al
 {"shape": "spiral", "steps": 40}
 :::
 
-The lab uses the mathematically perfect denoiser for its training points, so it reproduces them almost exactly. Real networks learn a smoother denoiser, and that imperfection is what lets them **generalise** to new samples. It's also why heavily duplicated training images can be memorised: Carlini et al. (2023) extracted near-copies of training images from Stable Diffusion.
+The lab uses the mathematically perfect denoiser for its training points, so it reproduces them almost exactly. Real networks learn a smoother denoiser, and that imperfection is what lets them **generalise** to new samples. The exception is an image that appears many times in the training data. There the network can come close to the perfect denoiser and memorise it: Carlini et al. (2023) targeted Stable Diffusion's most duplicated training images and extracted near-copies of about a hundred of them.
 
 ## Guidance: following the prompt
 

@@ -76,7 +76,7 @@ The individual lines are straight, but the averaged field isn't. Where lines cro
 
 Two ideas straighten the paths:
 - **Better pairing.** Pair noise and data points so that their lines don't cross. Within each minibatch, solve a small optimal-transport problem that pairs points with as little total movement as possible (Tong and others, and Pooladian and others, 2023). In one dimension that's just sorting both samples and pairing them in order. When no lines cross, every point has a single velocity, the field equals the per-pair target, and one Euler step is enough.
-- **Reflow.** Train a model, use it to generate pairs of noise and the samples they produce, then train a new model on those pairs. The model's own pairs don't cross, so each round straightens the paths. InstaFlow (2023) used reflow and distillation to generate images in one step.
+- **Reflow.** Train a model, use it to generate pairs of noise and the samples they produce, then train a new model on those pairs. The paths an ODE follows never cross, so the straight lines joining these pairs cross far less than random pairs do, and each round straightens the paths. InstaFlow (2023) used reflow and distillation to generate images in one step.
 
 ## Diffusion is flow matching with Gaussian paths
 

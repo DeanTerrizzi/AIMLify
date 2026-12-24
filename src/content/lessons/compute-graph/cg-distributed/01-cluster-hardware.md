@@ -8,7 +8,7 @@ tags: clusters, networking, nvlink, infiniband, hardware
 added: 0.5.0
 ---
 
-A large training run uses thousands of GPUs as if they were one computer, and from the inside that computer looks very unlike a single machine. Moving a byte between two GPUs costs anything from a few nanoseconds to tens of microseconds, depending on which two GPUs they are. Every design decision in distributed training follows from that hierarchy. This lesson builds it up from a single node.
+A large training run uses thousands of GPUs as if they were one computer, and from the inside that computer looks very unlike a single machine. Two GPUs in the same server can exchange data about ten times faster than two GPUs in different servers, and a GPU reads its own memory several times faster still. Every design decision in distributed training follows from that hierarchy. This lesson builds it up from a single node.
 
 ## Inside a node
 
@@ -19,7 +19,7 @@ A typical training server holds **8 GPUs**. Take an NVIDIA H100 node as the exam
 - **Network.** There is usually one network card per GPU, at 400 Gb/s, which is 50 GB/s.
 - **Host.** Two CPUs, a terabyte or two of ordinary memory, and fast local SSDs.
 
-Each step down that list is roughly an order of magnitude slower:
+The first two steps down that list are each about seven times slower than the one before, and the network is a little slower than PCIe:
 
 | Path | Bandwidth per GPU, one direction |
 |---|---|
@@ -67,7 +67,7 @@ Tori are cheaper and excellent for traffic between neighbours, which covers ring
 
 An H100 draws up to 700 W. A node with 8 of them, plus CPUs, memory and network cards, draws over 10 kW, and a rack of them 40 kW or more. Dense racks such as the NVL72 draw well over 100 kW and need liquid cooling. A cluster of 100,000 GPUs needs well over 100 megawatts, the output of a sizeable power station. The building's power and cooling now constrain cluster design as much as the chips do.
 
-Storage has to absorb two very different loads. Training data streams in steadily, which is modest for text and heavy for video. **Checkpoints** arrive as huge bursts. The full training state of a model with mixed-precision Adam is about 16 bytes per parameter, so a 400-billion-parameter model writes several terabytes at a time, and every GPU waits unless the write is handled cleverly. The fault-tolerance lesson comes back to this. Large clusters use parallel file systems or object stores that spread data over many servers to provide the aggregate bandwidth.
+Storage has to absorb two very different loads. Training data streams in steadily, which is modest for text and heavy for video. **Checkpoints** arrive as huge bursts. Training with mixed-precision Adam holds about 16 bytes of state per parameter. A checkpoint needs 12 of them, for the fp32 weights and Adam's two moment estimates, so a 400-billion-parameter model writes nearly 5 terabytes at a time, and every GPU waits unless the write is handled cleverly. The fault-tolerance lesson comes back to this. Large clusters use parallel file systems or object stores that spread data over many servers to provide the aggregate bandwidth.
 
 ## Where each kind of parallelism goes
 
@@ -189,7 +189,7 @@ Q: In an 8-GPU H100 node, which path is slowest per GPU?
 - NVLink to another GPU in the node
 - PCIe to the CPU
 + The network card to another node
-E: Roughly 3,350, 450, 64 and 50 GB/s in each direction. Each step down is close to an order of magnitude.
+E: Roughly 3,350, 450, 64 and 50 GB/s in each direction. Leaving the node costs about nine times the bandwidth of staying on NVLink.
 
 Q: A link has a latency of 10 µs and a bandwidth of 25 GB/s. What is its half-bandwidth size, in KB (1 KB = 1,000 bytes)?
 = 250 ~ 1

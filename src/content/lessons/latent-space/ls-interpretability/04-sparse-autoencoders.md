@@ -49,7 +49,7 @@ The lab shows the essentials in two dimensions. With a medium L1 penalty, the la
 
 **Shrinkage.** The L1 penalty charges for every unit of activation, so the SAE underestimates how strongly features are present. It trades reconstruction for a smaller penalty. In the lab, a strong penalty rebuilds single-feature inputs at about two-thirds of their true size. Two fixes are now standard:
 - **TopK SAEs** (Gao and others at OpenAI, 2024) keep only the $k$ largest latents for each input and drop the L1 penalty. Sparsity is set directly, and there's no shrinkage.
-- **JumpReLU SAEs** (Rajamanoharan and others at Google DeepMind, 2024) give each latent a learned threshold: below it the latent outputs zero, and above it the full value. The penalty counts active latents instead of their sizes. Gemma Scope, a set of open SAEs for every layer of Gemma 2, uses them.
+- **JumpReLU SAEs** (Rajamanoharan and others at Google DeepMind, 2024) give each latent a learned threshold: below it the latent outputs zero, and above it the full value. The penalty counts active latents instead of their sizes. Gemma Scope, a set of open SAEs covering every layer of the two smaller Gemma 2 models, uses them.
 
 **Dead latents.** Some latents stop firing early and never recover, which wastes capacity. In large SAEs a big share of latents can die. Fixes include restarting dead latents on inputs the SAE reconstructs badly (Anthropic's "resampling"), an extra loss that trains dead latents to predict what the live ones miss, and initialising the encoder as the transpose of the decoder.
 

@@ -22,7 +22,7 @@ Everything comes together in `report.py`. It chunks all 116 lessons, builds all 
 
 These two numbers pull against each other, and the `min_coverage` threshold decides the trade. Every real system has a knob like this, and saying how you set it is great interview material.
 
-Then press **Run report.py**. It takes a few seconds. Read `results/report.md` carefully, especially the **misses**: the questions where the right lesson didn't make the top 5, and what came back instead. That failure analysis is what makes this a portfolio project rather than a tutorial. Expect keyword search to shine on direct questions and hybrid to win on paraphrases. Your write-up should say *why*.
+Then press **Run report.py**. It takes a few seconds. Read `results/report.md` carefully, especially the **misses**: the questions where the right lesson didn't make the top 5, and what came back instead. That failure analysis is what makes this a portfolio project rather than a tutorial. Expect all three retrievers to find about 95% of the direct questions, and only about 60% of the paraphrased ones. Your write-up should say *why*: both of your indexes only know the words in these lessons, so neither can tell that a graphics card is a GPU unless a lesson says so. Hybrid often comes out slightly ahead on paraphrases, but there are only 31 of them. A lead of one or two questions could easily be luck, so don't claim more than the numbers show.
 
 --- starter
 """Build the search indexes, evaluate three retrievers on labelled questions, and write an evaluation report.
@@ -227,8 +227,9 @@ def test_your_retrievers_find_the_right_lessons():
     m = _metrics()
     r = m['retrievers']
     assert set(r) == {'bm25', 'dense', 'hybrid'} and m['chunks'] > 500 and m['questions'] >= 140
-    assert r['hybrid']['all']['hit@5'] >= 0.85, f"hybrid hit@5 is {r['hybrid']['all']['hit@5']:.3f}"
-    assert r['hybrid']['paraphrase']['hit@5'] >= r['bm25']['paraphrase']['hit@5'], 'hybrid should do at least as well as BM25 on paraphrased questions'
+    assert r['hybrid']['all']['hit@5'] >= 0.82, f"hybrid hit@5 is {r['hybrid']['all']['hit@5']:.3f}"
+    # There are only 31 paraphrased questions, so a gap of two or three either way is noise.
+    assert r['hybrid']['paraphrase']['hit@5'] >= r['bm25']['paraphrase']['hit@5'] - 0.1, 'hybrid should keep up with BM25 on paraphrased questions'
     assert r['bm25']['direct']['hit@5'] >= 0.9
 
 

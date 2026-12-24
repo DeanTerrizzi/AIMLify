@@ -89,7 +89,7 @@ After a crash, the job reloads every operator's state from the last completed ch
 
 The outputs the job has already sent to the outside world are another matter, because a restore can't recall them. Exactly-once output needs a sink that can absorb repeats, such as an upsert by key that rewrites the same value, or a sink that writes inside a transaction and commits only when the checkpoint completes.
 
-Spark Structured Streaming takes a different route, called **micro-batching**: it runs a small batch job every second or so. Recovering is then the same as re-running a batch, which is simple, but no result can arrive sooner than the batch interval.
+Spark Structured Streaming takes a different route by default, called **micro-batching**: it runs a small batch job every second or so. Recovering is then the same as re-running a batch, which is simple, but no result can arrive sooner than the batch interval.
 
 Two practical issues come with running streams for real:
 

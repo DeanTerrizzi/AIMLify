@@ -49,7 +49,7 @@ Compute thresholds have weaknesses. Algorithmic progress has been halving the co
 
 ## Open weights
 
-Releasing a model's weights openly has real benefits: research access, transparency, competition and the ability to run models privately. It also has costs. An open model can't be recalled or monitored, and its safety training can be removed cheaply. Qi and others (2023) undid GPT-3.5's safety training through OpenAI's fine-tuning service with 10 harmful examples, for under 20 cents. For a model pretrained on 15 trillion tokens, fine-tuning on a thousand examples uses about three hundred-millionths of the pretraining compute.
+Releasing a model's weights openly has real benefits: research access, transparency, competition and the ability to run models privately. It also has costs. An open model can't be recalled or monitored, and its safety training can be removed cheaply. Qi and others (2023) undid GPT-3.5's safety training through OpenAI's fine-tuning service with 10 harmful examples, for under 20 cents. For a model pretrained on 15 trillion tokens, one pass over a thousand fine-tuning examples of 500 tokens each uses about three hundred-millionths of the pretraining compute.
 
 Kapoor and others (2024) argued for judging open release by its *marginal* risk: how much it adds beyond what's already available, for instance through search engines. Research also aims to make open models harder to misuse. One approach is tamper-resistant training (Tamirisa and others, 2024). Another is filtering dangerous knowledge out of the pretraining data: O'Brien and others (2025) found that models pretrained without biothreat-related material stayed ignorant of it even after extensive adversarial fine-tuning.
 

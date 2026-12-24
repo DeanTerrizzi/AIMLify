@@ -108,7 +108,7 @@ A few principles apply whichever route you take:
 
 - **Stateless services scale out easily.** Put copies behind a load balancer. Stateful ones, such as databases, are hard to spread out, which is why so much of this module is about them.
 - **An architecture rarely survives two orders of magnitude.** The design that handles 10 times today's load is usually not the one that handles 1,000 times. Expect to rethink at each order of magnitude, and don't build for load you don't have.
-- **Elasticity is a choice.** Automatic scaling handles unpredictable load but adds moving parts. Scaling by hand is simpler and fewer surprises happen.
+- **Elasticity is a choice.** Automatic scaling handles unpredictable load but adds moving parts. Scaling by hand is simpler and brings fewer surprises.
 
 ## Reliability: faults and failures
 

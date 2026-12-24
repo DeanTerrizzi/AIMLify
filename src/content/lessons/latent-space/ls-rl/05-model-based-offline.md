@@ -27,7 +27,7 @@ Worse, a planner actively seeks out the model's mistakes. If the model wrongly t
 
 ## World models
 
-For images, predicting every pixel of the next frame is wasteful. **World models** learn a compact latent state and predict how *it* evolves. Ha and Schmidhuber (2018) trained a car-racing agent inside its own learned "dream" of the game. The **Dreamer** family (Hafner and others) learns latent dynamics and trains an actor-critic entirely on imagined trajectories in the latent space. DreamerV3 (2023) used one set of hyperparameters across more than 150 tasks, and was the first algorithm to collect diamonds in Minecraft from scratch, without human data.
+For images, predicting every pixel of the next frame is wasteful. **World models** learn a compact latent state and predict how *it* evolves. Ha and Schmidhuber (2018) trained an agent to dodge fireballs entirely inside its own learned "dream" of a video game, and the policy then worked in the real game. The **Dreamer** family (Hafner and others) learns latent dynamics and trains an actor-critic entirely on imagined trajectories in the latent space. DreamerV3 (2023) used one set of hyperparameters across more than 150 tasks, and was the first algorithm to collect diamonds in Minecraft from scratch, without human data.
 
 **MuZero** (Schrittwieser and others, 2020) goes further: it doesn't try to predict observations at all. AlphaZero planned with Monte Carlo tree search using the known rules of Go and chess. MuZero learns a latent model that predicts only what planning needs, which is the reward, the value and the policy at each imagined step, and plans in that latent space. It matched AlphaZero at Go, chess and shogi without being told the rules, and set a new state of the art on Atari. EfficientZero (2021) used the same ideas to beat human scores on the Atari 100k benchmark, with two hours of play per game.
 
@@ -49,7 +49,7 @@ There are three main families of methods.
 
 $$\max_\pi\ \mathbb E\big[\lambda\, Q(s, \pi(s)) - (\pi(s) - a)^2\big]$$
 
-It's a two-line change, and a surprisingly strong baseline.
+It takes only a few changed lines of code, and it's a surprisingly strong baseline.
 
 **Be conservative about values.** Conservative Q-learning (CQL; Kumar and others, 2020) adds a penalty to the usual TD loss. The penalty pushes Q-values down across all actions, weighted towards the highest, and pushes them up on the actions actually in the data:
 

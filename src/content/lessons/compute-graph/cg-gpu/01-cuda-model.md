@@ -48,7 +48,7 @@ Inside an SM, threads run in groups of 32 called **warps**. A warp issues one in
 
 ## Occupancy
 
-**Occupancy** is the number of warps resident on an SM, as a share of its maximum: 64 warps, or 2,048 threads, on recent GPUs. Each block needs registers for its threads and its share of shared memory, and the SM has fixed amounts of both, so the scarcest resource limits how many blocks fit. On an H100, an SM has 65,536 registers, up to 228 KB of shared memory, and room for at most 32 blocks.
+**Occupancy** is the number of warps resident on an SM, as a share of its maximum: 64 warps, or 2,048 threads, on an A100 or H100 (many consumer GPUs have room for fewer). Each block needs registers for its threads and its share of shared memory, and the SM has fixed amounts of both, so the scarcest resource limits how many blocks fit. On an H100, an SM has 65,536 registers, up to 228 KB of shared memory, and room for at most 32 blocks.
 
 For example, take blocks of 256 threads that use 64 registers per thread. Each block needs 16,384 registers, so only 4 blocks fit. That is 32 warps, an occupancy of 50%. Using more registers per thread, or more shared memory per block, lowers occupancy. That isn't always bad, though: the fastest matrix-multiplication kernels run at low occupancy and hide latency by having each warp keep many independent loads in flight. Occupancy is a means to an end, not a score to maximise.
 
