@@ -9,7 +9,7 @@ minutes: 40
 With the features fixed, fitting the model is a linear least-squares problem: find weights $w$ so that $Zw \approx y$, where $Z$ is the $n \times p$ matrix of training features.
 
 - When $p < n$ there are more equations than unknowns, and least squares has a single best answer.
-- When $p \ge n$ the features can fit the training data **exactly**, in infinitely many ways. The convention is to take the exact fit with the **smallest norm** $\|w\|$. It's also what gradient descent finds when it starts from $w = 0$, which is one reason this choice matters for neural networks.
+- When $p \ge n$ the features can fit the training data **exactly**, and once $p > n$ they can do it in infinitely many ways. The convention is to take the exact fit with the **smallest norm** $\|w\|$. It's also what gradient descent finds when it starts from $w = 0$, which is one reason this choice matters for neural networks.
 
 Write:
 

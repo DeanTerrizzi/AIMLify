@@ -7,7 +7,7 @@ xp: 60
 minutes: 30
 ---
 --- prompt
-A **mask** is an array with the same shape as a weight matrix, holding 1 for every weight that's kept and 0 for every weight that's pruned. Pruning by **magnitude** removes the weights closest to zero, on the theory that they matter least. The paper prunes each layer separately, at its own rate, and prunes the small output layer more gently, because each of its weights matters more.
+A **mask** is an array with the same shape as a weight matrix, holding 1 for every weight that's kept and 0 for every weight that's pruned. Pruning by **magnitude** removes the weights closest to zero, on the theory that they matter least. In small networks like yours, the paper prunes each layer separately, and it prunes the output layer, which has far fewer weights, at half the rate of the others.
 
 Write four functions in `ticket/prune.py`:
 

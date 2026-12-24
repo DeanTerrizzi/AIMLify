@@ -39,7 +39,7 @@ Q: Comparing two models on the same test set
 A: Use a paired test: McNemar's test on disagreements, or a paired bootstrap over examples. Paired designs are far more sensitive than comparing two independent accuracies.
 
 Q: NDCG
-A: Normalised discounted cumulative gain: sums graded relevance discounted by $\log_2(\text{rank} + 1)$, divided by the ideal ordering's score. The standard metric for ranking.
+A: Normalised discounted cumulative gain: sums graded relevance discounted by $\log_2(\text{rank} + 1)$, divided by the ideal ordering's score. A standard metric for ranking.
 
 Q: Mean reciprocal rank
 A: The average of $1/\text{rank}$ of the first relevant result. Suits tasks with one right answer, such as retrieval for question answering.

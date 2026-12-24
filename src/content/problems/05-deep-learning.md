@@ -133,7 +133,7 @@ Adam's second-moment estimate starts at zero and uses $\beta_2 = 0.999$. After 1
 --- hint
 The corrected estimate is $\hat v_t = v_t / (1 - \beta_2^t)$.
 --- solution
-$1/(1 - 0.999^{10}) \approx 1/0.00996 \approx 100.5$. Early on, the moving average is heavily biased towards its zero initialisation, and without correction the denominator $\sqrt{\hat v}$ would be far too small, giving huge first steps. The factor approaches 1 after a few thousand steps.
+$1/(1 - 0.999^{10}) \approx 1/0.00996 \approx 100.5$. Early on, the moving average is heavily biased towards its zero initialisation, and without correction the denominator $\sqrt{v_t}$ would be far too small, making the early steps several times too large. The factor approaches 1 after a few thousand steps.
 :::
 
 :::problem
@@ -152,7 +152,7 @@ With "inverted" dropout and keep probability 0.8, what happens to the kept activ
 --- hint
 The goal is for the expected activation to match between training and test.
 --- solution
-Scaling kept units by $1/p$ during training keeps each activation's expected value unchanged, so the network can be used as-is at test time with dropout off. (The original formulation scaled weights by $p$ at test time instead; the inverted form is what frameworks implement.)
+Dividing the kept activations by the keep probability during training leaves each one's expected value unchanged, so the network can be used as it is at test time, with dropout off. (The original formulation multiplied the weights by the keep probability at test time instead; the inverted form is what frameworks implement.)
 :::
 
 :::problem

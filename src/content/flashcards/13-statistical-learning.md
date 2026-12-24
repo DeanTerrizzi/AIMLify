@@ -57,7 +57,7 @@ Q: Cox proportional hazards model
 A: $h(t \mid x) = h_0(t)\,e^{x^\top\beta}$: an unspecified baseline hazard times a covariate effect that's constant over time. $e^{\beta_j}$ is a hazard ratio; check that the hazards really are proportional.
 
 Q: Concordance index (C-index)
-A: The share of comparable pairs whose predicted risks are ordered the same way as their observed survival times. 0.5 is random and 1 is perfect: the AUC idea adapted to censored data.
+A: The share of comparable pairs in which the subject with the higher predicted risk had the event first. 0.5 is random and 1 is perfect: the AUC idea adapted to censored data.
 
 Q: MCAR, MAR and MNAR
 A: Missing completely at random (unrelated to anything), at random (explained by observed variables), and not at random (depends on the missing value itself). Multiple imputation handles MAR; MNAR needs assumptions about why values are missing.

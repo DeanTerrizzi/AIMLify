@@ -14,7 +14,7 @@ Now turn the paper's claims into checks that could fail. Zhang and others claime
 2. Random labels take only a **small constant factor** longer to fit than true ones.
 3. Test accuracy falls **steadily** as more labels are corrupted, down to chance.
 4. **Explicit regularisation**, such as weight decay, doesn't stop the network memorising random labels.
-5. Random **inputs** are memorised faster than random **labels** on real images, because noise vectors are spread far apart and easy to separate.
+5. Random **inputs** are memorised faster than random **labels** on real images. The authors suggest that this is because noise images lie further apart than real images of the same class do, so they're easier to separate.
 
 `find` and the report are written. Write:
 

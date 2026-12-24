@@ -9,7 +9,7 @@ roles: ml-engineer, infra, data-scientist
 repo: churn-service
 added: 0.2.0
 ---
-Most models never deliver value, not because they're inaccurate, but because they never make it safely into production, or quietly rot once they're there. This project is about everything *around* the model. It's the work ML engineers spend most of their time on, and the work interviewers probe when they ask "how would you deploy this?"
+Plenty of good models never deliver value, not because they're inaccurate, but because they never make it safely into production, or quietly rot once they're there. This project is about everything *around* the model. It's a large part of an ML engineer's work, and it's what interviewers probe when they ask "how would you deploy this?"
 
 You'll build a churn-prediction service for a subscription app:
 

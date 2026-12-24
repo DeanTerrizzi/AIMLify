@@ -16,7 +16,7 @@ Two 4096 × 4096 matrices in bf16 (2 bytes per number) are multiplied. Counting 
 --- hint
 Bytes moved: three $N \times N$ matrices of 2 bytes each.
 --- solution
-$2N^3 / (3 \times 2N^2) = N/3 \approx 1365$ FLOPs per byte, far above the ridge point of any GPU (100 to 300), so a large matmul is limited by compute. Intensity grows with $N$, which is why small or skinny matmuls, such as those in decoding with a batch of one, are memory-bound instead.
+$2N^3 / (3 \times 2N^2) = N/3 \approx 1365$ FLOPs per byte, far above the ridge point of today's GPUs (roughly 100 to 300 in 16-bit), so a large matmul is limited by compute. Intensity grows with $N$, which is why small or skinny matmuls, such as those in decoding with a batch of one, are memory-bound instead.
 :::
 
 :::problem
@@ -258,7 +258,7 @@ A 13-billion-parameter model is trained with Adam in mixed precision, at about 1
 --- hint
 Stage 3 shards all three kinds of state evenly.
 --- solution
-$13 \times 10^9 \times 16 = 208$ GB in total, divided by 16 GPUs is 13 GB each, which fits easily, leaving room for activations. Without sharding, 208 GB wouldn't fit on any single GPU. The cost is communication: every layer's parameters are gathered before use.
+$13 \times 10^9 \times 16 = 208$ GB in total, divided by 16 GPUs is 13 GB each, which fits easily, leaving room for activations. Without sharding, 208 GB is more than most GPUs hold, before counting any activations. The cost is communication: every layer's parameters are gathered before use.
 :::
 
 :::problem
@@ -395,7 +395,7 @@ Reshape to `(rows, cols // 4, 4)` so each group is one row of the last axis.
 --- hint
 `np.argsort` along the last axis gives the positions of the two smallest magnitudes in each group.
 --- solution
-Grouping by reshaping makes the rule a per-group sort. A global threshold gives about the right overall sparsity but an irregular pattern the hardware can't use: sparse tensor cores need exactly two non-zeros in every group of four. In practice, pruning to 2:4 is followed by a short fine-tune to recover the accuracy lost.
+Grouping by reshaping makes the rule a per-group sort. A global threshold gives about the right overall sparsity but an irregular pattern the hardware can't use: sparse tensor cores need at most two non-zeros in every group of four. In practice, pruning to 2:4 is followed by a short fine-tune to recover the accuracy lost.
 :::
 
 :::problem

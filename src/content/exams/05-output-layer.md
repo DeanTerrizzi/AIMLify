@@ -431,7 +431,7 @@ E: $0.8^5 \approx 0.328$. Real loops are usually decided as a whole, but the ari
 
 Q: An offer grants 40,000 shares vesting over 4 years, with a one-year cliff and monthly vesting after that. How many shares have vested after 18 months?
 = 15000
-E: At the cliff, a quarter vests: 10,000 shares. Then $40{,}000 / 48 \approx 833$ a month for 6 months adds 5,000.
+E: At the cliff, a quarter vests: 10,000 shares. Then $40{,}000 / 48 \approx 833$ a month for 6 months adds 5,000, making 15,000.
 
 Q: A startup offers stock options and quotes a valuation. Why might the options be worth much less than that suggests?
 + Investors' liquidation preferences are paid first in a modest sale, and future funding rounds dilute your share, so ordinary shares can get far less

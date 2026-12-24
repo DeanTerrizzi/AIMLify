@@ -51,7 +51,7 @@ Q: Masked autoencoder (MAE)
 A: Hide most image patches (around 75%), encode only the visible ones and reconstruct the missing pixels. The high masking ratio makes the task hard enough to teach useful features, cheaply.
 
 Q: Label-preserving augmentation
-A: Changes that don't change the right answer for your task. Flips are fine for cats but not for the digits 6 and 9 or for left-turn signs. Choose augmentations from the task's invariances.
+A: Changes that don't change the right answer for your task. Mirroring is fine for cats but not for text or left-turn signs, and a half-turn changes a 6 into a 9. Choose augmentations from the task's invariances.
 
 Q: Test-time augmentation
 A: Average predictions over several augmented copies of each test image. Cheap gains in accuracy and calibration, at a multiple of the inference cost.

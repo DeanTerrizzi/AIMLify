@@ -35,6 +35,9 @@ A: 80 GB of HBM3, about 3.35 TB/s of memory bandwidth, and roughly 1,000 TFLOP/s
 Q: NVIDIA A100 headline numbers
 A: 40 or 80 GB of HBM, about 1.6 to 2 TB/s of bandwidth, 312 TFLOP/s of dense BF16 compute.
 
+Q: NVIDIA B200 (SXM) headline numbers
+A: 180 GB of HBM3e, about 8 TB/s of memory bandwidth, and roughly 2,250 TFLOP/s of dense BF16 compute. Datasheets often lead with the 2:4-sparsity figure, which is twice as high.
+
 Q: Upper bound on single-stream decoding speed
 A: Tokens per second $\lesssim$ memory bandwidth $\div$ bytes of weights read per token. A 14 GB model at 2 TB/s tops out near 140 tokens per second.
 

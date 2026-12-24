@@ -11,7 +11,7 @@ roles: researcher, ml-engineer
 repo: lottery-ticket
 added: 0.5.0
 ---
-Prune a trained network and you can usually remove most of its weights without losing accuracy. But train that small network from a fresh random start and it does worse. So is a big network only needed while training? Frankle and Carbin (2019) found a twist. Take the weights that survive pruning, reset them to the exact values they had **before** training, and train again: now the small network trains as well as the full one, and often faster. They called these subnetworks **winning tickets**. A big random network holds a huge number of small ones, and training finds one that happened to start well.
+Prune a trained network and you can usually remove most of its weights without losing accuracy. But train that small network from a fresh random start and it does worse. So is a big network only needed while training? Frankle and Carbin (2019) found a twist. Take the weights that survive pruning, reset them to the exact values they had **before** training, and train again: now the small network trains as well as the full one, and often faster. They called these subnetworks **winning tickets**. Their explanation is that a big random network holds a huge number of small ones, and training finds one that happened to start well.
 
 The **lottery ticket hypothesis** says that a dense, randomly initialised network contains a subnetwork that, trained on its own from the same starting values, can match the full network's accuracy in no more steps. It changed how researchers think about why big networks are easy to train, and about sparse networks in general.
 

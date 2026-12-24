@@ -24,7 +24,7 @@ You'll build it from scratch, with a memory model that counts every element move
 
 The project runs in NumPy, so it shows what the kernels compute and how much data they move, but not real GPU speed. The companion notebook runs attention on a real GPU, free on Colab, and tests the predictions.
 
-**Why it impresses.** People who write and tune kernels are among the hardest to hire in AI. "Explain FlashAttention", "Why is decoding memory-bound?" and "How would you estimate this kernel's speed?" are standard questions for infrastructure roles. You'll answer them with code that matches the reference to 13 decimal places and a model that predicts its traffic exactly.
+**Why it impresses.** Infrastructure teams need people who can reason about a kernel, not just call it. "Explain FlashAttention", "Why is decoding memory-bound?" and "How would you estimate this kernel's speed?" are typical interview questions for infrastructure roles. You'll answer them with code that matches the reference to 13 decimal places and a model that predicts its traffic exactly.
 
 :::writeup
 id: overview

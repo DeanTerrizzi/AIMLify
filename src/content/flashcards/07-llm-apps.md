@@ -21,7 +21,7 @@ Q: Approximate nearest-neighbour indexes
 A: IVF clusters vectors and searches only the nearest clusters; HNSW navigates a layered proximity graph; product quantisation compresses vectors. All trade a little recall for big speed and memory savings.
 
 Q: How to get reliably structured output
-A: Constrained decoding against a JSON schema or grammar guarantees valid syntax; still validate the content and retry or repair on failure.
+A: Constrained decoding against a JSON schema or grammar guarantees valid syntax, unless the token limit cuts the output off. Still validate the content, and retry or repair on failure.
 
 Q: The agent loop
 A: The model chooses an action (a tool call), the system executes it and returns the result, and the loop repeats until the model answers. Add step budgets, timeouts and logging.

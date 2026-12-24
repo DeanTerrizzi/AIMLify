@@ -448,7 +448,7 @@ Q: What is a "dead ReLU"?
 - A unit with a weight of exactly 1
 - A unit that always outputs its input
 - A unit removed by dropout
-E: Once stuck, a dead unit never recovers, because its gradient is zero. A too-high learning rate can kill many units at once.
+E: A dead unit rarely recovers, because its own weights get no gradient. A too-high learning rate can kill many units at once.
 
 Q: He (Kaiming) initialisation scales weights with variance $2/n_{in}$. Why the factor 2 for ReLU networks?
 + ReLU zeroes about half its inputs, so the variance must double to keep activation scale constant through layers

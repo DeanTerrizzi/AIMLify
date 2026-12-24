@@ -16,7 +16,7 @@ Three 3×3 convolutions with stride 1 are stacked, with dilation rates 1, 2 and 
 --- hint
 A 3×3 convolution with dilation $r$ widens the receptive field by $2r$.
 --- solution
-$1 + 2(1 + 2 + 4) = 15$. With ordinary 3×3 layers you'd need 7 layers for the same reach. Dilated convolutions grow the receptive field exponentially with depth without losing resolution, which is why segmentation and audio models use them.
+$1 + 2(1 + 2 + 4) = 15$. With ordinary 3×3 layers you'd need 7 layers for the same reach. Doubling the dilation at every layer grows the receptive field exponentially with depth without losing resolution, which is why segmentation and audio models use them.
 :::
 
 :::problem

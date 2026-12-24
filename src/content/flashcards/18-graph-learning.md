@@ -36,7 +36,7 @@ Q: Link prediction pitfalls
 A: Remove test edges (and their reverses) from the graph used for message passing, use harder negatives than random pairs, and split by time when the graph grows.
 
 Q: PageRank
-A: The long-run share of time a random surfer spends on each page, following a random outgoing link with probability $d$ (typically 0.85) and jumping to a random page otherwise. The jumps make it unique and handle dead ends.
+A: The long-run share of time a random surfer spends on each page, following a random outgoing link with probability $d$ (typically 0.85) and jumping to a random page otherwise. The jumps make the answer unique; from a page with no links, the surfer always jumps.
 
 Q: TransE
 A: Embed entities and relations so that $h + r \approx t$ for true triples. Simple and fast, but weak at one-to-many relations, since every tail would need the same position.

@@ -20,9 +20,9 @@ You'll build a film recommender from scratch on two thousand people's viewing hi
 - **implicit ALS**, matrix factorisation that treats unwatched films as weak evidence rather than dislikes;
 - an **evaluation** that tunes every model on validation films, tests the winners once, and reports coverage, popularity bias and results for light and heavy users. A random split and sampled metrics run alongside to show how much they flatter.
 
-The data is synthetic, because the public datasets with this structure don't allow redistribution. It has what makes the real thing hard: a long tail of rarely watched films, a few heavy users and many light ones, favourite genres, and tastes that drift over time.
+The data is synthetic, because the best-known public datasets come with licence terms that limit how they can be shared and used. It has what makes the real thing hard: a long tail of rarely watched films, a few heavy users and many light ones, favourite genres, and tastes that drift over time.
 
-**Why it impresses.** "How would you evaluate a recommender offline?" is a standard interview question for ML engineers and data scientists, and most answers miss the leaks. You'll answer it with numbers you measured: how much a random split flatters, what a sampled metric really measures, and what accuracy alone hides.
+**Why it impresses.** "How would you evaluate a recommender offline?" is a standard interview question for ML engineers and data scientists, and it's easy to miss the leaks. You'll answer it with numbers you measured: how much a random split flatters, what a sampled metric really measures, and what accuracy alone hides.
 
 :::writeup
 id: overview

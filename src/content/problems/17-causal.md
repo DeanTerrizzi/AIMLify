@@ -50,7 +50,7 @@ A test was designed as a 50/50 split. Control received 10,200 users and treatmen
 --- hint
 The expected count in each arm is half of 20,000.
 --- solution
-Each arm expects 10,000, so the statistic is $200^2/10{,}000 + 200^2/10{,}000 = 4 + 4 = 8$. With one degree of freedom, that's a p-value of about 0.005: a sample ratio mismatch. Don't analyse the results until you find the cause, which is usually a bug in assignment, a redirect that loses users in one arm, or bots filtered unevenly.
+Each arm expects 10,000, so the statistic is $200^2/10{,}000 + 200^2/10{,}000 = 4 + 4 = 8$. With one degree of freedom, that's a p-value of about 0.005: strong evidence of a sample ratio mismatch. (Automatic alarms often use a stricter threshold, such as 0.001, to avoid false ones.) Don't analyse the results until you find the cause, which is usually a bug in assignment, a redirect that loses users in one arm, or bots filtered unevenly.
 :::
 
 :::problem
@@ -130,7 +130,7 @@ Users who turn on notifications retain twice as well as users who don't. A team 
 --- hint
 Who chooses to turn on notifications?
 --- solution
-Turning notifications on is a choice, and the users who make it differ from those who don't. The cleanest answer is an experiment: prompt a random subset of users to enable notifications, and compare everyone offered the prompt with those not offered it. The intention-to-treat effect will be much smaller than the raw comparison, and it's the number that matters for the decision.
+Turning notifications on is a choice, and the users who make it differ from those who don't. The cleanest answer is an experiment: prompt a random subset of users to enable notifications, and compare everyone offered the prompt with those not offered it. The intention-to-treat effect is likely to be much smaller than the raw comparison, and it's the number that matters for the decision.
 :::
 
 :::problem

@@ -236,7 +236,7 @@ title: Noise in a Private Count
 difficulty: 2
 tags: differential privacy, laplace mechanism
 answer: sqrt(2)*2
-tolerance: 1%
+tolerance: 2%
 source: Classic
 added: 0.5.0
 --- prompt

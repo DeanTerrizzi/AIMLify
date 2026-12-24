@@ -212,7 +212,7 @@ Q: Why are norm-based generalisation bounds for deep networks usually vacuous?
 - Deep networks don't generalise
 - The bounds only apply to linear models
 - They need the test set to compute
-E: Real networks generalise well, so the bounds are loose, not wrong. That gap is what motivated PAC-Bayes and compression-based bounds.
+E: Real networks generalise well, so the bounds are loose, not wrong. That gap motivated PAC-Bayes and compression-based bounds for deep networks.
 
 Q: Which condition makes a function $k(x, x')$ a valid kernel?
 + For any finite set of points, the matrix of its values is symmetric positive semidefinite
@@ -247,7 +247,7 @@ Q: In a PAC-Bayes bound, what measures the complexity of what was learned?
 - The number of parameters
 - The VC dimension of the class
 - The training loss
-E: Posteriors that stay close to the prior, or that are spread wide around a flat minimum, get tight bounds. Dziugaite and Roy (2017) used this to give the first non-vacuous bounds for deep networks.
+E: Posteriors that stay close to the prior, or that are spread wide around a flat minimum, get tight bounds. Dziugaite and Roy (2017) used this to give non-vacuous bounds for networks with far more parameters than training examples.
 
 Q: An algorithm is uniformly stable with constant $\beta$: replacing any one training example changes its loss on any point by at most $\beta$. What does that imply?
 + Its expected generalisation gap is at most $\beta$
@@ -539,7 +539,7 @@ E: The first author usually did most of the work. Many papers now mark equal con
 
 Q: A researcher's papers have 50, 20, 9, 4, 4 and 2 citations. What is their h-index?
 = 4
-E: The h-index is the largest $h$ such that $h$ papers have at least $h$ citations each. Four papers have at least 4 citations, but there aren't five with at least 5.
+E: The h-index is the largest $h$ such that $h$ papers have at least $h$ citations each. Five papers have at least 4 citations, which is enough for $h = 4$, but only three have at least 5, so $h = 5$ fails.
 
 Q: A paper has a 25% chance of acceptance at each submission, independently. What is the chance it is accepted within 3 submissions?
 = 0.578 ~ 0.005

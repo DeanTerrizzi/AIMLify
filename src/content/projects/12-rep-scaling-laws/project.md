@@ -11,7 +11,7 @@ roles: researcher, ml-engineer, infra
 repo: scaling-laws
 added: 0.5.0
 ---
-Before training a large language model, a lab has to decide how big to make it and how much data to train it on. Get the balance wrong and millions of dollars of compute buy a worse model than they could have. Scaling laws are how labs decide. Kaplan and others (2020) found that a language model's loss falls as a smooth power law in its size, in its data and in its compute, across more than seven orders of magnitude. Hoffmann and others (2022) fitted one formula to hundreds of training runs:
+Before training a large language model, a lab has to decide how big to make it and how much data to train it on. Get the balance wrong and millions of dollars of compute buy a worse model than they could have. Scaling laws are how labs decide. Kaplan and others (2020) found that a language model's loss falls as a smooth power law in its size, in its data and in its compute, with some of these trends holding across more than seven orders of magnitude. Hoffmann and others (2022) fitted one formula to hundreds of training runs:
 
 $$L(N, D) = E + \frac{A}{N^{\alpha}} + \frac{B}{D^{\beta}}$$
 

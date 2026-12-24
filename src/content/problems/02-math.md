@@ -189,7 +189,7 @@ Minimise $f(x) = x^2 - 4x$ with Newton's method, $x \leftarrow x - f'(x)/f''(x)$
 --- hint
 $f'(x) = 2x - 4$ and $f''(x) = 2$.
 --- solution
-$x_1 = 10 - (2 \cdot 10 - 4)/2 = 10 - 8 = 2$, which is the exact minimiser. Newton's method solves any quadratic in one step because it uses the curvature. For neural networks the Hessian is far too large to invert, so optimisers like Adam use cheap diagonal approximations of curvature instead.
+$x_1 = 10 - (2 \cdot 10 - 4)/2 = 10 - 8 = 2$, which is the exact minimiser. Newton's method solves any quadratic in one step because it uses the curvature. For neural networks the Hessian is far too large to invert, so optimisers like Adam rescale each weight by the size of its recent gradients instead, a cheap and only rough stand-in for curvature.
 :::
 
 :::problem

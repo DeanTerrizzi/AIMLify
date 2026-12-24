@@ -10,9 +10,9 @@ roles: researcher, data-scientist, ml-engineer
 repo: first-paper
 added: 0.5.0
 ---
-Much of what practitioners believe about training neural networks comes from experiments, and many published comparisons don't survive a second look. A common recipe for a result that won't replicate: one seed per method, a dozen comparisons with only the best one reported, and a hypothesis chosen after seeing the numbers. Every step of it is easy to fall into without meaning to.
+Much of what practitioners believe about training neural networks comes from experiments, and some well-known comparisons haven't survived a second look. A common recipe for a result that won't replicate: one seed per method, a dozen comparisons with only the best one reported, and a hypothesis chosen after seeing the numbers. Every step of it is easy to fall into without meaning to.
 
-In this project you'll do the whole thing properly, from question to paper. The question can be your own: the toolkit works for any question about how a small network's training settings affect it. Or you can keep the default one. Learning-rate **warmup** (starting small and ramping up) and **decay** (shrinking the learning rate towards the end) appear in nearly every modern training recipe, for different reasons. Does a small network need either of them, and does the answer depend on the learning rate?
+In this project you'll do the whole thing properly, from question to paper. The question can be your own: the toolkit works for any question about how a small network's training settings affect it. Or you can keep the default one. Learning-rate **warmup** (starting small and ramping up) and **decay** (shrinking the learning rate towards the end) appear in many modern training recipes, for different reasons. Does a small network need either of them, and does the answer depend on the learning rate?
 
 You'll build the tools a careful researcher uses, then use them:
 

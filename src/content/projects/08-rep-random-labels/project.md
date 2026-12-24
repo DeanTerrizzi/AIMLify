@@ -11,7 +11,7 @@ roles: researcher, ml-engineer
 repo: random-labels
 added: 0.5.0
 ---
-Why do neural networks generalise? A popular answer was that something limits them: their size, their architecture or explicit regularisation keeps them from simply memorising the training data. Zhang and others (2017) tested this directly. They replaced the labels of real images with random ones, so there was nothing to learn, and trained standard networks anyway. The networks reached 100% training accuracy. They memorised pure noise too, and it took only a few times longer than learning the real task. Explicit regularisation barely slowed them down.
+Why do neural networks generalise? A popular answer was that something limits them: their size, their architecture or explicit regularisation keeps them from simply memorising the training data. Zhang and others (2017) tested this directly. They replaced the labels of real images with random ones, so there was nothing to learn, and trained standard networks anyway. On the CIFAR-10 images, every network reached 100% training accuracy or came within a point of it, and it took only a few times longer than learning the real labels. They memorised images of pure noise too. Explicit regularisation, such as weight decay, mostly didn't prevent it: with weight decay switched on, only one of the networks failed to fit the random labels.
 
 The conclusion upset a lot of theory: any explanation of generalisation that only counts what a network *could* fit can't explain why networks trained on real labels do well on new data, because the same networks can fit anything.
 

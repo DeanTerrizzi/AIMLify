@@ -282,7 +282,7 @@ assert pipeline_order({"z": [], "y": [], "x": ["z"]}) == ["y", "z", "x"], "Pick 
 --- hint
 Kahn's algorithm: count each step's unmet dependencies, start with steps that have none, and as each step is scheduled, decrement the count of the steps that depend on it. A min-heap keeps the ready set in alphabetical order.
 --- solution
-Kahn's algorithm runs in $O(V + E)$ (plus $O(\log V)$ per heap operation). If some steps never become ready, there's a cycle. Workflow orchestrators such as Airflow and build systems schedule tasks exactly this way.
+Kahn's algorithm runs in $O(V + E)$ (plus $O(\log V)$ per heap operation). If some steps never become ready, there's a cycle. Workflow orchestrators such as Airflow and build tools such as Make rest on the same idea: a step runs once everything it depends on has finished.
 :::
 
 :::problem

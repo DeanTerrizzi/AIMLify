@@ -80,7 +80,7 @@ Q: A RAG system gives a wrong answer. The right passage exists in the documents.
 - Whether the model is large enough
 - The temperature setting
 - Whether the prompt is in English
-E: Most RAG failures are retrieval failures. Measure retrieval recall separately from answer quality.
+E: If the passage never reached the model, no prompt or bigger model can fix the answer. Measure retrieval recall separately from answer quality.
 
 Q: Why combine keyword (BM25) and embedding search in a "hybrid" retriever?
 + Keyword search nails exact terms and names; embeddings catch paraphrases, and their failures differ
@@ -94,7 +94,7 @@ Q: What is the most reliable way to get valid JSON from an LLM API that supports
 - Ask nicely in the prompt
 - Set the temperature to 2
 - Ask for YAML instead
-E: Constrained decoding or tool schemas guarantee the structure. Still validate the content: valid JSON can hold wrong values.
+E: A strict structured-output mode guarantees the structure, unless the token limit cuts the output off. Still validate the content: valid JSON can hold wrong values.
 
 Q: Why should you usually build a fixed, step-by-step workflow before an autonomous agent?
 + Workflows are predictable, cheaper and easier to test; agents add flexibility at the cost of reliability
@@ -186,7 +186,7 @@ E: Measure recall of the right passages for retrieval, and faithfulness to the r
 
 Q: Each request uses 1,000 input tokens and 500 output tokens. Input costs 3 dollars and output 15 dollars per million tokens. What do 1,000 requests cost, in dollars?
 = 10.5
-E: Per request: $1000 \times 3 / 10^6 + 500 \times 15 / 10^6 = 0.003 + 0.0075 = 0.0105$ dollars. Output tokens usually cost several times more than input tokens.
+E: Per request: $1000 \times 3 / 10^6 + 500 \times 15 / 10^6 = 0.003 + 0.0075 = 0.0105$ dollars, so 1,000 requests cost 10.50. Output tokens usually cost several times more than input tokens.
 :::
 
 :::topic agents fg-agents Agents

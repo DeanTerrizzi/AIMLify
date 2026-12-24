@@ -71,7 +71,7 @@ Q: What should you do first in an ML system design interview?
 E: Requirements decide everything else; a great design for the wrong goal fails.
 
 Q: 50 million daily active users each make 40 requests a day. Roughly what is the average QPS?
-= 23148
+= 23148 ~ 3%
 E: 50 × 10⁶ × 40 / 86,400 ≈ 23,000 requests per second.
 
 Q: Why do large recommenders use a multi-stage funnel (candidate generation → ranking → re-ranking)?

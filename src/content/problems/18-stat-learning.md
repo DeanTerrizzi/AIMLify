@@ -155,16 +155,16 @@ id: sl-ridge-dof
 title: Effective Degrees of Freedom of Ridge
 difficulty: 3
 tags: ridge regression, degrees of freedom, svd
-answer: 9/10 + 1/2
+answer: 16/20 + 4/8
 tolerance: 0.001
 source: AIMLify
 added: 0.5.0
 --- prompt
-The effective degrees of freedom of ridge regression are $\sum_j d_j^2 / (d_j^2 + \lambda)$, where $d_j$ are the singular values of the (centred) design matrix. With $d_1^2 = 9$, $d_2^2 = 1$ and $\lambda = 1$, what is it?
+The effective degrees of freedom of ridge regression are $\sum_j d_j^2 / (d_j^2 + \lambda)$, where $d_j$ are the singular values of the (centred) design matrix. With $d_1^2 = 16$, $d_2^2 = 4$ and $\lambda = 4$, what is it?
 --- hint
 Each direction contributes a number between 0 and 1.
 --- solution
-$9/10 + 1/2 = 1.4$. The strong direction keeps 90% of a full degree of freedom, while the weak one is shrunk to half. Ridge shrinks most in the directions where the data say least, and the effective degrees of freedom fall smoothly from 2 (at $\lambda = 0$) towards 0 as $\lambda$ grows.
+$16/20 + 4/8 = 0.8 + 0.5 = 1.3$. The strong direction keeps 80% of a full degree of freedom, while the weak one is shrunk to half. Ridge shrinks most in the directions where the data say least, and the effective degrees of freedom fall smoothly from 2 (at $\lambda = 0$) towards 0 as $\lambda$ grows.
 :::
 
 :::problem
@@ -217,11 +217,11 @@ tolerance: 0
 source: AIMLify
 added: 0.5.0
 --- prompt
-A cubic regression spline has 4 interior knots and must be continuous with continuous first and second derivatives at each knot. Including the intercept, how many parameters does it have?
+A cubic regression spline has 4 interior knots. At each knot, the two pieces that meet must agree in value, slope and second derivative. Including the intercept, how many parameters does it have?
 --- hint
 Count the parameters of 5 separate cubics, then subtract 3 constraints per knot.
 --- solution
-Five cubic pieces have $5 \times 4 = 20$ parameters, and each of the 4 knots imposes 3 constraints, leaving $20 - 12 = 8$. In general a cubic spline with $K$ knots has $K + 4$ parameters. A natural spline, which is linear beyond the boundary knots, has 4 fewer.
+Five cubic pieces have $5 \times 4 = 20$ parameters, and each of the 4 knots imposes 3 constraints, leaving $20 - 12 = 8$. The same count for any number of knots $K$ gives $4(K + 1) - 3K = K + 4$. A natural spline, which is linear beyond the boundary knots, has 4 fewer.
 :::
 
 :::problem
@@ -444,7 +444,7 @@ assert np.allclose(w, model.coef_) and abs(b - model.intercept_) < 1e-8, "Should
 --- hint
 Penalising $b$ pulls predictions towards 0, which depends on where the target's zero happens to be.
 --- solution
-Centring removes the intercept from the penalised problem: after centring, the best intercept is 0, and the original one is recovered from the means. If the intercept is penalised, the fit depends on the target's units and origin (measuring temperature in Kelvin instead of Celsius would change the slopes), which is almost never wanted. Libraries such as scikit-learn handle this for you with `fit_intercept=True`.
+Centring removes the intercept from the penalised problem: after centring, the best intercept is 0, and the original one is recovered from the means. If the intercept is penalised, the fit depends on where the target's zero is (measuring temperature in Kelvin instead of Celsius would change the slopes), which is almost never wanted. Libraries such as scikit-learn handle this for you with `fit_intercept=True`.
 :::
 
 :::problem

@@ -13,7 +13,7 @@ Everything is in place. `train.py` loads about 300,000 characters of Shakespeare
 
 **`get_batch(data, batch_size, block_size, rng)`**: pick `batch_size` random start positions, take a window of `block_size` tokens from each as the input `x`, and the same window **shifted one to the right** as the targets `y`. So at every position the model learns to predict the next character. Every window must fit inside `data`.
 
-**`lr_at(step, max_lr, min_lr, warmup, total)`**, the learning-rate schedule nearly every transformer uses:
+**`lr_at(step, max_lr, min_lr, warmup, total)`**, a learning-rate schedule that many transformers are trained with:
 
 - **Warm-up**: rise linearly, `max_lr · (step + 1) / warmup`, for the first `warmup` steps. Adam's early updates are noisy, and a gentle start stops them from wrecking the fresh weights.
 - **Cosine decay**: afterwards, with `progress = (step − warmup) / (total − warmup)` (capped at 1), use `min_lr + ½(max_lr − min_lr)(1 + cos(π · progress))`. That glides from `max_lr` down to `min_lr`.

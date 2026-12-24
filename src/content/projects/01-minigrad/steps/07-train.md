@@ -11,7 +11,7 @@ timeout: 900
 --- prompt
 Time to use your library for real. `train.py` trains a small network (64 inputs → 128 hidden units with ReLU → 10 classes) on scikit-learn's 1,797 handwritten digits: 8×8 greyscale images of the digits 0 to 9. Loading the data, building the model and plotting are done. You write the two functions every training script needs.
 
-**`evaluate(model, X, y)`** returns `(loss, accuracy)`: the mean cross-entropy and the fraction of predictions (the `argmax` of the logits) that match `y`. Run it inside `with mg.no_grad():`, because evaluation needs no graph. Forgetting that is a classic memory leak in real PyTorch code.
+**`evaluate(model, X, y)`** returns `(loss, accuracy)`: the mean cross-entropy and the fraction of predictions (the `argmax` of the logits) that match `y`. Run it inside `with mg.no_grad():`, because evaluation needs no graph. Forgetting that wastes memory, and it's a classic cause of out-of-memory errors in real PyTorch code.
 
 **`train(epochs, lr, batch_size, seed, log)`** is the loop at the heart of deep learning:
 

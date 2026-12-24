@@ -6,7 +6,7 @@ xp: 50
 minutes: 30
 ---
 --- prompt
-Keyword and dense retrieval fail in *different* ways. BM25 nails exact terms, names and error codes but misses paraphrases; dense search catches paraphrases but can drift to a vaguely related topic. **Hybrid retrieval** runs both and merges the results, and it's the default in most serious RAG systems.
+Keyword and dense retrieval fail in *different* ways. BM25 nails exact terms, names and error codes but misses paraphrases; dense search catches paraphrases but can drift to a vaguely related topic. **Hybrid retrieval** runs both and merges the results, and it's a common default in production RAG systems.
 
 The merge is harder than it sounds: a BM25 score of 12.7 and a cosine of 0.43 are on different scales, so you can't just add them. **Reciprocal rank fusion (RRF)** ignores the scores and uses only *ranks*:
 

@@ -145,7 +145,7 @@ A catalogue of 1 billion items each has a 256-dimensional float32 embedding. How
 --- hint
 Each float32 takes 4 bytes.
 --- solution
-$10^9 \times 256 \times 4 \approx 1.02 \times 10^{12}$ bytes, about 1 TB. That's beyond a single machine's memory, so production systems shard the index or compress vectors (product quantisation, 8-bit scalars).
+$10^9 \times 256 \times 4 \approx 1.02 \times 10^{12}$ bytes, about 1 TB. That's more memory than most single machines have, so production systems shard the index or compress vectors (product quantisation, 8-bit scalars).
 :::
 
 :::problem
@@ -180,7 +180,7 @@ A food-delivery app shows customers an estimated arrival time. Being late annoys
 --- hint
 Which loss lets you penalise under-prediction more than over-prediction?
 --- solution
-The pinball loss at quantile $q$ penalises under-prediction with weight $q$ and over-prediction with weight $1 - q$, so the model learns the $q$-th percentile of arrival time. Mean squared error targets the mean, which is late about half the time for skewed distributions. Pick $q$ with product data on how lateness affects satisfaction.
+The pinball loss at quantile $q$ penalises under-prediction with weight $q$ and over-prediction with weight $1 - q$, so the model learns the $q$-th percentile of arrival time. Mean squared error targets the mean, so a large share of orders would arrive later than promised (half of them, if times are spread evenly around it). Pick $q$ with product data on how lateness affects satisfaction.
 :::
 
 :::problem
@@ -235,7 +235,7 @@ A strong answer moves through these steps, stating assumptions as it goes.
 
 **6. Cold start.** A new video gets a content embedding at upload, so it lands in the retrieval space at once; an exploration budget shows it to a small audience and promotes it on early engagement. A new user starts with regional trends and onboarding choices, then adapts within the session.
 
-**7. Serving.** Retrieval around 10–20 ms; ranking a few hundred candidates in batches around 50 ms; user embeddings cached; video embeddings precomputed. If a stage times out, fall back to a cached popular list.
+**7. Serving.** Retrieval around 10–20 ms; ranking the candidates in batches, around 50 ms; user embeddings cached; video embeddings precomputed. If a stage times out, fall back to a cached popular list.
 
 **8. Freshness and launch.** Retrain the ranker daily and fine-tune it continually (say hourly). Launch through an A/B test, and keep a long-term holdout to measure retention effects, which short tests miss. Watch for novelty effects.
 
@@ -322,7 +322,7 @@ If the model says 2% and the true rate is 1%, what happens to the prices adverti
 --- hint
 You can't train on every negative impression. If you keep only some negatives, what happens to the predicted probabilities?
 --- solution
-**1. Why calibration matters.** The auction uses bid × pCTR to pick winners and set prices, so a model that over-predicts charges advertisers for clicks that don't happen and picks the wrong winners. Measure log loss (or normalised entropy), the calibration ratio (predicted clicks ÷ actual clicks) overall and per segment, and AUC.
+**1. Why calibration matters.** The auction uses bid × pCTR to pick winners and set prices, so a model that over-predicts for some ads picks the wrong winners and sets the wrong prices (an advertiser billed per impression pays for clicks that never come). Measure log loss (or normalised entropy), the calibration ratio (predicted clicks ÷ actual clicks) overall and per segment, and AUC.
 
 **2. Data.** Impressions with click labels, which arrive within minutes (conversions take longer). The volume is enormous, so keep all clicks and a fraction $w$ of non-clicks, then correct the model's output $p'$ back to the true scale:
 

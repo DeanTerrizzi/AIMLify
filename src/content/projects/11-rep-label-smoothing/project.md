@@ -24,7 +24,7 @@ You'll replicate both findings on handwritten digits with noise added, so that a
 
 **Before you run anything**, write your prediction below. How overconfident will an ordinary network be? Will smoothing fix it? Will it change the accuracy?
 
-**Why it matters.** A model that says "95% sure" and is right 75% of the time is dangerous wherever decisions depend on its confidence: medicine, fraud, self-driving. Calibration is a common interview topic for applied scientists, and this project gives you the measurements, the standard fix, and a result that surprises most people.
+**Why it matters.** A model that says "95% sure" and is right 75% of the time is dangerous wherever decisions depend on its confidence: medicine, fraud, self-driving. Calibration is a common interview topic for applied scientists, and this project gives you the measurements, the standard fix, and a result that surprises many people.
 
 :::writeup
 id: claim

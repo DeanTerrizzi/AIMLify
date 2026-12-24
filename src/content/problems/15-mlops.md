@@ -8,7 +8,7 @@ title: Population Stability Index
 difficulty: 2
 tags: monitoring, drift, psi
 answer: (0.6 - 0.5)*ln(0.6/0.5) + (0.4 - 0.5)*ln(0.4/0.5)
-tolerance: 0.5%
+tolerance: 2%
 source: AIMLify
 --- prompt
 A feature had 50% of its values in bin A and 50% in bin B in training. In production this week it's 60% and 40%. What is the population stability index, $\sum_i (a_i - e_i)\ln(a_i/e_i)$?
@@ -91,7 +91,7 @@ Six months from now, an auditor asks exactly how the model serving today was pro
 --- hint
 Could someone rebuild and re-evaluate the model from what's recorded?
 --- solution
-Reproducibility and accountability need the full lineage: code commit, data snapshot, configuration, dependency versions, metrics on fixed evaluation sets, and approvals. Registries such as MLflow's track this alongside the model artefact and its deployment stage.
+Reproducibility and accountability need the full lineage: code commit, data snapshot, configuration, dependency versions, metrics on fixed evaluation sets, and approvals. Registries such as MLflow's keep most of this next to the model artefact and mark which version is live; approvals often need a process around them.
 :::
 
 :::problem

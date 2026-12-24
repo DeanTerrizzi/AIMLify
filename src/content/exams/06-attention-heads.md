@@ -145,7 +145,7 @@ Q: A sentence-embedding model is trained contrastively with in-batch negatives. 
 - A larger batch uses less memory per example
 - Larger batches remove the need for a temperature
 - The positives become easier to find
-E: With in-batch negatives, the batch size is the number of negatives. Mined hard negatives help for the same reason.
+E: With in-batch negatives, the batch size sets the number of negatives. Mined hard negatives help for the same reason.
 
 Q: A reference transcript has 10 words. The recogniser's output has 2 substituted words, 1 deleted word and 1 inserted word. What is the word error rate?
 = 0.4
@@ -424,14 +424,14 @@ Q: What do "filtered" ranking metrics change when evaluating knowledge graph com
 - Only the most frequent relations are evaluated
 - Triples with rare entities are filtered out of the test set
 - Predictions below a confidence threshold are discarded
-E: For a query like (Paris, capital of, ?), several entities can be correct. Without filtering, ranking any of them above the test answer counts as an error.
+E: For a query like (France, shares a border with, ?), several entities are correct. Without filtering, ranking any of them above the test answer counts as an error.
 
 Q: When splitting a graph's edges for link prediction, what must happen to the test edges during training?
 + They must be removed from the graph the model passes messages over, or the model will see the very links it's asked to predict
 - They must be duplicated so the model sees them twice
 - They must be kept but given a weight of zero in the loss only
 - Nothing: message passing cannot leak edges
-E: Leaving test edges in the message-passing graph is one of the most common leaks in graph learning papers.
+E: Leaving test edges in the message-passing graph is an easy leak to miss, because the edges never appear in the loss.
 :::
 
 :::topic causal ah-causal Causal inference
@@ -472,7 +472,7 @@ Q: Why is it a problem to check an A/B test's p-value every day and stop as soon
 - p-values cannot be computed before the test ends
 - It makes the test take longer
 - The effect estimate becomes biased towards zero
-E: Sequential testing methods are designed for monitoring and keep the error rate at its stated level however often you look.
+E: Sequential tests are designed for monitoring. They keep the false positive rate at its stated level over all the planned looks or, for always-valid methods, however often you look.
 
 Q: How does inverse probability weighting estimate an average treatment effect from observational data?
 + It weights each treated unit by $1/e(x)$ and each untreated unit by $1/(1-e(x))$, where $e(x)$ is the propensity score, creating a population in which treatment no longer depends on the measured covariates

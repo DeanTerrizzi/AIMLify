@@ -19,7 +19,7 @@ Training is the easy part. A production model also needs **a decision threshold 
    - finally, add a `version`: the first 12 hex characters of the SHA-256 of `json.dumps(artifact, sort_keys=True)`. The same data and code always give the same version, and any change gives a new one, so every prediction can be traced to an exact model.
 3. `save_artifact` and `load_artifact` are plain JSON.
 
-**Why JSON and not pickle?** Loading a pickle runs code, so a tampered model file can take over your server. A JSON artifact is just numbers, and it's readable in code review.
+**Why JSON and not pickle?** Loading a pickle can run code hidden inside it, so a tampered model file can take over your server. A JSON artifact is just numbers, and it's readable in code review.
 
 --- starter
 """Train the churn model, choose a decision threshold, and package everything as one versioned JSON artifact."""

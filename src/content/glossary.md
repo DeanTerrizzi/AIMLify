@@ -69,7 +69,7 @@ The matrix of first derivatives of a function with vector inputs and outputs: en
 
 term: Hessian
 lesson: multivariable-taylor
-The matrix of second derivatives of a function. Its eigenvalues describe the curvature: all positive at a strict local minimum, mixed signs at a saddle point.
+The matrix of second derivatives of a function. Its eigenvalues describe the curvature: where the gradient is zero, all positive means a local minimum and mixed signs mean a saddle point.
 
 term: Convex function
 lesson: convexity-optimization
@@ -77,7 +77,7 @@ A function whose graph never rises above the straight line joining any two of it
 
 term: Saddle point
 lesson: convexity-optimization
-A point where the gradient is zero but the function curves up in some directions and down in others. High-dimensional losses have far more saddle points than bad local minima.
+A point where the gradient is zero but the function curves up in some directions and down in others. High-dimensional losses tend to have far more saddle points than bad local minima.
 
 term: Lagrange multiplier
 lesson: constrained-optimization
@@ -213,7 +213,7 @@ The language for querying relational databases: selecting, filtering, joining an
 
 term: Data cleaning
 lesson: data-cleaning
-Fixing or removing wrong, duplicated, inconsistent and missing values before analysis; usually the largest part of real data work.
+Fixing or removing wrong, duplicated, inconsistent and missing values before analysis; often a large part of real data work.
 
 term: Parquet
 lesson: data-formats
@@ -232,7 +232,7 @@ An isolated set of Python packages for one project, so projects with different d
 term: Container
 aka: Docker
 lesson: docker-cloud
-A packaged environment holding an application and its dependencies, which runs the same way on any machine with a container runtime.
+A packaged environment holding an application and its dependencies, which runs the same way on any machine with a container runtime and the same type of processor.
 
 term: NumPy broadcasting
 aka: broadcasting
@@ -326,7 +326,7 @@ An average of many decision trees, each trained on a bootstrap sample and consid
 term: Gradient boosting
 aka: XGBoost, LightGBM
 lesson: gradient-boosting
-Building an ensemble of small trees one at a time, each fitted to the remaining errors (the negative gradients of the loss) of the ensemble so far. Often the best choice for tabular data.
+Building an ensemble of small trees one at a time, each fitted to the remaining errors (the negative gradients of the loss) of the ensemble so far. A strong default for tabular data.
 
 term: Support vector machine
 aka: SVM
@@ -536,7 +536,7 @@ The nonlinear function applied to each neuron's weighted sum, such as ReLU, $\ma
 term: Vanishing gradients
 aka: exploding gradients
 lesson: activations-initialization
-Gradients shrinking (or growing) exponentially as they're multiplied back through many layers, so early layers barely learn (or training blows up). Good initialisation, normalisation and residual connections fix it.
+Gradients shrinking (or growing) exponentially as they're multiplied back through many layers, so early layers barely learn (or training blows up). Good initialisation, normalisation and residual connections largely fix it.
 
 term: Weight initialisation
 aka: Xavier initialisation, He initialisation
@@ -559,7 +559,7 @@ Stepping along a running average of past gradients instead of the latest one, wh
 term: Adam
 aka: AdamW
 lesson: optimizers
-An optimiser that keeps running averages of each parameter's gradient and squared gradient and scales each step by their ratio, giving every parameter its own step size. AdamW applies weight decay separately from those steps.
+An optimiser that keeps running averages of each parameter's gradient and squared gradient, and steps by the first divided by the square root of the second, so every parameter gets its own step size. AdamW applies weight decay separately from those steps.
 
 term: Batch normalisation
 aka: batch norm
@@ -636,7 +636,7 @@ A multi-dimensional array of numbers, such as a batch of images with shape (batc
 term: Automatic differentiation
 aka: autograd, autodiff
 lesson: tensors-autograd
-Recording the operations of a computation and applying the chain rule backwards through them, so gradients come for free.
+Recording the operations of a computation and applying the chain rule backwards through them, so you never have to derive gradients by hand.
 
 term: Training loop
 lesson: modules-training-loop
@@ -1412,12 +1412,12 @@ Removing the weights, neurons or attention heads that matter least, to make a mo
 
 term: Lottery ticket hypothesis
 lesson: pruning-sparsity
-The finding that large networks contain small subnetworks that, trained from their original initial weights, match the full network's accuracy.
+The claim that large networks contain small subnetworks that, trained from their original initial weights, can match the full network's accuracy.
 
 term: 2:4 sparsity
 aka: structured sparsity
 lesson: pruning-sparsity
-A pattern that keeps 2 of every 4 consecutive weights, which recent NVIDIA GPUs can multiply up to twice as fast.
+A pattern with at most 2 non-zero weights in every 4 consecutive ones, which recent NVIDIA GPUs can multiply up to twice as fast.
 
 term: Low-rank factorisation
 lesson: low-rank-distillation
@@ -1655,7 +1655,7 @@ Reverse-engineering the algorithms a trained network implements, in terms of its
 
 term: Induction head
 lesson: mechanistic-interpretability
-An attention-head pattern that finds an earlier occurrence of the current token and predicts the token that followed it; a key mechanism behind in-context learning.
+An attention-head pattern that finds an earlier occurrence of the current token and predicts the token that followed it; thought to contribute substantially to in-context learning.
 
 term: Activation patching
 aka: causal tracing
@@ -1724,7 +1724,7 @@ Learning a policy entirely from a fixed dataset of past interactions, without ex
 term: Model-based reinforcement learning
 aka: world model
 lesson: model-based-offline
-Learning a model of the environment's dynamics and planning or training inside it, which needs far fewer real interactions.
+Learning a model of the environment's dynamics and planning or training inside it, which can need far fewer real interactions.
 
 term: Multi-armed bandit
 lesson: bandits

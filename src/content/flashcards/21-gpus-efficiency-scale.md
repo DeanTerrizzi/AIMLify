@@ -39,7 +39,7 @@ Q: Why activation outliers make int8 hard
 A: A few channels with huge activations force a coarse scale on everything else. Per-channel scales, keeping outliers in higher precision, or SmoothQuant (shifting the difficulty into the weights) fix it.
 
 Q: 2:4 structured sparsity
-A: In every group of 4 consecutive weights, keep 2. Recent NVIDIA GPUs run matrix multiplies with this pattern up to twice as fast, which unstructured sparsity can't match.
+A: In every group of 4 consecutive weights, at most 2 are non-zero. Recent NVIDIA GPUs can multiply matrices with this pattern up to twice as fast; zeros scattered at random rarely give any speed-up.
 
 Q: Data, tensor and pipeline parallelism
 A: Data: copies of the model on different batches, with gradients averaged. Tensor: each layer's matrices split across GPUs. Pipeline: layers split into stages. Large runs combine all three.

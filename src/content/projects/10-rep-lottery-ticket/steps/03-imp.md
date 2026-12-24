@@ -18,7 +18,7 @@ Now the experiment. Iterative magnitude pruning with rewinding works in rounds:
 The network a round trains is that round's **ticket**. To test whether the starting values matter, and not just which weights survive, every round also trains two controls with the same number of weights in each layer:
 
 - **`reinit`**: the ticket's mask on a **new random start**, `MLP(sizes, seed=1000 + r)` in round `r`. Same structure, different starting values.
-- **`one_shot`**: a mask cut in one go from the trained **full** network, keeping as many of its largest weights in each layer as the ticket has (`keep_largest(W, int(mask.sum()))`), then rewound to $\theta_0$. This is how pruning was usually done.
+- **`one_shot`**: a mask cut in one go from the trained **full** network, keeping as many of its largest weights in each layer as the ticket has (`keep_largest(W, int(mask.sum()))`), then rewound to $\theta_0$. It's far cheaper, because finding the mask takes one training run instead of one for every round.
 
 Write **`run_imp(data, rounds, epochs, rates, sizes, seed, threshold, log=None)`**:
 

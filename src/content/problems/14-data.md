@@ -34,7 +34,7 @@ For each user's purchases, you want a column with that user's cumulative spend u
 --- hint
 You need one output row per purchase, not one per user.
 --- solution
-A window function keeps every row while aggregating over a window: partition by user, order by time, and the default frame accumulates from the first row to the current one. For a leakage-safe feature that excludes the current purchase, use the frame `ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING`.
+A window function keeps every row while aggregating over a window: partition by user, order by time, and the default frame accumulates from the first row to the current one (rows with exactly the same time share one total). For a leakage-safe feature that excludes the current purchase, use the frame `ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING`.
 :::
 
 :::problem
@@ -185,7 +185,7 @@ title: A Leakage-Safe Count Feature
 difficulty: 2
 tags: python, pandas, feature engineering, leakage
 --- prompt
-Implement `add_prior_orders(df)`. The DataFrame has columns `user_id` and `ts` (timestamps), one row per order. Return a copy with a new column `prior_orders`: the number of that user's orders strictly **before** the current one. The output rows should be in the same order as the input.
+Implement `add_prior_orders(df)`. The DataFrame has columns `user_id` and `ts` (timestamps), one row per order. Return a copy with a new column `prior_orders`: the number of that user's orders strictly **before** the current one (no user has two orders at the same time). The output rows should be in the same order as the input.
 --- starter
 import pandas as pd
 

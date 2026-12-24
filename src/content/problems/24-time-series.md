@@ -156,7 +156,7 @@ title: Weighted Absolute Percentage Error
 difficulty: 2
 tags: forecast metrics, wape, mape
 answer: (10+5+5)/(100+10+0)
-tolerance: 0.001
+tolerance: 0.003
 source: AIMLify
 added: 0.5.0
 --- prompt

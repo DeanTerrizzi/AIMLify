@@ -13,7 +13,7 @@ added: 0.5.0
 ---
 Classical statistics teaches a U-shaped curve: as a model becomes more flexible, its test error first falls, then rises again as it starts fitting noise. Yet modern neural networks have far more parameters than training examples, fit their training data perfectly, and still generalise well. Belkin and others (2019) reconciled the two with a picture they called **double descent**. Test error follows the classical U up to the **interpolation threshold**, where the model has just enough capacity to fit the training data exactly. It peaks there, then falls again as the model keeps growing, often below the classical minimum.
 
-You'll replicate it with the simplest model that shows it: **random features regression**. Each input passes through $p$ random, frozen ReLU units, and only a linear layer on top is fitted. Below $p = n$ that's ordinary least squares. At and above it there are many exact fits, and you take the one with the smallest norm, which is the one gradient descent finds when it starts from zero.
+You'll replicate it with the simplest model that shows it: **random features regression**. Each input passes through $p$ random, frozen ReLU units, and only a linear layer on top is fitted. Below $p = n$ that's ordinary least squares. At $p = n$ the fit becomes exact. Above it there are many exact fits, and you take the one with the smallest norm, which is the one gradient descent finds when it starts from zero.
 
 You'll build:
 
@@ -24,7 +24,7 @@ You'll build:
 
 **Before you run anything**, write your prediction in the "My prediction" section below. Where will the test error peak, how high will it go, and will the biggest models beat the best small one? A replication is only honest if you commit to a prediction first.
 
-**Why it matters.** "Why don't huge networks overfit?" comes up in research interviews and theory courses. You'll be able to show the curve, explain the peak (exactly at $p = n$ the feature matrix becomes nearly singular, so the fitted weights explode), and show that a little ridge regularisation makes it disappear (Nakkiran and others 2021).
+**Why it matters.** "Why don't huge networks overfit?" comes up in research interviews and theory courses. You'll be able to show the curve, explain the peak (exactly at $p = n$ the feature matrix becomes nearly singular, so the fitted weights explode), and show that the right amount of ridge regularisation makes it disappear (Nakkiran and others 2021).
 
 :::writeup
 id: claim

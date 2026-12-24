@@ -6,7 +6,7 @@ xp: 60
 minutes: 45
 ---
 --- prompt
-Here's the payoff for building a general autograd engine: **new functions need no backward code.** Write them from tensor operations you already have, and their gradients come for free. That's how most of PyTorch's `torch.nn.functional` works too.
+Here's the payoff for building a general autograd engine: **new functions need no backward code.** Write them from tensor operations you already have, and their gradients come for free. PyTorch works the same way when you build a function from its own operations. For common ones such as softmax it also ships hand-written backward code, which is faster and uses less memory.
 
 Write these in `minigrad/functional.py`:
 

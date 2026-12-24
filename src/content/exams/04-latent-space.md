@@ -7,7 +7,7 @@ coding: 1
 coding_points: 3
 pass: 70
 ---
-This exam covers the research frontier: learning theory, Bayesian methods, transformers in depth, modern LLMs, generative models, reinforcement learning, post-training and alignment, reasoning models, interpretability, safety, and research practice. It's the hardest of the five. Questions favour understanding *why* methods work over remembering their names.
+This exam covers the research frontier: learning theory, Bayesian methods, transformers in depth, modern LLMs, generative models, reinforcement learning, post-training and alignment, reasoning models, interpretability, safety, and research practice. It's one of the hardest of the track exams. Questions favour understanding *why* methods work over remembering their names.
 
 :::topic theory ls-theory Learning theory
 Q: In classical learning theory, what does the VC dimension of a hypothesis class measure?
@@ -149,7 +149,7 @@ Q: Rotary position embeddings (RoPE) encode position by doing what?
 E: After rotation, $q_m \cdot k_n$ depends only on $m - n$, a clean way to get relative position into attention.
 
 Q: Why does a larger tokenizer vocabulary shorten sequences but cost something elsewhere?
-+ More tokens per word fit in each id, but the embedding and output layers grow and rare tokens are seen less often in training
++ Each token covers more text, but the embedding and output layers grow and rare tokens are seen less often in training
 - It makes attention cheaper with no downside
 - It removes the need for positions
 - It only affects non-English text
@@ -615,12 +615,12 @@ Q: In the three-pass method for reading a paper, what is the first pass for?
 - Checking the references
 E: Most papers don't deserve a full read. The first pass sorts them quickly; later passes go deeper.
 
-Q: Goodhart's law in benchmarks says what?
-+ When a measure becomes a target, it stops being a good measure
-- Bigger models always score higher
-- Benchmarks become harder over time
-- Leaderboards are always accurate
-E: Optimising hard for a benchmark rewards its quirks, so scores rise faster than real capability.
+Q: A lab tunes every release against the same public benchmark. Its score rises by 15 points, yet users notice no improvement. What is the likeliest explanation?
++ The benchmark became a target, so the effort went into its quirks and it stopped tracking real capability
+- The users are mistaken, because a benchmark score is an objective measure of capability
+- The benchmark's questions became easier over the same period, which raised every lab's score
+- The model has become too large for a benchmark of that size to measure it
+E: That's Goodhart's law. Check progress on fresh, private questions and on the tasks users actually bring.
 :::
 
 :::exercise

@@ -8,7 +8,7 @@ xp: 70
 minutes: 35
 ---
 --- prompt
-A plot that looks right isn't a replication. Turn the claim into checks that could fail, then let the numbers decide. Belkin and others' claim has four parts:
+A plot that looks right isn't a replication. Turn the claim into checks that could fail, then let the numbers decide. The claim has four parts, the first three from Belkin and others:
 
 1. Test error **peaks at the interpolation threshold**, where $p \approx n$.
 2. The peak is **high**: far above the best model below the threshold.

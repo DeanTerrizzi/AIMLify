@@ -18,7 +18,7 @@ Q: Batch normalisation versus layer normalisation
 A: BatchNorm normalises each feature across the batch and needs running averages at inference. LayerNorm normalises across features within each example, so it's independent of the batch: the transformer standard.
 
 Q: Dropout
-A: Randomly zeroes activations during training (inverted dropout scales the survivors by $1/p$), preventing co-adaptation. Turned off at inference.
+A: Zeroes each activation with probability $p$ during training and scales the survivors by $1/(1 - p)$ (inverted dropout), so units can't rely on each other. Turned off at inference.
 
 Q: Adam in one sentence
 A: Momentum on the gradient (first moment) plus per-parameter step sizes from the running mean of squared gradients (second moment), with bias correction for the early steps.

@@ -57,7 +57,7 @@ Q: Raft in one line
 A: An elected leader appends commands to a replicated log and commits each once a majority has stored it; with $2f + 1$ nodes it survives $f$ failures.
 
 Q: Exactly-once processing in streams
-A: Networks only deliver at least once, so "exactly once" really means deduplicating by ID or making effects idempotent, with checkpoints and transactional output.
+A: Retrying after a failure can deliver a message twice, so "exactly once" really means that each message *affects the result* once: deduplicate by ID or make effects idempotent, with checkpoints and transactional output.
 
 Q: Event time versus processing time
 A: Event time is when something happened; processing time is when the system saw it. Windows by event time need watermarks to decide when late data can be ignored.

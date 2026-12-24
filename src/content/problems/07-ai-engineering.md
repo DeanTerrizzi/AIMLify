@@ -127,7 +127,7 @@ Your pipeline breaks whenever the model returns malformed JSON. Which approach *
 --- hint
 Which approach makes invalid tokens impossible rather than unlikely?
 --- solution
-Constrained (grammar-guided) decoding masks out any token that would break the grammar at each step, so the output always parses. Prompting and examples make errors rarer but not impossible. Even with valid syntax, still validate the content: a well-formed object can contain wrong values.
+Constrained (grammar-guided) decoding masks out any token that would break the grammar at each step, so the output always parses (unless it is cut off by the token limit). Prompting and examples make errors rarer but not impossible. Even with valid syntax, still validate the content: a well-formed object can contain wrong values.
 :::
 
 :::problem
@@ -171,7 +171,7 @@ title: How Noisy Is a Small Eval Set?
 difficulty: 2
 tags: evaluation, statistics
 answer: sqrt(0.8*0.2/200)
-tolerance: 1%
+tolerance: 3%
 source: AIMLify
 --- prompt
 Your golden evaluation set has 200 questions and the current system answers 80% correctly. What is the standard error of that accuracy? Give a decimal.
