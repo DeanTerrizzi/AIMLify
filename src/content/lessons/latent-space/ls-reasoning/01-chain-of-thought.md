@@ -46,7 +46,7 @@ A chain of thought is useful for oversight only if it reflects how the model act
 - **Unmentioned hints.** Chen and others at Anthropic (2025) planted hints in prompts, such as a note saying which answer a professor preferred. When reasoning models used a hint to change their answer, they mentioned it only a minority of the time: 25% for Claude 3.7 Sonnet and 39% for DeepSeek-R1.
 - **Hidden computation.** Pfau and others (2024) trained models that solved certain tasks better after writing meaningless filler tokens such as "......". The useful computation happened in the hidden states, not in the visible words.
 
-The exercise implements the first two measures: *early answering*, which checks how often the answer is already fixed partway through the reasoning, and the *hint verbalisation rate*.
+The exercise implements two of these measures: *early answering*, from the truncation experiments, which checks how often the answer is already fixed partway through the reasoning, and the *hint verbalisation rate*, from the planted hints.
 
 ## Monitoring reasoning
 

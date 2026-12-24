@@ -33,9 +33,9 @@ A **dirty read** sees data that another transaction has written but not yet comm
 
 Read committed still allows a transaction to see the database at different moments. Suppose a nightly job computes the features for a model from two tables, `orders` and `refunds`. It reads `orders`, a customer's refund is then processed in a single transaction that updates both tables, and the job reads `refunds`. The job has seen the refund but not the order it cancels, a state that never existed. This is **read skew**, also called a non-repeatable read. For a quick query it's a nuisance. For backups, analytics, integrity checks and training data, it produces silently inconsistent results.
 
-**Snapshot isolation** prevents it: each transaction reads from a consistent **snapshot** of the database, taken as of when it started. Writes made by other transactions after that moment are invisible to it, even once they commit.
+**Snapshot isolation** prevents it by freezing the view. When a transaction starts, it gets a **snapshot**: everything committed up to that moment, and nothing after. Other transactions can carry on writing and committing, but this one never sees their changes.
 
-Databases implement this with **multi-version concurrency control (MVCC)**. Instead of overwriting a row, a write creates a new version tagged with the id of the transaction that wrote it, and keeps the old one. A reader uses the newest version that was committed before its snapshot. Readers never block writers and writers never block readers, so a long analytical query can run alongside heavy writes. Versions no longer visible to any transaction are cleaned up in the background, by what PostgreSQL calls vacuuming. Lakehouse table formats such as Delta Lake and Iceberg provide the same isolation for tables of files: each query reads one committed version of the table.
+Databases implement this with **multi-version concurrency control (MVCC)**. Instead of overwriting a row, a write creates a new version tagged with the id of the transaction that wrote it, and keeps the old one. A reader uses the newest version that was committed before its snapshot. Reading and writing no longer wait for each other, so a long analytical query can run alongside heavy writes. Versions no longer visible to any transaction are cleaned up in the background, by what PostgreSQL calls vacuuming. Lakehouse table formats such as Delta Lake and Iceberg provide the same isolation for tables of files: each query reads one committed version of the table.
 
 The names are a mess. PostgreSQL calls snapshot isolation "repeatable read", Oracle calls it "serializable", and the SQL standard's definitions of the levels predate the idea. Read your database's documentation, not the level's name.
 
@@ -45,10 +45,10 @@ Two transactions each read a value, change it, and write it back. Two clients in
 
 Several remedies exist:
 
-- **Atomic operations:** `UPDATE counters SET value = value + 1 WHERE key = 'x'` does the read and the write as one step inside the database. Use them whenever the logic fits.
+- **Atomic operations:** `UPDATE models SET downloads = downloads + 1 WHERE id = 7` does the read and the write as one step inside the database. Use them whenever the logic fits.
 - **Explicit locks:** `SELECT … FOR UPDATE` locks the rows that a transaction is about to modify, so a second transaction must wait.
 - **Automatic detection:** under snapshot isolation, many databases notice when two concurrent transactions write the same row, and abort the one that commits second. This rule is called **first committer wins**.
-- **Compare-and-set:** write only if the value is still what you read, as in `UPDATE … SET value = 42 WHERE key = 'x' AND value = 41`, and retry otherwise.
+- **Compare-and-set:** write only if the value is still what you read, as in `UPDATE models SET downloads = 42 WHERE id = 7 AND downloads = 41`, and retry otherwise.
 
 ### Write skew and phantoms
 

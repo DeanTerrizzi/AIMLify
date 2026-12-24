@@ -27,7 +27,7 @@ Most organisations run two quite different kinds of data system.
 
 Running analytics on the operational database would slow the product down, so data is copied into a separate **data warehouse** by an **ETL** process (extract, transform, load), or by **ELT**, which loads raw data first and transforms it inside the warehouse with SQL.
 
-A **data lake** keeps raw files of any kind, such as logs, images, JSON and Parquet, in cheap object storage, and interprets their structure only when they are read. A **lakehouse** adds a table format (Apache Iceberg, Delta Lake or Hudi) on top of those files, which brings warehouse features to the lake: tables with schemas, transactions, and **time travel**, the ability to query a table as it was at a past moment.
+A **data lake** keeps raw files of any kind, such as logs, images, JSON and Parquet, in cheap object storage, and interprets their structure only when they are read. A **lakehouse** adds a table format (Apache Iceberg, Delta Lake or Hudi) on top of those files, which brings warehouse features to the lake: tables with schemas, transactions, and **time travel**: you can ask for last Tuesday's version of a table, say, to rebuild the exact training set behind an old model.
 
 Machine learning sits across this divide. Training data is usually assembled on the analytical side from history, while online features must come from fast operational stores. Many cases of **training–serving skew** live in the gap between the two: the same feature, computed twice, by different code, from different copies of the data.
 

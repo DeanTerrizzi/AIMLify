@@ -45,7 +45,7 @@ How widely to deduplicate is itself a choice. FineWeb found that removing duplic
 ## Model-based quality filtering
 
 The biggest recent gains come from classifiers that score each page's quality:
-- **Reference-based.** GPT-3 trained a classifier to tell pages resembling a curated reference set (such as pages linked from Wikipedia) from random web text.
+- **Reference-based.** GPT-3 trained a classifier to tell curated text (its WebText collection, Wikipedia and books) from raw Common Crawl pages, and favoured the pages that scored well. LLaMA did something similar, using pages cited as references in Wikipedia as its good examples.
 - **Instruction-like text.** The DataComp-LM project (DCLM) trained a fast linear text classifier to tell high-quality instruction data and explanatory forum answers from random web pages, then kept the top 10% of pages.
 - **Teacher-labelled.** FineWeb-Edu had a large model rate hundreds of thousands of pages for educational value on a 0–5 scale, trained a small classifier on those ratings, and kept pages scoring 3 or more. That left 1.3 trillion tokens, which gave clearly better results on knowledge and reasoning benchmarks than the full dataset.
 
@@ -53,7 +53,7 @@ Classifiers have their own biases. They can favour one register of English, one 
 
 ## Mixing sources
 
-The final dataset is a **mixture**. Meta's Llama 3 settled on roughly half general knowledge, a quarter maths and reasoning, 17% code and 8% other languages. Mixtures are tuned by training small proxy models on candidate mixtures and fitting how benchmarks respond, as in DoReMi and RegMix.
+The final dataset is a **mixture**. Meta's Llama 3 settled on roughly half general knowledge, a quarter maths and reasoning, 17% code and 8% other languages. Mixtures are tuned with small proxy models. RegMix trains hundreds of tiny models on different mixtures and fits a regression that predicts how an untried mixture will perform. DoReMi trains a single small model that shifts weight towards the domains where it lags a reference model most, without looking at any benchmark.
 
 Small sources pose a dilemma. Sampling in proportion to size starves them, so a common compromise samples source $i$ with probability proportional to its size $n_i$ raised to a power $\alpha$ between 0 and 1:
 

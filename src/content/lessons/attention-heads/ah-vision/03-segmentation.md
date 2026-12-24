@@ -22,7 +22,7 @@ A classifier ends in dense layers that throw away *where* things are. A **fully 
 
 There are two common ways to upsample:
 
-- **Interpolation** (bilinear), possibly followed by a convolution. It has no parameters and is smooth.
+- **Interpolation**, such as bilinear. It's smooth and has no parameters, and is usually followed by a convolution.
 - **Transposed convolution**, a learned upsampler. It turns an $n \times n$ map into one of size $(n - 1)s - 2p + k$ for stride $s$, padding $p$ and kernel $k$. When the kernel size isn't divisible by the stride, it can leave checkerboard artefacts, which is why "resize, then convolve" is often preferred.
 
 ## U-Net
@@ -69,7 +69,7 @@ The Dice loss doesn't care how many background pixels there are, so it suits sma
 
 | Metric | What it measures | Watch out for |
 |---|---|---|
-| Pixel accuracy | Share of pixels labelled correctly | Background inflates it: 95% for predicting "background" everywhere |
+| Pixel accuracy | Share of pixels labelled correctly | Background inflates it: if 95% of pixels are background, predicting it everywhere scores 95% |
 | IoU per class (Jaccard) | Overlap ÷ union of predicted and true pixels | Report the mean over classes (**mIoU**) |
 | Dice (F1 for pixels) | 2 × overlap ÷ (predicted + true) | Always at least the IoU: $\text{Dice} = 2\,\text{IoU}/(1 + \text{IoU})$ |
 | Mask AP | Detection AP, matched by mask IoU | Used for instance segmentation |
@@ -81,9 +81,9 @@ The Dice loss doesn't care how many background pixels there are, so it suits sma
 
 - A heavy ViT image encoder runs once per image. A light prompt decoder then answers each click in milliseconds, fast enough for interactive tools.
 - Prompts are ambiguous: a click on a shirt could mean the shirt or the whole person. SAM returns several candidate masks with confidence scores.
-- SAM doesn't name what it segments. Pair it with a detector or CLIP when you need classes.
+- The original SAM doesn't name what it segments, so pair it with a detector or CLIP when you need classes.
 
-SAM 2 (2024) extends the idea to video, carrying a memory of the object from frame to frame. In practice these models are most valuable as labelling accelerators: an annotator clicks once and corrects, instead of tracing outlines by hand.
+SAM 2 (2024) extends the idea to video, carrying a memory of the object from frame to frame. SAM 3 (2025) adds concepts: give it a short phrase such as "striped umbrella", or an example region, and it finds and tracks every match. In practice these models are most valuable as labelling accelerators: an annotator clicks once and corrects, instead of tracing outlines by hand.
 
 :::exercise
 id: cv-seg-metrics

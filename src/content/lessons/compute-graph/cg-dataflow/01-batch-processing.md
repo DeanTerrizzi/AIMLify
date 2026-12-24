@@ -14,18 +14,26 @@ Most of the data work behind machine learning is batch: building training sets, 
 
 ## The Unix philosophy
 
-A surprising amount of batch processing can be done with a pipeline of small Unix tools. To find the five most requested pages in a web server log:
+A surprising amount of batch processing can be done with a pipeline of small Unix tools. Suppose a prediction server logs one line per request, holding a time, a request id, a model name, a status code and a latency:
 
-```bash
-cat access.log | awk '{print $7}' | sort | uniq -c | sort -rn | head -5
+```text
+2026-11-03T09:14:02 r-81c2 churn-v7 500 38
 ```
 
-Each tool does one thing, reads lines on its input and writes lines on its output, and knows nothing about the others. The `sort` in the middle is more capable than it looks: when its input doesn't fit in memory, it sorts chunks, writes them to disk, and merges them, just like an LSM-tree's compaction, so this pipeline works on files far bigger than RAM.
+This finds the three models with the most failed requests (status 500):
+
+```bash
+grep ' 500 ' requests.log | cut -d ' ' -f 3 | sort | uniq -c | sort -rn | head -3
+```
+
+`cut` keeps the model name, sorting puts equal names next to each other, `uniq -c` counts each group, and the second `sort` ranks the counts.
+
+Each tool does one thing, reads lines on its input and writes lines on its output, and knows nothing about the others. The first `sort` is more capable than it looks: when its input doesn't fit in memory, it sorts chunks, writes them to disk, and merges them, just like an LSM-tree's compaction, so this pipeline works on files far bigger than RAM.
 
 The same design ideas carry over to large-scale systems:
 
 - **A uniform interface.** Any tool can feed any other because everything is a stream of lines.
-- **Immutable inputs.** The pipeline never modifies `access.log`, so you can run it again and again while you experiment, and a bug in the pipeline can't damage the data.
+- **Immutable inputs.** The pipeline never modifies `requests.log`, so you can run it again and again while you experiment, and a bug in the pipeline can't damage the data.
 - **Composition.** Small, well-understood steps are combined into bigger jobs.
 
 ## MapReduce
@@ -34,11 +42,11 @@ In 2004, Google described **MapReduce**, a way to run this kind of job across th
 
 The input lives in a distributed file system, split into large blocks across many machines. A job has three stages:
 
-1. **Map.** For each input record, a mapper function emits any number of key–value pairs. For the log example: the key is the page, the value is 1. Mappers run in parallel, ideally on the machines that already hold their block of input, so the data doesn't cross the network.
+1. **Map.** For each input record, a mapper function emits any number of key–value pairs. In the log example, it skips the successful requests, and for each failed one emits the model's name as the key and 1 as the value. Mappers run in parallel, ideally on the machines that already hold their block of input, so the data doesn't cross the network.
 2. **Shuffle.** Every pair is sent to a **reducer** chosen by the hash of its key, so all pairs with the same key meet at the same reducer. Each reducer sorts what it receives by key.
 3. **Reduce.** For each key, the reducer function receives all the values for that key and emits the output: here, the sum of the ones.
 
-The shuffle is the expensive part. It moves data across the network, sorts it and writes it to disk, so a good job design minimises how much data is shuffled, for example by summing counts on the mapper side first (a **combiner**) and shuffling one partial count per page instead of one pair per request.
+The shuffle is the expensive part. It moves data across the network, sorts it and writes it to disk, so a good job design minimises how much data is shuffled, for example by summing counts on the mapper side first (a **combiner**) and shuffling one partial count per model instead of one pair per failed request.
 
 Fault tolerance comes from immutability and determinism. If a machine fails, its tasks are simply run again elsewhere on the same input, and since the inputs never change and the functions are deterministic, the result is the same. This is why batch jobs should avoid side effects such as writing to a database from inside a mapper: a retried task would write twice.
 
@@ -60,11 +68,13 @@ The fixes are versions of the salting idea from the sharding lesson: find the ho
 
 ## Dataflow engines
 
-MapReduce writes the output of every stage to the distributed file system, and real jobs chain dozens of stages. All that writing and re-reading is slow. **Dataflow engines** such as Apache Spark, Flink and Tez, and more recently Dask, Ray and Apache Beam, treat the whole job as one graph of operators:
+MapReduce writes the output of every stage to the distributed file system, and real jobs chain dozens of stages. All that writing and re-reading is slow. **Dataflow engines** such as Apache Spark, Flink and Tez, and more recently Dask and Ray, treat the whole job as one graph of operators:
 
 - Operators are not limited to map and reduce: there are joins, filters, group-bys and arbitrary functions.
 - Data is passed from one operator to the next in memory, or streamed, and only written to disk when it must be, such as for a shuffle.
 - The engine sees the whole graph, so it can schedule work where the data is and avoid unnecessary sorting.
+
+Apache Beam often appears in the same list, but it isn't an engine. It's a way of describing a job once, for batch or streaming data, and then running it on an engine you choose, such as Flink, Spark or Google Cloud Dataflow.
 
 Fault tolerance changes too. Instead of re-reading materialised intermediate files, Spark remembers how each piece of data was computed, its **lineage**, and recomputes lost pieces from their inputs. That only works if operators are deterministic. A step that uses an unseeded random number generator or iterates over an unordered set can give different results when recomputed, and the job may then mix data from the two versions.
 
@@ -96,7 +106,7 @@ title: A tiny MapReduce, with two kinds of join
 Write a single-machine MapReduce and use it.
 
 - `run_mapreduce(records, mapper, reducer, partitions=4)`: call `mapper(record)` on every record; it yields `(key, value)` pairs. Send each pair to partition `hash(key) % partitions`. Then, partition by partition, sort the pairs by key, group the values of each key into a list, and call `reducer(key, values)`, which yields output records. Return all output records in a list.
-- `count_mapper(line)` and `count_reducer(word, counts)`: count how often each word appears across all lines (split on whitespace, lower-case). The reducer yields `(word, total)`.
+- `count_mapper(line)` and `count_reducer(word, counts)`: count how often each word appears across all lines (split on whitespace, lower-case). The reducer yields `(word, total)`. Its values may be partial counts from a combiner, so add them up.
 - `join_mapper(record)` and `join_reducer(user_id, records)`: a reduce-side join. Records are dicts with `"table"` set to `"users"` (with `user_id` and `country`) or `"views"` (with `user_id` and `url`). Key every record by its `user_id`. The reducer yields `(url, country)` for each view, using the country of that user's profile. Views whose user has no profile are dropped. Records reach the reducer in no particular order.
 - `broadcast_join(views, users)`: the same join without a shuffle: build a dict from the small `users` list, then stream through `views`, returning the list of `(url, country)` pairs.
 --- starter
@@ -187,6 +197,7 @@ expected = Counter(w.lower() for line in lines for w in line.split())
 assert counts == dict(expected), f"Word counts should match a direct count: expected {dict(expected)}, got {counts}"
 for p in (1, 3, 7):
     assert dict(run_mapreduce(lines, count_mapper, count_reducer, partitions=p)) == dict(expected), f"The result must not depend on the number of partitions (failed with {p})"
+assert list(count_reducer("cat", [3, 1, 2])) == [("cat", 6)], "A combiner may send partial counts such as 3, 1 and 2, so add the values up instead of counting them"
 
 rng = random.Random(1)
 users = [{"table": "users", "user_id": u, "country": rng.choice(["GB", "FR", "JP", "BR"])} for u in range(50)]

@@ -19,7 +19,7 @@ This lesson is about formats that make both possible, and the rules for changing
 
 ## From objects to bytes
 
-In memory, data lives in objects, lists, dictionaries and arrays, full of pointers that only make sense inside one running process. To write data to a file or send it over a network, it must be **encoded** (or **serialised**) into a self-contained sequence of bytes, and **decoded** at the other end.
+A running program keeps its data in objects, lists, dictionaries and arrays that refer to each other by memory address, and those addresses mean nothing to any other process. So before data can be saved or sent, it is **encoded** (or **serialised**) as a string of bytes that stands on its own. Whoever reads it later **decodes** the bytes back into objects.
 
 Most languages have a built-in way to do it, such as Python's `pickle`. They are convenient and almost always a mistake for data that is stored or shared:
 

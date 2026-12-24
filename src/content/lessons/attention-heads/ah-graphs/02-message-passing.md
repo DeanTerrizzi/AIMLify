@@ -41,7 +41,7 @@ $$\mathbf{h}_i' = \sigma\Big(\sum_{j \in \mathcal{N}(i) \cup \{i\}} \frac{1}{\sq
 Both ingredients of $\hat{A}$ matter:
 
 - The **self-loops** ($A + I$) keep each node's own features in the mix, rather than replacing them with the neighbours'.
-- The **symmetric normalisation** keeps the scale steady. A plain sum would give hubs enormous vectors, and stacking layers would make values explode. Dividing by $\sqrt{\tilde{d}_i \tilde{d}_j}$ makes the update an average, which also discounts messages from hubs that talk to everyone.
+- The **symmetric normalisation** keeps the scale steady. A plain sum would give hubs enormous vectors, and stacking layers would make values explode. Dividing by $\sqrt{\tilde{d}_i \tilde{d}_j}$ makes the update close to an average, and also discounts messages from hubs that talk to everyone.
 
 For node classification, a two-layer GCN computes class scores $Z = \hat{A}\,\text{ReLU}(\hat{A} X W_1)\,W_2$ and is trained with cross-entropy on the labelled nodes only. All the nodes take part in the forward pass, so the unlabelled nodes' features still help. That is why GCNs shine in the semi-supervised setting, with a handful of labels in one large graph.
 

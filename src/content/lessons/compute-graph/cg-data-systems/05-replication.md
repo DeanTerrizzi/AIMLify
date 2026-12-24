@@ -8,7 +8,7 @@ tags: replication, consistency, quorums, failover, version-vectors, crdt
 added: 0.5.0
 ---
 
-Replication means keeping a copy of the same data on several machines. There are three reasons to do it:
+A database on one machine is as fast, and as reliable, as that machine. **Replication** stores the whole dataset on several machines instead, for three reasons:
 
 - **Latency:** a copy near each group of users answers them faster.
 - **Availability:** if one machine fails, the others carry on.
