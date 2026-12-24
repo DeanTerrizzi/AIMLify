@@ -156,8 +156,8 @@ Subtract the mean once, then for each lag `k` multiply the centred series with i
 
 :::quiz
 Q: A monthly sales series rises steadily and peaks every December. What would its ACF show?
-+ A slow decay from the trend, with bumps at lags 12, 24 and 36 from the yearly pattern
-- Values all inside the ±1.96/√n band
++ A slow decay, with bumps at lags 12, 24 and 36
+- Values all inside the ±1.96/√n band, because the trend and the season cancel out
 - A single spike at lag 1 and nothing after
 - Negative values at every lag
 E: Trends make autocorrelations decay slowly, and seasonality adds peaks at multiples of the period.
@@ -174,11 +174,11 @@ Q: A random walk has steps with standard deviation 2. What is the standard devia
 E: The variance grows linearly: 9 × 2² = 36, so the standard deviation is 6.
 
 Q: What does a small p-value from a Ljung–Box test on a model's residuals tell you?
-+ The residuals are still autocorrelated, so the model has missed some structure
-- The model fits perfectly
-- The series has no trend
++ The model has missed some structure
+- The model fits the training data perfectly
+- The series has no trend left to remove
 - The forecasts are unbiased
-E: Good residuals look like white noise, so a good model should pass this test.
+E: The residuals are still autocorrelated. Good residuals look like white noise, so a good model should pass this test.
 
 Q: You regress one random walk on another, completely independent one, and get R² = 0.7 with a tiny p-value. What is the best explanation?
 + Spurious regression: two wandering series often line up by chance
@@ -188,9 +188,9 @@ Q: You regress one random walk on another, completely independent one, and get R
 E: Difference the series, or test for cointegration, before trusting such a relationship.
 
 Q: Which statement about the ADF and KPSS tests is correct?
-+ ADF's null hypothesis is that the series needs differencing; KPSS's null is that it is already stationary
++ Their null hypotheses are opposite
 - Both take stationarity as the null hypothesis
-- Both test for seasonality
+- Both test for seasonality of any period
 - They can only be used on white noise
-E: Because their nulls are opposite, using both gives a fuller picture.
+E: ADF's null is that the series needs differencing, and KPSS's null is that it's already stationary. Using both gives a fuller picture.
 :::

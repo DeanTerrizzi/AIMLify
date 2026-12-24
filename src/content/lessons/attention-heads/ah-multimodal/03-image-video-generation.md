@@ -199,16 +199,16 @@ Q: What does FID compare?
 E: Lower is better, and it needs thousands of images to be reliable.
 
 Q: How does ControlNet add a new kind of condition, such as a pose or edge map, without damaging the original model?
-+ It trains a copy of the encoder on the condition and feeds it into the frozen model through zero-initialised layers
-- It retrains the entire model from scratch
-- It writes the condition into the text prompt
++ It trains a copy of the encoder beside the frozen model
+- It retrains the entire model from scratch with the new condition
+- It writes the condition into the text prompt as a list of numbers
 - It replaces the autoencoder
-E: At the start of training the zero-initialised layers add nothing, so the model begins exactly as it was.
+E: The copy feeds into the original through zero-initialised layers. At the start of training these add nothing, so the model begins exactly as it was.
 
 Q: Why do video models compress latents across time as well as space?
-+ The number of values across many frames is enormous, and compressing it makes attention over space and time affordable
-- Videos have no spatial detail
-- Compression across time guarantees physical realism
-- Text encoders can only read short videos
-E: Spacetime patches let a transformer model motion and appearance together.
++ There are far too many values across all the frames
+- Videos have no spatial detail that would need to be kept
+- Compression across time guarantees physical realism too
+- Text encoders can only read the prompts of short videos
+E: Compressing them makes attention over space and time affordable. Spacetime patches let a transformer model motion and appearance together.
 :::

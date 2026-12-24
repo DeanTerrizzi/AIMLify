@@ -104,8 +104,8 @@ Loop `max_steps` times: call the model, append its reply, return if it has an `"
 
 :::quiz
 Q: A model "calls" a tool that you defined. Who actually runs it?
-+ Your application code, which can validate and restrict the call
-- The language model itself
++ Your own application code
+- The language model itself, while it writes
 - The API provider, automatically
 E: The model only emits a structured request; your code decides whether and how to run it.
 
@@ -123,8 +123,8 @@ Q: Which guardrails belong in an agent that can send emails on a user's behalf? 
 E: Least privilege limits the damage of any mistake or injected instruction.
 
 Q: Why does every agent loop need a maximum number of steps?
-+ A confused model can loop indefinitely, burning time and money
-- APIs reject long conversations
++ A confused model can loop without end
+- APIs reject long conversations, and return an error that the agent can't read
 - Tools can only be called once
 E: Bounded loops fail gracefully instead of running up costs.
 :::

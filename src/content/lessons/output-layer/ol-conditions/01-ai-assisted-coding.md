@@ -222,16 +222,16 @@ Q: In an AI-assisted coding round, what is the interviewer mainly assessing?
 E: The assistant's output is cheap. Your judgement about it is the signal.
 
 Q: The assistant's function passes the two examples given in the task. What should you do next?
-+ Test the edge cases, and compare it with a simple, obviously correct version on many random inputs
++ Test edge cases and many random inputs
 - Submit it, because two passing examples show it works
 - Ask the assistant whether its code is correct
-E: The examples in a task rarely cover the edge cases, and asking the same model to grade its own work adds little.
+E: Compare its results with those of a simple, obviously correct version. The examples in a task rarely cover the edge cases, and asking the same model to grade its own work adds little.
 
 Q: Why should a differential test give each function its own copy of the input?
-+ A function that modifies its argument could change what the other one sees, hiding real bugs or reporting false ones
-- Copies make the test run faster
++ A function that changes its input would affect the other
+- Copies make the test run faster, because each function can keep its data close by
 - Python needs copies to compare lists
-E: Modifying inputs is a common hidden side effect in drafts.
+E: Modifying inputs is a common hidden side effect in drafts. That can hide real bugs or report false ones.
 
 Q: What does shrinking a counterexample give you?
 + A small input that still fails, which usually makes the bug obvious

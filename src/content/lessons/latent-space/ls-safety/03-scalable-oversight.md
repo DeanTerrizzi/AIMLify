@@ -191,30 +191,30 @@ For bisection, keep `lo` where the debaters agree and `hi` where they disagree, 
 
 :::quiz
 Q: What is sandwiching?
-+ Testing oversight methods on tasks where the model beats non-experts but not experts, so experts can check whether non-experts supervised it well
-- Placing a weak model between two strong ones
++ Having experts check how well non-experts supervise
+- Placing a weak model between two strong ones to test it
 - Training a model on alternating good and bad examples
-E: It lets researchers study supervising a stronger system today.
+E: The tasks are ones where the model beats the non-experts but not the experts. It lets researchers study supervising a stronger system today.
 
 Q: Two debaters disagree about the result of a 1,024-step computation. With bisection, about how many questions does the judge need before checking a single step?
 = 10 ~ 0
 E: Each question halves the range of steps: 2^10 = 1,024.
 
 Q: What is the obfuscated arguments problem?
-+ A dishonest debater can build a long argument whose flaw neither the judge nor the honest debater can locate
-- Debaters use technical jargon
++ A long argument can hide a flaw that nobody can locate
+- Debaters use technical jargon, which makes the judge give up and pick a side at random
 - The judge sees too many arguments
 E: Bisection needs someone to know where the disagreement is.
 
 Q: In the exercise, why does a student recover most of the gap from randomly noisy labels but almost none from a systematic supervisor?
-+ Random errors can't be predicted from the input and average out, but systematic errors follow a pattern the student can learn
-- The systematic supervisor is less accurate
-- The student is trained for longer on random labels
++ Random errors average out, but a pattern gets learned
+- The systematic supervisor is less accurate than the noisy one
+- The student is trained for longer on the randomly noisy labels
 E: Both supervisors are right about 75% of the time; only the kind of error differs.
 
 Q: What does AI control assume?
-+ The model might be misaligned and actively trying to cause harm
-- The model is perfectly aligned
++ The model might be actively trying to cause harm
+- The model is perfectly aligned, so that only honest mistakes have to be caught
 - Humans can check every output
 E: Control protocols aim to stay safe either way, using trusted models and limited human auditing.
 :::

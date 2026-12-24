@@ -78,13 +78,13 @@ Split the scores into positives and negatives, form all pairwise differences wit
 :::quiz
 Q: A model has ROC AUC 0.8. What does that mean?
 + A random positive outranks a random negative 80% of the time
-- 80% of its predictions are correct
+- 80% of its predictions are correct when the threshold is set at its best value
 - Its precision is 0.8
 E: AUC is a ranking probability, not an accuracy.
 
 Q: On a dataset with 0.1% positives, which curve is more informative about the experience of people acting on the alerts?
-- ROC curve
-+ Precision–recall curve
+- The ROC curve, because it uses every example
++ The precision–recall curve
 E: PR curves show precision directly, and precision is what collapses when positives are rare.
 
 Q: A false negative costs 9 times as much as a false positive. With calibrated probabilities, above what probability should you predict positive?

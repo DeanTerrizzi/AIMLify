@@ -98,8 +98,8 @@ Q: Which calibration method changes no prediction's rank order?
 E: Dividing every logit by the same positive T preserves their order, so AUC is unchanged.
 
 Q: You trained on a 50/50 undersample of a problem where positives are 1%. What happens to the predicted probabilities?
-+ They are inflated, since the model thinks positives are far more common, so they need correcting
-- They are unaffected
++ They are too high, and need correcting
+- They are unaffected, because undersampling only changes how long training takes
 - They become perfectly calibrated
 E: The model learned a 50% base rate. Adjust the probabilities or recalibrate on data with the true rate.
 

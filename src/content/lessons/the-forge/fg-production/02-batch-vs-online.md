@@ -133,11 +133,11 @@ Q: Which feature needs streaming computation to be useful for fraud detection?
 E: The others change slowly, so a daily batch job keeps them fresh enough.
 
 Q: Training features are built with SQL over the warehouse, and serving features with separate stream-processing code. What's the main risk?
-+ The two implementations disagree, so the model sees different inputs in production (training–serving skew)
-- Streaming is always slower than SQL
-- The model can't be retrained
++ The two versions disagree in production
+- Streaming is always slower than SQL on the same data
+- The model can't be retrained without stopping the stream
 - The warehouse runs out of space
-E: Define features once and run that definition on both engines, or train on logged serving features.
+E: This is called training–serving skew. Define features once and run that definition on both engines, or train on logged serving features.
 
 Q: What happens when you lengthen a prediction cache's TTL?
 + Fewer computations, but staler predictions

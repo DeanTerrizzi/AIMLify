@@ -98,16 +98,16 @@ Q: You observe 7 successes in 20 independent trials. What is the maximum-likelih
 E: For Bernoulli data the MLE is the observed frequency k/n = 0.35.
 
 Q: Minimising mean squared error is equivalent to maximum likelihood under which noise assumption?
-+ Gaussian (normal) noise with constant variance
-- Uniform noise
++ Gaussian noise with constant variance
+- Uniform noise between two limits that don't change
 - No assumption at all
 E: The Gaussian log-density is a negative squared error plus a constant.
 
 Q: Why do we maximise the log-likelihood instead of the likelihood?
-+ Sums are easier to differentiate and don't underflow like products of small probabilities
++ Sums are easier to work with than products
 - The log-likelihood has a different maximiser
-- Computers can't multiply probabilities
-E: The log is monotonic, so the best parameters are the same, and the numbers are far better behaved.
+- The log turns the likelihood's minimum into a maximum
+E: The log is monotonic, so the best parameters are the same, and the numbers are far better behaved. A long product of small probabilities would underflow to zero.
 
 Q: A classifier gives the true class probability 0.25 on one example. What is that example's cross-entropy loss (natural log)?
 = ln(4)

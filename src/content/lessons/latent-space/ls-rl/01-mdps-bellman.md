@@ -116,8 +116,8 @@ Q: Roughly how many steps ahead does an agent with γ = 0.99 effectively plan?
 E: The effective horizon is about 1/(1 − γ).
 
 Q: What does the Markov property say?
-+ The next state and reward depend only on the current state and action, not the earlier history
-- Rewards are always positive
++ The future depends only on the current state and action
+- Rewards are always positive, so that a longer episode is always worth more
 - The policy is deterministic
 E: If the history matters, it must be folded into the state.
 
@@ -128,8 +128,8 @@ Q: Why is value iteration guaranteed to converge?
 E: Each update shrinks the maximum error by at least a factor of γ.
 
 Q: What does dynamic programming require that most real RL problems don't provide?
-+ A known model of the transition probabilities and rewards
-- A discount factor
-- A policy
-E: Without a model, the agent must learn from sampled experience.
++ A known model of the environment
+- A discount factor that's less than 1
+- A policy to start from, however poor
+E: The model gives the transition probabilities and rewards. Without it, the agent must learn from sampled experience.
 :::

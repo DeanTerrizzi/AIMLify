@@ -220,22 +220,22 @@ Q: A strongly convex problem has κ = 10,000. Roughly how many times fewer steps
 E: κ ln(1/ε) against √κ ln(1/ε): a ratio of √κ = 100.
 
 Q: What does Nesterov's lower bound say?
-+ No method whose iterates stay in the span of past gradients can beat order √κ ln(1/ε) steps in the worst case, so acceleration is optimal
-- Gradient descent is optimal among first-order methods
++ No method built from past gradients can beat order √κ ln(1/ε) steps
+- Gradient descent is already optimal, so momentum can't help on any convex function
 - Momentum methods need second derivatives
-E: The worst-case quadratic reveals one new coordinate of the solution per gradient step.
+E: That's in the worst case, for methods whose iterates stay in the span of past gradients, so acceleration is optimal. The worst-case quadratic reveals one new coordinate of the solution per gradient step.
 
 Q: Why can heavy-ball momentum with its quadratic-tuned parameters be risky on general convex functions?
-+ Its guarantee is specific to quadratics; Lessard and others found a smooth strongly convex function on which it cycles
-- It requires the Hessian
++ Its guarantee holds only for quadratics
+- It requires the Hessian, which may not exist
 - It always diverges on non-quadratic functions
-E: Nesterov's look-ahead gradient gives guarantees for every smooth convex function.
+E: Lessard and others found a smooth strongly convex function on which it cycles for ever. Nesterov's look-ahead gradient gives guarantees for every smooth convex function.
 
 Q: Adam takes its first step from any starting point. How far does each coordinate move, approximately?
-+ By the learning rate, in the direction opposite the gradient's sign, whatever the gradient's size
-- By the learning rate times the gradient
++ By the learning rate, whatever the gradient's size
+- By the learning rate times the gradient, as in plain gradient descent
 - Not at all, because of bias correction
-E: After bias correction, m̂/√v̂ = g/|g| on the first step.
+E: After bias correction, m̂/√v̂ = g/|g| on the first step. So only the gradient's sign matters, and each coordinate moves the opposite way.
 
 Q: What does Muon do to each weight matrix's momentum before applying it?
 + It replaces G = UΣVᵀ by UVᵀ, so every singular direction gets the same step

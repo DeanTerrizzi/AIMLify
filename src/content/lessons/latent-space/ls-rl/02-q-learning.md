@@ -124,10 +124,10 @@ The target is `r` when `done`, otherwise `r + gamma * Q[s_next].max()`. In the t
 
 :::quiz
 Q: What makes Q-learning off-policy?
-+ Its target uses the best next action, so it learns the greedy policy's values while behaving exploratorily
-- It never explores
++ It learns the greedy policy's values while exploring
+- It never explores, since it always takes the action with the highest value
 - It doesn't use a policy at all during training
-E: SARSA, by contrast, uses the action actually taken next, so it learns the value of its own exploratory policy.
+E: Its target uses the best next action, whichever action it goes on to take. SARSA, by contrast, uses the action actually taken next, so it learns the value of its own exploratory policy.
 
 Q: What is bootstrapping in TD learning?
 + Updating an estimate towards a target that itself uses current estimates
@@ -136,14 +136,14 @@ Q: What is bootstrapping in TD learning?
 E: The target r + γV(s') leans on the current V(s').
 
 Q: Why does DQN use experience replay?
-+ To break correlations between consecutive transitions and reuse past data
-- To avoid needing rewards
-- To make the policy deterministic
-E: Random mini-batches look more like the independent samples SGD expects.
++ To break correlations between transitions
+- To avoid needing rewards for every transition
+- To make the policy deterministic after training
+E: Random mini-batches look more like the independent samples SGD expects. Past data also gets reused.
 
 Q: What does Double DQN fix?
-+ Overestimation of values caused by taking a max over noisy estimates
-- Slow exploration
++ The overestimation that comes from taking a max
+- Slow exploration, because the agent has two networks to choose its actions
 - The need for a discount factor
-E: Selecting with one network and evaluating with another reduces the upward bias.
+E: A max over noisy estimates tends to pick one that's too high. Selecting with one network and evaluating with another reduces the upward bias.
 :::

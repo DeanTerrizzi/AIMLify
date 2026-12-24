@@ -159,22 +159,22 @@ Q: In a 512-token sequence (ignoring special tokens), about how many tokens does
 E: 512 × 0.15 = 76.8 tokens are chosen, and 80% of those, about 61, become [MASK].
 
 Q: Why doesn't BERT replace every chosen token with [MASK]?
-+ [MASK] never appears in real inputs, so the model must also learn good representations of ordinary tokens, any of which might be a test
-- To make pretraining faster
++ Real inputs never contain [MASK]
+- To make pretraining faster, as fewer tokens are hidden
 - Because random tokens are easier to predict
 - So that the vocabulary stays under 30,000 tokens
-E: Leaving some chosen tokens unchanged or random narrows the gap between pretraining and fine-tuning.
+E: The model must also learn good representations of ordinary tokens, any of which might be a test. Leaving some chosen tokens unchanged or random narrows the gap between pretraining and fine-tuning.
 
 Q: What makes ELECTRA more compute-efficient than BERT?
-+ It learns from every position, by judging whether each token was replaced, rather than only the 15% that were masked
-- It uses a smaller vocabulary
++ It learns from every position, not just the masked 15%
+- It uses a smaller vocabulary, so that the output layer has far fewer words to score
 - It drops the attention layers
 - It is trained only on short sentences
-E: More training signal per sequence means the same quality with less compute.
+E: It judges whether each token was replaced. More training signal per sequence means the same quality with less compute.
 
 Q: How does a BERT-style model answer a question from a passage in extractive QA?
-+ It scores every passage token as a possible start and end of the answer, and returns the best valid span
-- It generates the answer word by word
++ It scores each token as a possible start or end
+- It generates the answer word by word, after reading the passage
 - It classifies the passage as relevant or not
 - It retrieves a similar question from its training data
 E: The answer is always a span copied from the passage.

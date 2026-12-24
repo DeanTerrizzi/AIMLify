@@ -62,15 +62,15 @@ Q: 100 million daily users each load a feed 20 times per day. Roughly how many r
 E: 2 billion a day ÷ 86,400 seconds ≈ 23,000 requests per second, with peaks perhaps two to three times higher.
 
 Q: What should you do in the first five minutes of a design round?
-+ Clarify the goal, users, scale and constraints, and state your assumptions
-- Draw the neural network architecture
++ Clarify the goal, users, scale and constraints
+- Draw the neural network architecture, because the rest of the design depends on it
 - List every technology you know
-E: Designing the wrong system well still fails.
+E: Designing the wrong system well still fails. State your assumptions too.
 
 Q: Why are recommendation and search systems split into retrieval and ranking stages?
-+ Latency budgets make it impossible to score every candidate with an expensive model, so a cheap stage narrows the set first
-- Ranking models can't handle more than ten items
-- It's a legal requirement
++ Scoring every item with a big model takes too long
+- Ranking models can't handle more than ten items at a time
+- It's a legal requirement in most of the countries they serve
 E: Cheap retrieval, then expensive ranking on a few hundred candidates.
 
 Q: Which considerations are specific to LLM system design? (Select all that apply.)

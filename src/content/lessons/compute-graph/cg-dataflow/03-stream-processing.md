@@ -287,10 +287,10 @@ Q: Windows are 30 s long, starting at 0. The newest event time seen is 100 s and
 E: The watermark is 100 − 15 = 85. The window [30, 60) has ended before it; the window [60, 90) hasn't.
 
 Q: What does raising the watermark lag do?
-+ Fewer events arrive after their window's result, but every result is produced later
-- Results come sooner and more completely
++ Results are more complete, but come later
+- Results come sooner, and fewer events are left out of them
 - Late events are counted twice
-- It only affects processing-time windows
+- It only affects windows that are based on processing time
 E: The lag is the trade between completeness and latency, and no finite lag catches devices that were offline for hours.
 
 Q: A user's events arrive at 9:00, 9:10, 9:50 and 10:15. With session windows and a 30-minute timeout, how many sessions are there?
@@ -298,15 +298,15 @@ Q: A user's events arrive at 9:00, 9:10, 9:50 and 10:15. With session windows an
 E: The 40-minute gap between 9:10 and 9:50 starts a new session; the 25-minute gap after it doesn't.
 
 Q: After a crash, a job restores its state from the last checkpoint and replays events from the offsets saved with it. Why doesn't that double-count events?
-+ The restored state includes exactly the events before those offsets, so the replayed events had no effect on it yet
++ The restored state doesn't include them yet
 - The broker deletes events once they are counted
 - Each operator remembers every event id forever
-- Checkpoints are taken after every event
+- Checkpoints are taken after every single event
 E: State and source offsets are saved together, as one consistent snapshot. Outputs already sent still need idempotent or transactional sinks.
 
 Q: A training set joins each transaction with the customer's account features. Why join on the values as of the transaction's time, rather than the latest values?
-+ The latest values contain information from after the transaction, which the model won't have when it makes real predictions
-- The latest values take more storage
++ The latest values contain information from after the transaction
+- The latest values take more storage, because they have to be copied into every one of the rows
 - As-of joins are faster
 - Account features never change
 E: Leaking the future makes offline results look better than anything the model can achieve in production.

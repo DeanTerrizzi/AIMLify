@@ -206,24 +206,24 @@ Q: A model scores 80% on a test set of 1,000 independent examples. What is the s
 E: √(0.8 × 0.2 / 1000) = 0.0126, or 1.26 points.
 
 Q: Why does pairing usually make a comparison between two models more sensitive?
-+ The models mostly get the same examples right, so differences on shared examples cancel out
-- Pairing doubles the number of test examples
++ Both models face the same examples, so difficulty cancels out
+- Pairing doubles the number of test examples, as each one is counted twice
 - Paired tests assume the models are independent
-E: The variance of the per-example difference is much smaller than the sum of the two models' variances.
+E: They mostly get the same examples right. The variance of the per-example difference is much smaller than the sum of the two models' variances.
 
 Q: Per-seed scores have a standard deviation of 1 point. Roughly how many seeds per method do you need to detect a 0.5-point difference with 80% power at the 5% level?
 = 63 ~ 2
 E: 15.7 × (1 / 0.5)² ≈ 62.8, rounded up to 63.
 
 Q: Why did Agarwal and others recommend the interquartile mean over the mean and the median?
-+ It's robust to outlying runs and tasks but less noisy than the median
-- It's always higher than the mean
-- It needs only one run per task
++ It's less noisy than the median, and robust to outliers
+- It's always higher than the mean, so improvements are easier to see
+- It needs only one run per task, where the others need at least three
 E: Trimming a quarter from each end removes outliers while keeping half the data.
 
 Q: Method A beats B after 100 tuning trials, but B was given 10. What does an expected validation performance curve show?
-+ Which method is better at each tuning budget, so the comparison is fair
-- That A is better at every budget
++ Which method is better at each tuning budget
+- That A is better at every budget, as it has won with the largest one
 - The test-set score of each method
 E: Comparing curves at equal budgets removes the advantage that comes from extra tuning.
 :::

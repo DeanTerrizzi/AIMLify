@@ -176,10 +176,10 @@ With `H = X @ W.T`, `A = relu(H)` and `G = (H > 0) * a`, the kernel is `(A @ A.T
 
 :::quiz
 Q: Under what conditions does a network's tangent kernel stay fixed during training?
-+ In the infinite-width limit with the NTK parameterisation, or more generally in the lazy regime
-- Whenever the loss is convex
-- Only for linear networks
-E: Jacot and others (2018) proved the infinite-width result; Chizat and others (2019) showed that large output scaling has the same effect at any width.
++ At infinite width, with the NTK parameterisation
+- Whenever the loss is convex in the network's outputs
+- Only for linear networks, because they have no activations
+E: Jacot and others (2018) proved the infinite-width result; Chizat and others (2019) showed that large output scaling has the same effect at any width. The general name for this is the lazy regime.
 
 Q: The NTK on a training set has smallest eigenvalue 0.5, and gradient flow runs with η = 1. Roughly how fast must the training residual shrink?
 + At least like e^(−0.5t)
@@ -194,8 +194,8 @@ Q: What is spectral bias?
 E: Each eigen-component decays like e^(−ηλt), so low-frequency structure is learned before fine detail.
 
 Q: Why does the kernel regime fail to explain transfer learning?
-+ The kernel is fixed, so no new features are learned that could be reused on another task
-- Kernels can't be used for classification
++ The kernel is fixed, so no new features are learned
+- Kernels can't be used for classification, which most transfer learning needs
 - Infinite networks can't be trained
 E: Feature learning, which the NTK regime excludes by design, is what transfer learning reuses.
 

@@ -187,9 +187,9 @@ Q: Which exception does d["missing"] raise for a dictionary without that key?
 E: Dictionaries raise KeyError for unknown keys. Lists raise IndexError for positions past the end.
 
 Q: Why is a bare except: (catching everything) usually a bad idea?
-+ It hides unexpected bugs along with the errors you meant to handle
-- It's slower than catching one error
++ It hides bugs you didn't expect
+- It's slower than catching one error at a time
 - Python doesn't allow it
-- It only catches KeyError
+- It only catches KeyError, and misses all the others
 E: Catch the specific exceptions you expect, so real bugs still surface.
 :::

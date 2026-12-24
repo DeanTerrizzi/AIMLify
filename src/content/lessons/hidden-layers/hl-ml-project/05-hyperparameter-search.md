@@ -117,9 +117,9 @@ Q: Why is the best validation score from a large search optimistic?
 E: It's the winner's curse. Measure the final model on an untouched test set.
 
 Q: Configuration A beats B by 0.3 points of accuracy. Across seeds, each configuration's score varies by about ±0.8 points. What can you conclude?
-+ Nothing reliable yet: the difference is smaller than the seed-to-seed spread
-- A is better
-- B is better
-- Both are overfitting
-E: Run several seeds per configuration and compare means relative to their spread.
++ Nothing reliable yet
+- A is better, by about 0.3 points
+- B is better, as A was lucky
+- Both are overfitting the seeds
+E: The difference is smaller than the seed-to-seed spread. Run several seeds per configuration and compare means relative to their spread.
 :::

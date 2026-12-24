@@ -63,10 +63,10 @@ Q: A has shape (32, 784) and W has shape (784, 128). What is the shape of A @ W?
 E: (m × k)(k × n) → (m × n), so the result is 32 × 128.
 
 Q: What does a matrix with determinant 0 do to the plane?
-- Rotates it by 90°
-+ Collapses it onto a line or a point, losing information
-- Leaves it unchanged
-- Doubles every area
+- Rotates it by 90° without changing any area
++ Collapses it onto a line or a point
+- Leaves every point exactly where it was
+- Doubles every area, and keeps the shapes
 E: Areas get multiplied by 0, so the image is lower-dimensional and the map can't be undone.
 
 Q: Where does the matrix [[2, 1], [0, 3]] send the vector (1, 0)?

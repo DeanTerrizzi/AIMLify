@@ -92,15 +92,15 @@ Build n-grams with a set comprehension over `range(len(toks) − n + 1)`. Contam
 
 :::quiz
 Q: What is benchmark contamination?
-+ Test items, or their answers, appearing in a model's training data, so scores can reflect memorisation
-- Label errors in the benchmark
-- Running a benchmark with the wrong prompt format
-E: Web-scale pretraining makes it hard to rule out.
++ Test items appearing in a model's training data
+- Label errors in the benchmark, which lower the scores of the best models
+- Running a benchmark with the wrong prompts
+E: Scores can then reflect memorisation. Web-scale pretraining makes it hard to rule out.
 
 Q: Some models scored noticeably lower on GSM1k, a fresh set in GSM8K's style. What does that suggest?
-+ Some overfitting to the original benchmark, possibly through contamination
-- The new problems were mislabelled
-- The models improved
++ Some overfitting to the original benchmark
+- The new problems were mislabelled by their authors
+- The models improved between the two evaluations
 E: Similar difficulty but lower scores points to memorisation or benchmark-specific tuning.
 
 Q: A benchmark has 400 questions and a model scores about 50%. Roughly what is the standard error of its accuracy, in percentage points?

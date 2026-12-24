@@ -247,30 +247,30 @@ Q: Checkpoints become four times faster to write. By what factor does the optima
 E: The interval is √(2δM), so dividing δ by 4 divides the interval by √4 = 2.
 
 Q: Why use the median and MAD, not the mean and standard deviation, to find slow GPUs?
-+ One very slow GPU inflates the standard deviation so much that other slow GPUs go unnoticed; the median and MAD barely move
-- The median is faster to compute on a GPU
++ One very slow GPU would hide the others
+- The median is faster to compute on a GPU than the mean
 - The standard deviation is undefined for step times
 - The mean ignores the fastest GPUs
-E: Robust statistics are barely affected by a few extreme values, which is exactly the situation when looking for outliers.
+E: It inflates the standard deviation, while the median and MAD barely move. Robust statistics are barely affected by a few extreme values, which is exactly the situation when looking for outliers.
 
 Q: With asynchronous checkpointing, what does training have to wait for?
-+ Only the copy of the state from the GPUs into CPU memory
-- The whole write to remote storage
-- Every other rank to finish its write
-- Nothing at all, not even a copy
++ The copy from the GPUs to CPU memory
+- The whole write to the remote storage
+- Every other rank to finish its own write
+- Nothing at all, not even a copy of the state
 E: Once the state is in CPU memory, training continues while a background process writes it to storage.
 
 Q: How can you find a GPU that silently computes wrong answers?
-+ Run the same fixed computation on every GPU and look for results that aren't bit-identical to the rest
-- Wait for it to raise an error
++ Run the same calculation on every GPU and compare the bits
+- Wait for it to raise an error, because every GPU checks its own results before sending them
 - Compare its temperature with the others
 - Check that its loss is lower than the others'
 E: Silent corruption raises no error. Identical hardware running identical deterministic code should agree exactly.
 
 Q: When the loss spikes and doesn't recover, what did PaLM's training do?
-+ Restarted from a checkpoint about 100 steps before the spike and skipped a few hundred batches of data
-- Deleted the batches and carried on from the spike
-- Doubled the learning rate to escape the spike
++ Went back about 100 steps and skipped some batches
+- Deleted the batches and carried on training from the spike
+- Doubled the learning rate for a while to escape from the spike
 - Restarted the whole training run from scratch
-E: The spikes didn't recur after rolling back and skipping data, which pointed to a particular combination of data and model state.
+E: It restarted from a checkpoint before the spike, and skipped a few hundred batches of data. The spikes didn't recur after rolling back and skipping data, which pointed to a particular combination of data and model state.
 :::

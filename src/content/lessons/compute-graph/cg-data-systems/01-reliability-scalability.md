@@ -246,9 +246,9 @@ Q: Each of 50 backends is slow 2% of the time, independently. What percentage of
 E: 1 − 0.98⁵⁰ = 1 − 0.364 ≈ 0.636.
 
 Q: Server A handled 90% of the traffic with a p99 of 40 ms. Server B handled 10% with a p99 of 400 ms. What is the fleet's p99?
-+ It can't be worked out from these numbers: you need the two distributions, merged
-- 220 ms, the average of the two
-- 76 ms, the traffic-weighted average
++ You can't tell without merging the distributions
+- 220 ms, the average of the two servers' 99th percentiles
+- 76 ms, the average weighted by each server's share of traffic
 - 400 ms, the worse of the two
 E: Percentiles don't average. Keep a histogram or mergeable sketch per server, combine them, and read the percentile from the result.
 
@@ -265,15 +265,15 @@ Q: An SLO promises 99.9% availability over 30 days. How many minutes of downtime
 E: 0.1% of the 43,200 minutes in 30 days is 43.2 minutes.
 
 Q: When do hedged requests help most?
-+ When slowness comes from short-lived hiccups on individual replicas, so a second replica is probably fast
++ When a second replica is likely to be faster
 - When requests are slow because the query itself is expensive
 - When the servers are already close to full utilisation
 - When the backup is sent after the latency target has already passed
 E: A backup helps only if another replica is likely to be fast, the extra load doesn't push the servers into queueing, and it is sent early enough to beat the target.
 
 Q: What is the difference between a fault and a failure?
-+ A fault is one component going wrong; a failure is the whole system no longer providing its service
-- They mean the same thing
++ A fault is in one part; a failure stops the whole service
+- They mean the same thing, but engineers prefer one word and managers prefer the other
 - Faults are caused by people and failures by hardware
 - A failure is a fault that has been fixed
 E: Fault-tolerant systems keep faults from turning into failures.

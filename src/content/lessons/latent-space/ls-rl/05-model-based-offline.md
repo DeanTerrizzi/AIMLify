@@ -225,10 +225,10 @@ In `fit_model`, accumulate counts, next-state counts and reward sums, then divid
 
 :::quiz
 Q: A planner uses a learned model that's slightly wrong in a few places. Why can its plans be much worse than the small errors suggest?
-+ Planning seeks out actions the model wrongly rates highly, and errors compound over many imagined steps
-- Planners ignore the model's predictions
++ Planning seeks out what the model wrongly rates highly
+- Planners ignore the model's predictions, and rely on what they learnt before it
 - The model's errors average out over long rollouts
-E: Short rollouts, replanning and ensemble uncertainty are the usual defences.
+E: Errors also compound over many imagined steps. Short rollouts, replanning and ensemble uncertainty are the usual defences.
 
 Q: What does MuZero's learned model predict?
 + Only what planning needs: rewards, values and policies, in a latent space
@@ -237,10 +237,10 @@ Q: What does MuZero's learned model predict?
 E: It never reconstructs observations, so its model can ignore everything that doesn't matter for decisions.
 
 Q: Why does naive Q-learning on a fixed dataset tend to overestimate?
-+ The max in its target picks actions the data never tried, where the network's values are unchecked guesses
-- The dataset has too many rewards
-- Offline data is always noisier than online data
-E: Online, trying an overrated action corrects it. Offline, nothing ever does.
++ Its max picks actions that the data never tried
+- The dataset has too many rewards for one network to fit
+- Offline data is always noisier than data gathered online
+E: The values of those actions are unchecked guesses. Online, trying an overrated action corrects it. Offline, nothing ever does.
 
 Q: Logged data from a policy that took action A 10% of the time. A new policy always takes A. What importance weight does each logged A get?
 = 10 ~ 0

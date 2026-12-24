@@ -276,11 +276,11 @@ Q: What does the power of two choices do?
 E: Comparing just two random replicas cuts the busiest server's load from about ln n / ln ln n to about ln ln n / ln 2, with almost no information needed.
 
 Q: Why do some fleets run prefill and decode on separate GPUs?
-+ Prefill is compute-bound and decode memory-bound, so on one GPU long prefills stall decoding; separate pools can each be tuned for their own latency target
-- Decode needs no KV cache
-- Prefill can only run on CPUs
++ Long prefills would otherwise stall the decoding
+- Decode needs no KV cache, so it can use cheaper GPUs
+- Prefill can only run on CPUs, which have more memory
 - It removes the need to transfer anything between GPUs
-E: The price is copying each request's KV cache from the prefill GPU to the decode GPU.
+E: Prefill is compute-bound and decode memory-bound, so separate pools can each be tuned for their own latency target. The price is copying each request's KV cache from the prefill GPU to the decode GPU.
 
 Q: A new replica takes 3 minutes to start, traffic can grow by 25% in 3 minutes, and utilisation must never exceed 80%. What is the highest utilisation, in percent, to run at now?
 = 64 ~ 0.5

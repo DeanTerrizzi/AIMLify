@@ -127,11 +127,11 @@ In `step`, check the journal first; store the result only after `fn()` returns. 
 
 :::quiz
 Q: Why are containers alone a weaker sandbox than microVMs for untrusted code?
-+ Containers share the host's kernel, so a kernel exploit can escape the container
-- Containers can't limit memory
++ They share the host's kernel, which may have a flaw
+- Containers can't limit memory, so one program can use all of the host's
 - Containers are slower to start
 - Containers can't run Python
-E: MicroVMs put a full virtualisation boundary between the code and the host.
+E: An exploit in that kernel can escape the container. MicroVMs put a full virtualisation boundary between the code and the host.
 
 Q: A payment request times out, and your agent retries it. What prevents the customer from being charged twice?
 + An idempotency key sent with both requests
@@ -145,9 +145,9 @@ Q: With exponential backoff and a base delay of 1 second, how many seconds does 
 E: It waits 1 s after the first failure, 2 s after the second and 4 s after the third, before the fourth attempt.
 
 Q: Users are shown an approval prompt for every file the agent reads. What's the likely result?
-+ Approval fatigue: they start clicking "yes" without reading, including on risky actions
-- Much better security
-- The agent becomes more accurate
++ They start clicking "yes" without reading
+- Much better security, as a person checks every step
+- The agent becomes more accurate with each approval
 - Nothing changes
-E: Approvals work only when they're rare and meaningful. Allow safe actions and ask only about consequential ones.
+E: This is called approval fatigue, and it covers the risky actions too. Approvals work only when they're rare and meaningful. Allow safe actions and ask only about consequential ones.
 :::

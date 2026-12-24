@@ -110,10 +110,10 @@ Q: Your data has 10 rows per patient. Which split avoids testing on patients the
 E: Grouping keeps all of a patient's rows in one fold.
 
 Q: You forecast next week's demand. Why is shuffled k-fold a mistake?
-+ It trains on the future and validates on the past, which production never allows
++ It trains on the future
 - It makes the folds too small
 - It changes the class balance
-E: Time-ordered data needs forward-chaining splits.
+E: In production you never have next week's data. Time-ordered data needs forward-chaining splits.
 
 Q: With 5-fold cross-validation, what fraction of the data does each model train on? (decimal)
 = 0.8

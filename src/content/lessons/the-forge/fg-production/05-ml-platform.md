@@ -177,9 +177,9 @@ Q: A colleague retrains your model with the same code and the same data, and get
 E: A model depends on code, data, configuration, environment and randomness. Record all five.
 
 Q: When does it make most sense to build a platform component yourself rather than buy one?
-+ When your needs or scale are unusual and you can maintain it for years
-- Whenever an engineer has time
-- Always: it avoids licence costs
-- Never
++ When your needs are unusual, and you can maintain it
+- Whenever an engineer has time to start building one this month
+- Always: it avoids paying for licences and depending on others
+- Never: bought components are better by definition, and cheaper
 E: Building is a long-term commitment; most components aren't a competitive advantage.
 :::

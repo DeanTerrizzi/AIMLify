@@ -196,17 +196,17 @@ Q: A link has a latency of 10 µs and a bandwidth of 25 GB/s. What is its half-b
 E: α × β = 10⁻⁵ s × 25 × 10⁹ B/s = 250,000 bytes.
 
 Q: What does it mean for a cluster network to be rail-optimised?
-+ GPU k of every node connects to the same leaf switch, so traffic between matching GPUs in different nodes crosses only one switch
-- Every GPU has a direct cable to every other GPU
++ GPU k of every node shares the same leaf switch
+- Every GPU has a direct cable to every other GPU in the cluster
 - The network is a torus
 - Each node has a single network card shared by its GPUs
 E: Collectives mostly pair GPU k in one node with GPU k in others, so putting them on the same rail keeps that traffic one hop away.
 
 Q: Why is tensor parallelism usually kept inside one node?
-+ It needs several all-reduces inside every layer, on the critical path, so it needs the fastest links
-- It needs more GPU memory than one node has
-- It only works with 8 GPUs
-- The network can't carry activations
++ It needs several all-reduces inside every layer
+- It needs more GPU memory than any single node can have
+- It only works with 8 GPUs, which is what one node has
+- The network can't carry activations, only gradients
 E: Tensor parallelism communicates activations within each layer's computation. Over a network an order of magnitude slower than NVLink, the GPUs would mostly wait.
 
 Q: How many times as many links cross the bisection of a non-blocking fat tree as cross that of a 16 × 16 × 16 torus with the same number of nodes?

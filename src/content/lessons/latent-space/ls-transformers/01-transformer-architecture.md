@@ -126,15 +126,15 @@ Q: Ignoring biases, norms and embeddings, roughly how many parameters does one t
 E: 4d² for the attention projections plus 8d² for the MLP: 12 × 1024² ≈ 12.6 million.
 
 Q: Why is pre-norm now preferred over the original post-norm arrangement?
-+ It trains more stably in deep networks, with less need for careful warmup
-- It uses fewer parameters
++ It trains more stably, with less need for warmup
+- It uses fewer parameters, because the two norms of each block share their weights
 - It makes attention bidirectional
 E: In pre-norm, the residual path is an uninterrupted identity, so gradients flow cleanly through many layers.
 
 Q: Which family suits producing sentence embeddings for retrieval, with bidirectional attention?
 + Encoder-only (BERT-style)
-- Decoder-only
-- None of them
+- Decoder-only, as GPT-style models are
+- None of them, as retrieval needs keywords
 E: Bidirectional attention lets every token see the whole input; decoder-only models can also produce embeddings but must be adapted.
 
 Q: About how many FLOPs does training a 7-billion-parameter model on one token cost (forward and backward)?

@@ -200,10 +200,10 @@ Q: A 100 × 50 matrix has singular values 10, 5, 2, 1 and 0.5, followed by zeros
 E: √(2² + 1² + 0.5²) = √5.25 ≈ 2.29, by Eckart–Young.
 
 Q: Two principal components have variances 4.01 and 4.00. A colleague interprets the first component's loadings. What's the problem?
-+ With an eigengap of 0.01, tiny noise can rotate the top eigenvector almost arbitrarily, so the loadings aren't meaningful on their own
-- The first component always has smaller loadings
-- PCA requires the variances to differ by a factor of two
-E: Davis–Kahan: the eigenvector's stability is governed by ‖E‖ divided by the gap. The two-dimensional subspace they span is stable; the individual directions aren't.
++ With so small a gap, noise can turn that component a long way
+- The first component always has smaller loadings than the second one does
+- PCA requires the variances of its components to differ by a factor of two
+E: Davis–Kahan: the eigenvector's stability is governed by ‖E‖ divided by the gap. The two-dimensional subspace they span is stable; the individual directions aren't. So the loadings aren't meaningful on their own.
 
 Q: Which statement about a symmetric matrix A is equivalent to A being positive semidefinite?
 + All its eigenvalues are non-negative
@@ -217,7 +217,7 @@ E: The error ratio shrinks like |λ₂/λ₁|^t = 0.9¹⁰ ≈ 0.35. A small gap
 
 Q: What does the condition number κ(A) = 10⁶ mean when solving Ax = b?
 + Relative errors in b can be amplified up to a million times in x
-- The solution has a million entries
+- The solution has a million entries, so it takes a million steps to compute
 - A has rank 10⁶
 E: In float32, with about 7 significant digits, you may have only one correct digit left.
 :::

@@ -223,9 +223,9 @@ Q: An observational study reports a risk ratio of 3. What is its E-value?
 E: E = 3 + √(3 × 2) ≈ 5.45. An unmeasured confounder would need risk ratios of at least 5.45 with both treatment and outcome to explain the estimate away.
 
 Q: A study counts patients as "treated" from the day they first receive a drug, but starts everyone's follow-up at diagnosis. What bias does this create?
-+ Immortal time bias: the treated must survive until they receive the drug, so they look healthier
-- Selection bias from randomisation
-- Collider bias from adjusting for the drug
-- Regression to the mean
-E: Emulating a target trial, with a clear time zero for everyone, prevents it.
++ Immortal time bias: the treated must live long enough
+- Selection bias: the drug was assigned at random to patients
+- Collider bias: the analysis adjusts for who got the drug
+- Regression to the mean: the sickest patients recover anyway
+E: The treated have to survive until they receive the drug, so they look healthier. Emulating a target trial, with a clear time zero for everyone, prevents it.
 :::

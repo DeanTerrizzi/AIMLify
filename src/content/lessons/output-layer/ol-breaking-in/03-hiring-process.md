@@ -63,10 +63,10 @@ Q: What is usually the most effective way to get past the resume screen?
 E: Referrals put a human voucher behind your application.
 
 Q: Why should you think aloud during technical rounds?
-+ Interviewers score your reasoning against a rubric, and they can only credit what they hear
-- It makes the interview shorter
++ Interviewers can only credit what they hear
+- It makes the interview shorter, which they like
 - Interviewers don't care about the final answer
-E: Clear reasoning earns credit even when you don't finish.
+E: They score your reasoning against a rubric. Clear reasoning earns credit even when you don't finish.
 
 Q: Which part of an offer is worth negotiating besides compensation, if you have evidence for it?
 + The level, because it sets your pay band and scope
@@ -75,8 +75,8 @@ Q: Which part of an offer is worth negotiating besides compensation, if you have
 E: Being under-levelled costs more over time than a smaller sign-on bonus.
 
 Q: What should you do about AI tools in an interview?
-+ Ask the recruiter what's permitted for each round and follow those rules exactly
-- Use them quietly
++ Ask the recruiter what each round allows, and follow it
+- Use them quietly, because everybody does and nobody can tell the difference any more
 - Assume they're always allowed
 E: Policies vary by company and round, and undisclosed use is usually treated as cheating.
 :::

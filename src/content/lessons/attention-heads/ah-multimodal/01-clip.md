@@ -176,22 +176,22 @@ Q: CLIP trained with batches of 32,768 image–text pairs. How many wrong captio
 E: Every other caption in the batch serves as a negative.
 
 Q: How does CLIP classify an image into classes it was never trained on?
-+ It embeds one text prompt per class and picks the class whose prompt embedding is most similar to the image embedding
-- It generates a caption and searches it for class names
++ It picks the class whose text embedding is closest to the image's
+- It generates a caption for the image, and then searches it for the name of each class
 - It fine-tunes on a few labelled examples of each class first
 - It compares the image with stored training images of each class
-E: The prompt embeddings act as the weights of a linear classifier, written in words.
+E: Each class gets a text prompt, such as "a photo of a dog". The prompt embeddings act as the weights of a linear classifier, written in words.
 
 Q: An image has cosine similarity 0.30 with the prompt for class A and 0.25 with class B. With CLIP's logit scale of 100, what probability does the softmax give class A?
 = 0.993 ~ 0.002
 E: The logits are 30 and 25, so P(A) = 1 / (1 + e^(−5)) ≈ 0.993. The temperature turns small cosine differences into confident predictions.
 
 Q: What is a prompt ensemble?
-+ Several templates per class, whose normalised text embeddings are averaged into one class vector
-- Several CLIP models voting on each image
++ Averaging several templates for each class
+- Several CLIP models voting on each image, with equal weights
 - A prompt that lists every class at once
 - Asking an LLM to rewrite the image's caption
-E: Averaging smooths out the quirks of any single wording, and costs nothing per image.
+E: The normalised text embeddings are combined into one class vector. Averaging smooths out the quirks of any single wording, and costs nothing per image.
 
 Q: A paper label reading "iPod" is stuck on an apple, and CLIP now says the photo shows an iPod. What is this called?
 + A typographic attack
@@ -201,9 +201,9 @@ Q: A paper label reading "iPod" is stuck on an apple, and CLIP now says the phot
 E: CLIP learned to read text in images from its captions, and the written word can outweigh the object.
 
 Q: What does SigLIP change compared with CLIP?
-+ It scores each image–text pair independently with a sigmoid, so no softmax over the whole batch is needed
-- It removes the text encoder
-- It trains only on ImageNet labels
++ It scores each image–text pair on its own
+- It removes the text encoder, and reads text as pixels
+- It trains only on ImageNet labels, which are cleaner
 - It generates captions instead of matching them
-E: Independent yes-or-no decisions simplify distributed training and work well with smaller batches.
+E: It uses a sigmoid, so no softmax over the whole batch is needed. Independent yes-or-no decisions simplify distributed training and work well with smaller batches.
 :::

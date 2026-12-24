@@ -53,16 +53,16 @@ Hiring managers want to know three things: can you **build** ML systems that wor
 
 :::quiz
 Q: For which role is a PhD (or an equivalent research record) most often expected?
-+ Research scientist at a frontier lab or research-heavy team
-- AI engineer at a startup
++ Research scientist at a frontier lab
+- AI engineer at a startup that builds products on top of other companies' models
 - ML infrastructure engineer
 E: Research engineers, ML engineers and AI engineers are generally hired on engineering skill and evidence of work.
 
 Q: What matters most for a self-taught candidate?
-+ Public evidence of skill: substantial projects, open-source contributions and clear write-ups
++ Public evidence of skill
 - Collecting as many course certificates as possible
 - Avoiding any mention of being self-taught
-E: Proof of work replaces the signal a degree would provide.
+E: Proof of work replaces the signal a degree would provide. Substantial projects, open-source contributions and clear write-ups all count.
 
 Q: Which background has the shortest bridge into AI engineering and ML infrastructure?
 + Software engineering
@@ -71,8 +71,8 @@ Q: Which background has the shortest bridge into AI engineering and ML infrastru
 E: Systems and production skills are scarce and highly valued; add ML fundamentals and evaluation.
 
 Q: What is the main cost of a PhD to weigh?
-+ Roughly five years of modest pay, so it's worth it mainly if you want to do research
-- PhDs make you unemployable in industry
++ Roughly five years of modest pay
+- PhDs make you unemployable in industry, because managers expect you to leave
 - There is no cost
 E: Choose it for the research, not as a credential to tick.
 :::

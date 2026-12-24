@@ -80,10 +80,10 @@ assert abs(missing - 0.57) < 0.08, f"Half the features are missing, and they car
 
 :::quiz
 Q: Where does the double-descent peak in test error occur?
-+ At the interpolation threshold, where the model can just barely fit the training data exactly
-- At the smallest model size
-- When training error is highest
-E: Around p ≈ n the fit is forced through every noisy point with ill-conditioned weights.
++ Where the model can just barely fit the data
+- At the smallest model size that can be trained
+- Where the training error is at its highest point
+E: This is called the interpolation threshold. Around p ≈ n the fit is forced through every noisy point with ill-conditioned weights.
 
 Q: Which solution does gradient descent from zero find for underdetermined least squares?
 + The minimum-norm interpolating solution
@@ -92,14 +92,14 @@ Q: Which solution does gradient descent from zero find for underdetermined least
 E: Gradient descent never leaves the row space of X, which pins it to the minimum-norm solution.
 
 Q: What reliably removes the double-descent peak?
-+ Well-tuned explicit regularisation such as ridge or weight decay
-- Removing training data
++ Well-tuned ridge or weight decay
+- Removing training data, until the model has more parameters than examples
 - Increasing the learning rate
 E: Regularisation tames the ill-conditioning at the threshold.
 
 Q: Near the interpolation threshold, adding more training data to a fixed-size model can…
-+ Temporarily increase test error, because it moves the threshold
-- Never hurt
-- Always halve the test error
-E: This "sample-wise" double descent is why regularisation should be retuned when data size changes.
++ Raise the test error for a while
+- Never hurt, because more data always helps
+- Always halve the test error, as noise averages out
+E: It moves the threshold. This "sample-wise" double descent is why regularisation should be retuned when data size changes.
 :::

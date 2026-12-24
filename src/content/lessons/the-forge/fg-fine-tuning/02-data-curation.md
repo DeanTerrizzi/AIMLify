@@ -131,8 +131,8 @@ For shingles, slide a window of k words over `text.lower().split()`. In `minhash
 
 :::quiz
 Q: Why compute the fine-tuning loss only on the assistant's tokens?
-+ The goal is to learn to produce answers, not to predict users' messages or the system prompt
-- It halves the memory needed
++ The goal is to learn to answer, not to ask
+- It halves the memory needed, because masked tokens are never processed
 - Chat templates require it
 - User messages contain errors
 E: Loss masking focuses learning on the behaviour you want the model to produce.
@@ -142,11 +142,11 @@ Q: Two documents have shingle sets of size 40 and 50, and share 30 shingles. Wha
 E: |A ∩ B| / |A ∪ B| = 30 / (40 + 50 − 30) = 30 / 60 = 0.5.
 
 Q: What does decontamination protect?
-+ The validity of your evaluation: test items mustn't appear in the training data
-- The model from toxic content
-- User privacy
++ The validity of your test scores
+- The model from toxic content in web pages
+- User privacy, by removing names and addresses
 - The training speed
-E: If the model has seen the test answers, the scores measure memorisation, not ability.
+E: Test items mustn't appear in the training data. If the model has seen the test answers, the scores measure memorisation, not ability.
 
 Q: Your learning curve is flat between 5,000 and 20,000 examples of the same kind. What should you try next?
 + Better or more varied data, or a different approach, rather than more of the same

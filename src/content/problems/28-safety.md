@@ -203,14 +203,14 @@ added: 0.5.0
 --- prompt
 Which statement about group fairness criteria is true?
 --- choices
-+ When base rates differ between groups, a classifier that isn't perfect can't be calibrated within each group and also have equal false positive and false negative rates across groups
++ When base rates differ, an imperfect classifier can't have the same precision in both groups and the same false positive and false negative rates as well
 - Demographic parity implies equal error rates
 - Calibration within each group implies demographic parity
 - With the right thresholds, any classifier can satisfy every group fairness criterion at once
 --- hint
-If a score is calibrated, its meaning is the same in both groups. What does that force when one group has more positives?
+Use Bayes' rule to write the false positive rate in terms of the base rate, the precision and the true positive rate. What differs between the groups?
 --- solution
-This is a known impossibility result. Choosing a criterion is a value judgement about which errors matter most in the application (wrongly denying a loan, wrongly flagging someone for review), so it belongs with the people affected and accountable, not only the modelling team.
+This is a known impossibility result. Bayes' rule ties the four numbers together, so if the precision and the true positive rate match while the base rates differ, the false positive rates can't match. Choosing a criterion is a value judgement about which errors matter most in the application (wrongly denying a loan, wrongly flagging someone for review), so it belongs with the people affected and accountable, not only the modelling team.
 :::
 
 :::problem

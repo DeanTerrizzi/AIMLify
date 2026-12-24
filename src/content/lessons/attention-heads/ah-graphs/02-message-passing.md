@@ -198,8 +198,8 @@ Compute `A_tilde = A + I` and `r = 1 / sqrt(A_tilde.sum(axis=1))`. Then `r[:, No
 
 :::quiz
 Q: Why must a GNN's aggregation (sum, mean or max) ignore the order of the incoming messages?
-+ A node's neighbours have no natural order, so the output must not depend on how they happen to be numbered
-- To make training faster on GPUs
++ A node's neighbours have no natural order
+- To make training faster on GPUs, which add numbers in any order
 - Because messages arrive at random times
 - So that every node has the same number of neighbours
 E: Order-independent aggregation is what makes the whole network permutation equivariant.
@@ -216,11 +216,11 @@ Q: A 2-layer GCN classifies a node. Which nodes can influence its prediction?
 E: Each layer extends the receptive field by one hop.
 
 Q: Why does stacking many GCN layers usually hurt accuracy?
-+ Repeated averaging drives every node's representation towards the same thing (over-smoothing)
-- The weight matrices become too large to store
-- Self-loops stop working after a few layers
-- The graph's edges change between layers
-E: Residual connections, jumping knowledge and APPNP's teleport back to the starting features all fight it.
++ Repeated averaging makes all the nodes look alike
+- The weight matrices become too large to store in memory
+- Self-loops stop working after the first few layers
+- The graph's edges change between one layer and the next
+E: This is called over-smoothing. Residual connections, jumping knowledge and APPNP's teleport back to the starting features all fight it.
 
 Q: Which aggregation can tell the neighbour multisets {a, b} and {a, a, b, b} apart?
 + Sum
@@ -230,9 +230,9 @@ Q: Which aggregation can tell the neighbour multisets {a, b} and {a, a, b, b} ap
 E: Both multisets have the same mean and the same maximum. Sum aggregation is why GIN reaches the power of the 1-WL test.
 
 Q: Two separate triangles and a single ring of six nodes: can a message-passing GNN without extra features tell them apart?
-+ No: every node in both graphs has two neighbours, so the 1-WL test, and every message-passing GNN, sees the same thing
-- Yes, by counting the edges
++ No: every node sees two neighbours just like itself
+- Yes, by counting the edges, because a ring of six has one more than two triangles do
 - Yes, but only with mean aggregation
 - Only with more than 6 layers
-E: Structural features such as cycle counts, or positional encodings, are needed to break the tie.
+E: The 1-WL test can't tell them apart either. Structural features such as cycle counts, or positional encodings, are needed to break the tie.
 :::

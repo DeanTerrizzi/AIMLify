@@ -180,10 +180,10 @@ Q: You need to estimate a [0, 1]-valued metric to within ±0.02 with 95% confide
 E: (b − a)² ln(2/δ) / (2t²) = ln 40 / 0.0008 ≈ 4,611.1, rounded up.
 
 Q: Why does Bernstein's inequality beat Hoeffding's for estimating a 1% error rate?
-+ It uses the actual variance, about 0.0099, instead of the worst case 0.25 that Hoeffding assumes for [0, 1] variables
-- It requires fewer assumptions than Hoeffding
++ It uses the actual variance, which is small here
+- It needs fewer assumptions than Hoeffding, so it applies more often
 - It works for unbounded variables without any conditions
-E: For small deviations the exponent scales with nt²/σ², so a 25-times-smaller variance means roughly 25 times fewer samples.
+E: The variance is about 0.0099, while Hoeffding assumes the worst case for [0, 1] variables, 0.25. For small deviations the exponent scales with nt²/σ², so a 25-times-smaller variance means roughly 25 times fewer samples.
 
 Q: You try 1,000 random seeds and report the best. If seed-to-seed variation is roughly Gaussian with standard deviation σ, by about how much does luck alone inflate the reported score?
 + By more than 3σ: at most 3.7σ, from √(2 ln 1000), and about 3.2σ on average

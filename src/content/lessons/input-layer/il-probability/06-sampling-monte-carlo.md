@@ -122,9 +122,9 @@ E: The error scales like 1/√n, so halving it needs four times as many samples.
 
 Q: Which transformation turns a uniform U into an exponential sample with rate λ?
 + −ln(1 − U) / λ
-- λU
-- e^(λU)
-- U / λ
+- 1 − e^(−λU)
+- −λ · ln(1 − U)
+- (1 − e^(−U)) / λ
 E: It's the inverse of the exponential CDF F(x) = 1 − e^(−λx).
 
 Q: In importance sampling, the weight for a sample x drawn from q, when you want expectations under p, is…
@@ -135,9 +135,9 @@ Q: In importance sampling, the weight for a sample x drawn from q, when you want
 E: Reweighting by p/q corrects for having sampled from the wrong distribution.
 
 Q: Why can importance-sampling estimates be unreliable?
-+ When q rarely samples where p matters, a few huge weights dominate and the variance explodes
-- They are always biased
++ A few huge weights can dominate, so the variance explodes
+- They are always biased, however many samples are drawn from q
 - They need p to be normalised exactly
 - They only work in one dimension
-E: Check the effective sample size; clipping or normalising the weights trades a little bias for much less variance.
+E: This happens when q rarely samples where p matters. Check the effective sample size; clipping or normalising the weights trades a little bias for much less variance.
 :::

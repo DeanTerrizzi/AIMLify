@@ -204,8 +204,8 @@ Q: Which assumption is enough for gradient descent to converge linearly, even wi
 E: The linear-rate proof combines the descent lemma with PL and never uses convexity.
 
 Q: What does the non-convex guarantee min ‖∇f(x_t)‖² ≤ 2L(f(x₀) − f*)/T tell you?
-+ Some iterate is nearly stationary, but it could be a saddle point or a poor local minimum
++ Some iterate is nearly stationary
 - The last iterate is a global minimum
 - The loss decreases like 1/T to the global optimum
-E: Stationarity is all smoothness alone can promise. The next-but-one lesson covers saddles.
+E: It could still be close to a saddle point or a poor local minimum. Stationarity is all smoothness alone can promise. The next-but-one lesson covers saddles.
 :::

@@ -661,11 +661,11 @@ Q: Why doesn't removing a protected attribute, such as ethnicity, from the featu
 E: Fairness has to be measured, which usually needs the attribute, even if the model doesn't use it.
 
 Q: When groups have different base rates, which two properties can an imperfect classifier generally not have at the same time?
-+ Calibration within each group, and equal false positive and false negative rates across groups
++ The same precision in every group, and the same false positive and false negative rates
 - High accuracy and fast predictions
 - Equal true positive rates and equal sample sizes
 - Calibration and high accuracy
-E: Kleinberg and others (2016) and Chouldechova (2017) proved this, so choosing a fairness criterion is a choice about values.
+E: Chouldechova (2017) proved this for a classifier's decisions, and Kleinberg and others (2016) proved a similar result for risk scores. So choosing a fairness criterion is a choice about values.
 
 Q: What does equal opportunity require of a classifier?
 + Equal true positive rates across groups: qualified people in every group are equally likely to be accepted

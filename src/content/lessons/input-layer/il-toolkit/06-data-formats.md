@@ -105,18 +105,18 @@ assert df.loc[0, "amount"] == 19.99, "Real amounts are kept"
 
 :::quiz
 Q: Why is Parquet much faster than CSV when a query reads 3 columns out of 200?
-+ It stores data column by column, so only those 3 columns are read
++ It reads only those 3 columns
 - It keeps the whole file in memory
-- It uses a faster disk
+- It uses a faster disk for wide tables
 - CSV files can't have 200 columns
-E: Columnar layout means column pruning, plus excellent compression of similar values.
+E: Parquet stores data column by column, so a reader can skip the columns it doesn't need. Keeping similar values together also compresses very well.
 
 Q: What is JSON Lines?
-+ One JSON object per line, so files can be streamed, appended to and split easily
++ A text file with one JSON object per line
 - A JSON file with line numbers
 - JSON that has been compressed
-- A table format that requires a schema
-E: It's the standard for LLM fine-tuning and evaluation datasets.
+- A table format that requires a schema before anything is written
+E: Such files can be streamed, appended to and split easily. It's the standard for LLM fine-tuning and evaluation datasets.
 
 Q: A colleague sends a model checkpoint as a pickle file from an unknown source. What's the risk?
 + Loading a pickle can execute arbitrary code
@@ -126,7 +126,7 @@ Q: A colleague sends a model checkpoint as a pickle file from an unknown source.
 E: Prefer safetensors, which only stores tensors and can't run code when loaded.
 
 Q: After loading a CSV, the ZIP code 02134 has become 2134. What went wrong?
-+ The column was parsed as a number; it should be read as a string
++ The column was read as a number
 - The file was corrupted
 - pandas always drops leading zeros
 - ZIP codes must be stored in Parquet

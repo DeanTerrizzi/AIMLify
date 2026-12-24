@@ -171,8 +171,8 @@ For the score function, the per-sample estimate is `f(x) * (x - mu)` with `x = m
 :::quiz
 Q: X_n = n·1[U < 1/n] for U uniform on [0, 1]. Which statement is true?
 + X_n → 0 almost surely, but E[X_n] = 1 for every n
-- X_n → 1 almost surely
-- E[X_n] → 0
+- X_n → 1 almost surely, because E[X_n] = 1 for every n
+- E[X_n] → 0, because X_n → 0 almost surely as n grows
 E: No integrable variable dominates the sequence, so dominated convergence doesn't apply and the limit and expectation can't be swapped.
 
 Q: When is KL(P ‖ Q) finite for discrete distributions?
@@ -182,10 +182,10 @@ Q: When is KL(P ‖ Q) finite for discrete distributions?
 E: That's absolute continuity, P ≪ Q. If P has mass where Q has none, the log ratio is infinite there.
 
 Q: You estimate an expectation under N(3, 1) by importance sampling from N(0, 0.5²). What goes wrong?
-+ The proposal's tails are too light, so the weights have infinite variance and a few huge weights dominate
-- Importance sampling needs the proposal to equal the target
++ The proposal's tails are too light, so a few huge weights dominate
+- Importance sampling only works when the proposal and the target are the same
 - The estimate is biased because the proposal is Gaussian
-E: For Gaussians the weight variance is finite only if the proposal's variance exceeds half the target's. Here 0.25 < 0.5, and the effective sample size collapses.
+E: The weights have infinite variance. For Gaussians the weight variance is finite only if the proposal's variance exceeds half the target's. Here 0.25 < 0.5, and the effective sample size collapses.
 
 Q: Which gradient estimator needs f to be differentiable?
 + Reparameterisation, because it differentiates through f(g(θ, ε))

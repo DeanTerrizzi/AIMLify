@@ -105,14 +105,14 @@ Q: A fraud model's features need data from the last five minutes. What kind of p
 E: Fresh, time-critical signals require streaming computation.
 
 Q: Yesterday's training data had 1.2 million rows; today's has 300,000. What should the pipeline do?
-+ Alert or fail before training, since a sudden volume drop suggests an upstream problem
-- Train as usual
++ Raise an alert before training
+- Train as usual, since the data is still recent
 - Duplicate rows to reach the usual count
-E: Volume and distribution checks catch upstream breakages before they reach the model.
+E: A sudden drop in volume suggests an upstream problem. Volume and distribution checks catch upstream breakages before they reach the model.
 
 Q: What does inter-annotator agreement tell you?
-+ How consistently different people label the same examples, a measure of label quality and guideline clarity
-- How fast annotators work
++ How consistently people label the same examples
+- How fast annotators work, compared with the average for the whole team
 - The model's accuracy
 E: Low agreement means the task or guidelines are ambiguous, and the labels are noisy.
 

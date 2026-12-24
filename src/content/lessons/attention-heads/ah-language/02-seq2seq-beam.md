@@ -227,18 +227,18 @@ Keep two lists of `(tokens, logp)` pairs: `live` and `finished`. Each step, buil
 
 :::quiz
 Q: Why did early recurrent encoder-decoders translate long sentences badly?
-+ The whole source sentence had to be squeezed into one fixed-size vector
-- They couldn't output the end token
-- Their vocabularies were too small
-- They were trained without teacher forcing
++ One fixed-size vector had to hold everything
+- They couldn't output the end token at the right place
+- Their vocabularies were too small for long sentences
+- They were trained on short sentences without teacher forcing
 E: Attention fixed this by letting the decoder look back at every encoder state.
 
 Q: What is exposure bias?
-+ In training the decoder always sees correct previous tokens, but at inference it reads its own, possibly wrong, outputs
-- The model is shown too few training examples
++ At inference the model reads its own outputs, mistakes included
+- The model is shown too few training examples, so it can't learn what a good output is
 - Beam search prefers short outputs
 - Attention weights concentrate on the first source word
-E: Teacher forcing never lets the model practise recovering from its own mistakes.
+E: In training the decoder always sees correct previous tokens. Teacher forcing never lets the model practise recovering from its own mistakes.
 
 Q: A beam of width 4 runs over a vocabulary of 32,000 tokens. How many candidates are scored at each step before pruning?
 = 128000
@@ -253,9 +253,9 @@ Q: An 18-word translation is scored against a 20-word reference. What is BLEU's 
 E: BP = exp(1 − 20/18) = exp(−0.111) ≈ 0.895.
 
 Q: Why do chat assistants usually sample rather than use beam search?
-+ In open-ended writing the most probable text tends to be bland and repetitive, and many different answers are good
++ The most probable text tends to be bland
 - Beam search can't be run on GPUs
 - Sampling always finds the most likely answer
 - Beam search only works for translation between European languages
-E: Beam search suits tasks with one right answer, such as translation and transcription.
+E: In open-ended writing, many different answers are good. Beam search suits tasks with one right answer, such as translation and transcription.
 :::

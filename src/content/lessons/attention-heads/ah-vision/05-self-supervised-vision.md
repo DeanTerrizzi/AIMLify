@@ -145,11 +145,11 @@ Q: A batch has 256 images, each augmented into two views. In InfoNCE, how many n
 E: 512 views in total, minus the view itself and its positive partner.
 
 Q: If every embedding collapses to the same vector, what does InfoNCE equal for a batch of n images?
-+ log(2n − 1), because the positive is no more likely than any other view
++ log(2n − 1)
 - 0, a perfect score
 - Infinity
 - It depends on the temperature
-E: All similarities are equal, so the softmax gives the partner probability 1/(2n − 1).
+E: The positive is no more likely than any other view. All similarities are equal, so the softmax gives the partner probability 1/(2n − 1).
 
 Q: Which of these prevent collapse in methods without negatives? (Select all that apply.)
 + A stop-gradient on one branch with a predictor head (SimSiam)
@@ -159,15 +159,15 @@ Q: Which of these prevent collapse in methods without negatives? (Select all tha
 E: Each breaks the trivial solution of mapping every image to the same output.
 
 Q: SimCLR applies its loss after a projection head. Which features should you transfer to a new task?
-+ The encoder's output, before the projection head
++ The encoder's output
 - The projection head's output
-- The raw pixels
-- The loss value
+- The raw pixels of each image
+- The loss value for each pair
 E: The projection head discards information the contrastive task doesn't need; the features before it transfer better.
 
 Q: Why does MAE hide as much as 75% of the patches?
-+ Images are highly redundant, so hiding only a few patches makes reconstruction too easy to teach anything
-- To reduce the size of the dataset
++ Images are redundant, so hiding a few patches is too easy
+- To reduce the size of the dataset, so that each epoch takes a quarter of the time
 - Because the decoder can only output 25% of an image
 - To make the model faster at inference
 E: A hard task forces the encoder to understand objects and scenes. Encoding only the visible quarter also makes training cheap.

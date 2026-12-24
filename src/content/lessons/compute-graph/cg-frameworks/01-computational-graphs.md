@@ -293,7 +293,7 @@ E: $\bar{x} = J^\top \bar{y}$, computed directly by each primitive's rule withou
 
 Q: $Y = AB$, with $A$ of shape 32 × 64 and $B$ of shape 64 × 10. How is $\bar{A}$ computed?
 + $\bar{Y} B^\top$, a 32 × 64 matrix
-- $A^\top \bar{Y}$
+- $A^\top \bar{Y}$, which is a 64 × 10 matrix
 - $\bar{Y}^\top A$
 - $B \bar{Y}$
 E: $\bar{Y}$ is 32 × 10 and $B^\top$ is 10 × 64, the only product with $A$'s shape.
@@ -306,9 +306,9 @@ Q: A bias of shape $(n)$ is added to every row of a batch of shape $(b, n)$. Wha
 E: Broadcasting copied the bias into every row, and the adjoints of the copies add up.
 
 Q: Why does reverse mode use so much more memory than forward mode?
-+ Its backward pass needs the forward pass's intermediate values, so they must be kept until it reaches them
-- It stores the full Jacobian
-- It runs the forward pass several times
++ It must keep the forward pass's values until they're used
+- It stores the full Jacobian of every one of the operations
+- It runs the forward pass several times, and keeps each result
 - Adjoints are stored in float64
 E: Forward mode can discard each value and its tangent once they are used. Checkpointing trades recomputation for some of reverse mode's memory.
 
@@ -317,9 +317,9 @@ Q: Central differences have an error proportional to $\varepsilon^2$. If you hal
 E: $(1/2)^2 = 1/4$. Make $\varepsilon$ too small, though, and rounding error in $f(x + \varepsilon v) - f(x - \varepsilon v)$ dominates.
 
 Q: What does the straight-through estimator do?
-+ Runs a non-differentiable operation in the forward pass, and treats it as the identity in the backward pass
-- Removes non-differentiable operations from the graph
-- Replaces the gradient with a finite-difference estimate
-- Stops gradients flowing through an operation
-E: It lets rounding in quantisation-aware training, or the codebook lookup in a VQ-VAE, pass gradients to the layers before it.
++ Treats the operation as the identity in the backward pass
+- Removes the non-differentiable operations from the graph entirely
+- Replaces the gradient with an estimate from finite differences
+- Stops gradients from flowing through any non-differentiable operation
+E: The forward pass still runs the non-differentiable operation as it is. It lets rounding in quantisation-aware training, or the codebook lookup in a VQ-VAE, pass gradients to the layers before it.
 :::

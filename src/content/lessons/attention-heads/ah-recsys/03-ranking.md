@@ -168,8 +168,8 @@ assert np.allclose(recalibrate(np.array([0.1, 0.9]), 0.25), [0.1 / (0.1 + 3.6), 
 
 :::quiz
 Q: Why can't a plain logistic regression capture "users in Paris like restaurants in Paris" without extra help?
-+ It adds feature effects independently, so it needs an explicit cross feature to represent an interaction
-- Logistic regression can't use categorical features
++ It adds feature effects, so it needs an explicit cross feature
+- Logistic regression can't use categorical features, so neither of the cities can be an input
 - Cities are too rare to learn from
 - It only works for numeric targets
 E: Feature crosses, factorisation machines and deep models are all ways to model interactions.
@@ -179,27 +179,27 @@ Q: An FM has 1 million features and embeddings of size 16. How many embedding pa
 E: One 16-dimensional vector per feature. Explicit weights for every pair would need about 5 × 10¹¹.
 
 Q: How can a factorisation machine score a pair of features that never appeared together in training?
-+ Each feature's embedding is learned from all its other interactions, and their dot product gives the pair a weight
-- It assigns unseen pairs a weight of zero
++ Each feature's embedding is learned from its other pairs
+- It assigns every unseen pair a weight of zero until it's been seen
 - It looks up the most similar seen pair
-- It retrains on the new pair before predicting
-E: Sharing embeddings across interactions is what lets FMs generalise.
+- It retrains on the new pair for a few steps before predicting
+E: The dot product of the two embeddings gives the new pair its weight. Sharing embeddings across interactions is what lets FMs generalise.
 
 Q: A CTR model was trained with only 10% of negatives kept and predicts 0.2 for an ad. What is the calibrated probability?
 = 0.0244 ~ 1%
 E: 0.2 / (0.2 + 0.8 / 0.1) = 0.2 / 8.2 ≈ 0.024.
 
 Q: What problem does ESMM address?
-+ Sample selection bias: purchases are only observed after clicks, so a conversion model trained on clicks alone doesn't match the impressions it scores
-- Position bias in search results
-- Slow inference on GPUs
-- Missing item IDs in the embedding table
-E: It models P(click and buy) over all impressions as P(click) × P(buy | click).
++ Purchases are only observed after clicks
+- Position bias in the search results it learns from
+- Slow inference on GPUs when there are many items
+- Missing item IDs in the model's embedding table
+E: That's sample selection bias: a conversion model trained on clicks alone doesn't match the impressions it scores. It models P(click and buy) over all impressions as P(click) × P(buy | click).
 
 Q: Why must ad CTR predictions be well calibrated, not just correctly ordered?
-+ Auctions multiply predicted CTR by the bid to rank ads and set prices, so the probabilities themselves determine costs
-- Calibration makes training faster
++ The probabilities themselves set the ranking and the prices
+- Calibration makes training faster, because the loss starts much closer to its minimum
 - Users see the predicted probabilities
 - Calibrated models need smaller embedding tables
-E: For a feed only the order matters; for ads the numbers are used directly.
+E: Auctions multiply the predicted rate by the bid. For a feed only the order matters; for ads the numbers are used directly.
 :::

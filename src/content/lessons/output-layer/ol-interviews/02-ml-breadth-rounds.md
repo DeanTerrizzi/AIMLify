@@ -56,16 +56,16 @@ If you can't explain a line on your resume in depth, remove it: interviewers wil
 
 :::quiz
 Q: In a depth round, the interviewer keeps asking "why?" until you can't answer. What does this usually mean?
-+ It's by design: they're finding the edge of your knowledge, not trying to catch you out
-- You've failed the interview
++ They're finding the edge of your knowledge
+- You've failed the interview, and they're being polite
 - The interviewer didn't understand your answer
-E: Everyone hits a limit; staying calm and reasoning aloud is what scores well.
+E: It's by design, not an attempt to catch you out. Everyone hits a limit; staying calm and reasoning aloud is what scores well.
 
 Q: What's the best response to a question you don't know the answer to?
-+ Share what you do know, reason aloud towards an answer, and be explicit about your uncertainty
-- Make up a confident answer
++ Share what you do know, and reason aloud from there
+- Make up a confident answer, because hesitating costs more points than being wrong
 - Refuse to answer
-E: Honest reasoning earns credit; confident mistakes lose trust.
+E: Honest reasoning earns credit; confident mistakes lose trust. Be open about what you're unsure of.
 
 Q: Which items should you prepare for a project deep dive? (Select all that apply.)
 + How you split the data and avoided leakage
@@ -74,8 +74,8 @@ Q: Which items should you prepare for a project deep dive? (Select all that appl
 E: Interviewers probe decisions, evaluation and lessons learned.
 
 Q: When handling class imbalance, what should you check before anything else?
-+ That the evaluation metric reflects the real goal, rather than plain accuracy
-- That the model has more layers
++ That the metric reflects the real goal
+- That the model has enough layers to learn both classes
 - That the data is shuffled alphabetically
 E: With 1% positives, 99% accuracy can mean the model does nothing useful.
 :::

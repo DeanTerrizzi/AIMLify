@@ -155,8 +155,8 @@ Q: A ranking change raised click-through by 4%, and complaints about misleading 
 E: Clicks are a proxy for value. A complaints guardrail would have blocked the launch.
 
 Q: Why decouple objectives into separate models whose scores are combined at ranking time?
-+ The trade-off becomes a setting you can change and test without retraining
-- It always gives higher accuracy
++ The trade-off can be changed without retraining
+- It always gives higher accuracy, because each model can concentrate on one task
 - It removes the need for labels
 - It makes the model smaller
 E: Each model is trained and retrained on its own; the weights that combine them are configuration.

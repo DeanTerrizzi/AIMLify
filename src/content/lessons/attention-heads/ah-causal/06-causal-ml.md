@@ -181,25 +181,25 @@ In the T-learner, fit `clone(model)` on `X[t == 1], y[t == 1]` and another clone
 
 :::quiz
 Q: Why can an S-learner built on gradient-boosted trees underestimate treatment effects?
-+ The trees may rarely split on the treatment feature when other features predict the outcome better, shrinking effects towards zero
-- Gradient boosting can't use binary features
-- It fits two separate models
-- It requires propensity scores
-E: Regularisation treats the treatment as just another feature. T-, X- and R-learners keep it in focus.
++ The trees may rarely split on the treatment
+- Gradient boosting can't use binary features like this one
+- It fits two separate models and subtracts the results
+- It requires propensity scores, which are rarely known
+E: When other features predict the outcome better, the estimated effects shrink towards zero. Regularisation treats the treatment as just another feature. T-, X- and R-learners keep it in focus.
 
 Q: What is cross-fitting for in double machine learning?
-+ Each unit's residuals come from models that never saw it, so the models' overfitting can't bias the estimate
-- It speeds up training
++ Each unit's residuals come from models that never saw it
+- It speeds up training, because each model is fitted to only part of the full dataset
 - It selects the best machine learning model
 - It replaces the need for unconfoundedness
 E: Flexible models memorise part of the noise in their training data, and cross-fitting keeps that memorised noise out of the residuals.
 
 Q: In double machine learning for the partially linear model, what is regressed on what in the final step?
-+ The outcome's residuals on the treatment's residuals, both after predicting from the confounders
++ The outcome's residuals on the treatment's residuals
 - The outcome on the treatment and the confounders together
-- The treatment on the outcome
+- The treatment on the outcome, with the confounders held fixed
 - The confounders on the residuals
-E: This is the Frisch–Waugh–Lovell theorem, with machine learning models for the two predictions.
+E: The residuals are what's left after predicting each from the confounders. This is the Frisch–Waugh–Lovell theorem, with machine learning models for the two predictions.
 
 Q: In uplift modelling, who are the "sleeping dogs"?
 + Customers who become less likely to buy when contacted
@@ -213,9 +213,9 @@ Q: A campaign contacts a random 1,000 customers. 6% of them buy, against 4% of a
 E: (0.06 − 0.04) × 1,000 = 20 incremental purchases. A response model would credit the campaign with all 60.
 
 Q: Why can't observational data alone tell the chain A → B → C from the fork A ← B → C?
-+ Both imply exactly the same independence, A ⊥ C given B (they're Markov equivalent)
-- The chain has more edges
-- Forks can't be tested statistically
-- Discovery algorithms only work on chains
-E: Only colliders leave a distinctive independence pattern. Other arrows need extra assumptions or experiments to orient.
++ Both imply exactly the same independence
+- The chain has more edges than the fork has
+- Forks can't be tested with statistics at all
+- Discovery algorithms only work on chains of variables
+E: In both, A ⊥ C given B, so they're Markov equivalent. Only colliders leave a distinctive independence pattern. Other arrows need extra assumptions or experiments to orient.
 :::

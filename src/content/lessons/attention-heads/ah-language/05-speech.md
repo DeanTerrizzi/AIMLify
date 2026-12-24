@@ -195,18 +195,18 @@ Q: A reference has 10 words. The hypothesis has 1 substitution, 1 deletion and 2
 E: (1 + 1 + 2) / 10 = 0.4, or 40%.
 
 Q: Why do CTC recognisers usually decode with an external language model?
-+ CTC treats each frame's output as independent given the audio, so it has no built-in sense of which word sequences are likely
-- CTC can't output the blank symbol without one
++ CTC doesn't know which word sequences are likely
+- CTC can't output the blank symbol without the help of one
 - The language model converts audio into spectrograms
 - CTC only works with a beam width of 1
-E: A language model in the beam search fixes errors like "wreck a nice beach".
+E: It treats each frame's output as independent, given the audio. A language model in the beam search fixes errors like "wreck a nice beach".
 
 Q: What is a known failure mode of large weakly supervised recognisers such as Whisper?
-+ Producing fluent text that was never said, especially during silence or noise
-- Refusing to transcribe accented speech
-- Only working on 8 kHz telephone audio
-- Outputting spectrograms instead of text
-E: Voice-activity detection and output checks reduce the risk.
++ Writing fluent text that was never said
+- Refusing to transcribe accented or quiet speech
+- Only working on audio from 8 kHz telephone lines
+- Outputting spectrograms instead of written text
+E: It happens especially during silence or noise. Voice-activity detection and output checks reduce the risk.
 
 Q: You need live captions that appear while people are still talking, on a phone with no network. Which model family fits best?
 + A streaming transducer (RNN-T) with a Conformer encoder

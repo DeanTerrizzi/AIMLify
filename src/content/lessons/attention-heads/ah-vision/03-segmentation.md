@@ -183,9 +183,9 @@ Q: In panoptic segmentation, what does a pixel of sky get?
 E: Countable things get instance ids; stuff classes only get a class.
 
 Q: Why do U-Net's skip connections help?
-+ They give the decoder the precise spatial detail from early layers alongside the context from deep layers
++ They give the decoder precise spatial detail
 - They reduce the number of parameters to almost zero
 - They remove the need for labels
-- They make the network invariant to colour
+- They make the network invariant to colour and to lighting
 E: Deep features know what is there; shallow features know exactly where the edges are.
 :::

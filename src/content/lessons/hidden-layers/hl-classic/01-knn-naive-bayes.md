@@ -83,9 +83,9 @@ Distances: `((B[:, None, :] - A[None, :, :]) ** 2).sum(-1)`. Then `np.argsort(d,
 
 :::quiz
 Q: What does k-NN do at training time?
-+ Stores the training data; the work happens at prediction time
++ Stores the training data
 - Learns a weight for every feature
-- Builds a decision tree
+- Builds a decision tree to search
 E: k-NN is a "lazy" learner: all the computation is in finding neighbours later.
 
 Q: Why should you standardise features before k-NN?
@@ -95,8 +95,8 @@ Q: Why should you standardise features before k-NN?
 E: A feature measured in thousands swamps one measured in units unless they're rescaled.
 
 Q: A word never appears in the spam training emails. Without smoothing, what does Naive Bayes do with an email containing it?
-+ Assigns the spam class probability zero, whatever the other words say
-- Ignores the word automatically
++ Gives the spam class probability zero
+- Ignores the word automatically, and judges the email by the others
 - Assigns it to spam
 E: One zero factor makes the whole product zero. Laplace smoothing adds a pseudo-count to prevent this.
 

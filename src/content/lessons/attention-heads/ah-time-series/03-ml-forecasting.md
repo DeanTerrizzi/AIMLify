@@ -177,18 +177,18 @@ assert abs(pinball_loss([10, 10, 10], [10, 10, 8], 0.5) - 1 / 3) < 1e-12 and abs
 
 :::quiz
 Q: A feature called "mean of the last 7 days" is computed with `y.rolling(7).mean()` and used to predict `y` on the same day. What is wrong?
-+ The window includes the value being predicted, so the feature leaks the target
-- Rolling means can't be used with trees
++ The window includes the value being predicted
+- Rolling means can't be used as inputs to tree-based models
 - Seven days is too short a window
 - Nothing, as long as the data is sorted by time
-E: Shift the series by at least one step (or by the forecast horizon) before computing window statistics.
+E: The feature leaks the target. Shift the series by at least one step (or by the forecast horizon) before computing window statistics.
 
 Q: Why did gradient-boosted trees trained across all series dominate the M5 competition but not M4?
-+ M5 had many related series with prices, promotions and calendar events to learn from; M4 had varied series without such inputs
-- M5 had fewer series
-- Trees can't model seasonality
-- M4 banned machine learning
-E: Global ML models shine when they can share patterns across series and use informative external inputs.
++ M5's series were related, and came with useful inputs
+- M5 had fewer series, so each of them got more of the training
+- Trees can't model seasonality, and M4's series all had some
+- M4 banned machine learning, so only statistical models entered
+E: M5 had prices, promotions and calendar events to learn from, and M4 didn't. Global ML models shine when they can share patterns across series and use informative external inputs.
 
 Q: A model is trained with the pinball loss at q = 0.9. Roughly what fraction of actual values should fall below its forecasts on new data?
 = 0.9
@@ -199,16 +199,16 @@ Q: Each unsold item costs £2 and each missed sale costs £8. Which quantile of 
 E: The newsvendor rule: missed-sale cost / (missed-sale cost + unsold cost) = 8 / 10.
 
 Q: What is the main drawback of the recursive multi-step strategy?
-+ Each forecast is fed back in as an input, so errors compound over the horizon
-- It needs a separate model for every horizon
++ Each forecast is fed back in, so errors compound
+- It needs a separate model for every horizon, which takes far longer to train and maintain
 - It can't use lag features
 - It only works for one-step forecasts
 E: Direct and multi-output strategies avoid compounding, at the cost of more models or a more complex model.
 
 Q: You train a demand model using the actual daily temperature as a feature. Why might it disappoint in production?
-+ At forecast time only a temperature forecast is available, so the model was trained on information it won't have
-- Temperature is never related to demand
-- Tree models can't use continuous features
++ It won't have the actual temperature in advance
+- Temperature is never related to demand once the season is known
+- Tree models can't use continuous features such as temperature
 - Temperature data contains no seasonality
-E: Train on the values you will actually have when forecasting, such as historical weather forecasts.
+E: At forecast time only a temperature forecast is available. Train on the values you will actually have when forecasting, such as historical weather forecasts.
 :::

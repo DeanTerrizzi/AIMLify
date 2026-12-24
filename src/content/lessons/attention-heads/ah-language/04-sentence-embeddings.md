@@ -176,15 +176,15 @@ For pooling, multiply by the mask with an extra axis, `mask[..., None]`, sum ove
 
 :::quiz
 Q: Why does mean pooling need the attention mask?
-+ Without it, padding vectors are averaged in, so a sentence's embedding would depend on what else was in its batch
++ Otherwise the padding would be averaged in
 - The mask tells the model which tokens are nouns
-- It makes the embedding longer
-- Mean pooling only works on the [CLS] token
-E: Padding is an artefact of batching and must not change the result.
+- It makes the embedding longer for longer texts
+- Mean pooling only works on the special [CLS] token
+E: A sentence's embedding would then depend on what else was in its batch. Padding is an artefact of batching and must not change the result.
 
 Q: You must search 10 million passages per query in about 100 ms, as accurately as possible. Which design fits?
-+ A bi-encoder with a nearest-neighbour index to retrieve candidates, then a cross-encoder to rerank the top few hundred
-- A cross-encoder over every passage
++ A bi-encoder to find candidates, then a cross-encoder to rerank
+- A cross-encoder over every passage, split between enough machines to finish in time
 - Only a cross-encoder, with no first stage
 - Re-embedding the whole corpus for each query
 E: Each stage does what it's good at: the bi-encoder scales, and the cross-encoder is accurate on a short list.

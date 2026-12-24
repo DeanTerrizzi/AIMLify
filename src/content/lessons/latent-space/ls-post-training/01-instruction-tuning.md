@@ -102,26 +102,26 @@ Shift first: predictions are `logits[:-1]`, targets are `tokens[1:]`, and the ma
 
 :::quiz
 Q: Why is the SFT loss usually computed only on the assistant's tokens?
-+ The model should learn to produce responses, not to imitate user and system messages
-- Prompt tokens can't be tokenised
++ The model should learn to produce responses, not prompts
+- Prompt tokens can't be tokenised in the same way as the tokens of an answer
 - It makes the model ignore the prompt
 E: The prompt is still read as context; it just isn't a training target.
 
 Q: What did the LIMA study suggest?
-+ A small, carefully curated SFT set can go a long way, because most knowledge comes from pretraining
-- Instruction tuning needs millions of examples
-- Pretraining is unnecessary
-E: Its "superficial alignment hypothesis" says SFT mainly teaches format and style.
++ A small, carefully chosen set can go a long way
+- Instruction tuning needs millions of examples to work
+- Pretraining is unnecessary if the examples are good
+E: The study's "superficial alignment hypothesis" says that most knowledge comes from pretraining, and SFT mainly teaches format and style.
 
 Q: You serve an open model with another family's chat template. What is the likely result?
-+ Silently degraded, sometimes erratic responses, because the special tokens don't match training
-- An immediate crash
++ Worse and sometimes erratic responses, with no error
+- An immediate crash, because the tokenizer refuses any symbols that it doesn't know
 - Better responses
-E: Templates are part of the model's training distribution.
+E: Templates are part of the model's training distribution, and the special tokens no longer match it.
 
 Q: Which practice helps reduce catastrophic forgetting during fine-tuning?
-+ Mixing general-purpose data into the fine-tuning set and using a low learning rate
-- Training for many more epochs
-- Removing the chat template
++ Mixing in general-purpose data
+- Training for many more epochs on it
+- Removing the chat template from the data
 E: Narrow data at high learning rates overwrites general skills.
 :::

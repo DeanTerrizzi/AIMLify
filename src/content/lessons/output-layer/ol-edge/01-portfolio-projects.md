@@ -76,14 +76,14 @@ Q: What's a good first contribution to a large open-source ML library?
 E: Small, useful contributions build trust with maintainers.
 
 Q: What do Kaggle competitions not exercise well?
-+ Problem framing, data collection and deployment
-- Validation discipline
-- Feature engineering
++ Framing the problem and deploying
+- Validation discipline, since scores are hidden
+- Feature engineering, as the data is fixed
 E: The problem and data are handed to you, unlike in most jobs.
 
 Q: What should a project README show on its first screen?
-+ The problem in one sentence, key results, a demo and how to run it
-- The full commit history
++ The problem, key results, a demo and how to run it
+- The full commit history, which proves that you wrote every line of the code yourself
 - Your entire resume
 E: Busy reviewers decide within a couple of minutes.
 :::

@@ -88,16 +88,16 @@ Q: A GPU has 1,000 TFLOP/s of compute and 4 TB/s of memory bandwidth. What is it
 E: Ridge = peak / bandwidth = 10¹⁵ / (4 × 10¹²) = 250.
 
 Q: Why is generating one token at a time with batch size 1 memory-bound?
-+ Every weight must be read from memory to perform only about two FLOPs with it
-- The GPU's compute is too slow
-- Tokens are large data structures
-E: An arithmetic intensity near 1 is far below the ridge point.
++ Each weight it reads is used only once
+- The GPU's compute is too slow to keep up with it
+- Tokens are large data structures that fill the memory
+E: That's only about two FLOPs per weight. An arithmetic intensity near 1 is far below the ridge point.
 
 Q: What does FlashAttention mainly reduce?
-+ Traffic to the GPU's main memory, by keeping attention tiles in fast on-chip memory
-- The number of attention heads
++ Traffic to the GPU's main memory
+- The number of attention heads, by merging those that learn similar patterns
 - The number of model parameters
-E: It turns a memory-bound computation into one that uses the hardware far better.
+E: It works on tiles that stay in fast on-chip memory. It turns a memory-bound computation into one that uses the hardware far better.
 
 Q: Which operations are typically memory-bound? (Select all that apply.)
 + Element-wise activations

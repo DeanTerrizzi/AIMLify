@@ -104,10 +104,10 @@ Q: A 4-stage pipeline processes 12 micro-batches per step. What fraction of time
 E: (p − 1)/(m + p − 1) = 3/15 = 0.2.
 
 Q: Why is tensor parallelism usually kept within a single node?
-+ It communicates inside every layer, which needs the fastest interconnect (like NVLink)
-- It doesn't work across nodes at all
-- It needs exactly 8 GPUs
-E: Frequent intra-layer collectives are too slow over slower inter-node links.
++ It communicates inside every layer
+- It doesn't work across nodes, as memory is separate
+- It needs exactly 8 GPUs, which is one node
+E: Frequent intra-layer collectives are too slow over slower inter-node links. Links inside a node, such as NVLink, are much faster.
 
 Q: Which techniques let you train a model whose weights don't fit on any single GPU? (Select all that apply.)
 + ZeRO-3 / FSDP sharding of parameters

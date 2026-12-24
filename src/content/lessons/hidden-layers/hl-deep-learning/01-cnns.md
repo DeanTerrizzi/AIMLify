@@ -100,10 +100,10 @@ Q: How many parameters does a 3 × 3 convolution from 3 input channels to 16 out
 E: 16 × (3 × 3 × 3 + 1) = 16 × 28 = 448.
 
 Q: What lets a CNN detect the same pattern anywhere in an image?
-+ Weight sharing: the same kernel slides over every position
-- Max pooling alone
-- Fully connected layers
-E: A shared kernel responds to its pattern wherever it appears.
++ Using the same kernel at every position
+- Max pooling alone, without any convolutions
+- Fully connected layers that see the whole image
+E: This is called weight sharing. A shared kernel responds to its pattern wherever it appears.
 
 Q: What is the receptive field of two stacked 3 × 3 convolutions (stride 1)?
 + 5 × 5

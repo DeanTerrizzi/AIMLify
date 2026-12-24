@@ -202,8 +202,8 @@ Q: A benchmark has 100 independent questions and a model scores 70%. What is the
 E: √(0.7 × 0.3 / 100) ≈ 0.046. A 3-point difference between two models is well within the noise.
 
 Q: Why does a paired comparison give a smaller error bar than comparing two independent scores?
-+ Both models answer the same questions, and much of the variation comes from questions being easy or hard for both
-- Pairing doubles the number of questions
++ Both models find the same questions easy or hard
+- Pairing doubles the number of questions that each one answers
 - Paired tests ignore the questions both models get right
 - The paired formula uses a smaller constant
 E: Differences on the same question cancel the shared difficulty, leaving only real disagreements.
@@ -213,11 +213,11 @@ Q: A model gets each token of a 10-token answer right with probability 0.9, inde
 E: 0.9¹⁰ ≈ 0.349. Smooth gains per token look like a sudden jump in exact match.
 
 Q: Why do small models often score near chance on lettered multiple-choice questions, even when they know the answer?
-+ They haven't yet learned to map the content of an option to its letter, so scoring the answer text itself (the cloze format) shows their knowledge earlier
-- Lettered questions are always harder
-- Small models can't read the letters A to D
-- The cloze format leaks the answer
-E: That's why the OLMES standard scores every model in both formats and reports the better result.
++ They haven't learned to match options to letters
+- Lettered questions are always harder, for any model
+- Small models can't read the letters A to D reliably
+- The cloze format leaks the answer to larger models
+E: Scoring the answer text itself, called the cloze format, shows their knowledge earlier. That's why the OLMES standard scores every model in both formats and reports the better result.
 
 Q: Why does scoring answers by the plain sum of log-probabilities favour short answers?
 + Each extra token multiplies in a probability below 1, so longer answers get lower totals
@@ -227,9 +227,9 @@ Q: Why does scoring answers by the plain sum of log-probabilities favour short a
 E: Dividing by the number of tokens or characters removes most of this bias.
 
 Q: A benchmark asks five questions about each of 200 passages. What does treating the 1,000 answers as independent do?
-+ It understates the error bar, because answers about the same passage tend to be right or wrong together
-- It overstates the error bar
++ It understates the error bar, as answers are correlated
+- It overstates the error bar, because there are more answers than there are passages
 - It makes no difference
 - It changes the accuracy itself
-E: A clustered standard error accounts for the correlation within each passage.
+E: Answers about the same passage tend to be right or wrong together. A clustered standard error accounts for the correlation within each passage.
 :::

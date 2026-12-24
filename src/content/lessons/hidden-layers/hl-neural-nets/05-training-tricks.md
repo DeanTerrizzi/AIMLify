@@ -91,15 +91,15 @@ Normalise along `axis=-1` with `keepdims=True`. For dropout, multiply by the boo
 
 :::quiz
 Q: What does batch normalisation use at inference time instead of batch statistics?
-+ Running averages of the mean and variance collected during training
-- The statistics of the test batch
++ Running averages from training
+- The statistics of the test batch, as in training
 - Nothing; it is removed
-E: Batch statistics would make predictions depend on which other examples are in the batch.
+E: They average each training batch's mean and variance. Batch statistics would make predictions depend on which other examples are in the batch.
 
 Q: Why do transformers use layer norm rather than batch norm?
-+ Layer norm normalises each example independently, so it works for any batch size and for variable-length sequences
-- Layer norm has no learnable parameters
-- Batch norm is too slow on GPUs
++ It works for any batch size or sequence length
+- Layer norm has no learnable parameters to store or update
+- Batch norm is too slow on GPUs, which have to wait for each batch
 E: Its statistics don't depend on the other examples in the batch.
 
 Q: With inverted dropout at p = 0.25, what factor are the kept activations multiplied by during training?

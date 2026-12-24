@@ -194,8 +194,8 @@ Q: Why is the soft-target term multiplied by T²?
 E: Without it, a high temperature would make the soft targets almost irrelevant to training.
 
 Q: A small student is fitted to a teacher with two peaks by minimising forward KL, KL(teacher ‖ student). What does it do?
-+ Spreads over both peaks, putting probability in between where the teacher has little
-- Fits one peak exactly and ignores the other
++ Spreads over both peaks and the gap between them
+- Fits one peak exactly and ignores the other, since that's the easier of the two
 - Matches the teacher exactly
 E: Forward KL is mode-covering. Reverse KL is mode-seeking.
 
@@ -210,8 +210,8 @@ Q: A teacher solves a problem 10% of the time. If you sample 8 traces, what is t
 E: 1 − 0.9⁸ ≈ 0.57. Hard problems yield few traces unless you sample more for them.
 
 Q: What did the subliminal learning experiments show?
-+ A student picked up a teacher's trait from data that seemed unrelated to it, when both shared a base model
-- Distillation always removes the teacher's flaws
-- Students can't learn from number sequences
-E: Filtering the data for meaning didn't stop the transfer.
++ A trait can pass through data that seems unrelated
+- Distillation always removes the teacher's flaws from it
+- Students can't learn anything from sequences of numbers
+E: Filtering the data for meaning didn't stop the transfer, which happened when the student and the teacher shared a base model.
 :::

@@ -195,8 +195,8 @@ Q: How many node failures can a five-node consensus cluster survive while still 
 E: A majority of five is three, so up to two nodes can fail.
 
 Q: Why does a storage service check fencing tokens on every write?
-+ So that a node that paused and lost its lease, without knowing it, can't overwrite data written by the new holder
-- To encrypt the data
++ So that a node whose lease has expired can't overwrite newer data
+- To encrypt the data, so that only the node holding the lease can read what's been written
 - To make writes faster
 - To decide which replica is the leader
 E: The token increases with every grant of the lease, so the old holder's writes carry a lower number and are refused.
@@ -216,9 +216,9 @@ Q: In Raft, why does a node refuse to vote for a candidate whose log is less up 
 E: Committed entries are on a majority, and winning needs a majority of votes, so some voter holds every committed entry and would refuse a candidate without it.
 
 Q: Why do consensus clusters have an odd number of nodes?
-+ An extra node that makes the count even adds no fault tolerance: four nodes survive one failure, like three
-- Even numbers make elections impossible
-- Raft only works with odd numbers of nodes
++ A fourth node wouldn't add any fault tolerance
+- Even numbers make elections impossible, as votes can always tie
+- Raft only works with odd numbers of nodes, by design
 - Odd numbers make the log shorter
 E: A majority of four is three, so four nodes tolerate one failure, and every write has to wait for more nodes.
 

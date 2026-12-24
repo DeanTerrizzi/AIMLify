@@ -104,10 +104,10 @@ Q: What does the causal mask prevent?
 E: Language models predict the next token, so they must not see it.
 
 Q: Why are attention scores divided by √d_k?
-+ Without scaling, dot products grow with d_k, making the softmax saturate and gradients vanish
-- To make the weights sum to 1
++ Otherwise large dot products saturate the softmax
+- To make the weights sum to 1, as a probability distribution must
 - To save memory
-E: Scaling keeps the score variance near 1 regardless of the head dimension.
+E: Dot products grow with d_k, and a saturated softmax has vanishing gradients. Scaling keeps the score variance near 1 regardless of the head dimension.
 
 Q: Which statements about multi-head attention are true? (Select all that apply.)
 + Each head has its own query, key and value projections

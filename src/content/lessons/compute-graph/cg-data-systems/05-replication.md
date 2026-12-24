@@ -241,11 +241,11 @@ Q: How do the version vectors {A: 2, B: 0} and {A: 1, B: 1} relate?
 E: Neither vector is at most the other on every counter, so both versions must be kept as siblings.
 
 Q: Why is "last write wins" risky?
-+ It silently discards one of two concurrent writes, and relies on different machines' clocks agreeing
-- It needs a leader to work
++ It silently discards one of the writes
+- It needs a leader to work, which may be unreachable
 - It keeps too many versions of each value
 - It only works with synchronous replication
-E: When writes are truly concurrent, one of them disappears without anyone being told.
+E: When writes are truly concurrent, one of them disappears without anyone being told. It also relies on different machines' clocks agreeing.
 
 Q: What is split brain?
 + Two nodes both believe they are the leader, and both accept writes

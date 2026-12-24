@@ -190,16 +190,16 @@ assert abs(sgd_stability(2.0, [0.1, 0.2], 10) - 0.24) < 1e-12, "2 × 2² × 0.3 
 
 :::quiz
 Q: In the PAC-Bayes bound, what plays the role that ln|H| plays in the union bound?
-+ KL(Q ‖ P), the divergence of the posterior from a prior fixed before seeing the data
-- The number of parameters
-- The VC dimension of the network
-E: With a uniform prior over a finite class and a posterior concentrated on one hypothesis, KL(Q ‖ P) is exactly ln|H|.
++ The KL divergence of the posterior from the prior
+- The number of parameters of the network, times the logarithm of n
+- The VC dimension of the network, divided by the sample size
+E: That's KL(Q ‖ P), with the prior P fixed before seeing the data. With a uniform prior over a finite class and a posterior concentrated on one hypothesis, KL(Q ‖ P) is exactly ln|H|.
 
 Q: Why does a flat minimum help a PAC-Bayes bound?
-+ It allows a broad posterior with low training error, and a broad posterior has small KL from a broad prior
++ A broad posterior there still has a low training error
 - Flat minima have fewer parameters
-- It makes the prior depend on the data
-E: Gaussian KL shrinks as the posterior variance approaches the prior's, but only flat regions keep the training loss low under that noise.
+- It makes the prior depend on the data, which the bound then rewards
+E: A broad posterior has a small KL from a broad prior. Gaussian KL shrinks as the posterior variance approaches the prior's, but only flat regions keep the training loss low under that noise.
 
 Q: Ridge regression with regularisation λ is β-uniformly stable. How does β scale with the number of examples n?
 + Like 1/(λn)
@@ -209,13 +209,13 @@ E: Strong convexity of the objective limits how far one changed example can move
 
 Q: According to Hardt and others (2016), which change makes SGD on a convex problem more stable?
 + Fewer steps or smaller step sizes
-- More epochs
-- Larger step sizes
+- More epochs, with the same step sizes
+- Larger step sizes, for the same number of steps
 E: The bound is 2ρ²Σηₜ/n, so the total step length is what counts: "train faster, generalise better".
 
 Q: A PAC-Bayes certificate has empirical error 0.02 and complexity term (KL + ln(2√n/δ))/n = 0.08. Which form of the bound is tighter?
-+ The kl form, about 0.13, against about 0.22 for the square-root form
-- The square-root form
++ The kl form, at about 0.13
+- The square-root form, at about 0.10
 - They are always equal
-E: When the empirical error is small, inverting the Bernoulli KL gives a bound that grows roughly linearly rather than as a square root.
+E: The square-root form gives about 0.22. When the empirical error is small, inverting the Bernoulli KL gives a bound that grows roughly linearly rather than as a square root.
 :::

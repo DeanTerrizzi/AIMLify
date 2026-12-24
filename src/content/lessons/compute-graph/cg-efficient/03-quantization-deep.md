@@ -336,8 +336,8 @@ For the zero point, divide `-lo` by the scale and round. For groups, reshape eac
 
 :::quiz
 Q: Why is bf16, not fp16, the usual 16-bit format for training?
-+ It has fp32's 8 exponent bits, so gradients and activations rarely overflow or underflow, and no loss scaling is needed
-- It has more mantissa bits than fp16
++ It has fp32's exponent range, so loss scaling isn't needed
+- It has more mantissa bits than fp16, so that small differences between gradients survive
 - It is faster on every GPU
 - It is an integer format, so rounding is exact
 E: bf16 trades precision for range. fp16 has more precision but a narrow range, which is why fp16 training needs loss scaling.
@@ -351,9 +351,9 @@ Q: Adding one bit to a uniform quantiser covering a fixed range divides the mean
 E: The step halves, and the error variance s²/12 goes with the square of the step.
 
 Q: Why can't an int8 matrix multiply simply use one scale per input channel of the activations?
-+ The input channels are the dimension being summed over, so a scale that varies along it can't be pulled out of the dot product
-- Activations don't have input channels
-- Per-channel scales need more than 8 bits
++ The channels are summed over, so the scale can't come out
+- Activations don't have input channels, because only weights do
+- Per-channel scales need more than 8 bits, so they'd overflow int8
 - It would make the weights asymmetric
 E: Scales per token and per output channel factor out of the sum. A scale that changes inside the sum would have to be applied to every term.
 
@@ -365,15 +365,15 @@ Q: SmoothQuant divides activation channel j by $s_j$ and multiplies weight colum
 E: The two scalings cancel in the product. The point is to make both factors easier to quantise.
 
 Q: In GPTQ, what happens to the rounding error of a column after it is quantised?
-+ It is spread over the columns not yet quantised, weighted by the inverse Hessian, so they can compensate
-- It is discarded
-- It is added to the bias
-- It is stored separately in fp16
-E: This is the Optimal Brain Surgeon update applied to quantisation, one column at a time.
++ The columns that are left adjust to make up for it
+- It is discarded, as each error is too small to matter
+- It is added to the bias, which stays in full precision
+- It is stored separately in fp16, and added back at inference
+E: The error is spread over the columns not yet quantised, weighted by the inverse Hessian. This is the Optimal Brain Surgeon update applied to quantisation, one column at a time.
 
 Q: You quantise a model's weights to 4 bits and leave activations in 16 bits. Prefilling long prompts at a large batch size barely gets faster. Why?
-+ Prefill at large batch is compute-bound, and weight-only quantisation doesn't reduce the arithmetic
-- 4-bit weights can't be used in prefill
++ Prefill is compute-bound, and the arithmetic hasn't changed
+- 4-bit weights can't be used in prefill, which always reads a second copy in 16 bits
 - The KV cache is quantised too
 - Prefill reads no weights
 E: Weight-only quantisation cuts bytes read, which helps memory-bound decoding. Compute-bound work needs both operands in low precision on tensor cores that support it.

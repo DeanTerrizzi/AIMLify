@@ -307,11 +307,11 @@ Q: A lookup finds a tombstone for a key in a newer run, and a value for the same
 E: Newer runs always shadow older ones. Compaction will eventually drop both the tombstone and the old value.
 
 Q: What happens if writes arrive faster than an LSM-tree can compact them?
-+ Runs pile up, reads slow down and disk use grows, until the engine throttles writes
++ Runs pile up, and reads slow down
 - Nothing, because compaction happens in the background
-- The memtable grows without limit
-- The engine switches to a B-tree
-E: Compaction backlog causes write stalls and latency spikes, so it is worth monitoring.
+- The memtable grows until it takes all the memory
+- The engine switches to a B-tree for new writes
+E: Disk use grows too, until the engine throttles writes. Compaction backlog causes write stalls and latency spikes, so it is worth monitoring.
 
 Q: Which query gains most from column-oriented storage?
 + The average of one column over a billion rows

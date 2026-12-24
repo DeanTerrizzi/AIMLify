@@ -182,16 +182,16 @@ In `viterbi`, `cand[a, b] = score[a] + log pair[a, b]` is the best score ending 
 
 :::quiz
 Q: What determines the cost of variable elimination with the best ordering?
-+ The graph's treewidth: the largest factor created has treewidth + 1 variables
-- The number of edges
-- The number of observed variables
-E: Trees have treewidth 1, so elimination is linear; an n × n grid has treewidth n.
++ The graph's treewidth
+- The number of edges in the graph
+- The number of variables that have been observed
+E: The largest factor created has treewidth + 1 variables. Trees have treewidth 1, so elimination is linear; an n × n grid has treewidth n.
 
 Q: On a tree with n nodes, how does computing all n marginals with belief propagation compare with computing one?
-+ It costs about twice as much, because two sweeps of messages give every marginal
-- It costs n times as much
-- It's impossible without loops
-E: The messages computed for one marginal are reused for all the others.
++ It costs about twice as much
+- It costs n times as much, because each marginal needs its own sweep
+- It can't be done at all
+E: Two sweeps of messages, one in each direction, give every marginal. The messages computed for one marginal are reused for all the others.
 
 Q: Which algorithm decodes turbo and LDPC codes?
 + Loopy belief propagation
@@ -200,14 +200,14 @@ Q: Which algorithm decodes turbo and LDPC codes?
 E: McEliece and others (1998) showed turbo decoding is loopy BP. It has no general guarantees but works superbly on these sparse graphs.
 
 Q: Mean-field inference on the 2-D Ising grid predicts the phase transition at βJ = 0.25. The true value is about 0.44. Why the discrepancy?
-+ Mean field ignores correlations between spins, which makes it overconfident and predicts ordering too early
-- Mean field is exact on grids
-- The true value applies only to 1-D chains
-E: Each spin sees only its neighbours' averages, so it overstates how much alignment their influence produces.
++ Mean field ignores the correlations between spins
+- Mean field is exact on grids, so the quoted true value must be wrong
+- The true value applies only to 1-D chains, not to two-dimensional grids
+E: Each spin sees only its neighbours' averages, so it overstates how much alignment their influence produces. That makes it overconfident, and it predicts ordering too early.
 
 Q: What does the Viterbi algorithm compute?
-+ The single most probable joint assignment of a chain, by max-product with backpointers
-- The marginal distribution at each position
++ The most probable joint assignment of a chain
+- The marginal distribution at each position, one at a time
 - The partition function
-E: Replace sums by maxima in forward–backward and trace back the choices.
+E: It's max-product with backpointers: replace the sums of the forward pass by maxima, and trace the best choices back from the end.
 :::

@@ -222,11 +222,11 @@ Q: What is the Switch auxiliary loss, without its α factor, when tokens and rou
 E: E × Σ (1/E)(1/E) = 1. Total collapse onto one expert gives E.
 
 Q: Why does Switch weight its single chosen expert by the full softmax probability, rather than renormalising over the chosen expert?
-+ A renormalised gate over one expert is always 1, so the router would get no gradient from the main loss
-- It makes the experts smaller
++ Otherwise the router would get no gradient from the loss
+- It makes the experts smaller, so that more of them fit on each of the GPUs
 - It prevents tokens from being dropped
 - Renormalising is too expensive to compute
-E: The router learns only through the gates of the experts it chose, so the gate must depend on the router's scores.
+E: Renormalised over one expert, the gate is always 1. The router learns only through the gates of the experts it chose, so the gate must depend on the router's scores.
 
 Q: In DeepSeek-V3's bias balancing, what does an expert's bias affect?
 + Only which experts are chosen; the gate values use the unbiased scores
@@ -240,8 +240,8 @@ Q: How many ways can a token choose 2 of 16 experts?
 E: 16 × 15 / 2 = 120. Choosing 8 of 64 allows about 4.4 billion, the motivation for fine-grained experts.
 
 Q: Why is expert-choice routing rarely used in decoder-only language models?
-+ A token's routing depends on the other tokens in the batch, which can leak information from later tokens into earlier ones
-- It always leaves some experts idle
++ Information can leak from later tokens to earlier ones
+- It always leaves some of the experts idle, which wastes memory
 - It cannot use more than one expert per token
 - It requires a separate router for every layer and token
 E: Experts choose among all the tokens in a batch, including future ones in the same sequence.

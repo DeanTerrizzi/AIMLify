@@ -140,23 +140,23 @@ Q: What is the difference between a Docker image and a container?
 E: You build an image once and can start many containers from it.
 
 Q: Why copy requirements.txt and install packages before copying the rest of the code?
-+ Code changes often and dependencies rarely, so the slow install layer stays cached
-- pip can't see files copied later
-- Docker requires that order
-- It makes the image run faster
-E: Docker rebuilds from the first changed layer onwards, so put rarely changing steps first.
++ So the slow install layer stays cached
+- pip can't see files that are copied later on
+- Docker requires that order in every Dockerfile
+- It makes the image smaller and faster to run
+E: Docker rebuilds from the first changed layer onwards, so put rarely changing steps first. Code changes often, and dependencies rarely.
 
 Q: Where should an API key used by a container come from?
-+ Injected at run time from a secrets manager or environment variable
-- Written into the Dockerfile
++ A secrets manager or an environment variable, at run time
+- Written into the Dockerfile, so that every copy of the image has the same key
 - Copied into the image in a config file
 - Hard-coded in the source
 E: Anyone who can pull an image can read every layer, so secrets must never be baked in.
 
 Q: You train on cheap spot instances. What must your training script do?
-+ Save checkpoints regularly and resume from the latest one
-- Use a larger batch size
++ Save checkpoints and resume from them
+- Use a larger batch size, to finish sooner
 - Avoid GPUs
-- Run without logging
+- Run without logging, to save on storage
 E: The provider can reclaim spot machines at short notice; checkpoints make that a minor delay instead of lost work.
 :::

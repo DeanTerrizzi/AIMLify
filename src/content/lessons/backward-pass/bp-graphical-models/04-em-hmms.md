@@ -195,30 +195,30 @@ In the forward pass, `(alpha[t - 1] @ A) * B[:, obs[t]]` gives the unnormalised 
 
 :::quiz
 Q: Why can't the log-likelihood decrease during EM?
-+ The E-step makes the ELBO equal the log-likelihood, the M-step raises the ELBO, and the log-likelihood is always at least the ELBO
-- Because the log-likelihood is convex
++ The M-step raises a lower bound that touches it
+- Because the log-likelihood is convex, so that every update must go uphill
 - Because the M-step uses gradient descent with a small step
-E: log p(x|θ) = ELBO + KL, with the KL zero right after the E-step and never negative.
+E: The E-step makes the ELBO equal the log-likelihood, the M-step raises the ELBO, and the log-likelihood is never below the ELBO. log p(x|θ) = ELBO + KL, with the KL zero right after the E-step and never negative.
 
 Q: A Gaussian mixture's likelihood grows without limit during EM. What has happened?
-+ A component has collapsed onto a single point with its variance shrinking to zero
-- The data contain too many points
++ A component has collapsed onto a single data point
+- The data contain too many points, so their likelihoods add up without limit
 - EM has found the global maximum
-E: The likelihood is unbounded for Gaussian mixtures. A variance floor or a prior on the variances prevents it.
+E: Its variance is shrinking to zero, so its density there grows without bound. The likelihood is unbounded for Gaussian mixtures. A variance floor or a prior on the variances prevents it.
 
 Q: An HMM has K = 10 states and a sequence of length T = 1,000. About how many multiply-adds does the forward algorithm need, counting T·K²?
 = 100000 ~ 20000
 E: T·K² = 1,000 × 100 = 100,000, against 10¹⁰⁰⁰ terms for the naive sum over state paths.
 
 Q: What is the Kalman filter, in the language of this lesson?
-+ The forward algorithm for an HMM whose hidden state is continuous and whose dynamics and observations are linear and Gaussian
-- A neural network for time series
-- The M-step of Baum–Welch
-E: The Kalman smoother is the corresponding forward–backward pass.
++ The forward algorithm for a linear-Gaussian model
+- A neural network for time series, trained by backpropagation through time
+- The M-step of Baum–Welch, applied to one observation at a time
+E: The hidden state is continuous, and the dynamics and observations are linear with Gaussian noise. The Kalman smoother is the corresponding forward–backward pass.
 
 Q: In what sense is a VAE related to EM?
-+ It is amortised variational EM: an encoder outputs an approximate posterior and the encoder and decoder are trained together on the ELBO
-- It is exactly EM with Gaussian mixtures
++ It's variational EM with an encoder that does the E-step
+- It's exactly EM with a mixture of Gaussians, with one component per pixel
 - It uses the forward algorithm
-E: Instead of optimising q separately for each data point, the encoder predicts it in one pass.
+E: This is called amortised inference: the encoder outputs an approximate posterior, and it's trained together with the decoder on the ELBO. Instead of optimising q separately for each data point, the encoder predicts it in one pass.
 :::

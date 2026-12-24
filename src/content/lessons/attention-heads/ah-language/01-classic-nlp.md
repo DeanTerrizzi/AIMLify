@@ -202,11 +202,11 @@ Q: A collection has 10,000 documents and the word "transformer" appears in 100 o
 E: ln(10,000 / 100) = ln(100) ≈ 4.61.
 
 Q: Why add bigrams to a bag-of-words sentiment classifier?
-+ They keep short phrases such as "not good", whose meaning the separate words don't carry
-- They make the feature matrix smaller
-- They remove the need for TF-IDF weighting
++ They keep phrases such as "not good"
+- They make the feature matrix smaller, so it trains faster
+- They replace TF-IDF weighting
 - They let the model read whole sentences in order
-E: Bigrams restore a little local word order at the cost of many more features.
+E: The separate words don't carry the meaning of such a phrase. Bigrams restore a little local word order at the cost of many more features.
 
 Q: A language model gives the four tokens of a test text probabilities 0.1, 0.5, 0.25 and 0.2. What is its perplexity on that text?
 = 4.47 ~ 1%

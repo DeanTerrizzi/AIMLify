@@ -118,8 +118,8 @@ Q: If σ(z) = 0.8, what is the derivative of the sigmoid at that z?
 E: σ'(z) = σ(z)(1 − σ(z)) = 0.8 × 0.2 = 0.16.
 
 Q: Backpropagation is best described as…
-- a way to choose the learning rate
-+ the chain rule applied backwards through a computation, reusing intermediate results
+- a way to choose the learning rate for each layer
++ the chain rule applied backwards
 - a numerical approximation using finite differences
-E: Backprop computes exact gradients efficiently with the chain rule; finite differences are for checking.
+E: Backprop computes exact gradients with the chain rule, and reuses intermediate results to do it efficiently. Finite differences are for checking.
 :::

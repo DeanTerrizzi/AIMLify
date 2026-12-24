@@ -122,9 +122,9 @@ For Elo, look up both ratings (defaulting to `start`), compute the winner's expe
 
 :::quiz
 Q: A judge model prefers whichever answer is shown first 65% of the time, whatever the quality. What's the standard fix?
-+ Run each comparison twice with the order swapped, and count a win only when both verdicts agree
-- Always put your preferred system first
-- Use a bigger judge and ignore the bias
++ Judge both orders, and count only wins that agree
+- Always put your preferred system first, so the bias is constant
+- Use a bigger judge, and ignore whatever bias is left
 - Ask the judge to be fair in the prompt
 E: Swapping cancels position bias; inconsistent verdicts become ties or are discarded.
 

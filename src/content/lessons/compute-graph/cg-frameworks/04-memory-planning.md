@@ -219,34 +219,34 @@ Q: Tensor A (4 MB) is live at steps 0–2, B (6 MB) at steps 1–3, and C (5 MB)
 E: Step 3 has B and C live together: 6 + 5 = 11. Steps 1 and 2 have A and B: 10.
 
 Q: `nvidia-smi` shows far more GPU memory in use than your tensors add up to. What is the usual reason?
-+ PyTorch's caching allocator keeps freed blocks reserved for reuse
-- The GPU duplicates every tensor
++ PyTorch keeps freed blocks for reuse
+- The GPU duplicates every tensor in case of errors
 - Gradients are always stored twice
-- The driver leaks memory on every step
-E: Compare `memory_allocated()`, which counts tensors, with `memory_reserved()`, which counts the cache too.
+- The driver leaks a little memory on every step
+E: Its caching allocator holds on to them. Compare `memory_allocated()`, which counts tensors, with `memory_reserved()`, which counts the cache too.
 
 Q: A validation loop, run without `torch.no_grad()`, appends `loss` (not `loss.item()`) to a list for every batch, and memory grows until it crashes. Why?
-+ Each loss tensor keeps its autograd graph alive, and with it that batch's saved activations
-- Python lists can't hold tensors
-- The optimiser stores every loss
-- Appending to a list allocates GPU memory
-E: Nothing calls `backward()` here, so nothing frees the saved activations while the loss is still in the list. Turn gradients off for evaluation, and store Python numbers.
++ Each loss tensor keeps its graph alive
+- Python lists can't hold tensors without copying them
+- The optimiser stores every loss that it has seen
+- Appending to a list allocates memory on the GPU
+E: The graph holds that batch's saved activations. Nothing calls `backward()` here, so nothing frees the saved activations while the loss is still in the list. Turn gradients off for evaluation, and store Python numbers.
 
 Q: With 64 layers, which checkpoint interval does the square-root rule suggest?
 = 8 ~ 0
 E: √64 = 8: 8 checkpoints, and at most about 8 recomputed activations at a time, instead of 64 saved activations.
 
 Q: What does selective recomputation recompute?
-+ Cheap operations with large outputs, such as element-wise activations and attention's softmax, while keeping matrix-multiplication outputs
-- Every layer, from the input
++ Cheap operations with large outputs, such as activations
+- Every layer, starting from the input, so that nothing at all has to be stored on the way
 - Only the matrix multiplications
 - The optimiser step
-E: It saves much of the memory of full checkpointing for a small fraction of the extra compute.
+E: Attention's softmax is another example, while the outputs of matrix multiplications are kept. It saves much of the memory of full checkpointing for a small fraction of the extra compute.
 
 Q: A request for 2 GB fails with out-of-memory, although 3 GB is free in total. What is the likely cause?
-+ Fragmentation: the free memory is in pieces, none of which is 2 GB
-- The GPU reserves 1 GB for itself
++ No single free piece is as large as 2 GB
+- The GPU reserves 1 GB of its memory for itself
 - Memory can't be reused within a step
-- The request was rounded up to 4 GB
-E: Fixed shapes and the allocator's expandable segments reduce fragmentation.
+- The request was rounded up to 4 GB by the allocator
+E: This is called fragmentation. Fixed shapes and the allocator's expandable segments reduce fragmentation.
 :::

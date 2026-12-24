@@ -102,10 +102,10 @@ Use `re.sub` for punctuation and articles, then `" ".join(text.split())`. For F1
 
 :::quiz
 Q: Your prompt change raises the golden-set score from 81% to 84% on 100 examples. What should you do before declaring victory?
-+ Check the uncertainty (e.g. bootstrap) and look at which examples changed in both directions
-- Ship it; 3 points is a clear win
-- Double the temperature and re-run
-E: On 100 examples a 3-point change is often within noise, and it may hide new failures.
++ Check whether the change is within the noise
+- Ship it; 3 points is a clear win on 100 examples
+- Double the temperature, and run both prompts again
+E: On 100 examples a 3-point change is often within noise, and it may hide new failures. A bootstrap shows the uncertainty, and reading the examples that changed shows the failures.
 
 Q: Which are known biases of LLM-as-judge evaluation? (Select all that apply.)
 + Preferring longer answers
@@ -121,8 +121,8 @@ Q: For an LLM that writes Python functions, what is the most meaningful metric?
 E: Many correct programs look different from the reference; tests measure what matters.
 
 Q: Where do the most valuable golden-set examples usually come from?
-+ Real (anonymised) user requests, plus failures you've observed
-- Randomly generated strings
++ Real user requests and past failures
+- Randomly generated strings, which cover inputs that nobody would think of
 - The model's own outputs
-E: Real traffic and past failures reflect what the system actually faces.
+E: Real traffic and past failures reflect what the system actually faces. Anonymise the requests first.
 :::

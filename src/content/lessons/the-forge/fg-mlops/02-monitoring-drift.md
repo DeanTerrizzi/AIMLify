@@ -93,8 +93,8 @@ Edges from `np.quantile(ref, np.arange(1, bins) / bins)`; bin indices with `np.s
 
 :::quiz
 Q: The share of transactions flagged as fraud jumps from 0.5% to 4% overnight, before any labels arrive. What should you suspect first?
-+ An upstream data problem or a sudden input shift; check feature distributions and pipelines
-- The model got better
++ An upstream data problem, or a shift in the inputs
+- The model got better, and now finds fraud that it had missed before
 - Nothing; prediction distributions don't matter
 E: Prediction drift is an early warning even without labels, and pipeline bugs are a common cause.
 
@@ -105,14 +105,14 @@ Q: Fraudsters change tactics so that the same features now mean something differ
 E: P(y | x) changed: the mapping the model learned no longer holds.
 
 Q: A feature's PSI is 0.32. What does the common rule of thumb say?
-+ A significant shift that needs investigation
-- Stable
-- Too small to measure
-E: Above 0.25 is usually treated as a major change.
++ A significant shift
+- Stable, with normal variation
+- Too small to measure reliably
+E: Above 0.25 is usually treated as a major change. It needs investigating.
 
 Q: Why can't you rely only on accuracy to monitor a loan-default model?
-+ Defaults are only known months later, so quality metrics lag far behind
-- Accuracy can't be computed for loans
++ Defaults are only known months later
+- Accuracy can't be computed for loans, because every loan has a different size
 - The model has no labels at all
 E: Delayed labels mean you need proxies like input and prediction drift in the meantime.
 :::

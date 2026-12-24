@@ -114,8 +114,8 @@ Walk the history backwards, keeping each message while it fits *together with* t
 
 :::quiz
 Q: Why isn't it best to give an agent as much context as possible?
-+ Cost and latency grow with every token, and models use information less reliably as contexts get long and noisy
-- Models refuse prompts over a certain length
++ Long, noisy contexts cost more and are used less reliably
+- Models refuse prompts over a certain length, which is well below the stated limit
 - Context windows are always too small to matter
 - Extra context is ignored, so it does no harm
 E: Give the model what the next step needs, and leave out what it doesn't.
@@ -128,9 +128,9 @@ Q: A coding agent has to read 40 files to answer one question about the codebase
 E: The sub-agent's context absorbs the reading; the main agent receives only the result.
 
 Q: What should a good compaction summary keep?
-+ Decisions made, open problems and key facts needed for the next steps
-- The full text of every tool result
-- Only the user's first message
++ Decisions, open problems and key facts
+- The full text of every tool result, in order
+- Only the user's first message, which states the goal
 - Nothing: start fresh each time
 E: Compaction trades detail for space, so keep what later steps depend on.
 

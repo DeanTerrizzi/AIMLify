@@ -85,25 +85,25 @@ assert list(robust_outliers([9, 9, 10, 10, 10, 11, 11, 15.5, 4.5])) == [False] *
 :::quiz
 Q: Two clusters are far apart in a t-SNE plot. What can you conclude?
 - They are far apart in the original space
-+ Very little on its own: t-SNE distances between clusters aren't reliable
-- The model has overfit
++ Very little on its own
+- The model has overfit the two clusters
 E: t-SNE preserves neighbourhoods, not global distances or cluster sizes.
 
 Q: Why use the median and MAD instead of the mean and standard deviation for outlier detection?
-+ Extreme values barely affect the median and MAD, but they inflate the mean and standard deviation
-- They are faster to compute
++ Extreme values barely affect them
+- They are faster to compute, which matters when there are many points
 - They only work on normal data
-E: Outliers can hide themselves by distorting non-robust statistics.
+E: Outliers can hide themselves by inflating the mean and standard deviation, which aren't robust.
 
 Q: What is the intuition behind Isolation Forest?
-+ Anomalies are few and different, so random splits isolate them in fewer steps
-- Anomalies form their own dense cluster
++ Random splits isolate anomalies quickly
+- Anomalies form their own dense cluster, far from the rest
 - It reconstructs each point from its neighbours
-E: Short average path length in random trees means easy to isolate, which means unusual.
+E: Anomalies are few and different. Short average path length in random trees means easy to isolate, which means unusual.
 
 Q: You have 500 labelled fraud cases and millions of normal transactions. What is usually the strongest approach?
-+ A supervised classifier, evaluated by precision at the top of the alert list
-- Unsupervised t-SNE clustering
++ A supervised classifier trained on the labels
+- Unsupervised t-SNE clustering, which doesn't need any labels at all
 - Ignore the labels and use a z-score
-E: Even modest numbers of labels give a supervised model a big advantage.
+E: Even modest numbers of labels give a supervised model a big advantage. Judge it by precision at the top of the alert list.
 :::

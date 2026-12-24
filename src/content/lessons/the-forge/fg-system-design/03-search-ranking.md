@@ -97,8 +97,8 @@ Q: Which approach optimises the quality of the whole ranked list?
 E: Listwise methods like LambdaMART target list metrics such as NDCG.
 
 Q: Why are cross-encoders usually used only for re-ranking the top results?
-+ They read the query and each document together, which is accurate but too slow for thousands of candidates
-- They can't be trained
-- They only work for short queries
-E: Cheap retrieval narrows the candidates; the expensive model polishes the top.
++ They're too slow for thousands of documents
+- They can't be trained on more than a few documents
+- They only work for short queries and short documents
+E: They read the query and each document together, which is accurate but costly. Cheap retrieval narrows the candidates; the expensive model polishes the top.
 :::

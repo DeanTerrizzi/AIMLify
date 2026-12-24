@@ -105,15 +105,15 @@ Q: Why can byte-level BPE encode any input string?
 E: Unknown text simply splits into byte tokens, so there's never an out-of-vocabulary token.
 
 Q: What does increasing vocabulary size do, all else equal?
-+ Shortens token sequences but enlarges the embedding and output matrices
-- Lengthens token sequences
++ Shortens sequences, but enlarges the model's matrices
+- Lengthens token sequences, because every word has more pieces to choose from
 - Has no effect on model size
 E: Each extra token adds a row to the embedding matrix and a column to the output layer.
 
 Q: Without any position information, what happens to self-attention?
-+ It can't distinguish word order: permuting the input just permutes the output
-- It becomes causal
-- It stops working entirely
++ It can't tell one word order from another
+- It becomes causal, so it only looks backwards
+- It stops working entirely, and returns zeros
 E: Attention is permutation-equivariant, so "dog bites man" and "man bites dog" would look the same.
 
 Q: RoPE makes the attention score between positions m and n depend on…

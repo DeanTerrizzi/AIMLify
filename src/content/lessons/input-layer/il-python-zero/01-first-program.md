@@ -123,10 +123,10 @@ Q: Which type is the value 3.0?
 E: Anything with a decimal point is a float, even if the fractional part is zero.
 
 Q: Your program fails with a long traceback. Where should you look first?
-+ The last line, which names the error and what went wrong
-- The first line
++ The last line, which names the error
+- The first line, which is where the program stopped
 - Nowhere: restart the app
-- The middle line
+- The middle line, which is the one that matters
 E: Python lists where the error happened, then ends with the error type and message. Start reading from the bottom.
 
 Q: In Python, what does learning_rate = 0.01 do?

@@ -94,10 +94,10 @@ Q: Two non-zero vectors have a dot product of 0. What does that tell you?
 E: x·y = ‖x‖‖y‖cos θ, and with non-zero lengths that is 0 only when cos θ = 0, i.e. θ = 90°.
 
 Q: Why is cosine similarity popular for comparing document embeddings?
-+ It compares direction and ignores length, so long and short texts on the same topic still match
++ It compares direction and ignores length
 - It is always faster to compute than the dot product
-- It works only for vectors with positive entries
-E: Dividing by the norms removes magnitude, leaving only how well the vectors align.
+- It works only for positive entries
+E: Dividing by the norms removes magnitude, leaving only how well the vectors align. A long text and a short one on the same topic still match.
 
 Q: For unit-length vectors x and y with cosine similarity 0.5, what is the squared Euclidean distance ‖x − y‖²?
 = 1

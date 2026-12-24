@@ -125,23 +125,23 @@ Q: A model takes 0.4 s to produce its first token and then 20 ms per output toke
 E: 0.4 + 300 × 0.02 = 6.4 seconds.
 
 Q: Why can temperature 0 still give different outputs on repeated calls?
-+ GPU arithmetic isn't exactly reproducible across batch sizes and hardware, so tiny numerical differences can change a token
-- Temperature 0 means maximum randomness
-- The model learns from each request
++ Rounding differences can tip the choice of a token
+- Temperature 0 means maximum randomness, not the minimum
+- The model learns a little from each request it receives
 - Providers add noise on purpose
 E: Floating-point addition isn't associative, and the order of operations changes with batching. A near-tie between two tokens can flip, and the rest of the answer diverges from there.
 
 Q: A support bot sometimes invents refund policies. What is the most effective first step?
-+ Retrieve the actual policy documents, tell the model to answer only from them, and allow "I don't know"
-- Raise the temperature
-- Make the system prompt longer
-- Switch to a smaller model
-E: Grounding plus permission to abstain removes the pressure to make something up.
++ Have it answer only from retrieved policy documents
+- Raise the temperature, so that it considers more options
+- Make the system prompt longer, with a list of past mistakes
+- Switch to a smaller model, which makes up less by itself
+E: Let it say "I don't know" too. Grounding plus permission to abstain removes the pressure to make something up.
 
 Q: What does self-consistency do?
-+ Samples several answers and takes the most common one, using agreement as a confidence signal
-- Fine-tunes the model on its own outputs
++ Samples several answers and takes the most common
+- Fine-tunes the model on its own outputs until it always gives the same answer
 - Forces the model to repeat the question
 - Sets the temperature to zero
-E: For questions with one right answer, majority voting over samples is usually more accurate than a single sample.
+E: For questions with one right answer, majority voting over samples is usually more accurate than a single sample. How often the samples agree also tells you how confident to be.
 :::

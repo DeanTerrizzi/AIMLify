@@ -91,8 +91,8 @@ Q: Your model can't reach near-zero loss on a single batch of 20 examples. What 
 E: Any reasonable network should memorise 20 examples. Failing to is a red flag.
 
 Q: Training loss is smooth but validation loss jumps around from epoch to epoch, and evaluating the same checkpoint twice gives different numbers. What's the likely cause?
-+ The model is still in training mode during evaluation (dropout/batch norm active)
-- The learning rate is too low
++ The model is still in training mode when evaluated
+- The learning rate is too low, so the weights keep moving between evaluations
 - The data isn't shuffled
 E: Dropout and batch-norm batch statistics make evaluation random; call model.eval().
 

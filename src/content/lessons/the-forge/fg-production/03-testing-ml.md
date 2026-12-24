@@ -154,9 +154,9 @@ Q: Which of these suggest a slice-based release gate is needed? (Select all that
 E: Averages hide regressions on segments; gates should check the important slices.
 
 Q: Predictions change when you shuffle the order of examples within a batch. What does that suggest?
-+ Examples are leaking into each other, for example through batch normalisation in training mode or a padding bug
-- The model is well regularised
-- The random seed is fixed
++ The examples are leaking into each other
+- The model is well regularised, by the noise of batches
+- The random seed is fixed, so the order matters more
 - Nothing: predictions always vary with batch order
-E: Each example's prediction should depend only on that example.
+E: Each example's prediction should depend only on that example. Common causes are batch normalisation in training mode and a padding bug.
 :::

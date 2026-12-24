@@ -313,11 +313,11 @@ Each operator method calls `_emit` with the arguments in the right order: `__rsu
 
 :::quiz
 Q: A function contains `if x.sum() > 0:`, and is captured by a tracer that records whatever happened with one real example input. What goes wrong?
-+ The graph contains only the branch that example took, so it gives wrong answers for inputs that should take the other branch
-- Tracing fails with an error every time
++ The graph contains only the branch that the example took
+- Tracing fails with an error every time, because Python's if can't be recorded by any tracer
 - The graph runs both branches and averages them
 - Nothing, because tracing records both branches
-E: Stand-ins without values can't branch, so a tracer either raises an error, as JAX does, or silently records one branch. Graph-level control flow, such as `where` or `cond`, avoids the problem.
+E: Inputs that should take the other branch then get wrong answers. Stand-ins without values can't branch, so a tracer either raises an error, as JAX does, or silently records one branch. Graph-level control flow, such as `where` or `cond`, avoids the problem.
 
 Q: A jitted function contains a Python `for` loop of 1,000 iterations. What does the trace contain?
 + 1,000 copies of the loop body, which makes compilation slow
@@ -327,27 +327,27 @@ Q: A jitted function contains a Python `for` loop of 1,000 iterations. What does
 E: The loop runs at trace time. A loop primitive such as `lax.scan` keeps it as one operation.
 
 Q: Sentences of every length from 1 to 512 tokens are fed to a compiled model with fixed shapes. What is the usual fix for constant recompilation?
-+ Pad inputs to a few bucket sizes, or mark the length as dynamic
-- Turn off the compiler's cache
++ Pad the inputs to a few bucket sizes
+- Turn off the compiler's cache of earlier versions
 - Recompile in a background thread
-- Truncate every sentence to one token
-E: Each new shape means a new trace. A handful of buckets bounds the number of compilations, at the cost of some wasted padding.
+- Truncate every sentence to the length of the shortest
+E: Each new shape means a new trace. A handful of buckets bounds the number of compilations, at the cost of some wasted padding. Marking the length as dynamic is another option.
 
 Q: What is a graph break in `torch.compile`?
-+ A point where capture stops, the code it can't capture runs as ordinary Python, and a new graph starts afterwards
-- An error that stops the program
-- A guard that has failed
++ A point where capture stops and plain Python runs
+- An error that stops the program at an unsupported line
+- A guard that has failed, so the graph is thrown away
 - A part of the graph removed by dead-code elimination
-E: Breaks are legal but costly: smaller graphs give the compiler fewer chances to fuse and plan.
+E: A new graph starts after the code that can't be captured. Breaks are legal but costly: smaller graphs give the compiler fewer chances to fuse and plan.
 
 Q: A traced graph computes a = x + y, b = y + x, c = a × b and d = 3 × x, and returns only c. After dead-code elimination and common-subexpression elimination, treating + and × as commutative, how many nodes are left?
 = 2 ~ 0
 E: d is dead, and b duplicates a, leaving a = x + y and c = a × a.
 
 Q: Why does JAX make you pass random keys explicitly?
-+ A random generator hidden in global state would be read once at trace time, and pure functions are what make transformations like jit and vmap safe
-- Explicit keys generate better random numbers
++ A hidden global generator would be read only once, when tracing
+- Explicit keys generate better random numbers, because each of them is chosen by a person
 - GPUs can't produce random numbers without them
 - It makes code shorter
-E: Anything outside a function's inputs is invisible to the trace, or frozen into it as a constant.
+E: Anything outside a function's inputs is invisible to the trace, or frozen into it as a constant. Pure functions are what make transformations like jit and vmap safe.
 :::

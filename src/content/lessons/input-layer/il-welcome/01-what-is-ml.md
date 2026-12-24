@@ -78,8 +78,8 @@ Knowing when *not* to train a model is a senior skill, and interviewers notice i
 :::quiz
 Q: What is the central problem that makes machine learning hard?
 - Making training run fast enough
-+ Performing well on new data the model has never seen
-- Storing large datasets
++ Performing well on new data
+- Storing and moving large datasets
 - Choosing a programming language
 E: Fitting the training data is easy with a flexible enough model. Generalising to unseen data is the real challenge.
 

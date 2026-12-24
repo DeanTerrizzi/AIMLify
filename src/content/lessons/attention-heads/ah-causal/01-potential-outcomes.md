@@ -193,8 +193,8 @@ Boolean masks do most of the work: `effect[t == 1].mean()` averages over the tre
 
 :::quiz
 Q: What is the fundamental problem of causal inference?
-+ For each unit we observe only one potential outcome, so individual effects are never directly seen
-- Causal effects are always zero on average
++ We never see both potential outcomes for one unit
+- Causal effects are always zero on average, once there's enough data
 - Randomised experiments are too expensive
 - Potential outcomes can't be measured in the same units
 E: The counterfactual outcome is missing by definition, which makes causal inference a missing-data problem.
@@ -204,15 +204,15 @@ Q: The treated group averages 50 and the untreated group 40. Without treatment, 
 E: ATT = E[Y(1) | T=1] − E[Y(0) | T=1] = 50 − 45 = 5. The other 5 of the naive difference of 10 is selection bias: 45 − 40.
 
 Q: Why does random assignment remove selection bias?
-+ It makes treatment independent of the potential outcomes, so both groups would have fared the same without treatment
-- It makes the treatment effect the same for everyone
-- It removes measurement error from the outcome
-- It guarantees large samples
++ It makes treatment independent of the potential outcomes
+- It makes the treatment effect the same for every person in the trial
+- It removes the measurement error from the outcome that's recorded
+- It guarantees samples that are large enough to be representative
 E: Randomisation balances everything, measured or not, on average. Effects can still vary between people.
 
 Q: Which situation breaks SUTVA's no-interference assumption?
 + Vaccinating some people protects their unvaccinated neighbours
-- Treatment is assigned by a coin
+- Treatment is assigned by a coin, so that one group happens to end up larger than the other
 - Some patients drop out of the study
 - The outcome is measured a year later
 E: One unit's treatment changes another's outcome, so each unit no longer has just two potential outcomes.

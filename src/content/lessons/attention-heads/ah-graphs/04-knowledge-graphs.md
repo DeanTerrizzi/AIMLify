@@ -166,16 +166,16 @@ Q: In a 2D TransE model, e_h = (1, 2) and r = (3, −1). What is the score of a 
 E: e_h + r = (4, 1), which is 3 away from (4, 4), so the score is −3.
 
 Q: Why does TransE struggle with a symmetric relation such as *married to*?
-+ h + r ≈ t and t + r ≈ h force r ≈ 0, which drags every couple to a single point
-- It can't store more than one relation
++ It forces r ≈ 0, which puts each couple at a single point
+- It can't store more than one relation, so that all of them share the same vector
 - Symmetric relations have no tails
 - Its vectors must have unit length
-E: DistMult, ComplEx and RotatE can all represent symmetric relations.
+E: Both h + r ≈ t and t + r ≈ h have to hold. DistMult, ComplEx and RotatE can all represent symmetric relations.
 
 Q: Why can't DistMult model *parent of*?
-+ Its score stays the same when head and tail swap, so it can't tell parent-of-child from child-of-parent
-- It has too few parameters per entity
-- It can't handle relations between people
++ Its score is the same when head and tail swap
+- It has too few parameters per entity to store a family
+- It can't handle relations between two people at all
 - Its scores are always negative
 E: ComplEx breaks this symmetry by conjugating the tail's complex vector.
 
@@ -188,15 +188,15 @@ Q: The ranks of three test answers are 1, 4 and 2. What is the mean reciprocal r
 E: (1 + 1/4 + 1/2) / 3 ≈ 0.583.
 
 Q: What was wrong with the FB15k and WN18 benchmarks?
-+ Many test triples had their inverse in the training set, so a simple rule could answer them
-- They contained no symmetric relations
++ Many test triples had their inverse in training
+- They contained no symmetric relations, which are hard
 - Their test sets were larger than their training sets
-- Every entity had exactly one relation
-E: FB15k-237 and WN18RR remove the inverse pairs and are the versions to use.
+- Every entity had exactly one relation to one other
+E: A simple rule could answer those. FB15k-237 and WN18RR remove the inverse pairs and are the versions to use.
 
 Q: What kind of question is GraphRAG designed for?
-+ Broad questions about a whole collection, such as its main themes, answered from summaries of the graph's communities
-- Questions about a single exact quote
++ Broad questions about a whole collection of documents
+- Questions about a single exact quote, which the graph stores word for word
 - Arithmetic questions
 - Questions that need no retrieval at all
 E: No single chunk holds the answer to a global question, so chunk retrieval struggles. Community summaries cover the whole collection.

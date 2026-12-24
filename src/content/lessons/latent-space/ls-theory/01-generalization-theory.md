@@ -89,14 +89,14 @@ Q: What is the VC dimension of linear classifiers (with a bias) in 2 dimensions?
 E: In d dimensions it's d + 1. Three points in general position can be shattered; no set of four can.
 
 Q: What did experiments fitting random labels show about deep networks?
-+ They have enough capacity to memorise noise, so capacity-based bounds can't explain their generalisation on real data
-- They can't fit random labels
-- They generalise well even on random labels
-E: Perfect training accuracy on random labels means test accuracy at chance, while real labels generalise, so the explanation lies elsewhere.
++ They have enough capacity to memorise noise
+- They can't fit random labels, however long they train
+- They generalise well even when the labels are random
+E: With random labels, test accuracy stays at chance, while the same network generalises well with real ones. So capacity alone can't explain why deep networks generalise, and neither can bounds based on it.
 
 Q: Why does the bound include ln|H| rather than |H|?
-+ The union bound adds failure probabilities, and solving the exponential tail bound turns that sum into a logarithm
-- Larger classes always generalise better
++ The tail bound is exponential, so solving it takes a logarithm
+- Larger classes always generalise better, so the bound must grow slowly as more are added
 - It's an approximation that only holds for small classes
-E: |H| · 2e^{−2nε²} ≤ δ gives n ≥ (ln|H| + ln(2/δ))/(2ε²).
+E: The union bound adds up the failure probabilities of all |H| hypotheses, so |H| · 2e^{−2nε²} ≤ δ gives n ≥ (ln|H| + ln(2/δ))/(2ε²).
 :::

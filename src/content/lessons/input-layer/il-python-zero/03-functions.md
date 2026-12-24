@@ -136,8 +136,8 @@ Q: def scale(values, factor=2.0) is called as scale([1, 2]). What is factor insi
 E: The caller didn't pass factor, so the default 2.0 is used.
 
 Q: Why prefer return over print inside a function that computes a result?
-+ return gives the value back so the rest of the program can use it
-- print is slower
++ return lets the rest of the program use the value
+- print is slower, because it has to write every character to the screen
 - return also shows the value on screen
 - print can't show numbers
 E: print only displays; it doesn't hand the value back to the caller.

@@ -264,16 +264,16 @@ Q: In the toy model of superposition, what makes a network store more features t
 E: When features rarely appear together, the small interference from non-orthogonal directions costs little, and the ReLU filters it out.
 
 Q: Why does the L1 penalty make an SAE underestimate how strongly features are present?
-+ It charges for every unit of activation, so smaller latents lower the loss even at some cost in reconstruction
++ Smaller latents always cost less
 - It sets latents below a threshold to zero
 - It makes the decoder directions longer
-E: TopK and JumpReLU SAEs avoid this by controlling how many latents fire, not how large they are.
+E: The penalty charges for every unit of activation, so shrinking a latent pays even when it hurts the reconstruction. TopK and JumpReLU SAEs avoid this by controlling how many latents fire, not how large they are.
 
 Q: Without any sparsity penalty, why don't an SAE's latents line up with the true features?
-+ Many different sets of directions reconstruct the data equally well, and only sparsity singles out the features
-- The SAE can't learn without a penalty
++ Many sets of directions reconstruct the data equally well
+- The SAE can't learn without a penalty, because its loss is always exactly zero
 - The decoder becomes zero
-E: In the lab, two directions can rebuild every 2-D point, so the latents settle wherever training leaves them.
+E: In the lab, two directions can rebuild every 2-D point, so the latents settle wherever training leaves them. Only sparsity singles out the features.
 
 Q: A latent for "starts with S" doesn't fire on "short", because a latent for "short" handles it. What is this called?
 + Feature absorption
@@ -282,8 +282,8 @@ Q: A latent for "starts with S" doesn't fire on "short", because a latent for "s
 E: Sparsity rewards absorption, which makes latents unreliable as classifiers for their apparent concept.
 
 Q: Which evaluation best checks that an SAE preserves what the model computes?
-+ Splicing its reconstructions into the model and measuring how much the language-modelling loss rises
-- Counting its latents
-- Reading its top-activating examples
++ The model's loss with its reconstructions spliced in
+- The number of its latents that fire on a typical token
+- A reading of the top-activating examples of each latent
 E: Variance explained can look good while the missing part still matters for the model's behaviour.
 :::

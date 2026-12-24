@@ -289,18 +289,18 @@ Q: According to Muennighoff and colleagues' fit, about how many epochs of repeat
 E: Up to about 4 epochs, repeated tokens are worth almost as much as new ones. Beyond about 16, extra repetition adds almost nothing.
 
 Q: What did FineWeb-Edu use to decide which pages to keep?
-+ A small classifier trained on a large model's ratings of each page's educational value
-- The number of links pointing to each page
++ A classifier trained on a large model's ratings
+- The number of links pointing to each page from others
 - A list of banned words
-- Human ratings of every page
+- Human ratings of every page, from several annotators
 E: A large model rated a sample of pages from 0 to 5, a cheap classifier learned to predict the ratings, and pages scoring 3 or more were kept.
 
 Q: Why might deduplicating across all crawls give worse models than deduplicating within each crawl?
-+ Good pages crawled many times get removed, leaving proportionally more low-quality pages that happen to be unique
-- It is too slow to finish
-- Duplicates improve a model's accuracy
-- It removes every page from older crawls
-E: FineWeb found that global deduplication left a lower-quality mix than deduplicating each crawl separately.
++ Good pages are the ones that get removed most
+- It is too slow to finish, so some crawls are left out
+- Duplicates improve a model's accuracy on rare facts
+- It removes every page from the older crawls, good or bad
+E: They're crawled many times, so what remains has proportionally more low-quality pages that happen to be unique. FineWeb found that global deduplication left a lower-quality mix than deduplicating each crawl separately.
 
 Q: Why do teams anneal on their best data at the end of pretraining?
 + Data seen while the learning rate decays has an outsized effect on the final model
@@ -314,8 +314,8 @@ Q: A document consists of 12 lines, and 6 of them are identical copies of one li
 E: The first copy is new; the other 5 repeat it: 5/12 ≈ 41.7%, above a 30% threshold.
 
 Q: Why must data ablations use benchmarks on which small models score above chance?
-+ Otherwise the small models' scores are noise, and the comparison between datasets shows nothing
-- Large models ignore benchmarks
++ Otherwise the scores are noise, and show nothing
+- Large models ignore benchmarks that small models can't do, so nothing could be compared
 - Benchmarks are only valid for small models
 - It makes training faster
 E: Ablations train small models, so the benchmarks need to show a clear signal at that scale.

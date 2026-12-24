@@ -77,18 +77,18 @@ Q: Under the EU AI Act's risk-based approach, which of these uses is treated as 
 E: Employment decisions are listed among high-risk uses; the others pose little risk to people's rights.
 
 Q: What is automation bias?
-+ The tendency of people to over-trust automated suggestions, even when they're wrong
-- A model's tendency to favour automated inputs
++ People's tendency to over-trust automated suggestions
+- A model's tendency to favour inputs that were produced by another automated system
 - Bias introduced by automatic labelling
 - The preference of engineers for automated tests
 E: It's why human oversight needs time, training, information and authority to disagree.
 
 Q: A team proposes an AI system that affects people's access to credit. What should come first?
-+ An impact assessment: who's affected, what can go wrong, and how it will be mitigated and monitored
++ An assessment of its impact on people
 - Training the most accurate model possible
 - A press release
-- Choosing a cloud provider
-E: Risk assessment shapes every later decision, including whether to build the system.
+- Choosing a cloud provider that can host it
+E: It asks who's affected, what can go wrong, and how that will be mitigated and monitored. Risk assessment shapes every later decision, including whether to build the system.
 
 Q: Why build governance checks into the ML pipeline rather than relying only on a policy document?
 + Automated checks run on every release, while documents are easy to skip

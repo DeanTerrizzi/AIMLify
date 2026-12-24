@@ -151,9 +151,9 @@ Q: A tool times out because of a brief network problem. Where is the best place 
 E: Transient failures are the harness's job; don't spend model calls, or confuse the model, on them.
 
 Q: Why does each step of a long agent run cost more than the one before?
-+ Each model call re-reads the whole growing history of messages and tool results
++ Each call re-reads the whole history
 - Providers raise prices during long sessions
-- Tools charge more as they're used
+- Tools charge more each time they're used again
 - The model's weights grow
 E: Input tokens accumulate, so long runs need budgets, and trimming or summarising old steps.
 

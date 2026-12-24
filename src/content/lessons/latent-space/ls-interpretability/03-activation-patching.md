@@ -202,32 +202,32 @@ Write a helper that runs both inputs and returns their logit differences, since 
 
 :::quiz
 Q: Why is the logit difference usually preferred to the probability of the right answer as a patching metric?
-+ It's linear in the residual stream, so contributions add up, and it doesn't saturate near 0 or 1
-- It's always positive
++ It's linear in the residual stream, so contributions add up
+- It's always positive, so that the effects of two components can never cancel out
 - It doesn't need a corrupted prompt
 E: Probabilities squash large changes into small ones near 0 and 1, hiding effects.
 
 Q: Two heads each carry the answer, and either alone is enough. What does noising one of them show?
-+ Almost no effect, because the other head covers for it
++ Almost no effect
 - A full loss of performance
 - Exactly half the effect
-E: Noising tests necessity, and in an OR circuit neither part is necessary. Denoising either one would restore everything.
+E: The other head covers for it. Noising tests necessity, and in an OR circuit neither part is necessary. Denoising either one would restore everything.
 
 Q: Why is zero ablation often a poor way to remove a component?
-+ Zero may be an activation the model never produces, so the network can break for unrelated reasons
-- It's too slow to compute
++ Zero may be a value the model never produces
+- It's too slow to compute, as every other activation has to be recalculated
 - It changes the model's weights
-E: Mean or resample ablation keeps activations in their normal range while removing input-specific information.
+E: The network can then break for unrelated reasons. Mean or resample ablation keeps activations in their normal range while removing input-specific information.
 
 Q: When does attribution patching badly underestimate an effect?
-+ When the effect flows through a unit that is switched off in the corrupted run, where the gradient is zero
-- When the model is very large
++ When the effect goes through a unit that's off
+- When the model is very large, with many layers to cross
 - When clean and corrupted prompts differ by one token
-E: It's a linear approximation around the corrupted run, so it can't see a unit switching back on.
+E: It's a linear approximation around the corrupted run, where a switched-off unit has zero gradient, so it can't see the unit switching back on.
 
 Q: Removing a head barely changes the output, yet patching shows it carries the answer. What's a likely explanation?
-+ Self-repair: other components compensate when it's removed
-- The head is a probe
++ Other components compensate for it
+- The head is a probe, which reads the answer without passing it on
 - The metric is broken
-E: Backup heads and the "Hydra effect" mean ablation can understate a component's normal role.
+E: This is called self-repair. Backup heads and the "Hydra effect" mean ablation can understate a component's normal role.
 :::

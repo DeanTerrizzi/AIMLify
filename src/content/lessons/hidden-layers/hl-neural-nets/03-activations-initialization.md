@@ -104,16 +104,16 @@ Q: What is the maximum value of the sigmoid's derivative?
 E: σ'(z) = σ(z)(1 − σ(z)), largest at z = 0 where it is 0.5 × 0.5 = 0.25.
 
 Q: Why did ReLU help deep networks train?
-+ Its gradient is exactly 1 for positive inputs, so it doesn't shrink gradients as they pass back
-- It is bounded between 0 and 1
-- It has no parameters
++ Its gradient is exactly 1 for positive inputs
+- It is bounded between 0 and 1, so activations stay small
+- It has no parameters, unlike the sigmoid and tanh functions
 E: Saturating activations shrink gradients at every layer; ReLU doesn't on its active side.
 
 Q: What goes wrong if every weight in a layer starts at the same value?
-+ All units compute the same thing and get identical gradients, so they never differentiate
-- The network trains faster
++ All its units learn exactly the same thing
+- The network trains faster at first, but then overfits its training data
 - Nothing, as long as the value is small
-E: Random initialisation is needed to break the symmetry between units.
+E: They compute the same output and get identical gradients. Random initialisation is needed to break the symmetry between units.
 
 Q: With He initialisation, what is the weight variance for a layer with 256 inputs?
 = 2/256

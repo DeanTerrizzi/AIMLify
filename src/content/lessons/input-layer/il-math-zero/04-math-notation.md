@@ -113,7 +113,7 @@ Q: For L(w) = (w − 3)², what is argmin over w of L(w)?
 E: The loss is smallest (zero) when w = 3. argmin returns that value of w, not the minimum loss itself.
 
 Q: What does θ̂ (theta hat) usually denote?
-+ An estimate of θ, for example the parameters learned from data
++ An estimate of θ
 - The largest possible θ
 - θ squared
 - The true but unknown θ

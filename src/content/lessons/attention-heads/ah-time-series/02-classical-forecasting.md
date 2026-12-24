@@ -185,11 +185,11 @@ Q: Exponential smoothing with α = 0.3: what weight does the observation from tw
 E: The weights are α, α(1 − α), α(1 − α)², …, so the third most recent gets 0.3 × 0.7² = 0.147.
 
 Q: Why do damped trends often forecast better than Holt's straight line over long horizons?
-+ Real trends rarely continue for ever, and damping flattens the forecast instead of extrapolating indefinitely
-- Damping removes seasonality
-- Damping makes prediction intervals narrower
++ Real trends rarely continue for ever
+- Damping removes seasonality, which is the main source of error in a long forecast
+- Damping makes intervals narrower
 - Damped models need no parameters
-E: Damped trends are consistently among the strongest performers in forecasting competitions.
+E: Damping flattens the forecast instead of extrapolating the line. Damped trends are consistently among the strongest performers in forecasting competitions.
 
 Q: For simple exponential smoothing with α = 0.5, how many times larger is the forecast variance 5 steps ahead than 1 step ahead?
 = 2

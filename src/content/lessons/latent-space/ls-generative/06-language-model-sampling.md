@@ -111,8 +111,8 @@ Q: Token probabilities are 0.6, 0.25, 0.1 and 0.05. How many tokens does top-p =
 E: 0.6 alone is below 0.8; 0.6 + 0.25 = 0.85 reaches it.
 
 Q: Why does beam search tend to produce bland text in open-ended generation?
-+ The highest-probability sequences are generic and repetitive, unlike typical human text
-- It samples too randomly
++ The likeliest sequences are generic and repetitive
+- It samples too randomly, so that one odd word throws off the rest of the sentence
 - It can only produce one token
 E: Human writing is rarely the single most probable continuation.
 

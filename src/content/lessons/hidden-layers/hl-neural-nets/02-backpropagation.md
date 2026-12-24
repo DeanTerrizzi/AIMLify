@@ -121,8 +121,8 @@ Q: For Z = XW with X of shape (32, 100) and W of shape (100, 10), what is the sh
 E: ∂L/∂W = Xᵀ(∂L/∂Z) has W's shape, (100, 10).
 
 Q: Why does training large networks use so much memory?
-+ Intermediate activations from the forward pass must be stored for the backward pass
-- Gradients are stored as strings
-- Backpropagation computes each gradient many times
++ The forward pass's activations must be stored
+- Gradients are stored as text, which takes several bytes for every digit
+- Each gradient is computed many times
 E: Every layer's activations are needed to compute gradients on the way back. Activation checkpointing trades recomputation for memory.
 :::

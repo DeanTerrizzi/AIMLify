@@ -158,8 +158,8 @@ For each group, collect the indices of its members, its actual positives, its ac
 
 :::quiz
 Q: A hiring model is never shown applicants' gender, yet its recommendations still differ by gender. What's the most likely reason?
-+ Other features, such as previous employers, hobbies or career gaps, act as proxies for gender
-- The model secretly stores the gender column
++ Other features, such as hobbies, act as proxies for it
+- The model secretly stores the gender column, and uses it when making a prediction
 - Gender differences can't come from data
 - The training run was too short
 E: Removing an attribute doesn't remove the information other features carry about it.
@@ -175,17 +175,17 @@ Q: Group A's selection rate is 50% and group B's is 35%. What is group B's impac
 = 0.7 ~ 1%
 E: 0.35 / 0.50 = 0.70, below 0.8, which the rule treats as evidence of adverse impact.
 
-Q: Two groups have different base rates, and your scores are calibrated within each group. Can you also make their false positive and false negative rates equal?
-+ Not unless the model is perfect: with different base rates, these criteria conflict
-- Yes, with group-specific thresholds
+Q: Two groups have different base rates, and your model's precision is the same for both. Can its false positive and false negative rates also be the same for both?
++ Not unless the model is perfect
+- Yes, with a separate threshold for each group
 - Yes, by collecting more data
 - Only for the larger group
 E: Bayes' rule links PPV, TPR, FPR and the base rate, so they can't all match when base rates differ.
 
 Q: A health system ranks patients for extra care by predicted future healthcare spending. Patients from a group with less access to care get lower scores at the same level of illness. What kind of bias is this?
-+ Measurement bias: spending is a poor proxy for need
-- Representation bias
-- Aggregation bias
-- Evaluation bias
++ Measurement bias: spending isn't need
+- Representation bias: too few patients are in the data
+- Aggregation bias: one model is used for all groups
+- Evaluation bias: the test set differs from the patients
 E: The label measures something different from what the system is meant to target.
 :::

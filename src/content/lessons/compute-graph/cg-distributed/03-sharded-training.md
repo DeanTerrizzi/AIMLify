@@ -219,22 +219,22 @@ Q: Per training step, how many times the communication of ordinary data parallel
 E: Two all-gathers and one reduce-scatter (3 × (n − 1)/n of the parameter bytes) against one all-reduce (2 × (n − 1)/n).
 
 Q: In a tensor-parallel MLP, why is the first matrix split by columns and the second by rows?
-+ Each GPU can then apply the activation to its own slice without communicating, and one all-reduce at the end sums the partial outputs
-- Columns are always faster to multiply than rows
-- It halves the number of parameters
-- It avoids the need for any communication at all
-E: The activation acts elementwise, so a column split keeps it local. Splitting the first matrix by rows would leave partial sums that must be combined before the activation.
++ Each GPU can then apply the activation by itself
+- Columns are always faster to multiply than rows are on a GPU
+- It halves the number of parameters that each layer needs
+- It avoids the need for any communication at all in the MLP
+E: The activation acts elementwise, so a column split keeps it local. Splitting the first matrix by rows would leave partial sums that must be combined before the activation. With the column split first, one all-reduce at the end sums the partial outputs.
 
 Q: A pipeline has 8 stages and 32 micro-batches, with no interleaving. What percentage of the time is the bubble?
 = 17.9 ~ 0.2
 E: (p − 1)/(m + p − 1) = 7/39 ≈ 17.9%.
 
 Q: Which part of a transformer's activation memory does FlashAttention remove?
-+ The attention matrices, which grow with the square of the sequence length
-- The weights of the MLP
++ The attention matrices
+- The weights of the MLP, which it reads again in the backward pass
 - The layer inputs
 - The optimiser state
-E: FlashAttention recomputes attention scores in the backward pass instead of storing them, which removes the 5as/h term.
+E: These grow with the square of the sequence length. FlashAttention recomputes attention scores in the backward pass instead of storing them, which removes the 5as/h term.
 
 Q: In ring attention, what is passed from GPU to GPU around the ring?
 + Blocks of keys and values

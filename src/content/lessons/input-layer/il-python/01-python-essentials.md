@@ -139,8 +139,8 @@ Q: What does `{w: i for i, w in enumerate(["b", "a"])}` produce?
 E: `enumerate` gives (index, item) pairs, and the comprehension maps each word to its index.
 
 Q: Why are generators useful for feeding data to a model?
-+ They produce items one at a time, so the whole dataset never has to sit in memory
-- They make Python code run on the GPU
++ They produce items one at a time, to save memory
+- They make Python code run on the GPU, which speeds up loading
 - They automatically shuffle the data
 E: Generators are lazy: each batch is created only when it is needed.
 

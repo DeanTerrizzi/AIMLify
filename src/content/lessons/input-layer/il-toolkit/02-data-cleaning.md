@@ -93,10 +93,10 @@ assert list(clean(edges)["age"]) == [0, 120], "Ages of exactly 0 and 120 are val
 
 :::quiz
 Q: Why should you deduplicate before splitting into train and test sets?
-+ Duplicates split across both sets let the model "predict" test examples it memorised
-- Duplicates make training slower
++ A copy in both sets leaks test examples
+- Duplicates make training slower, and cost more to store
 - pandas cannot split data that contains duplicates
-E: Leaked duplicates inflate test scores and hide overfitting.
+E: The model gets to "predict" test examples it has already memorised. Leaked duplicates inflate test scores and hide overfitting.
 
 Q: A feature has a long right tail (incomes from 0 to 10 million). Which transformations are common? (Select all that apply.)
 + Log-transforming the values
@@ -105,8 +105,8 @@ Q: A feature has a long right tail (incomes from 0 to 10 million). Which transfo
 E: Logs and clipping tame extremes without throwing away the information in them.
 
 Q: You see a large spike of events at exactly 00:00:00 on the first of each month. What is the most likely explanation?
-- Users are most active at midnight
-+ A default or placeholder timestamp is being filled in for missing values
+- Users are most active at midnight, once the new month's quota starts
++ A placeholder is filled in for missing times
 - It is a daylight-saving-time effect
 E: Suspiciously round timestamps usually mean defaults or batch processing times, not real events.
 :::

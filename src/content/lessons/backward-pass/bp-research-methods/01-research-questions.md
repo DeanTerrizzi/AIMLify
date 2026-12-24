@@ -210,8 +210,8 @@ Q: Your prior that an idea works is 50%. A pilot is positive 80% of the time if 
 E: 0.5 × 0.8 / (0.5 × 0.8 + 0.5 × 0.2) = 0.4 / 0.5 = 0.8.
 
 Q: What's the fairest reading of an AI-generated paper scoring well at a workshop?
-+ Carrying out narrow, cheap-to-test ideas is becoming automatable, but one workshop paper out of three isn't evidence of main-conference research ability
-- AI systems can now replace human researchers
-- The review process failed and should be ignored
-E: The result is real and notable, but workshops accept far more papers than main conferences, and choosing important questions remains the hard part.
++ It's real progress on narrow ideas, and no more than that
+- AI systems can now replace human researchers at every stage of the work
+- The review process failed, so the result and the paper should be ignored
+E: Carrying out narrow, cheap-to-test ideas is becoming automatable. But one accepted workshop paper out of three isn't evidence of main-conference research ability: workshops accept far more papers than main conferences, and choosing important questions remains the hard part.
 :::

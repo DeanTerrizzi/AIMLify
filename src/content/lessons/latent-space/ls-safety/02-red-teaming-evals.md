@@ -174,9 +174,9 @@ Q: A model fails all 20 attempts at a dangerous task. What is the upper end of t
 E: z²/(n + z²) = 3.84 / 23.84 ≈ 0.16. Twenty clean attempts can't rule out a 16% success rate.
 
 Q: Why does best-of-N jailbreaking work so well?
-+ The attacker needs only one success in many random variations, while the defence must hold on every one
-- Each variation is carefully optimised by hand
-- Random capitalisation disables the model's training
++ One success is enough, among many random variations
+- Each variation is carefully optimised by hand, to find the words that the model ignores
+- Random capitalisation turns the training off
 E: The attacker gets a pass@k; the defender needs a pass^k.
 
 Q: What is sandbagging?
@@ -186,14 +186,14 @@ Q: What is sandbagging?
 E: Fine-tuning on a few demonstrations, or adding noise to the weights, can reveal it.
 
 Q: An evaluation asks five questions about each of 40 passages. Why might the naive standard error be misleading?
-+ Answers about the same passage are correlated, so there is less independent information than 200 questions suggest
++ Answers about one passage are correlated
 - Each passage should count as one question
 - Standard errors only apply to multiple choice
-E: Clustered standard errors account for the correlation.
+E: So there's less independent information than 200 questions suggest. Clustered standard errors account for the correlation.
 
 Q: A small uplift study finds no statistically significant effect. What should you conclude?
-+ Little, unless the study had enough power to detect an effect of the size that matters
-- The model provides no uplift
++ Little, unless it had the power to detect one
+- The model provides no uplift, because a real effect would always show up
 - The model is safe to release
 E: With 25 people per group, only very large effects are reliably detected.
 :::

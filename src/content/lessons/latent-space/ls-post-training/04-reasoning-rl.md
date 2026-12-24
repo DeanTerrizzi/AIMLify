@@ -102,24 +102,24 @@ assert pass_at_k(5, 3, 3) == 1.0, "With only 2 wrong answers, any 3 samples incl
 
 :::quiz
 Q: What makes a reward "verifiable"?
-+ It can be checked automatically and reliably, such as a matching maths answer or passing unit tests
-- A human verifies every sample
-- It comes from a reward model
-E: Verifiable rewards are harder (though not impossible) to hack than learned reward models.
++ It can be checked automatically
+- A human verifies every sample by hand
+- It comes from a reward model that's been tested
+E: Examples are a matching maths answer and passing unit tests. Verifiable rewards are harder (though not impossible) to hack than learned reward models.
 
 Q: In GRPO, what replaces PPO's learned value function?
-+ The mean and spread of rewards within a group of responses to the same prompt
-- A larger reward model
++ The average reward of a group of responses
+- A larger reward model, which scores every token of the answer instead of the end
 - Nothing: GRPO uses raw rewards
-E: Each response's advantage is its reward relative to its siblings.
+E: The responses answer the same prompt. Each one's advantage is its reward relative to the group's mean, usually divided by the group's spread.
 
 Q: You sample 10 solutions and 2 are correct. What is the unbiased estimate of pass@1?
 = 0.2
 E: pass@1 = c/n.
 
 Q: What did DeepSeek find about small models and reasoning?
-+ Distilling a large reasoning model's traces into small models beat running RL on the small models directly
-- Small models can't learn to reason at all
-- RL works better than distillation at every size
++ Distilling into them beat training them with RL
+- Small models can't learn to reason at all, by any method
+- RL works better than distillation at every model size
 E: Distillation transfers the reasoning behaviour cheaply.
 :::

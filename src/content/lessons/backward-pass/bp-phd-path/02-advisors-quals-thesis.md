@@ -190,9 +190,9 @@ Q: What usually matters more for a good PhD experience?
 E: Your advisor shapes your problems, training and day-to-day experience far more than the institution's name.
 
 Q: What makes a pair (student, advisor) a blocking pair?
-+ Both would rather be matched to each other than keep their current matches
++ Both prefer each other to their current matches
 - The student is unmatched
-- The advisor is over capacity
+- The advisor is over capacity, with more students than places
 E: A blocking pair has a mutual incentive to break away, which is what makes a matching unstable.
 
 Q: In student-proposing deferred acceptance, what do students get?
@@ -208,8 +208,8 @@ Q: In the UK, what is a viva?
 E: The most common outcome is a pass with minor corrections.
 
 Q: A student and advisor relationship has gone badly wrong. What's usually the best first step?
-+ Talk early, to the advisor if possible or to a co-advisor or the director of graduate studies
++ Talk to someone early
 - Wait until the thesis is submitted
 - Stop attending meetings
-E: Problems caught early are much easier to fix, and changing advisors is usually survivable.
+E: That's the advisor if possible, or a co-advisor or the director of graduate studies. Problems caught early are much easier to fix, and changing advisors is usually survivable.
 :::

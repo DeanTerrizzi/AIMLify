@@ -84,15 +84,15 @@ Q: Why can an RNN process sequences of any length with a fixed number of paramet
 E: Weight sharing across time is the recurrent idea.
 
 Q: Why do plain RNNs struggle with long-range dependencies?
-+ Gradients through many time steps vanish or explode, like in a very deep network
-- They cannot store numbers larger than one
++ Gradients through many steps vanish or explode
+- They cannot store numbers larger than one, so long sums are cut off
 - They only see the last input
-E: Backprop through time multiplies by the recurrent weights at every step.
+E: Backprop through time multiplies by the recurrent weights at every step. An unrolled RNN behaves like a very deep network.
 
 Q: What gives the LSTM a protected path for gradients through time?
-+ The additive update of its cell state, controlled by gates
-- Its use of ReLU activations
-- Dropout between time steps
++ The additive update of its cell state
+- Its use of ReLU activations at every step
+- Dropout between time steps, which thins them
 E: c_t = f ⊙ c_{t−1} + i ⊙ c̃ lets information (and gradients) flow with little shrinkage when the forget gate is near 1.
 
 Q: Which RNN weaknesses did the transformer address? (Select all that apply.)

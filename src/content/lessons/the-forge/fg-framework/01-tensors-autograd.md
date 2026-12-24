@@ -168,21 +168,21 @@ In each operation, wrap plain numbers in `Value`, build `out` with its parents, 
 
 :::quiz
 Q: In `c = a * b + a`, why must the backward functions use `+=` rather than `=`?
-+ `a` is used twice, and its gradient is the sum of both contributions
-- `+=` is faster in Python
-- `=` would make the gradient negative
++ `a` is used twice, so two gradients add up
+- `+=` is faster in Python, as it works in place
+- `=` would make the gradient of `a` negative instead
 E: Gradients from every use of a value add up; overwriting would keep only the last one.
 
 Q: Why does backward() process nodes in reverse topological order?
-+ So each node's gradient is complete before it passes gradient to its own inputs
-- Because Python lists are reversed by default
++ So each gradient is complete before it's passed on
+- Because Python lists are reversed by default, and the graph is stored in a list
 - To minimise memory use
 E: A node's gradient depends on every node that uses it, which all come later in the forward order.
 
 Q: Why do PyTorch training loops call optimizer.zero_grad() every step?
-+ Gradients accumulate across backward() calls, so they must be reset
-- It moves the model to the GPU
-- It resets the learning rate
++ Gradients add up across backward() calls
+- It moves the model to the GPU at the start of a step
+- It resets the learning rate to its starting value
 E: Without it, each step would use the sum of all previous gradients.
 
 Q: For y = tanh(x) with y = 0.5, what is dy/dx?

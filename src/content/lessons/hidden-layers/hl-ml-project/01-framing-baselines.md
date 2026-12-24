@@ -101,30 +101,30 @@ Q: What should you pin down first when someone asks for "a model to reduce churn
 E: Without a decision and a moment of prediction, you can't define the label, the features or the metric.
 
 Q: 99% of customers don't churn. A model scores 99% accuracy. What do you conclude?
-+ Nothing yet: always predicting "no churn" also scores 99%
-- It's an excellent model
++ Nothing yet: a constant "no" also scores 99%
+- It's an excellent model that's ready for production
 - It's overfitting
-- The data must be leaked
+- The data must be leaked, as 99% is impossible
 E: Compare every model with the trivial baseline before celebrating.
 
 Q: Which feature is unusable for predicting churn on Monday morning?
-+ Whether the customer contacted support on Tuesday
-- Number of logins last month
-- Plan type
-- Account age
++ Whether they contacted support on Tuesday
+- Number of logins in the whole of last month
+- The plan type they were on when the week began
+- Account age in days, counted up to last Sunday
 E: It isn't known at prediction time, so using it leaks the future.
 
 Q: The team can only contact 500 customers each week. Which framing fits best?
-+ Ranking customers and measuring precision among the top 500
-- Regression of revenue
++ Ranking customers, and checking the top 500
+- Regression of revenue, so that every customer gets an exact number
 - Clustering customers
 - Maximising overall accuracy
-E: When capacity is fixed, what matters is how good the top of the list is.
+E: When capacity is fixed, what matters is how good the top of the list is. Precision among the top 500 measures that.
 
 Q: Your first model works. What usually improves it fastest?
-+ Reading and grouping its errors, then fixing the biggest group
-- Trying a bigger model
++ Grouping its errors, and fixing the biggest group
+- Trying a bigger model, until the errors stop falling
 - Tuning the learning rate at random
-- Training for more epochs
+- Training for more epochs, with a lower learning rate
 E: Error analysis shows what is actually wrong: labels, missing features or a badly served segment.
 :::

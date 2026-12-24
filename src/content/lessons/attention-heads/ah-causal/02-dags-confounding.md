@@ -217,21 +217,21 @@ Q: Ice-cream sales and drownings rise and fall together. Which junction explains
 E: Conditioning on the weather would remove the association.
 
 Q: Among a selective college's students, test scores and sporting talent are negatively related, although they're unrelated in the population. Why?
-+ Admission is a collider of the two traits, and studying only admitted students conditions on it
-- Talent causes low test scores
-- Test scores cause low talent
++ Admission depends on both of the traits
+- Talent causes low test scores, because training takes time away from study
+- Test scores cause low talent, because strong students drop their sports
 - The sample is too small
-E: This is Berkson's paradox. Selection on a common effect manufactures correlation.
+E: It's a collider, and studying only admitted students conditions on it. This is Berkson's paradox. Selection on a common effect manufactures correlation.
 
 Q: Y = 2T + 3C + noise and T = C + noise, where C and the noise in T both have variance 1 and are independent. What coefficient does a regression of Y on T alone give?
 = 3.5 ~ 0.05
 E: cov(T, Y) = 2 var(T) + 3 cov(T, C) = 4 + 3 = 7, and var(T) = 2, so the coefficient is 3.5. Adjusting for C would recover the true effect of 2.
 
 Q: Why shouldn't you adjust for a mediator when you want the total effect of a treatment?
-+ It blocks the part of the effect that flows through the mediator, leaving only the direct effect
-- It opens a backdoor path
-- Mediators are always measured with error
-- It makes the regression impossible to fit
++ It blocks the part that flows through the mediator
+- It opens a backdoor path between treatment and outcome
+- Mediators are always measured with more error than outcomes
+- It makes the regression impossible to fit, as the two overlap
 E: In the lab, adjusting for M moves the estimate from the total effect of 1 to the direct effect of 0.6.
 
 Q: Z is measured before treatment, but it's a collider of two unmeasured causes, one of T and one of Y. What happens if you adjust for Z?
@@ -242,9 +242,9 @@ Q: Z is measured before treatment, but it's a collider of two unmeasured causes,
 E: Leaving Z alone keeps the path blocked at the collider.
 
 Q: What does P(Y | do(T = t)) describe, as opposed to P(Y | T = t)?
-+ The outcome if everyone were set to T = t, with the arrows into T removed, rather than among those who happen to have T = t
-- The same quantity, written differently
++ The outcome if everyone were set to T = t by an intervention
+- The same quantity, written differently to show that the data comes from an experiment
 - The outcome after conditioning on every confounder at once
 - The probability that T causes Y
-E: Causal effects are about interventions, and identification rewrites them in terms of observable conditional probabilities.
+E: The arrows into T are removed. P(Y | T = t) describes only those who happen to have T = t. Causal effects are about interventions, and identification rewrites them in terms of observable conditional probabilities.
 :::

@@ -190,10 +190,10 @@ Q: A model is right 40% of the time, and its errors spread over many different w
 E: Scattered errors split their votes, so the plurality is usually correct.
 
 Q: When does self-consistency hurt?
-+ When one wrong answer is more likely than the correct one, as with a systematic misconception
-- When the model is very large
++ When a wrong answer is the most likely one
+- When the model is very large, and samples are costly
 - When samples are drawn at a low temperature
-E: Voting amplifies the most likely answer, right or wrong.
+E: Voting amplifies the most likely answer, right or wrong. A systematic misconception makes it a wrong one.
 
 Q: Reasoning models that used a planted hint mentioned it only a minority of the time. What does this suggest?
 + The written reasoning doesn't always reveal what drove the answer

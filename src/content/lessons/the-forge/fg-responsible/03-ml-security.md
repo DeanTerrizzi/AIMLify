@@ -140,7 +140,7 @@ assert overfit > 0.5, f"An overfitted model, with tiny training losses, should l
 :::quiz
 Q: An attacker adds a small sticker to stop signs in the training images and labels them "speed limit". Afterwards the model misreads any stop sign with that sticker. What kind of attack is this?
 + A backdoor, planted by poisoning the training data
-- An evasion attack
+- An evasion attack, made by changing an input at the moment when it's classified
 - Model extraction
 - Membership inference
 E: The trigger was planted during training; the model behaves normally otherwise.
@@ -153,9 +153,9 @@ Q: Why does returning only the predicted label, rather than full probabilities, 
 E: It raises the cost of extraction; it doesn't make it impossible.
 
 Q: Why is loading a downloaded pickle-based model file risky?
-+ Loading a pickle can run arbitrary code embedded in the file
-- Pickles are always corrupted
-- Pickle files are too large to scan
++ It can run code hidden in the file
+- Pickles are always corrupted when they're downloaded
+- Pickle files are too large to scan for viruses
 - Pickles leak the training data
 E: Prefer tensor-only formats, verify sources, and sandbox untrusted files.
 
@@ -164,9 +164,9 @@ Q: A logistic regression has 30 input features and its API returns exact probabi
 E: One query at the origin gives the bias, and one per unit vector gives each weight: d + 1 = 31.
 
 Q: Which change most directly reduces the risk of membership inference?
-+ Reducing overfitting, or training with differential privacy
-- Adding more GPUs
-- Serving the model in a container
-- Increasing the learning rate
-E: The attack exploits the gap between training and unseen examples; DP bounds it by design.
++ Training with differential privacy
+- Adding more GPUs, to finish the training sooner
+- Serving the model in a container of its own
+- Increasing the learning rate in later epochs
+E: The attack exploits the gap between training and unseen examples. Differential privacy bounds it by design, and reducing overfitting narrows it.
 :::

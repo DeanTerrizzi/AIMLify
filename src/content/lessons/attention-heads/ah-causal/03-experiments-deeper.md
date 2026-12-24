@@ -190,32 +190,32 @@ Q: The pre-experiment covariate has correlation 0.6 with the outcome. By what pe
 E: The variance is multiplied by 1 − 0.6² = 0.64, a cut of 36%.
 
 Q: Why must CUPED's covariate be measured before the experiment starts?
-+ So that the treatment can't have affected it. A post-treatment covariate could absorb part of the effect and bias the result.
++ So that the treatment can't have affected it
 - Because older data is more accurate
 - So that it has a higher correlation with the outcome
-- Because the chi-squared test requires it
-E: Randomisation guarantees that pre-treatment covariates have the same distribution in both groups.
+- Because the chi-squared test requires data from an earlier period
+E: Randomisation guarantees that pre-treatment covariates have the same distribution in both groups. A covariate measured later could absorb part of the effect and bias the result.
 
 Q: You planned a 50/50 split and got 50,000 users in control and 51,000 in treatment. What should you do?
-+ Treat the results as untrustworthy and investigate the assignment and logging, since p ≈ 0.002
-- Nothing: a 1% difference is negligible
++ Distrust the results, and check the assignment
+- Nothing: a 1% difference is too small to matter here
 - Drop 1,000 random treatment users and analyse as usual
-- Report the result with a footnote
-E: A sample ratio mismatch means the groups are no longer comparable, and no reweighting can fix an unknown cause.
+- Report the result with a footnote about the difference
+E: A split this uneven has a probability of about 0.002 by chance. A sample ratio mismatch means the groups are no longer comparable, and no reweighting can fix an unknown cause.
 
 Q: Why is treating every page view as an independent trial wrong when testing click-through rate with user-level randomisation?
-+ Views from the same user are correlated, so the variance is underestimated and false positives multiply
-- Page views are too numerous to analyse
++ Views from one user are correlated, so errors look too small
+- Page views are too numerous to analyse, so they have to be sampled before testing
 - Click-through rate can't be computed per user
 - The delta method only works for page views
-E: Analyse at the level you randomised: use the delta method on per-user totals, or bootstrap over users.
+E: An underestimated variance multiplies the false positives. Analyse at the level you randomised: use the delta method on per-user totals, or bootstrap over users.
 
 Q: Treated buyers in a marketplace test book more rooms, leaving fewer for control buyers. Which design handles this?
-+ Randomising whole markets, or switching markets between arms over time (a switchback)
-- A larger sample of individual buyers
++ Randomising whole markets instead of buyers
+- A larger sample of individual buyers, so that the effect averages out
 - CUPED
-- A stricter significance threshold
-E: The interference crosses individual units, so the units of randomisation must contain it.
+- A stricter significance threshold, such as 0.001
+E: The interference crosses individual units, so the units of randomisation must contain it. Switching markets between arms over time, called a switchback, also works.
 
 Q: A change lifts conversion by 2% among the 10% of users who see the affected page. What is the overall lift, in percent?
 = 0.2 ~ 0.01

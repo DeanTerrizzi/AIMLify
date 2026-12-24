@@ -294,18 +294,18 @@ Q: Which change to a protobuf schema is safe?
 E: Names never appear in the encoded bytes, only tags, so a rename changes nothing on the wire.
 
 Q: Why do many APIs send 64-bit IDs as strings in JSON?
-+ JavaScript reads JSON numbers as 64-bit floats, which can't represent every integer above 2⁵³
-- Strings compress better than numbers
++ JavaScript can't represent every integer above 2⁵³
+- Strings compress better than numbers, so each response takes less time to arrive
 - JSON can't contain numbers larger than 2³²
 - Strings sort faster than numbers
-E: Large IDs read as floats can silently change their last digits.
+E: It reads JSON numbers as 64-bit floats. Large IDs read as floats can silently change their last digits.
 
 Q: A call to "charge this card" times out, and the client doesn't know whether it ran. What makes retrying it safe?
-+ Sending an idempotency key, so the server can recognise the retry as a duplicate
-- Retrying immediately, before the server notices
-- Retrying with a longer timeout
++ A key that marks the retry as a duplicate
+- Retrying immediately, before the server notices the timeout
+- Retrying with a longer timeout, so the call can finish
 - Switching to a binary encoding
-E: Without idempotency, a retry may charge the card twice.
+E: This is called an idempotency key. Without idempotency, a retry may charge the card twice.
 
 Q: A model takes 40 features as a positional array, and a pipeline change swaps the order of two columns. What happens?
 + The model silently receives the wrong values for those two features

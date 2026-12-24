@@ -295,7 +295,7 @@ E: A dense kernel doesn't know which weights are zero. For a speed-up you need s
 
 Q: Which pattern of zeros can the sparse tensor cores in NVIDIA's Ampere and later GPUs skip?
 + At most 2 non-zeros in every group of 4 consecutive weights
-- Any 50% of the weights
+- Any 50% of the weights, as long as the positions of the zeros are listed in an index
 - Only entire rows of zeros
 - Square 4 × 4 blocks of zeros
 E: The 2:4 pattern lets the hardware store two values and two 2-bit indices per group, and do half the multiplications.
@@ -319,11 +319,11 @@ Q: In the lottery ticket experiments, what happens when a winning subnetwork is 
 E: The mask alone isn't enough. The surviving weights' original starting values matter, which is why the method rewinds to them.
 
 Q: Why does Wanda multiply each weight's magnitude by the norm of its input feature?
-+ A weight's effect on the output is the weight times its input, and some LLM input features are much larger than others
-- To give every weight unit length
-- Because the Hessian of an LLM is diagonal
++ A weight's effect depends on the size of its input
+- To give every weight unit length before they're compared
+- Because the Hessian of a large language model is diagonal
 - To make the score independent of the data
-E: A small weight on a huge input feature can matter more than a large weight on a tiny one. Magnitude alone can't see that.
+E: Some of an LLM's input features are much larger than others. A small weight on a huge input feature can matter more than a large weight on a tiny one. Magnitude alone can't see that.
 
 Q: A sparse format stores each kept fp16 value with a 16-bit index. Above what percentage of weights kept does it use more memory than the dense fp16 matrix?
 = 50 ~ 0.5
@@ -331,7 +331,7 @@ E: Each kept weight costs 4 bytes against 2 for every dense weight, so the forma
 
 Q: You remove 25% of the neurons from both hidden layers of an MLP whose hidden layers are equally wide. By about how much does the matrix between those two layers shrink?
 - 25%
-+ About 44%
++ 44%
 - 50%
 - 75%
 E: The matrix loses rows and columns: 0.75 × 0.75 = 0.5625 of its original size, so about 44% fewer multiply–adds.

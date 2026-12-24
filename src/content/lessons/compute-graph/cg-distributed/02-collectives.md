@@ -258,16 +258,16 @@ Q: An all-reduce of 1 GB across 8 GPUs takes 5 ms. What is its bus bandwidth, in
 E: The algorithm bandwidth is 1 GB / 5 ms = 200 GB/s, and the bus bandwidth is 200 × 2 × 7/8 = 350 GB/s.
 
 Q: Why do training frameworks send gradients in buckets of tens of megabytes rather than one tensor at a time?
-+ Many small all-reduces would each pay the fixed latency, while buckets stay well above the half-bandwidth size and can overlap with the backward pass
-- NCCL can't send tensors smaller than 25 MB
++ Many small all-reduces would each pay the fixed latency
+- NCCL can't send tensors smaller than 25 MB, so that small gradients would have to be dropped
 - Buckets use less GPU memory
 - It makes the gradients more accurate
 E: Latency dominates small messages. Bucketing amortises it and still starts communication early.
 
 Q: What is the main idea of DiLoCo and other local-SGD methods?
-+ Groups of workers take many steps independently and only occasionally average their parameters, cutting communication by orders of magnitude
-- Compress every gradient to one bit
++ Average only after many independent steps
+- Compress every gradient to one bit before it's sent
 - Run every collective in the network switches
 - Replace all-reduce with all-to-all
-E: Communicating every H steps instead of every step divides the traffic by H. An outer optimiser applied to the averaged change keeps quality close to fully synchronous training.
+E: That cuts communication by orders of magnitude. Communicating every H steps instead of every step divides the traffic by H. An outer optimiser applied to the averaged change keeps quality close to fully synchronous training.
 :::

@@ -110,14 +110,14 @@ Q: Which Shapley axiom guarantees that attributions add up to the prediction min
 E: The credit is fully distributed among the features.
 
 Q: Why does permutation importance understate a feature's importance when it has a highly correlated twin?
-+ The model can fall back on the twin when one copy is shuffled, so performance barely drops
-- Shuffling never changes predictions
-- It only works for linear models
++ The model can fall back on the twin
+- Shuffling never changes a model's predictions
+- It only works for linear models with few features
 E: Correlated features share, and hide, each other's importance.
 
 Q: What did Adebayo et al.'s sanity checks reveal?
-+ Some saliency methods produced similar maps even after the model's weights were randomised
-- All saliency methods are perfectly faithful
++ Some maps stayed similar after the weights were randomised
+- All saliency methods are perfectly faithful, as long as the model is trained to convergence
 - Shapley values are always wrong
 E: An explanation that doesn't depend on the model can't be explaining it.
 

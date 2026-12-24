@@ -81,8 +81,8 @@ Q: What did the 2017 transformer architecture rely on instead of recurrence?
 E: The paper's title says it all: Attention Is All You Need.
 
 Q: Which technique turned raw pretrained language models into helpful assistants like ChatGPT?
-- k-means clustering
+- k-means clustering of a very large number of conversations
 - Random forests
-+ Instruction tuning and reinforcement learning from human feedback
-E: Supervised instruction tuning plus RLHF taught models to follow instructions and give answers people prefer.
++ Instruction tuning and human feedback
+E: Supervised instruction tuning plus reinforcement learning from human feedback (RLHF) taught models to follow instructions and give answers people prefer.
 :::

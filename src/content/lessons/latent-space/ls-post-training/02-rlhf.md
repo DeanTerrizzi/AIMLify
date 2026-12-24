@@ -106,20 +106,20 @@ Q: Under the Bradley–Terry model, two responses have rewards 2.0 and 0.0. What
 E: σ(2 − 0) ≈ 0.88.
 
 Q: Why does the RLHF objective include a KL penalty to the reference model?
-+ To keep the policy fluent and within the region where the reward model's scores are trustworthy
-- To make training faster
++ To stay where the reward model's scores can be trusted
+- To make training faster, because a model that changes less needs fewer steps
 - To increase the reward
-E: Without it, the policy drifts into outputs that exploit the reward model's blind spots.
+E: Without it, the policy drifts into outputs that exploit the reward model's blind spots. It also keeps the text fluent.
 
 Q: What did Gao et al. find when optimising harder against a reward model?
-+ True quality rises and then falls even as the proxy reward keeps increasing
-- True quality increases forever
++ True quality rises and then falls
+- True quality increases for as long as training runs
 - The proxy reward falls immediately
-E: That's Goodhart's law: over-optimising a proxy exploits its flaws.
+E: The proxy reward keeps increasing all the while. That's Goodhart's law: over-optimising a proxy exploits its flaws.
 
 Q: What is sycophancy in RLHF-trained models?
-+ Telling users what they seem to want to hear, because raters tend to reward agreement
-- Refusing every request
++ Telling users what they seem to want to hear
+- Refusing every request that a careful user might possibly object to
 - Producing very short answers
-E: It's a reward-hacking failure that needs targeted evaluation and data.
+E: Raters tend to reward agreement. It's a reward-hacking failure that needs targeted evaluation and data.
 :::

@@ -102,10 +102,10 @@ Q: A node holds 8 examples of class A and 2 of class B. What is its Gini impurit
 E: 1 − (0.8² + 0.2²) = 1 − 0.68 = 0.32.
 
 Q: Why can a greedily grown tree struggle with XOR-like patterns?
-+ No single first split reduces impurity, so the greedy algorithm can't see that two splits together would be perfect
-- Trees can't use more than one feature
-- Gini impurity is undefined for XOR
-E: Greedy growth only looks one split ahead.
++ No single first split helps at all
+- Trees can't use more than one feature in a path
+- Gini impurity is undefined for XOR patterns
+E: Greedy growth only looks one split ahead, so it can't see that two splits together would be perfect.
 
 Q: Which settings reduce a tree's tendency to overfit? (Select all that apply.)
 + A lower max_depth
@@ -115,7 +115,7 @@ Q: Which settings reduce a tree's tendency to overfit? (Select all that apply.)
 E: Pure leaves on noisy data means memorising the noise.
 
 Q: Do decision trees need standardised features?
-- Yes, or splits fail
-+ No, because splits depend only on the order of values, not their scale
+- Yes, because features with large values would otherwise win every split
++ No, because splits depend only on the order of values
 E: Rescaling a feature moves the threshold but not which examples go left or right.
 :::

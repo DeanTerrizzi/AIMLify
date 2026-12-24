@@ -81,14 +81,14 @@ Q: Your new model beats the baseline by 0.8 points with seed 0. What should you 
 E: Seed-to-seed variation can easily be larger than 0.8 points. Picking the best seed is cherry-picking.
 
 Q: What is the main advantage of assigning splits by hashing a stable user ID?
-+ Each user always lands in the same split, and all of a user's data stays together
-- It makes the test set larger
-- It removes the need for a validation set
++ All of a user's data stays in the same split
+- It makes the test set larger without using more of the data
+- It removes the need for a separate validation set
 E: Hash-based splits are reproducible and prevent the same user from appearing in both train and test.
 
 Q: A model can't get its training loss close to zero on a batch of 10 examples. What does that suggest?
-+ There is probably a bug in the model, the loss or the data pipeline
-- The model needs more data
++ There is probably a bug somewhere
+- The model needs more data before it can learn a pattern
 - The learning rate is perfect
-E: Any reasonable model should be able to memorise 10 examples. Failing to is a classic sign of a bug.
+E: Any reasonable model should be able to memorise 10 examples. Failing to is a classic sign of a bug. Check the model, the loss and the data pipeline.
 :::

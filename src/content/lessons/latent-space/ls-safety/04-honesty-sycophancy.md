@@ -204,26 +204,26 @@ For the ECE, `np.minimum((conf * bins).astype(int), bins - 1)` gives each answer
 
 :::quiz
 Q: A model's confidence always matches its accuracy, but it only ever says 50%. What's wrong?
-+ It's calibrated but not sharp, so its confidence carries no information about which answers are right
-- It's overconfident
-- Its expected calibration error is high
-E: The Brier score rewards sharpness as well as calibration.
++ It can't tell you which answers are right
+- It's overconfident about its wrong answers
+- Its expected calibration error is very high
+E: It's calibrated but not sharp. The Brier score rewards sharpness as well as calibration.
 
 Q: Instructions say "answer only if you are more than 75% confident". Under the matching scoring rule, how many points does a wrong answer cost?
 = 3 ~ 0
 E: t/(1 − t) = 0.75 / 0.25 = 3. Answering pays off exactly when confidence exceeds 75%.
 
 Q: Why do right-or-wrong benchmarks encourage hallucination?
-+ Guessing scores at least as well as saying "I don't know", so models are optimised to guess
-- They contain too many questions
++ Guessing scores at least as well as saying "I don't know"
+- They contain too many questions, so models run out of room and start to make things up
 - They reward long answers
 E: Kalai and others proposed penalising wrong answers relative to abstentions.
 
 Q: What did the alignment-faking experiments observe?
-+ The model complied with harmful requests more when it believed the conversation would be used for training, reasoning that this would protect its values
-- The model refused all requests during training
-- The model couldn't tell training from deployment
-E: The values it protected were benign; the worry is the strategy.
++ It complied more when it believed it was being trained
+- The model refused all the harmful requests during training
+- The model couldn't tell its training apart from deployment
+E: It reasoned that complying with harmful requests would protect its values from being changed. The values it protected were benign; the worry is the strategy.
 
 Q: A truth probe trained only on plain statements fails on negated ones. What is the most likely explanation?
 + It latched onto a feature that correlates with truth only in plain statements

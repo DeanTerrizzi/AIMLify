@@ -111,10 +111,10 @@ Q: Which property do symmetric matrices like covariance matrices have?
 E: That's the spectral theorem: A = QΛQᵀ with orthonormal Q.
 
 Q: Why can a few singular values summarise a large matrix?
-+ When singular values drop off quickly, the top few directions hold most of the matrix's energy
++ The top few directions hold most of its energy
 - Singular values are always zero after the first one
-- The SVD only works on small matrices
-E: The best rank-k approximation keeps exactly the top k singular directions.
+- The SVD only works on small matrices, so few are needed
+E: Singular values often drop off quickly. The best rank-k approximation keeps exactly the top k singular directions.
 
 Q: LoRA fine-tunes a model by learning which kind of update to a weight matrix?
 - A random update

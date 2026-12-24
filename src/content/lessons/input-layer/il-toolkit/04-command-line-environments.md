@@ -142,16 +142,16 @@ Q: What is the difference between > and >> ?
 E: Use >> to add to a log without destroying what's already there.
 
 Q: What does activating a virtual environment actually change?
-+ It puts the environment's bin directory first on your PATH, so python and pip refer to it
++ It puts the environment's folder first on your PATH
 - It installs Python again
-- It copies all your global packages
+- It copies all your global packages, so that you can change them safely
 - It starts a virtual machine
-E: Activation is mostly a PATH change; deactivate undoes it.
+E: The commands python and pip then mean the environment's own. Activation is mostly a PATH change; deactivate undoes it.
 
 Q: Why pin exact package versions (or use a lockfile)?
-+ So the same code installs the same dependencies later and on other machines
-- Pinned versions run faster
-- pip refuses unpinned packages
++ So that later installs give the same versions
+- Pinned versions run faster, because pip compiles them
+- pip refuses to install packages that aren't pinned
 - To use less disk space
 E: Unpinned installs can silently pick up new versions that change behaviour.
 :::

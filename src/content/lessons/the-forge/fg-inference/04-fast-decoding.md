@@ -97,14 +97,14 @@ The accepted mass for token x is `q(x) * min(1, p(x)/q(x))`, which equals `min(p
 
 :::quiz
 Q: Does speculative decoding change the distribution of the generated text?
-- Yes, slightly; it trades quality for speed
-+ No; the acceptance rule guarantees samples follow the target model's distribution exactly
-- Only at high temperature
+- Yes, slightly; it trades a little quality for speed
++ No; it matches the target model's exactly
+- Only at high temperature, when drafts are often wrong
 E: Rejection sampling with the residual distribution makes the output exact.
 
 Q: Why can the target model verify k drafted tokens for about the cost of generating one?
-+ Decoding is memory-bound, so processing k positions in one pass reads the weights only once
-- Verification skips the attention layers
++ One pass over k positions reads the weights only once
+- Verification skips the attention layers, which take up most of the computing time
 - The target model is smaller than the draft model
 E: Reading the weights dominates the cost; a few extra positions add little compute.
 
@@ -113,8 +113,8 @@ Q: For a drafted token with q(x) = 0.4 and p(x) = 0.1, what is the probability i
 E: min(1, p/q) = min(1, 0.25) = 0.25.
 
 Q: For an overnight job summarising millions of documents, what should the serving setup optimise?
-+ Throughput per dollar, using large batches
-- Time to first token
-- Streaming smoothness
-E: Nobody is waiting on an individual request, so latency barely matters.
++ Throughput per dollar
+- Time to first token, for each document
+- The smoothness of streaming
+E: Nobody is waiting on an individual request, so latency barely matters. Large batches give the most throughput.
 :::

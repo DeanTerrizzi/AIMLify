@@ -124,15 +124,15 @@ Q: A column has a different value on every row. What is it most likely to be, an
 E: Unique-per-row columns are usually IDs, which can't generalise and may leak how the data was assembled.
 
 Q: A classifier trained to tell training rows from recent production rows reaches AUC 0.95. What does that suggest?
-+ Production data differs noticeably from the training data
-- The model is excellent
-- The data has no missing values
-- Nothing: AUC isn't meaningful here
++ Production data differs from training data
+- The model is excellent, and ready for production
+- The data has no missing values or duplicated rows
+- Nothing: AUC isn't meaningful for this purpose
 E: That's adversarial validation: high AUC means the two sets are easy to tell apart. Its top features show what changed.
 
 Q: A single feature predicts the target with 99.8% accuracy in your EDA. What's your first reaction?
-+ Suspect leakage and find out how and when that feature is recorded
-- Ship the model
++ Suspect leakage, and find out when it's recorded
+- Ship the model, since nothing else could add much to such a strong feature
 - Remove all the other features
 - Collect more data
 E: Near-perfect single predictors are usually filled in after the outcome, or derived from it.

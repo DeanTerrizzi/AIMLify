@@ -191,8 +191,8 @@ Q: A network has 1-Lipschitz activations and layers with spectral norms 3, 2 and
 E: Lipschitz constants multiply under composition: 3 × 2 × 0.5 = 3.
 
 Q: Why does unregularised logistic regression on linearly separable data have no minimiser?
-+ The loss approaches zero as the weights are scaled up, but never reaches it
-- The loss is not continuous
++ The loss approaches zero as the weights grow, but never gets there
+- The loss is not continuous, because the labels jump from 0 to 1 at the boundary
 - The loss is not convex
 E: The infimum is zero and is never attained, so gradient descent sends the weight norm to infinity. Adding λ‖w‖² makes the loss coercive and a minimiser exists.
 
@@ -203,9 +203,9 @@ Q: For an L-smooth function and step size η ≤ 1/L, what does the descent lemm
 E: Substitute y = x − η∇f(x) into the descent lemma.
 
 Q: What does the universal approximation theorem guarantee?
-+ A one-hidden-layer network that approximates a given continuous function on a bounded region to any accuracy exists
++ A wide enough network can come close to any continuous function
 - Gradient descent will find a good approximation
-- A network of modest size suffices for any function
+- A network of modest size is always enough for any continuous function
 - The approximating network will generalise from finite data
-E: It's an existence result. Size, trainability and generalisation are separate questions.
+E: For any continuous function on a bounded region, and any accuracy, a network with one hidden layer that achieves it exists. It's an existence result. Size, trainability and generalisation are separate questions.
 :::

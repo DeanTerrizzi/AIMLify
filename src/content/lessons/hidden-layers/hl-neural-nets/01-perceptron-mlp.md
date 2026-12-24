@@ -99,9 +99,9 @@ Loop over epochs and examples; update only when `y_i * (w @ x_i + b) <= 0`. Coun
 
 :::quiz
 Q: Why can't a single perceptron learn XOR?
-+ XOR's classes can't be separated by one straight line
-- XOR has too many examples
-- The perceptron rule has a bug
++ No single line separates its classes
+- XOR has too many examples for one neuron
+- The perceptron rule has a bug that XOR exposes
 E: A single neuron's decision boundary is a hyperplane.
 
 Q: What happens if you stack two linear layers with no activation function between them?

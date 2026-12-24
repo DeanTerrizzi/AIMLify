@@ -82,14 +82,14 @@ Q: Roughly how many FLOPs does a 70B dense model spend to generate one token?
 E: About 2N = 1.4 × 10¹¹ FLOPs (140 GFLOPs).
 
 Q: Why do many recent models train on far more than 20 tokens per parameter?
-+ A smaller model trained longer is cheaper to serve, and serving costs dominate for popular models
-- The Chinchilla result was wrong
++ A smaller model trained longer is cheaper to serve
+- The Chinchilla result was wrong, because it was measured on small models
 - More tokens always reduce training cost
-E: Compute-optimal for training isn't optimal for total cost of ownership.
+E: Compute-optimal for training isn't optimal for total cost of ownership. For popular models, serving costs dominate.
 
 Q: What does MFU measure?
-+ The fraction of the GPUs' peak FLOP/s actually spent on the model's computation
-- Memory used per GPU
-- The number of failures per day
-E: It's the honest measure of how efficiently a training run uses its hardware.
++ How much of the GPUs' peak FLOP/s is used
+- The memory used on each GPU, as a share of the total
+- The number of failures per day, as a share of all GPUs
+E: It counts only the FLOPs that the model's own computation needs. It's the honest measure of how efficiently a training run uses its hardware.
 :::

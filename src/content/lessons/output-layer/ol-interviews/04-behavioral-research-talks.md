@@ -61,14 +61,14 @@ Your questions are evaluated too, and they're your chance to evaluate the team. 
 :::quiz
 Q: In a STAR answer, which part deserves the most detail?
 + Action: what you personally did
-- Situation
+- Situation: the team, the company and the history of the project
 - Task
 E: The action shows your judgement and skills; keep the context brief.
 
 Q: Why prepare a bank of eight to ten stories?
-+ A few versatile stories can be adapted to most behavioural questions, so you're never improvising from scratch
++ A few good stories fit most questions
 - Interviewers ask exactly ten questions
-- To memorise word-for-word scripts
+- To memorise word-for-word scripts for each
 E: Practise them until they're natural, not scripted.
 
 Q: What should a take-home README include? (Select all that apply.)
@@ -78,8 +78,8 @@ Q: What should a take-home README include? (Select all that apply.)
 E: The README shows how you think and communicate.
 
 Q: Your model performs worse for one user group. What's the best first step?
-+ Measure performance per group to confirm and size the gap, then investigate the cause
-- Ignore it if overall accuracy is high
++ Measure performance per group, then find the cause
+- Ignore it if overall accuracy is high, since every model is better for some groups than others
 - Remove the group from the test set
 E: Measure, diagnose, agree criteria with stakeholders, fix, then monitor.
 :::

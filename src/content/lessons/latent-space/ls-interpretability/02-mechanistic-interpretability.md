@@ -108,16 +108,16 @@ Difference of means, then divide by its norm. Projections are `acts @ direction`
 
 :::quiz
 Q: What is superposition?
-+ Representing more features than there are dimensions, using nearly-orthogonal directions for sparse features
-- Adding two models' weights together
-- Running two forward passes at once
-E: It explains why individual neurons are often polysemantic.
++ Packing in more features than dimensions
+- Adding two models' weights together, layer by layer
+- Running two forward passes at once on one GPU
+E: Sparse features share the space by using nearly orthogonal directions. It explains why individual neurons are often polysemantic.
 
 Q: What do sparse autoencoders try to recover from a model's activations?
-+ A large dictionary of directions, each activation built from only a few, that are more interpretable than neurons
-- The training data
++ A large dictionary of directions, used a few at a time
+- The training data, from the activations that it left behind in the final layer
 - A smaller copy of the model
-E: Sparsity encourages each learned feature to mean one thing.
+E: These directions are easier to interpret than neurons. Sparsity encourages each learned feature to mean one thing.
 
 Q: A linear probe decodes sentiment from layer 10 with 95% accuracy. What does this show?
 + Sentiment information is linearly decodable there, but not that the model uses it
@@ -126,8 +126,8 @@ Q: A linear probe decodes sentiment from layer 10 with 95% accuracy. What does t
 E: Causal tests such as activation patching or steering are needed to show use.
 
 Q: What pattern does an induction head implement?
-+ After seeing [A][B] earlier, when [A] appears again, predict [B]
-- Always attend to the first token
-- Count the tokens in the context
++ After [A][B], it predicts [B] when [A] returns
+- Always attend to the first token of the sequence
+- Count the tokens in the context, one after another
 E: It works together with a previous-token head and is linked to in-context learning.
 :::

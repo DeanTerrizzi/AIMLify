@@ -81,14 +81,14 @@ Check the overall score first, then loop over `sorted(production["slices"])`, ch
 
 :::quiz
 Q: A new model improves overall accuracy by 1 point but loses 8 points on new users. What should the release gate do?
-+ Block it: slice regressions matter even when the average improves
-- Ship it; the average went up
-- Ship it to new users only
++ Block it, as new users matter too
+- Ship it, because the average went up by a point
+- Ship it to new users only, and watch the results
 E: Averages hide regressions on important segments, which is why gates check slices.
 
 Q: A fraud model blocks suspicious transactions, so you never learn whether blocked ones were legitimate. What is this an example of?
-+ A feedback loop that biases future training data
-- Data leakage
++ A feedback loop in the training data
+- Data leakage, as the model has seen the answers before
 - Overfitting
 E: The model's own decisions shape which labels you get to observe.
 
@@ -100,8 +100,8 @@ Q: Which of these are behavioural tests for a credit model? (Select all that app
 E: Behavioural tests check model logic, not optimisation progress.
 
 Q: What does a model card document?
-+ Intended use, training data, evaluation (including slices), limitations and ownership
-- The model's weights
-- The GPU type used for training
-E: Model cards make a model's scope and risks clear to everyone who uses it.
++ What the model is for, and its limits
+- The model's weights, in a compressed format
+- The type and number of GPUs used for training
+E: It covers intended use, training data, evaluation (including slices), limitations and ownership. Model cards make a model's scope and risks clear to everyone who uses it.
 :::

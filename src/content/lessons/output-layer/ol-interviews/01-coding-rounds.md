@@ -131,22 +131,22 @@ In `push`, compute `d = x − mean` **before** updating the mean, and use the **
 
 :::quiz
 Q: What should you do first when given a coding problem?
-+ Clarify the problem, ask about constraints and edge cases, and work a small example
-- Start coding immediately to save time
++ Clarify the problem, and work a small example
+- Start coding immediately to save time, and fix any misunderstandings as they come up
 - Ask for the solution
 E: Misunderstanding the problem is the costliest mistake of all.
 
 Q: Your NumPy implementation loops over every element in Python. What's the usual interview feedback?
-+ Vectorise it with array operations: it's both faster and clearer
-- Python loops are always preferred
-- Rewrite it in C
-E: Vectorisation is a core expectation in ML coding rounds.
++ Use array operations instead
+- Python loops are always preferred, as they're clearer
+- Rewrite it in C before you go on
+E: That's called vectorising, and it's both faster and clearer. Vectorisation is a core expectation in ML coding rounds.
 
 Q: Why does the formula (Σx² − (Σx)²/n)/(n − 1) fail for values around 10⁹ with a spread of about 1?
-+ It subtracts two nearly equal huge numbers, so floating-point rounding destroys the small difference
-- Python integers overflow
++ It subtracts two huge, nearly equal numbers
+- Python integers overflow, because each of them is stored in only 64 bits of memory
 - The formula is mathematically wrong
-E: Catastrophic cancellation; Welford's update works with small deviations instead.
+E: Floating-point rounding destroys the small difference, which is called catastrophic cancellation. Welford's update works with small deviations instead.
 
 Q: A training script's loss never decreases. Which bugs are worth checking first? (Select all that apply.)
 + Gradients not reset between steps (a missing zero_grad)

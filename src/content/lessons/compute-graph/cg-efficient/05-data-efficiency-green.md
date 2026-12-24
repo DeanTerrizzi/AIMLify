@@ -229,8 +229,8 @@ Shingles: split the lower-cased text into words and join each window of `n` with
 
 :::quiz
 Q: Why does the MinHash of two sets agree with probability equal to their Jaccard similarity?
-+ The minimum over their union is equally likely to be any element of the union, and the two minimums agree exactly when it is a shared element
-- Because hash functions are linear
++ The union's minimum is equally likely to be any of its elements
+- Because hash functions are linear, so that the hash of a union is the sum of the two hashes
 - Because the hash values are sorted
 - It only holds approximately for large sets
 E: Under a random hash, every element of A ∪ B is equally likely to have the smallest value. Both sets have that same minimum exactly when the element is in A ∩ B, which happens with probability |A ∩ B| / |A ∪ B|.
@@ -247,8 +247,8 @@ Q: You keep the total signature length fixed but use more rows per band (and so 
 E: The threshold is about (1/b)^(1/r). A larger r and smaller b push it up.
 
 Q: According to Sorscher and colleagues, which examples should you keep when pruning a dataset that is small?
-+ The easy ones, which teach the basic pattern
-- The hardest ones
++ The easy ones
+- The hardest ones, which teach the most
 - A random half
 - Only the mislabelled ones
 E: With little data, the model still needs the core pattern, so easy examples help most. With plenty of data, the easy cases are already learned, and hard examples add more.
@@ -258,11 +258,11 @@ Q: 100 GPUs average 500 W for 10 days in a data centre with a PUE of 1.2, on a g
 E: 100 × 0.5 kW × 240 h = 12,000 kWh; × 1.2 = 14,400 kWh; × 0.3 kg/kWh = 4,320 kg.
 
 Q: A data centre has a PUE of 1.5. What does that mean?
-+ For every kWh used by the computing equipment, another 0.5 kWh goes on cooling, power conversion and other overhead
-- It is 1.5 times more efficient than average
-- 1.5 kg of CO₂ is emitted per kWh
-- The equipment runs at 150% of its rated power
-E: PUE is total facility energy divided by the energy delivered to the IT equipment. 1.0 would mean no overhead at all.
++ Overheads add 0.5 kWh to each kWh of computing
+- It is 1.5 times more efficient than the average one
+- 1.5 kg of CO₂ is emitted for every kWh that it uses
+- The equipment runs at 150% of its rated power on average
+E: The overheads are cooling, power conversion and so on. PUE is total facility energy divided by the energy delivered to the IT equipment. 1.0 would mean no overhead at all.
 
 Q: Up to about how many passes over the same data did Muennighoff and colleagues find almost as good as fresh data for language models?
 = 4 ~ 0

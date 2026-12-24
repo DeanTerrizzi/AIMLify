@@ -150,33 +150,33 @@ Q: A ViT encoder with 14-pixel patches reads a 336 × 336 image. How many image 
 E: 336 / 14 = 24 patches per side, and 24 × 24 = 576.
 
 Q: In the first stage of LLaVA-style training, what is trained?
-+ Only the projector, with the vision encoder and the LLM frozen, on image–caption pairs
-- Only the vision encoder, on ImageNet labels
-- The whole model, end to end, on conversations
++ Only the projector, on image–caption pairs
+- Only the vision encoder, on the labels of ImageNet, until it matches the language model
+- The whole model, on conversations
 - Only the LLM, on text without images
-E: The projector learns to translate visual features into token embeddings the LLM already understands.
+E: The vision encoder and the LLM stay frozen. The projector learns to translate visual features into token embeddings the LLM already understands.
 
 Q: A VLM tiles an image into a 2 × 2 grid and adds a thumbnail, with 576 tokens per tile. How many image tokens is that?
 = 2880
 E: Five tiles in total (four plus the thumbnail) × 576 = 2,880.
 
 Q: Why should you check a VLM benchmark score with the images removed?
-+ Many questions can be answered from the text alone, so a high score may not show that the model used the image
++ Many questions can be answered from the text alone
 - Removing images makes the benchmark harder for humans
 - Images leak the answers into the prompt
-- It measures the vision encoder's speed
+- It measures the speed of the vision encoder and nothing else
 E: A "blind" baseline separates visual understanding from language priors.
 
 Q: What does the POPE benchmark measure?
-+ Object hallucination, using yes-or-no questions about objects that may or may not be in the image
-- Pixel-level segmentation accuracy
-- How fast a model processes video
-- The quality of generated images
-E: Asking about absent objects reveals whether a model reports what it expects rather than what it sees.
++ Whether a model reports objects that aren't there
+- How accurately a model outlines objects at the pixel level
+- How fast a model processes each of the frames in a video
+- How good the images are that a model generates from text
+E: It asks yes-or-no questions about objects. Asking about absent objects reveals whether a model reports what it expects rather than what it sees.
 
 Q: Why do many VLMs merge each 2 × 2 block of patch features into one token?
-+ To cut the number of image tokens by four, saving context and compute with little loss of accuracy
-- To increase the image resolution
++ To cut the number of image tokens by four at little cost
+- To increase the image resolution, because every token then covers a smaller patch
 - Because LLMs can only read square images
 - To remove the need for a vision encoder
 E: Image tokens are expensive, and neighbouring patches carry overlapping information.

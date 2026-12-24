@@ -134,15 +134,15 @@ Q: Which is the strongest evidence that a booking agent completed its task?
 E: Check the environment's final state; agents can claim success they didn't achieve.
 
 Q: Two agents score 70% and 74% on 50 tasks, one run each. What should you conclude?
-+ Not much: with 50 noisy tasks the difference is well within the uncertainty
++ Not much, with so few tasks
 - The second agent is clearly better
 - The first agent is clearly better
-- Both are broken
-E: Run several trials per task, compare on the same tasks and report confidence intervals.
+- Both are broken, as neither is near 100%
+E: With 50 tasks, a gap of 4 points is well within the uncertainty. Run several trials per task, compare on the same tasks and report confidence intervals.
 
 Q: After reading 40 failed traces you find: 18 wrong arguments to the search tool, 9 gave up too early, 7 misunderstood the task, 6 environment errors. What do you fix first?
-+ The search tool's description, argument design and error messages
-- Switch to a bigger model
++ The search tool's description and error messages
+- Switch to a bigger model, which would call every one of the tools correctly
 - Add more tasks to the evaluation
 - The environment errors
 E: Fix the biggest category first; it's often a tool-design problem rather than a model problem.

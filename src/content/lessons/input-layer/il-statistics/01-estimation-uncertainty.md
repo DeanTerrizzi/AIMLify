@@ -104,14 +104,14 @@ Q: A model scores 90% accuracy on 400 test examples. What is the standard error 
 E: √(0.9 × 0.1 / 400) = √0.000225 = 0.015, i.e. 1.5 percentage points.
 
 Q: What does the bootstrap do?
-+ Resamples the data with replacement to estimate the uncertainty of any statistic
++ Resamples the data to estimate uncertainty
 - Adds noise to the labels to prevent overfitting
-- Increases the size of the training set
-E: Resampling imitates drawing new datasets, so the spread of the recomputed statistic estimates its uncertainty.
+- Increases the size of the training set with copies
+E: It draws with replacement, and works for almost any statistic. Resampling imitates drawing new datasets, so the spread of the recomputed statistic estimates its uncertainty.
 
 Q: Each user contributes many test examples. What should a bootstrap resample?
-- Individual examples
-+ Users, keeping each user's examples together
+- Individual examples, whoever they come from
++ Users, with all their examples
 - Features
 E: Examples from the same user are correlated, so the independent unit is the user.
 :::

@@ -208,10 +208,10 @@ Build a boolean mask `(A > 0) | np.eye(n, dtype=bool)`, set the scores outside i
 
 :::quiz
 Q: What does GraphSAGE's fixed-size neighbour sample buy?
-+ A predictable cost per node, however many neighbours it really has, which makes mini-batch training on huge graphs possible
-- Higher accuracy than using every neighbour
++ A predictable cost for every node
+- Higher accuracy than using every one of the neighbours
 - Permutation invariance, which full neighbourhoods lack
-- The ability to handle directed edges
+- Support for directed edges
 E: A hub with millions of links costs the same as any other node. GraphSAGE's concatenation of self and neighbours is what makes it inductive and robust, and sampling makes it scale.
 
 Q: GraphSAGE samples 25 neighbours at the first hop and 10 for each of those at the second. At most how many nodes, including the target itself, feed one target's prediction?
@@ -219,30 +219,30 @@ Q: GraphSAGE samples 25 neighbours at the first hop and 10 for each of those at 
 E: 1 + 25 + 25 × 10 = 276.
 
 Q: In a GAT layer, what is the softmax taken over?
-+ The node's neighbours and the node itself
-- Every node in the graph
-- The heads
-- The feature dimensions
++ The node's neighbours and itself
+- Every node in the graph, linked or not
+- The heads, so that one of them wins
+- The feature dimensions of each vector
 E: It is masked attention: scores exist only along edges and self-loops.
 
 Q: Why is the original GAT's attention called static?
-+ The query node's term is the same for every neighbour and LeakyReLU only ever increases, so every node ranks shared neighbours in the same order
-- Its weights are frozen after the first epoch
++ Every node ranks the same neighbours in the same order
+- Its weights are frozen after the first epoch, so that the later layers can settle
 - It uses fixed weights based on degrees, like a GCN
 - It can't use more than one head
-E: GATv2 applies the nonlinearity before the final dot product, so the query and the neighbour interact and each node can rank neighbours differently.
+E: The query's term is the same for every neighbour, and LeakyReLU only ever increases. GATv2 applies the nonlinearity before the final dot product, so the query and the neighbour interact and each node can rank neighbours differently.
 
 Q: A graph transformer lets every node attend to every node. What must it add to know the graph's structure?
-+ Positional or structural information, such as Laplacian eigenvectors, random-walk statistics or distance-based attention biases
++ Information about each node's position
 - Nothing: attention discovers the edges automatically
 - A larger number of heads
-- Causal masking, as in language models
-E: Without them, full attention would treat the nodes as an unordered set and ignore the edges.
+- Causal masking, as in language models that read left to right
+E: Laplacian eigenvectors, random-walk statistics and distance-based attention biases are common choices. Without them, full attention would treat the nodes as an unordered set and ignore the edges.
 
 Q: Your data is a table of customers, plus a graph of who refers whom. What is a strong first model?
-+ Gradient-boosted trees on the table, plus graph features such as degree, PageRank and averages over each customer's neighbours
-- A 12-layer graph transformer
-- Node2vec embeddings on their own
-- A GCN on the graph, ignoring the table
-E: Cheap graph features often capture most of the signal. Add a GNN if it clearly beats this baseline.
++ Boosted trees on the table plus graph features
+- A 12-layer graph transformer over all of the customers
+- Node2vec embeddings on their own, without the table
+- A GCN on the graph, ignoring what the table contains
+E: Useful features are degree, PageRank and averages over each customer's neighbours. Cheap graph features often capture most of the signal. Add a GNN if it clearly beats this baseline.
 :::

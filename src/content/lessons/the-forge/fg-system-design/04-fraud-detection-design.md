@@ -91,10 +91,10 @@ Q: A missed fraud costs \$200 and a false decline costs \$10 in lost margin and 
 E: Decline when 200p > 10(1 − p), i.e. p > 10/210 ≈ 0.048.
 
 Q: Why combine rules with the ML model?
-+ Rules respond instantly to a new attack pattern while the model generalises across many signals
-- Rules are always more accurate
++ A rule can react to a new attack straight away
+- Rules are always more accurate, because people who know the business write them
 - ML models can't run in real time
-E: Retraining takes time; a rule can stop a new attack today.
+E: Retraining takes time; a rule can stop a new attack today. The model generalises across many signals.
 
 Q: Why do fraud systems keep a small random sample of transactions that would have been declined?
 + To observe true outcomes and correct the feedback loop created by declining

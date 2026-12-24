@@ -168,10 +168,10 @@ Q: According to the AI Index, roughly what share of new AI PhDs in the US and Ca
 E: About 63% went to industry and 32% to academia, after a decade in which industry's share grew.
 
 Q: In the fundamental matrix N = (I − Q)⁻¹, what does entry N_ij mean?
-+ The expected number of steps spent in transient state j, starting from transient state i
-- The probability of moving from i to j in one step
++ The expected number of steps spent in j, starting from i
+- The probability of moving from state i to state j in exactly one step
 - The probability of ending in absorbing state j
-E: Row sums give the expected time before absorption; NR gives the absorption probabilities.
+E: Both i and j are transient states. Row sums give the expected time before absorption; NR gives the absorption probabilities.
 
 Q: A state is left with probability 0.25 each year and otherwise kept. How many years do you expect to stay in it, counting the first?
 = 4

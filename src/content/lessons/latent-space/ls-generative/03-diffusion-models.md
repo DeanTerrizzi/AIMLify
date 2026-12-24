@@ -137,14 +137,14 @@ Q: The diffusion training loss is…
 E: That simplicity is a big reason diffusion trains more stably than GANs.
 
 Q: What does raising the classifier-free guidance weight do?
-+ Improves prompt adherence and sharpness while reducing sample diversity
-- Speeds up sampling
++ Follows the prompt more closely, with less variety
+- Speeds up sampling, because fewer steps are needed to reach a clean image
 - Removes the need for a text encoder
 E: It extrapolates away from the unconditional prediction towards the conditional one.
 
 Q: Why can DDIM sample in far fewer steps than DDPM?
-+ Its deterministic update can jump between non-adjacent noise levels using the predicted clean sample
-- It uses a smaller network
-- It skips the noise schedule
-E: Each step estimates x̂₀ and re-noises it straight to the next chosen level.
++ It can jump between distant noise levels
+- It uses a smaller network for most of the steps
+- It skips the noise schedule, and starts from an image
+E: Its update is deterministic. Each step estimates x̂₀ and re-noises it straight to the next chosen level.
 :::

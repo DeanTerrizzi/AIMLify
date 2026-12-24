@@ -94,16 +94,16 @@ Q: In an IVF index, what happens as you increase nprobe?
 E: Searching more lists finds more true neighbours but scans more vectors.
 
 Q: How do you measure the quality of an approximate nearest-neighbour index?
-+ Recall@k against exact search on real queries, alongside latency and memory
-- Training loss of the embedding model
-- The number of vectors stored
-E: ANN quality is how many of the true neighbours it returns, at what cost.
++ Its recall@k against an exact search
+- The training loss of the embedding model
+- The number of vectors stored for each document
+E: ANN quality is how many of the true neighbours it returns, at what cost. Measure latency and memory alongside it.
 
 Q: You switch to a new embedding model. What must you do with the existing index?
-+ Re-embed all documents with the new model, because vectors from different models aren't comparable
-- Nothing; similarity is model-independent
++ Embed all the documents again with the new model
+- Nothing; similarity is model-independent, so old and new vectors can be mixed freely
 - Only re-embed new documents
-E: Each model defines its own vector space.
+E: Each model defines its own vector space, so vectors from different models can't be compared.
 
 Q: About how much memory do 100 million float32 vectors of dimension 768 take? (GB)
 = 307.2

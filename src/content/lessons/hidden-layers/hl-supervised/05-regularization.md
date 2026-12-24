@@ -99,7 +99,7 @@ Q: Which penalty tends to set some weights exactly to zero?
 E: L1's constant-size gradient and corner-shaped constraint produce exact zeros.
 
 Q: Why should you standardise features before ridge or lasso?
-+ The penalty treats every weight the same, so feature scales would decide which weights get shrunk
++ The penalty treats every weight the same
 - Standardising makes the model linear
 - Regularisation only works on features between 0 and 1
 E: A feature measured in kilometres needs a weight 1,000 times bigger than the same feature in metres, so it would be punished far more.

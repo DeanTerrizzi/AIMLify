@@ -100,16 +100,16 @@ Q: Training error 2%, validation error 25%. What is the most likely problem?
 E: A big gap between training and validation error is the signature of overfitting.
 
 Q: Training and validation errors are both 30% and have stopped improving as you add data. What should you try?
-- Collect much more data
+- Collect much more data, until the two errors begin to drop
 + A more flexible model or better features
 - Stronger regularisation
 E: Both errors high and converged means bias: the model can't represent the pattern. More data won't fix that.
 
 Q: Which part of the expected error can no model reduce?
-- Bias
-- Variance
-+ Irreducible noise in the labels
-E: The noise term σ² is a property of the data, not the model.
+- Bias, however flexible it is
+- Variance, however much data it has
++ Noise in the labels
+E: The noise term σ² is called irreducible error, because it's a property of the data, not the model.
 
 Q: Why should the test set be used only once, at the end?
 + Choosing anything based on test results makes the test estimate optimistic

@@ -222,14 +222,14 @@ Q: In the graph X → Z → Y, which statement holds for every distribution that
 E: Observing the middle of a chain blocks the path.
 
 Q: Why can't observational data distinguish A → B → C from A ← B → C?
-+ They imply exactly the same conditional independences, so they are Markov equivalent
-- Because the data are always too small
-- Because B is unobserved
-E: Only colliders, A → B ← C, change the independence structure. Distinguishing the others needs interventions or assumptions.
++ They imply the same conditional independences
+- Because real datasets are always too small to tell them apart
+- Because B is never observed, so its arrows can't be seen
+E: The two graphs are Markov equivalent. Only colliders, A → B ← C, change the independence structure. Distinguishing the others needs interventions or assumptions.
 
 Q: What is a variable's Markov blanket in a Bayesian network?
 + Its parents, its children and its children's other parents
 - Its parents only
-- All its ancestors
+- All of its ancestors, back to the variables that have no parents
 E: Given its blanket, a variable is independent of all the others, which is what Gibbs sampling needs.
 :::

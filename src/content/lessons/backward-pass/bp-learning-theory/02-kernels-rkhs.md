@@ -173,30 +173,30 @@ For `rbf_kernel`, expand ‖a − b‖² = ‖a‖² + ‖b‖² − 2aᵀb with
 
 :::quiz
 Q: What does the representer theorem guarantee for kernel ridge regression?
-+ The best function in the infinite-dimensional RKHS is a weighted sum of kernels centred at the training points
-- The fitted function interpolates the data
-- The kernel matrix is invertible
-E: Components orthogonal to the span of k(xᵢ, ·) don't affect the predictions at the data but add to the norm, so the optimum has none.
++ The best function is a weighted sum of kernels at the training points
+- The fitted function passes through every training point, however noisy the data are
+- The kernel matrix is invertible, whichever kernel and training points you choose
+E: Components orthogonal to the span of k(xᵢ, ·) don't affect the predictions at the data but add to the norm, so the optimum has none. That holds even though the RKHS can have infinitely many dimensions.
 
 Q: Why does a small RKHS norm imply a smooth function?
-+ By the reproducing property and Cauchy–Schwarz, |f(x) − f(x′)| is at most ‖f‖ times the kernel distance between x and x′
-- Because RKHS functions are polynomials
++ |f(x) − f(x′)| is at most ‖f‖ times the kernel distance between x and x′
+- Because RKHS functions are polynomials, and a small norm keeps their degree low
 - Because the kernel is always bounded by 1
-E: Functions with small norm can't change quickly between points the kernel considers similar.
+E: This follows from the reproducing property and the Cauchy–Schwarz inequality. Functions with small norm can't change quickly between points the kernel considers similar.
 
 Q: A Gram matrix has eigenvalues 9, 1, 0.1 and 0.01, and nλ = 1. What are the effective degrees of freedom?
 = 1.5 ~ 0.01
 E: 9/10 + 1/2 + 0.1/1.1 + 0.01/1.01 ≈ 0.900 + 0.500 + 0.091 + 0.010 ≈ 1.50. The fit really uses only one and a half directions.
 
 Q: How do random Fourier features approximate a Gaussian kernel?
-+ They sample frequencies from the kernel's Fourier transform and use cosine features whose inner products average to the kernel
-- They keep the top eigenvectors of the Gram matrix
-- They round the inputs to a grid
-E: By Bochner's theorem, a shift-invariant kernel is an expectation of cosines over a distribution of frequencies.
++ They use random cosines whose inner products average to it
+- They keep the top eigenvectors of the Gram matrix, and drop the others
+- They round the inputs to a grid, and look the kernel's values up in a table
+E: The cosines' frequencies are sampled from the kernel's Fourier transform. By Bochner's theorem, a shift-invariant kernel is an expectation of cosines over a distribution of frequencies.
 
-Q: Kernel ridge regression with noise variance σ² gives the same predictions as which other method?
-+ The posterior mean of a Gaussian process with the same kernel, when σ² = nλ
-- k-nearest neighbours
+Q: Kernel ridge regression gives the same predictions as which other method with the same kernel?
++ The posterior mean of a Gaussian process
+- k-nearest neighbours, weighted by the kernel's values
 - A random forest
-E: Both compute K(K + σ²I)⁻¹y at the training points.
+E: They agree when the Gaussian process's noise variance is σ² = nλ. Both compute K(K + σ²I)⁻¹y at the training points.
 :::

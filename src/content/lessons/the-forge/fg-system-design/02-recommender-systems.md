@@ -95,15 +95,15 @@ Cosine similarity between columns: `R.T @ R` divided by the outer product of the
 
 :::quiz
 Q: Why are two-tower models popular for candidate generation?
-+ Item embeddings can be precomputed and searched with approximate nearest neighbours, making retrieval fast at huge scale
-- They are the most accurate possible model
++ Item embeddings can be computed ahead and searched fast
+- They are the most accurate possible model, because each tower sees all the features
 - They need no training data
 E: Separating the user and item towers turns retrieval into a dot-product search.
 
 Q: A ranking model optimised purely for clicks starts promoting misleading thumbnails. What is a better objective?
-+ A multi-task score combining click, watch time, likes and negative feedback, weighted to reflect real satisfaction
-- Optimise clicks harder
-- Remove the ranking stage
++ A mix of clicks, watch time and feedback
+- Optimise clicks harder, with a larger ranking model
+- Remove the ranking stage, and show items at random
 E: The objective decides what the system rewards; clicks alone reward clickbait.
 
 Q: How can a recommender handle a brand-new item with no interactions?
@@ -113,8 +113,8 @@ Q: How can a recommender handle a brand-new item with no interactions?
 E: Content features and controlled exploration break the cold-start cycle.
 
 Q: Why does reserving some traffic for exploration help?
-+ The system only learns about items it shows, so exploration counters the feedback loop
-- It reduces server cost
++ The system only learns about items it shows
+- It reduces server cost, because random items don't need any scoring
 - It speeds up training
 E: Without exploration, unshown items never get a chance to prove their value.
 :::

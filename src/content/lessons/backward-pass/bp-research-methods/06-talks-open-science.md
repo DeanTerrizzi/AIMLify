@@ -176,20 +176,20 @@ Q: What should a slide's headline usually be?
 E: A headline like "Pruning heads hurts translation" tells the audience what to see in the figure.
 
 Q: Why name experiment results by a hash of the full configuration?
-+ Identical configurations get the same name and different ones never collide, so runs aren't confused or repeated
++ Each configuration gets exactly one name of its own
 - Hashes make training faster
-- It hides the hyperparameters from reviewers
-E: The hash is a short, unique fingerprint of exactly what was run.
+- It hides the hyperparameters from reviewers until the paper is accepted
+E: The hash is a short, unique fingerprint of exactly what was run. So runs aren't confused or repeated by mistake.
 
 Q: A training run uses 8 GPUs averaging 500 W for 100 hours in a data centre with a PUE of 1.5. How many kilowatt-hours is that?
 = 600 ~ 1
 E: 500 × 8 × 100 × 1.5 / 1000 = 600 kWh.
 
 Q: What does a datasheet for a dataset describe?
-+ How it was collected, what it contains, its intended uses and its limitations
-- Only the file format
-- The model trained on it
-E: Datasheets help others decide whether a dataset suits their purpose.
++ Its collection, contents, uses and limits
+- Only the file format, such as the type of each column
+- The model trained on it, with its scores on the test set
+E: It says how the data were collected, what they contain, what they're meant for and where they fall short. Datasheets help others decide whether a dataset suits their purpose.
 
 Q: Which of these is replication rather than reproduction?
 + Reaching a consistent conclusion with new code or new data

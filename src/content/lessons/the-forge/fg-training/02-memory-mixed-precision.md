@@ -93,14 +93,14 @@ Q: How much memory do model states take when training a 13B model with mixed-pre
 E: 13 × 10⁹ × 16 bytes = 208 GB.
 
 Q: Why is bf16 usually easier to train with than fp16?
-+ bf16 has fp32's exponent range, so gradients rarely underflow or overflow
-- bf16 has more precision than fp16
-- bf16 uses fewer bits
-E: Both are 16 bits; bf16 trades mantissa precision for range, which training cares about more.
++ It has the same exponent range as fp32
+- bf16 has more precision than fp16 for small gradients
+- bf16 uses fewer bits than fp16 for each number
+E: Gradients then rarely underflow or overflow. Both are 16 bits; bf16 trades mantissa precision for range, which training cares about more.
 
 Q: What does activation checkpointing trade?
-+ Extra computation (recomputing activations) for lower memory
-- Lower accuracy for speed
++ Extra computation for lower memory
+- Lower accuracy for speed, as some gradients are only approximated
 - More memory for faster training
 E: Recomputing parts of the forward pass during backward avoids storing them.
 

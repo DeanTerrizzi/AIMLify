@@ -218,8 +218,8 @@ Q: What is the soft-thresholding of v = 0.3 with threshold 0.5?
 E: |0.3| < 0.5, so the value is set exactly to zero.
 
 Q: Why is the projection onto a closed convex set useful in optimisation proofs?
-+ It is non-expansive, so projected gradient steps keep the convergence guarantees of ordinary gradient steps
-- It always moves points to the origin
++ It never increases the distance between two points
+- It always moves points to the origin, where the gradient is known to be zero
 - It makes the objective convex
-E: ‖P(x) − P(y)‖ ≤ ‖x − y‖, so projecting never increases distances to the optimum, which lies in the set.
+E: The projection is non-expansive: ‖P(x) − P(y)‖ ≤ ‖x − y‖. So projecting never increases distances to the optimum, which lies in the set, and projected gradient steps keep the convergence guarantees of ordinary ones.
 :::

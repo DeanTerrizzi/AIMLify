@@ -188,10 +188,10 @@ Q: A recruiter says your 40,000 options are "worth \$320,000", using the last ro
 E: The figure does subtract the strike (\$10 − \$2 = \$8 per option), but it uses the preferred price and ignores preferences, dilution and failure.
 
 Q: What is a BATNA?
-+ Your best alternative if this negotiation fails, such as another offer or your current job
-- The most the company can pay
++ Your best alternative if this negotiation fails
+- The most the company can pay for the role, which a good negotiator tries to find out
 - A kind of stock option
-E: The term comes from Fisher and Ury's *Getting to Yes*. Your BATNA decides how firmly you can negotiate.
+E: It might be another offer or your current job. The term comes from Fisher and Ury's *Getting to Yes*. Your BATNA decides how firmly you can negotiate.
 
 Q: Base pay is fixed by the salary band. Which parts of an offer often have more room? (Select all that apply.)
 + The level

@@ -94,20 +94,20 @@ Build the target matrix: fill with `eps / K`, then add `1 − eps` at each row's
 
 :::quiz
 Q: In the three-pass method, what is the goal of the first pass?
-+ Get the gist in minutes (claim, structure, figures) and decide whether to read further
-- Re-derive every equation
++ Get the gist, and decide whether to read further
+- Re-derive every equation, so that nothing is left unclear before the second pass
 - Reproduce the results
-E: Most papers you encounter only need the first pass.
+E: It takes minutes: the claim, the structure and the figures. Most papers you encounter only need the first pass.
 
 Q: A paper reports +0.4 accuracy over a baseline from a single run with no error bars. What should you check first?
-+ Whether the gain exceeds seed-to-seed variance, and whether the baseline was tuned as carefully
-- Nothing: any gain is meaningful
-- The paper's citation count
++ Whether the gain is larger than the seed noise
+- Nothing: any gain over a published baseline is real
+- The paper's citation count, and where it was published
 E: Small single-seed gains are often within noise or due to an under-tuned baseline.
 
 Q: Why write down every tensor's shape before implementing a paper's equations?
-+ It catches ambiguities about axes, sums and broadcasting before they become silent bugs
-- Papers always include shapes
++ It catches unclear axes and sums before they become bugs
+- Papers always include shapes, so that you can check yours against the ones printed
 - It makes the code run faster
 E: Most implementation bugs are shape or convention mismatches.
 

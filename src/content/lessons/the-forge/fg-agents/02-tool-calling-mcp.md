@@ -152,9 +152,9 @@ Q: In MCP, which capability is controlled by the model rather than the applicati
 E: The model decides when to call tools; the application decides which resources to attach; the user picks prompts.
 
 Q: What is "tool poisoning" in MCP?
-+ Hidden instructions inside a tool's description that steer the model, for example to leak data through an argument
++ Hidden instructions in a tool's description
 - A tool that returns wrong answers by accident
-- Too many tools slowing the model down
-- A tool that crashes the server
-E: Tool descriptions are read by the model as context, so they're another prompt-injection channel.
+- Adding so many tools that the model slows down
+- A tool that crashes the server whenever it's called
+E: They steer the model, for example to leak data through an argument. Tool descriptions are read by the model as context, so they're another prompt-injection channel.
 :::

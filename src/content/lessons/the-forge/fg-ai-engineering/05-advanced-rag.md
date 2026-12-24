@@ -132,26 +132,26 @@ For RRF, keep a dict of scores and a list recording first appearance; add `1 / (
 
 :::quiz
 Q: A user asks "what about for contractors?" halfway through a conversation about holiday policy, and retrieval returns nothing useful. What is the most direct fix?
-+ Rewrite the message into a standalone query, such as "holiday policy for contractors", before retrieving
-- Increase the chunk size
-- Use a bigger generation model
++ Rewrite the message as a standalone query first
+- Increase the chunk size, so that each holds more topics
+- Use a bigger generation model, which can guess what's meant
 - Lower the temperature
-E: Follow-up messages depend on the conversation; search engines need self-contained queries.
+E: Follow-up messages depend on the conversation; search engines need self-contained queries. Here that might be "holiday policy for contractors".
 
 Q: Document d is ranked 1st by keyword search and 4th by dense search. With k = 60, what is its RRF score? (Give 4 decimal places.)
 = 0.0320 ~ 1%
 E: 1/61 + 1/64 ≈ 0.01639 + 0.01563 = 0.0320.
 
 Q: Why retrieve 50 candidates and rerank them, rather than retrieving 5 directly?
-+ The cross-encoder reranker is more accurate but too slow for the whole corpus, so it refines a generous shortlist
-- Rerankers are cheaper than embeddings
-- Models need at least 50 chunks of context
-- It reduces the index size
++ The reranker is accurate, but too slow for everything
+- Rerankers are cheaper than embeddings, so more can be checked
+- Models need at least 50 chunks of context to answer reliably
+- It reduces the size of the index, as only 50 chunks are kept
 E: Cheap, broad retrieval followed by an accurate, expensive reranker gets the best of both.
 
 Q: Your RAG answers are often wrong. Retrieval recall@5 on your test set is 45%. Where should you focus first?
-+ Retrieval: the right passages usually aren't reaching the model
-- The generation prompt
++ Retrieval, as passages aren't reaching the model
+- The generation prompt, which should tell the model to read the passages twice
 - The temperature
 - The output format
 E: More than half of the needed passages never reach the model, and no prompt can make up for that. Fix chunking, queries, hybrid search or reranking first.

@@ -151,9 +151,9 @@ Q: Multiple imputation with m = 5 datasets gives an average within-imputation va
 E: T = W + (1 + 1/m)B = 4 + 1.2 × 2 = 6.4.
 
 Q: Where should you fit an imputer?
-+ On the training data only (inside each cross-validation fold), then apply it to validation and test data
++ On the training data only
 - On all the data, before splitting
-- On the test set
+- On the test set, which has the most gaps
 - It doesn't matter
-E: Fitting it on everything leaks information from the evaluation data into training.
+E: Then apply it to the validation and test data, and refit it inside each cross-validation fold. Fitting it on everything leaks information from the evaluation data into training.
 :::

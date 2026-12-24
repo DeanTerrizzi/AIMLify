@@ -295,14 +295,14 @@ Q: Data follows N(0, 1). It's observed with added noise of standard deviation 1,
 E: The noisy data follows N(0, 2), whose score at 2 is −2/2 = −1. So the estimate is 2 + 1² × (−1) = 1.
 
 Q: What does the probability flow ODE give you that the reverse SDE doesn't?
-+ A deterministic map between noise and data, with exact likelihoods and fast high-order solvers
-- Samples from a different, sharper distribution
++ A deterministic map between noise and data
+- Samples from a different, sharper distribution that matches the data more closely
 - Training without a noise schedule
-E: Both processes have the same distribution at every time, but only the ODE pairs each data point with one noise vector.
+E: Both processes have the same distribution at every time, but only the ODE pairs each data point with one noise vector. That allows exact likelihoods and fast high-order solvers.
 
 Q: How does classifier-free guidance relate to Bayes' rule in score form?
-+ The conditional score minus the unconditional score equals the gradient of log p(y | x), an implied classifier
-- It replaces the score with a classifier's logits
-- It removes the evidence term by sampling twice
++ Its two scores differ by an implied classifier's gradient
+- It replaces the score with the logits of a separate classifier
+- It removes the evidence term of Bayes' rule by sampling twice
 E: Since ∇log p(x | y) = ∇log p(x) + ∇log p(y | x), the difference between the two scores is the classifier gradient that guidance scales up.
 :::

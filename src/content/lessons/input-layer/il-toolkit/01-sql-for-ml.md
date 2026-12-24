@@ -113,14 +113,14 @@ Q: Which clause filters groups after aggregation?
 E: WHERE filters rows before GROUP BY; HAVING filters the aggregated groups.
 
 Q: You build one training row per user with a LEFT JOIN to orders, but put `WHERE o.order_date < '2026-03-01'` in the WHERE clause. What goes wrong?
-+ Users with no early orders are dropped, because the WHERE clause removes their NULL-joined rows
-- The query becomes slower but correct
-- SQLite raises an error
-E: A WHERE condition on the right table turns a LEFT JOIN into an inner join in effect. Put the condition in the ON clause.
++ Users with no early orders are dropped
+- The query becomes slower, but its result is correct
+- SQLite raises an error, since dates aren't numbers
+E: Their joined rows are NULL, and the WHERE clause removes them. A WHERE condition on the right table turns a LEFT JOIN into an inner join in effect. Put the condition in the ON clause.
 
 Q: You're predicting churn as of 1 March. Which feature is leaky?
-- Number of logins in February
-+ Total number of support tickets ever filed, including March
+- Number of logins in February, counted on the day after the month ended
++ All support tickets ever filed, including March's
 - Days since sign-up as of 1 March
 E: Any feature that includes events after the prediction time uses information the model won't have in production.
 

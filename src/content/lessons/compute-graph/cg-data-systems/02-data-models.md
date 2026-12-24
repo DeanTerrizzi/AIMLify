@@ -292,11 +292,11 @@ Q: Which of these is an analytical (OLAP) workload?
 E: Analytical queries scan many rows, read a few columns and aggregate them.
 
 Q: A sales table stores each product's category name in every row, instead of a category id. What is the main risk?
-+ Renaming a category means updating every matching row, and any missed row leaves the data inconsistent
-- Queries can no longer filter by category
++ Renaming a category means updating many rows
+- Queries can no longer filter by category without a join
 - The table can no longer be joined to anything
 - Category names can't be indexed
-E: That is the trade-off of denormalisation: faster reads, harder and riskier writes.
+E: Any row that's missed leaves the data inconsistent. That is the trade-off of denormalisation: faster reads, harder and riskier writes.
 
 Q: Which data fits the document model best?
 + A user profile with nested lists of addresses and preferences, always loaded as a whole
@@ -306,23 +306,23 @@ Q: Which data fits the document model best?
 E: Documents suit self-contained trees. Many-to-many relationships push you towards relational or graph models.
 
 Q: Why is an event log so useful for building training data?
-+ Features can be rebuilt exactly as they were at any past moment, so training data doesn't leak the future
++ Features can be rebuilt as they were at any moment
 - Event logs are smaller than tables of current state
-- Event logs never need to change format
-- Replaying events is faster than reading a table
+- Event logs never need to change their format over time
+- Replaying events is faster than reading the current table
 E: Replaying events up to the moment of each prediction gives point-in-time correct features.
 
 Q: What does "schema-on-read" mean?
-+ The structure is interpreted when data is read, so the reading code must handle every shape the data has ever had
-- The database has no schema at all
++ The structure is interpreted when the data is read
+- The database has no schema at all, so nothing can be said about what it contains
 - The schema is checked on every write
-- Only the database administrator can read the schema
-E: It's like dynamic typing: the schema still exists, but it lives in the code that reads the data.
+- Only the administrator can read the schema
+E: It's like dynamic typing: the schema still exists, but it lives in the code that reads the data. That code must handle every shape the data has ever had.
 
 Q: In a star schema, what does a row of the fact table usually hold?
-+ One event, such as a sale, with numeric measures and keys into the dimension tables
-- A description of a product, a customer or a date
-- A summary of a month of sales
++ One event, such as a sale, with its numbers
+- A description of a product, a customer or a calendar date
+- A summary of a month of sales in one of the shops
 - The schema of the dimension tables
-E: Fact tables are long and narrow, and dimension tables describe the who, what, where and when of each fact.
+E: Fact tables are long and narrow, and dimension tables describe the who, what, where and when of each fact. Each fact holds keys into them.
 :::

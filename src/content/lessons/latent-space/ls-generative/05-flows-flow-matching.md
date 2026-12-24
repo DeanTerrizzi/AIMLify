@@ -260,26 +260,26 @@ Q: A one-dimensional flow maps x to z = 2x, and z is standard normal. What is th
 E: p_X(0) = p_Z(0) × |dz/dx| = 0.399 × 2. Squeezing x into half the spread doubles its density.
 
 Q: Why are coupling layers cheap to invert and to compute the log-determinant of?
-+ Half the input passes through unchanged, so the Jacobian is triangular and that half can recompute the scale and shift
-- They use only linear maps
++ Half the input passes through unchanged, so the Jacobian is triangular
+- They use only linear maps, whose determinant can be found by elimination in a single pass
 - Their determinant is always 1
 E: The log-determinant is just the sum of the log-scales, however complicated the network that computes them.
 
 Q: Flow matching trains on the velocity x₁ − x₀ of one random pair. What does the network learn?
-+ The average velocity of all the pairs passing through each point, which moves the noise distribution to the data distribution
-- The velocity of the pair nearest each point
++ The average velocity of all the pairs at each point
+- The velocity of whichever pair passes nearest to each point
 - A different velocity field for every training example
-E: A squared error is minimised by the average target, and that average is the marginal velocity.
+E: A squared error is minimised by the average target, and that average is the marginal velocity. Following it moves the noise distribution to the data distribution.
 
 Q: With randomly paired noise and data, why does a single Euler step from t = 0 send every sample to the data mean?
-+ At t = 0 a noise point carries no information about its partner, so the average velocity points at the mean of the data
-- The step size is too small
++ A noise point at t = 0 says nothing about its partner
+- The step size is too small, so that the samples don't get far enough from their start
 - The velocity network isn't trained at t = 0
 E: Averaging over all possible partners gives E[x₁] − x₀, so x₀ + 1 × (E[x₁] − x₀) = E[x₁] for every sample.
 
 Q: What does pairing noise and data by minibatch optimal transport change?
-+ The pairs' paths cross less, so the learned paths are straighter and need fewer solver steps
++ The learned paths are straighter
 - It makes the model's density exact
-- It removes the need for noise
-E: When lines don't cross, the average velocity at each point equals the per-pair velocity, so the paths stay straight.
+- It removes the need for noise at the start
+E: When lines don't cross, the average velocity at each point equals the per-pair velocity, so the paths stay straight. Fewer solver steps are then needed.
 :::

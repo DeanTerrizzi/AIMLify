@@ -136,16 +136,16 @@ Q: Why encode the hour of day as a sine and cosine pair?
 E: On a circle, the end of the day wraps round to the start.
 
 Q: What goes wrong if you target-encode using each row's own label?
-+ The feature leaks the label, so validation scores look far better than real performance
-- Nothing, it's the standard method
++ The feature leaks the label into the inputs
+- Nothing, it's the standard method for categories
 - Training becomes slower
-- Categories can no longer be compared
-E: Use out-of-fold statistics, and smoothing for rare categories.
+- Categories can no longer be compared with each other
+E: Validation scores then look far better than real performance. Use out-of-fold statistics, and smoothing for rare categories.
 
 Q: Why put preprocessing steps inside a pipeline with the model?
-+ So they're fitted on training data only, including within each cross-validation fold, and deployed exactly as evaluated
++ So they're fitted on the training data only
 - Pipelines make models more accurate by themselves
-- scikit-learn requires it
-- So preprocessing runs on the GPU
-E: Fitting a scaler or encoder on all the data before splitting leaks information from the test set.
+- scikit-learn refuses to fit a model outside one
+- So preprocessing runs on the GPU with the model
+E: Fitting a scaler or encoder on all the data before splitting leaks information from the test set. A pipeline also refits them within each cross-validation fold, and deploys them exactly as evaluated.
 :::

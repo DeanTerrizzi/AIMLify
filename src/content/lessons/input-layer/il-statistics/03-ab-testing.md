@@ -89,9 +89,9 @@ Pool the rates for the standard error: `pool = (conv_a + conv_b) / (n_a + n_b)`.
 
 :::quiz
 Q: Why is random assignment essential in an A/B test?
-+ It balances all other factors between groups, so differences can be attributed to the change
-- It makes the test finish faster
-- It guarantees a significant result
++ It balances all the other factors between groups
+- It makes the test finish faster, as groups fill evenly
+- It guarantees a significant result if the change works
 E: Without randomisation, any difference could be due to who ended up in each group.
 
 Q: Using n ≈ 16p(1 − p)/δ², roughly how many users per group are needed to detect a change from 10% to 12%?
@@ -105,8 +105,8 @@ Q: You planned a 50/50 split but the groups have 52,000 and 48,000 users. What s
 E: A 52/48 split on 100,000 users is far too large to be chance. Something is biasing the groups.
 
 Q: Why is checking the p-value every day and stopping at the first p < 0.05 a problem?
-+ Repeated looks give the random walk of the p-value many chances to cross 0.05, inflating false positives
++ Each extra look is a new chance of a false positive
 - p-values cannot be computed before the end of the test
 - It makes the test less powerful
-E: Each look is another chance for noise to look like a win.
+E: Repeated looks give a wandering p-value many chances to dip below 0.05, so noise looks like a win far more often than 5% of the time.
 :::

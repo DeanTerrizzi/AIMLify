@@ -168,10 +168,10 @@ Q: A problem has a 1% chance of being solved per sample. Roughly what is the cha
 E: 1 − 0.99^100 ≈ 0.634.
 
 Q: Each problem's failure rate falls exponentially in the number of samples. Why does coverage over a whole benchmark follow a slower power law?
-+ Problems vary in difficulty, and averaging exponentials over many nearly hopeless problems decays slowly
-- Samples from the same model are always identical
++ Problems vary in difficulty, and the hardest ones dominate
+- Samples from the same model are always identical, so that later ones don't add anything
 - Verifiers get worse as more samples are drawn
-E: The tail of very low success rates controls the exponent.
+E: Averaging exponentials over many nearly hopeless problems decays slowly. The tail of very low success rates controls the exponent.
 
 Q: What does budget forcing do to make a model think longer?
 + Blocks the end-of-thinking token and appends "Wait"
@@ -186,8 +186,8 @@ Q: A small model has a reasonable success rate on a problem. With the same total
 E: On the hardest problems, where the small model almost never succeeds, the bigger model wins.
 
 Q: Why does accounting for inference favour smaller models trained on more tokens?
-+ Every generated token costs about 2N FLOPs, so a model used heavily saves a lot by having fewer parameters
-- Smaller models reach a lower loss than larger ones
-- Training tokens are free
-E: Training a smaller model for longer costs more up front but much less over its lifetime of use.
++ Fewer parameters make every generated token cheaper
+- Smaller models reach a lower loss than larger ones do
+- Training tokens are free, and inference tokens are not
+E: Each token costs about 2N FLOPs for N parameters. Training a smaller model for longer costs more up front but much less over its lifetime of use.
 :::

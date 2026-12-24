@@ -127,16 +127,16 @@ Loop over `a_first`. In each round, build the order of the two rankers, and for 
 
 :::quiz
 Q: Why can interleaving detect a difference between two rankers with far fewer users than an A/B test?
-+ Every user sees results from both rankers, so differences between users cancel out
-- It uses more traffic per user
++ Each user sees both rankers, so user differences cancel
+- It uses more traffic per user, as each of them has to make every search twice
 - It doesn't need randomisation
 - It measures revenue directly
 E: Each session is a direct comparison, which removes most of the noise from differences between users.
 
 Q: What can interleaving NOT tell you?
-+ How the new ranker affects business metrics such as revenue or retention
-- Which ranker's results users prefer
-- Whether the rankers differ at all
++ How the new ranker affects revenue
+- Which ranker's results the users prefer
+- Whether the two rankers differ at all
 - Which results were clicked
 E: Each user sees a mix of both rankers, so long-term business effects can't be attributed to either one. Confirm with an A/B test.
 

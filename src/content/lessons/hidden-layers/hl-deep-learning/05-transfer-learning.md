@@ -42,9 +42,9 @@ Fine-tuning on a narrow task can erase general abilities the model had before. A
 
 :::quiz
 Q: Why do fine-tuning learning rates tend to be much smaller than when training from scratch?
-+ The pretrained weights are already good, and large updates would destroy what they learned
-- Small learning rates make training faster
-- The optimiser requires it
++ Large updates would destroy what's been learned
+- Small learning rates make training faster than large ones
+- The optimiser requires it when it starts from trained weights
 E: You want to adjust useful features, not overwrite them.
 
 Q: What is catastrophic forgetting?

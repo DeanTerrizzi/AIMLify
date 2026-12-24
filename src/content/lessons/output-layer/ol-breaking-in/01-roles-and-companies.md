@@ -73,10 +73,10 @@ Q: Which kind of employer is often the most accessible entry point, with problem
 E: These companies run a lot of forecasting, fraud, pricing and risk modelling, and their hiring processes vary but are often less gruelling.
 
 Q: An AI-native startup's interview is most likely to emphasise…
-+ Shipping ability and practical LLM skills such as RAG, tool use and evaluation
-- Publication record
-- Classic derivatives pricing
-E: Startups need people who can build and ship products end to end.
++ Shipping ability and practical LLM skills
+- Publication record, especially first-author papers
+- Classic derivatives pricing and stochastic calculus
+E: Startups need people who can build and ship products end to end. The practical skills include RAG, tool use and evaluation.
 
 Q: What is usually true of startup equity compared with big-tech equity?
 + It's a larger share of pay but illiquid and riskier

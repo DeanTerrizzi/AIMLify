@@ -96,9 +96,9 @@ Write a helper that computes pairwise AUC for one column, then test `max(auc, 1 
 
 :::quiz
 Q: You predict hospital readmission. Which feature is target leakage?
-+ Whether the patient was scheduled for a follow-up procedure because they were readmitted
++ Whether a follow-up procedure was booked on readmission
 - The patient's age at admission
-- Number of previous admissions before this one
+- Number of previous admissions before this one, counted on the day of discharge
 E: Anything caused by the outcome, or recorded after it, leaks the label.
 
 Q: You standardise all features using the mean and standard deviation of the full dataset, then split into train and test. What is the problem?
@@ -108,10 +108,10 @@ Q: You standardise all features using the mean and standard deviation of the ful
 E: Fit preprocessing on the training data only, then apply it unchanged to validation and test.
 
 Q: In the leakage lab, the labels were coin flips but leaky cross-validation reported high accuracy. Why?
-+ Feature selection had already used all the data, including the validation folds
-- The classifier was too small
++ The features were selected on all the data
+- The classifier was too small to find the noise
 - Cross-validation always overestimates accuracy
-E: Choosing features that happen to correlate with the labels everywhere, then testing on the same labels, guarantees optimism.
+E: That included the validation folds. Choosing features that happen to correlate with the labels everywhere, then testing on the same labels, guarantees optimism.
 
 Q: Which practices prevent leakage? (Select all that apply.)
 + Splitting by time or by entity when appropriate

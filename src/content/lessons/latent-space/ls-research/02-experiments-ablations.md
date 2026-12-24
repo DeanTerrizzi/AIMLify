@@ -91,9 +91,9 @@ Compute the per-group squared standard errors `va = var(a, ddof=1) / n_a` and `v
 
 :::quiz
 Q: What is an ablation study?
-+ Removing or replacing one component at a time to measure how much each contributes
-- Training for fewer steps
-- Testing on a different dataset
++ Removing one component at a time
+- Training for fewer steps than planned
+- Testing on several different datasets
 E: Ablations show which parts of a method actually matter.
 
 Q: You tuned your method over 50 configurations but ran the baseline with defaults. What's wrong?

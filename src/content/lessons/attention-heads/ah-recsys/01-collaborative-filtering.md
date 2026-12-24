@@ -163,8 +163,8 @@ For each user, select the item factors of the items they rated, `Q[mask[u]]`, an
 
 :::quiz
 Q: Why is it a mistake to fill the blanks of a rating matrix with zeros and run a standard SVD?
-+ Most blanks are unknown rather than dislikes, so the model learns that users dislike everything they haven't rated
-- SVD can't handle matrices with more rows than columns
++ Most blanks are unknown, but the model reads them as dislikes
+- SVD can't handle matrices with more rows than columns, and there are more users than items
 - Zeros make the matrix too dense to store
 - SVD only works on implicit feedback
 E: Fit the factors on the known entries only, or treat blanks as weak, low-confidence negatives as implicit ALS does.
@@ -174,18 +174,18 @@ Q: A service has 1 million users and 100,000 items. How many numbers are in the 
 E: (1,000,000 + 100,000) × 64 = 70.4 million.
 
 Q: In alternating least squares, what problem does each user's update solve when the item factors are fixed?
-+ An independent ridge regression of that user's known ratings on the item factors
-- A softmax over all items
++ A ridge regression of that user's known ratings
+- A softmax over all the items that the user hasn't rated
 - A k-means clustering of the users
-- An eigenvalue problem for the whole matrix
+- An eigenvalue problem for the whole matrix of ratings
 E: That's why ALS has closed-form steps and parallelises across users.
 
 Q: In implicit-feedback ALS, how is a song played 50 times treated, compared with one never played?
-+ As a positive with high confidence, while the unplayed song counts as a weak, low-confidence negative
-- Both are ignored
++ As a positive with higher confidence
+- Both are ignored, as neither has a rating
 - The unplayed song is treated as a strong dislike
 - The play count is predicted as a rating from 1 to 5
-E: Confidence c = 1 + α × plays weights each cell in the loss.
+E: The unplayed song counts as a weak, low-confidence negative. Confidence c = 1 + α × plays weights each cell in the loss.
 
 Q: A film was added to the catalogue this morning. Why can't plain matrix factorisation recommend it yet?
 + It has no interactions, so there is nothing to learn its factor vector from

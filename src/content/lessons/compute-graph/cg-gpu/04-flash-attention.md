@@ -256,18 +256,18 @@ Q: Standard attention keeps the s × s probability matrix for the backward pass.
 E: 8,192² ≈ 67.1 million, or about 134 MB per head per layer in bf16. FlashAttention keeps one number per row instead.
 
 Q: What does the online softmax keep for each row as it streams through blocks of scores?
-+ A running maximum and a running sum, rescaling the earlier sum whenever the maximum grows
-- Every score seen so far
++ A running maximum, and a running sum relative to it
+- Every score seen so far, so that the largest of them can be found at the end
 - Only the largest score
 - The average of the scores
-E: The rescaling factor $e^{m - m'}$ corrects earlier work done relative to an old maximum.
+E: The earlier sum is rescaled whenever the maximum grows. The rescaling factor $e^{m - m'}$ corrects earlier work done relative to an old maximum.
 
 Q: Why does FlashAttention recompute the attention probabilities in the backward pass instead of storing them?
-+ Recomputing them from Q, K and the saved log-sum-exp costs extra FLOPs but moves far fewer bytes, and attention is memory-bound
-- Storing them is numerically unstable
++ Moving them would take longer than recomputing them
+- Storing them is numerically unstable for long sequences
 - The backward pass needs different probabilities
-- GPUs can't read stored matrices in reverse
-E: The same trade as activation checkpointing, at the level of one kernel.
+- GPUs can't read stored matrices in reverse, as backward passes do
+E: Attention is memory-bound, and recomputing from Q, K and the saved log-sum-exp costs extra FLOPs but moves far fewer bytes. The same trade as activation checkpointing, at the level of one kernel.
 
 Q: In FlashAttention-2's loop order, with queries in blocks of 128 and a sequence of 4,096 tokens, how many times are K and V read from HBM?
 = 32 ~ 0
@@ -278,9 +278,9 @@ Q: Roughly what share of the score blocks can a causal attention kernel skip for
 E: Blocks lying entirely above the diagonal need no computation.
 
 Q: Why does FlashDecoding split a long KV cache into chunks?
-+ With one query per head, there isn't enough parallel work to fill the GPU, so chunks of keys are processed in parallel and their partial softmax results merged
-- To save memory
-- Because the KV cache doesn't fit in HBM
-- To apply a different mask to each chunk
-E: The merge rescales each partial result by $e^{m_i - m}$, exactly as the online softmax does.
++ One query alone can't keep the whole GPU busy
+- To save memory, as each chunk can be freed after use
+- Because the KV cache doesn't fit in HBM in one piece
+- To apply a different attention mask to each chunk
+E: Chunks of keys are processed in parallel, and their partial softmax results are merged. The merge rescales each partial result by $e^{m_i - m}$, exactly as the online softmax does.
 :::

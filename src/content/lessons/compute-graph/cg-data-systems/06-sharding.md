@@ -210,25 +210,25 @@ Q: A cache shards keys by hash mod N across 20 servers, and a 21st server is add
 E: A key stays only if its hash leaves the same remainder for 20 and 21, about 1 key in 21. So about 95% of the cache misses at once.
 
 Q: Why do consistent-hashing systems give each node many virtual nodes?
-+ Many small arcs per node even out the load, and a new node takes keys from every other node instead of one neighbour
++ Many small arcs per node even out the load
 - To store several replicas of each key
 - To make lookups faster
 - Because hash functions can't produce enough distinct values otherwise
-E: With one point per node, the arcs between points differ hugely in size, and so does each node's share of the keys.
+E: With one point per node, the arcs between points differ hugely in size, and so does each node's share of the keys. With many points, a new node also takes keys from every other node instead of one neighbour.
 
 Q: An IoT database is sharded by key range, and the key is the timestamp of each reading. What goes wrong?
-+ All current writes land on the one shard holding the latest time range, while the rest sit idle
-- Range queries become impossible
++ All the current writes land on one shard
+- Range queries become impossible, even for a single sensor
 - The shards can never be split
 - Readings from different sensors get mixed up
-E: Prefixing the key with the sensor id spreads the writes, at the cost of queries across all sensors having to ask every shard.
+E: It's the one with the latest time range, and the rest sit idle. Prefixing the key with the sensor id spreads the writes, at the cost of queries across all sensors having to ask every shard.
 
 Q: A celebrity's profile receives 30% of all reads. Which change helps most?
-+ Salting the key, or caching and replicating that one record, so its traffic spreads over many machines
-- Switching from range to hash sharding
-- Adding more virtual nodes
-- Adding more nodes to the cluster
-E: No hashing scheme can split one key. Its traffic has to be spread deliberately.
++ Caching and replicating that one record
+- Switching from range sharding to hash sharding
+- Adding more virtual nodes for each of the servers
+- Adding more nodes to the cluster to share the load
+E: No hashing scheme can split one key. Its traffic has to be spread deliberately. Salting the key also works.
 
 Q: Orders are sharded by order id, with a local secondary index on customer id in each shard. What does a query for one customer's orders cost?
 + It must ask every shard and wait for the slowest

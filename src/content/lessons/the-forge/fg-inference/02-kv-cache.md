@@ -108,10 +108,10 @@ Keep lists of keys and values; in `attend`, stack them, compute `K @ q / sqrt(d)
 
 :::quiz
 Q: Why can keys and values of earlier tokens be cached during generation?
-+ With a causal mask, a token's key and value depend only on it and earlier tokens, so they never change
-- Because the weights are frozen at inference
-- Because queries are cached too
-E: Later tokens never influence earlier positions in a causal model.
++ Later tokens never change them
+- Because the weights are frozen when the model is deployed
+- Because the queries are cached with them
+E: With a causal mask, a token's key and value depend only on it and the tokens before it.
 
 Q: A model has 40 layers, 8 KV heads of dimension 128, and stores bf16 values. How many bytes does its KV cache use per token?
 = 163840
@@ -122,8 +122,8 @@ Q: A model has 32 query heads and 8 KV heads (grouped-query attention). How much
 E: The cache scales with the number of KV heads: 32/8 = 4× smaller.
 
 Q: What problem does PagedAttention solve?
-+ Wasted memory from pre-allocating each request's maximum cache length
-- Slow matrix multiplication
++ Memory wasted on each request's maximum length
+- Slow matrix multiplication, which it speeds up by splitting the matrices
 - Tokenisation errors
 E: Allocating the cache in blocks on demand packs many more concurrent requests into GPU memory.
 :::

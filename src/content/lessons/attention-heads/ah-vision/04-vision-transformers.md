@@ -140,18 +140,18 @@ Q: Halving the patch size from 16 to 8 at a fixed resolution multiplies the cost
 E: Four times as many tokens, and attention cost grows with the square of the token count.
 
 Q: Why did the original ViT trained only on ImageNet-1k fall behind ResNets?
-+ It lacks a CNN's built-in locality and translation equivariance, so it needs more data to learn them
-- Transformers can't process images
-- Its patches were too small
-- It had no position embeddings
-E: With large-scale pretraining, or DeiT's augmentation and distillation, the gap closes or reverses.
++ It must learn locality that a CNN has built in
+- Transformers can't process images as well as they do text
+- Its patches were too small to hold any useful detail
+- It had no position embeddings to tell patches apart
+E: The same goes for translation equivariance, and learning both takes more data. With large-scale pretraining, or DeiT's augmentation and distillation, the gap closes or reverses.
 
 Q: How does the Swin Transformer keep attention affordable on large images?
-+ It attends within local windows, shifting them between layers so information crosses window borders
-- It removes attention entirely
++ It attends within windows that shift from layer to layer
+- It removes attention entirely, and mixes the patches with large convolutions instead
 - It uses one token per image
 - It runs at 32 × 32 pixels only
-E: Windowed attention grows linearly with image size, and patch merging builds a CNN-like pyramid.
+E: The shift lets information cross the window borders. Windowed attention grows linearly with image size, and patch merging builds a CNN-like pyramid.
 
 Q: You fine-tune a ViT pretrained at 224 × 224 on 384 × 384 images. What has to change?
 + The position embeddings must be interpolated to the larger grid of patches

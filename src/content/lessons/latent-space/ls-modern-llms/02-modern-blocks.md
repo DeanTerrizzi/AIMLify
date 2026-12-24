@@ -225,10 +225,10 @@ Q: What does RMSNorm leave out, compared with LayerNorm?
 E: RMSNorm only rescales, which is cheaper and works about as well.
 
 Q: Why is pre-norm easier to train at depth than post-norm?
-+ The residual stream is a clean sum that gradients flow straight through, without passing a normalisation in every layer
-- It has fewer parameters
++ Gradients flow straight through the residual stream
+- It has fewer parameters, as the norms share their weights
 - It removes the need for attention
-- It normalises the gradients directly
+- It normalises the gradients directly, before each update
 E: Post-norm puts a normalisation on the main path in every layer, which makes deep models fragile without long warm-ups.
 
 Q: Llama 3 70B has 80 layers and 8 key-value heads of dimension 128. How many kilobytes (1 KB = 1,000 bytes) does its KV cache take per token in 16-bit precision?
@@ -236,11 +236,11 @@ Q: Llama 3 70B has 80 layers and 8 key-value heads of dimension 128. How many ki
 E: 2 × 80 × 8 × 128 × 2 bytes = 327,680 bytes.
 
 Q: Why does multi-head latent attention need a separate small key for positions?
-+ RoPE rotates keys by position, which would prevent merging the up-projection matrices into the query and output projections
-- Latent vectors can't store positions at all
-- To make the model larger
-- Because MLA doesn't use attention scores
-E: Keeping the rotary part separate lets the rest of the key be reconstructed from the cached latent with merged matrices.
++ Rotating the key would stop matrices being merged
+- Latent vectors can't store positions at all, only content
+- To make the model larger, which improves its long contexts
+- Because MLA doesn't use attention scores to find positions
+E: RoPE rotates keys by position. Keeping the rotary part separate lets the rest of the key be reconstructed from the cached latent with merged matrices.
 
 Q: What does soft-capping do to a logit of 1 with a cap of 30?
 + Leaves it almost unchanged

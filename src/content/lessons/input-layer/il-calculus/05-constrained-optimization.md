@@ -134,9 +134,9 @@ Q: At the optimum of f subject to an equality constraint g = 0, how are ∇f and
 E: The constraint curve touches a contour of f, so the two gradients point along the same line.
 
 Q: What does complementary slackness (μ h(x) = 0) say?
-+ Each inequality constraint is either active, or its multiplier is zero
-- All multipliers are zero at the optimum
-- All constraints are active at the optimum
++ A constraint is active, or its multiplier is zero
+- All multipliers are zero at the optimum, so constraints never matter
+- All constraints are active at the optimum, so each one matters
 - The multipliers must be negative
 E: Inactive constraints don't affect the solution, so their multipliers vanish.
 

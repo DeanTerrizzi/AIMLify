@@ -171,9 +171,9 @@ Q: A user has 2 relevant items, which appear at ranks 1 and 3 of a top-5 list. W
 E: Precision is 1/1 at rank 1 and 2/3 at rank 3; (1 + 0.667) / 2 ≈ 0.833.
 
 Q: Why is a random train/test split misleading for recommenders?
-+ The model learns from interactions that happened after the ones it's tested on, so it sees the future
++ The model trains on what happened later
 - Random splits leave too few test users
-- It makes precision impossible to compute
+- It makes precision impossible to compute for new users
 - Recommenders can't be trained on shuffled data
 E: Split by time to mimic how the system will be used.
 
@@ -189,15 +189,15 @@ Q: The logging policy showed an item with probability 0.2, the new policy would 
 E: 0.6 / 0.2 = 3: the new policy would have shown this item three times as often.
 
 Q: Why can interleaving detect differences with far fewer users than an A/B test?
-+ Each user sees a mix of both rankers' results, so every user compares the two systems directly
-- It only counts the most active users
-- It ignores clicks on the top result
-- It runs both systems on the same server
++ Every user compares the two rankers directly
+- It only counts the most active users, who click a lot
+- It ignores clicks on the top result, which are noisy
+- It runs both systems on the same server, at the same time
 E: Within-user comparisons remove much of the variation between users.
 
 Q: A recommender's lists cover only 2% of the catalogue, though its recall@10 is high. What is the likely problem?
-+ Popularity bias: it keeps recommending the same popular items, starving the long tail
-- Its recall is being computed incorrectly
++ Popularity bias: it keeps recommending the same few items
+- Its recall is being computed incorrectly, because a high recall needs a high coverage
 - It recommends too many niche items
 - It needs a larger K
 E: Accuracy metrics alone reward safe, popular recommendations; track coverage and novelty as well.

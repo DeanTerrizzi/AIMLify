@@ -76,10 +76,10 @@ Q: Why does gradient descent from zero stay in the row space of X for linear lea
 E: Starting at 0 and adding only row-space vectors keeps w in that space, which singles out the minimum-norm solution.
 
 Q: On separable data, gradient descent on the logistic loss converges in direction to…
-+ The maximum-margin (hard-margin SVM) separator
-- A random separator
++ The maximum-margin separator
+- A random separator, which depends on the order of the examples
 - The perceptron solution
-E: The weights grow without bound, but their direction approaches the max-margin solution.
+E: The weights grow without bound, but their direction approaches the solution of the hard-margin SVM.
 
 Q: What is a known weakness of using "flatness" to explain generalisation?
 + Flatness can change under reparameterisations that don't change the function
@@ -88,8 +88,8 @@ Q: What is a known weakness of using "flatness" to explain generalisation?
 E: Rescaling layers can make an identical function look sharp or flat.
 
 Q: What does the neural tangent kernel regime fail to capture about real networks?
-+ Feature learning: in the NTK limit, the network's internal representations barely change
-- Gradient descent
++ Feature learning
+- Training by gradient descent
 - Any form of generalisation
-E: Practical networks move far from initialisation and learn features, which the linearised view misses.
+E: In the NTK limit, the network's internal representations barely change. Practical networks move far from initialisation and learn features, which the linearised view misses.
 :::

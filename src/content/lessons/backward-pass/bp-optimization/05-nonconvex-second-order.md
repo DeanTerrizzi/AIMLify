@@ -161,20 +161,20 @@ Q: A critical point's Hessian has eigenvalues 4, 0.5 and −0.01. What kind of p
 E: One strictly negative eigenvalue makes it a saddle, and gradient descent with noise will eventually escape along that direction, slowly.
 
 Q: Why is Newton's method attracted to saddle points?
-+ It looks for points where the gradient is zero and uses curvature without regard to its sign
-- It uses a step size that is too small
-- It ignores the gradient
-E: Along a negative-curvature direction, the Newton step points uphill towards the saddle. Trust-region and cubic-regularised methods fix this.
++ It seeks any point where the gradient is zero
+- It uses a step size that is too small to get away from them
+- It ignores the gradient, and follows only the curvature
+E: It uses the curvature without regard to its sign. Along a negative-curvature direction, the Newton step points uphill towards the saddle. Trust-region and cubic-regularised methods fix this.
 
 Q: Gradient descent with η = 0.1 starts 10⁻⁶ away from a saddle along a direction with eigenvalue −2. Roughly how many steps until the displacement reaches 1?
 = 76 ~ 2
 E: ln(10⁶)/ln(1.2) ≈ 13.8/0.182 ≈ 75.8, so 76 steps. The dependence on the starting displacement is only logarithmic.
 
 Q: What property makes Newton's method immune to bad conditioning?
-+ Affine invariance: linear changes of variables don't change its iterates
-- It uses a fixed step size of 1/L
++ Linear changes of variables don't change its iterates
+- It uses a fixed step size of 1/L, which suits the steepest direction
 - It only works on quadratics
-E: Multiplying by the inverse Hessian undoes any linear rescaling, so κ doesn't enter its local rate.
+E: This is called affine invariance. Multiplying by the inverse Hessian undoes any linear rescaling, so κ doesn't enter its local rate.
 
 Q: How can you compute a Hessian-vector product for a network with a billion parameters?
 + Differentiate the gradient along the vector, which costs about two gradient evaluations

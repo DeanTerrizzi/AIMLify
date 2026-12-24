@@ -123,10 +123,10 @@ Q: The right passage never appears in the top 10 retrieved chunks. What will imp
 E: Retrieval failures must be fixed in retrieval: chunking, embeddings, hybrid search or reranking.
 
 Q: Users search for error codes like "E-4021" and the dense retriever misses them. What helps most?
-+ Hybrid search, adding a keyword (BM25) index alongside the dense one
-- A larger language model for generation
++ Adding keyword search (BM25) to the dense one
+- A larger language model for generation, which knows more error codes
 - Smaller chunks only
-E: Exact identifiers are where keyword search shines.
+E: Exact identifiers are where keyword search shines. Combining the two is called hybrid search.
 
 Q: Each test question has one relevant passage. What does recall@5 measure?
 + The fraction of questions whose relevant passage is in the top 5 results

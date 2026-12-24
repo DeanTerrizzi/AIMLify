@@ -148,10 +148,10 @@ Q: A researcher's papers have 12, 9, 7, 3 and 1 citations. What is their h-index
 E: Three papers have at least 3 citations, but not four with at least 4.
 
 Q: What does "non-archival" mean for a workshop paper?
-+ It doesn't count as a formal publication, so the work can still go to a main conference
-- It isn't peer-reviewed
++ The work can still be published at a main conference
+- It isn't peer-reviewed, so reviewers never see the paper
 - It can't be posted on arXiv
-E: Non-archival workshops are for early feedback without using up the paper.
+E: It doesn't count as a formal publication. Non-archival workshops are for early feedback without using up the paper.
 
 Q: In machine learning papers, who is usually the last author?
 + The senior researcher who supervised the work
@@ -164,8 +164,8 @@ Q: Each submission of a paper is accepted with probability 0.4, independently. W
 E: 1 − 0.6² = 0.64.
 
 Q: Why do many hiring committees read papers rather than rely on the h-index?
-+ Metrics vary with career length, field size and author-list size, and can be gamed
-- The h-index is secret
-- Papers are shorter than metrics
-E: DORA and Goodhart's law both warn against judging research by a single number.
++ Metrics depend on the field, and can be gamed
+- The h-index is secret, so committees can't look it up
+- Papers are shorter than a full list of the metrics
+E: They vary with career length and the number of authors as well. DORA and Goodhart's law both warn against judging research by a single number.
 :::

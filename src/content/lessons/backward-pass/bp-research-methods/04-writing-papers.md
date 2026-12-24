@@ -192,10 +192,10 @@ For acronyms, loop over `ACRONYM.finditer(text)` and only look at the first occu
 
 :::quiz
 Q: What should a paper's list of contributions look like?
-+ Two to four specific, checkable claims, each backed by an experiment or a theorem
-- A summary of everything the authors tried
-- A list of the datasets used
-E: Checkable contributions tell reviewers exactly what to verify, and keep the paper focused.
++ Two to four specific claims, each with its evidence
+- A summary of everything that the authors tried, in the order they did it
+- A list of the datasets used, with the number of examples in each
+E: The evidence is usually an experiment or a theorem. Checkable contributions tell reviewers exactly what to verify, and keep the paper focused.
 
 Q: Why shouldn't essential results live only in the appendix?
 + Reviewers aren't required to read the appendix

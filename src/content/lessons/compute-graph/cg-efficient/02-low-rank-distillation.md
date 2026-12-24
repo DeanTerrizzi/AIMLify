@@ -291,18 +291,18 @@ Q: A matrix has singular values 5, 3, 2 and 1. What share of the energy does its
 E: (25 + 9) / (25 + 9 + 4 + 1) = 34 / 39 ≈ 87.2%.
 
 Q: Why does whitening with the input covariance give a better low-rank layer than plain SVD?
-+ It spends the rank on the directions real inputs actually use, minimising the error in the outputs instead of in the weights
-- It makes the singular values decay faster in every case
++ It spends the rank on the directions that real inputs use
+- It makes the singular values decay faster in every case, so that fewer of them are needed
 - It removes the need for calibration data
 - It produces a sparse matrix as well as a low-rank one
 E: Plain SVD treats every input direction as equally important. Real activations aren't uniform, so the output error is what to minimise.
 
 Q: Why is the distillation loss multiplied by $T^2$?
-+ The gradient through the softened distributions shrinks like 1/T², so the factor keeps its size independent of the temperature
++ Otherwise raising T would shrink the gradient
 - It converts the KL divergence into a cross-entropy
-- It makes the soft targets sum to one
+- It makes the soft targets sum to one for every temperature
 - It is needed only when T is below 1
-E: The gradient is T(q − p), and q − p itself shrinks like 1/T² at high temperature. Without the factor, raising T would quietly lower the learning rate.
+E: With the factor, the gradient is T(q − p), and q − p shrinks like 1/T at high temperature, so the two cancel. Without it, the gradient would shrink like 1/T², and raising T would quietly lower the learning rate.
 
 Q: A teacher's next-token distribution has two clear modes, and the student is too small to represent both. Which objective tends to make it commit to one?
 - Forward KL, from teacher to student
@@ -312,9 +312,9 @@ Q: A teacher's next-token distribution has two clear modes, and the student is t
 E: Reverse KL punishes the student for putting probability where the teacher puts little, so it is mode-seeking. Forward KL is mode-covering and spreads probability over both modes.
 
 Q: Distilling into a very small student from your largest model gives worse results than from a medium-sized one. What is a standard fix?
-+ Distil into an intermediate "teacher assistant" first, then from it into the small student
-- Raise the temperature until the problem disappears
-- Train the student on hard labels only
-- Use a larger learning rate for the student
-E: A large capacity gap means the student can't follow the teacher. A teacher of intermediate size bridges it.
++ Distil into a medium-sized model, and then from it
+- Raise the temperature, step by step, until the problem disappears
+- Train the student on hard labels only, without any teacher
+- Use a larger learning rate for the student's first epochs
+E: The model in between is called a teacher assistant. A large capacity gap means the student can't follow the teacher. A teacher of intermediate size bridges it.
 :::

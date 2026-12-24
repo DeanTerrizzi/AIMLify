@@ -80,10 +80,10 @@ For each position `i`, loop `j` from `max(0, i - window)` to `min(len, i + windo
 
 :::quiz
 Q: What is the main problem with one-hot encodings of words?
-+ Every pair of words is equally dissimilar, and the vectors are huge and sparse
-- They can't represent rare words
++ Every pair of words is equally dissimilar
+- They can't represent rare words, which are left out of the vocabulary
 - They require a GPU
-E: One-hot vectors are orthogonal, so they carry no notion of similarity.
+E: One-hot vectors are orthogonal, so they carry no notion of similarity. They're also huge and sparse.
 
 Q: Multiplying a one-hot vector by an embedding matrix E is equivalent to…
 + Selecting one row of E
@@ -98,8 +98,8 @@ Q: What objective did word2vec's skip-gram model train on?
 E: Words used in similar contexts end up with similar vectors.
 
 Q: How do contextual embeddings in a transformer differ from word2vec embeddings?
-+ The same word gets different vectors depending on the surrounding text
-- They are always smaller
-- They ignore word order
++ A word's vector depends on its context
+- They are always smaller, as they share dimensions
+- They ignore word order, unlike word2vec's window
 E: "Bank" near "river" and near "account" ends up with different representations after the attention layers.
 :::

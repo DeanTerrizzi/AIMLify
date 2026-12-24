@@ -170,14 +170,14 @@ Q: For which n does n² + n + 41 first fail to be prime?
 E: 40² + 40 + 41 = 1681 = 41². Checking many cases is evidence, never proof.
 
 Q: A paper proves a generalisation bound for "any fixed hypothesis h". Why can't you apply it directly to the model your training algorithm selected?
-+ The selected model depends on the same sample, so the bound's assumption that h was fixed beforehand fails
++ The selected model depends on the same sample
 - Bounds only apply to linear models
-- The selected model has zero training error
-E: Paying for the choice is what the union bound and its refinements, such as VC and Rademacher bounds, are for.
+- The selected model has zero training error, which makes the bound infinite
+E: So h wasn't fixed beforehand, which the bound assumes. Paying for the choice is what the union bound and its refinements, such as VC and Rademacher bounds, are for.
 
 Q: To show that a good random projection exists, the Johnson–Lindenstrauss proof shows that a random projection works with positive probability. Which technique is this?
-+ The probabilistic method: existence by showing a random object succeeds
-- Proof by induction
-- Proof by contrapositive
++ The probabilistic method
+- Proof by induction on the number of points
+- Proof by the contrapositive statement
 E: If a random choice succeeds with positive probability, at least one good choice must exist.
 :::

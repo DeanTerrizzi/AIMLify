@@ -108,16 +108,16 @@ Assign with `argmin` over the (n, k) matrix of squared distances, update each ce
 
 :::quiz
 Q: Which statement about k-means is true?
-+ Each iteration can only decrease (or keep) the inertia, but the result depends on the starting centroids
-- It always finds the global optimum
-- It needs labels to train
-E: Lloyd's algorithm is a descent method with many local optima. That's why initialisation matters.
++ The result depends on the starting centroids
+- It always finds the global optimum if it runs long enough
+- It needs labels to train, and finds one cluster for each
+E: Lloyd's algorithm never raises the inertia, but it has many local optima. That's why initialisation matters.
 
 Q: Why can't you choose k by picking the value with the lowest inertia?
-+ Inertia keeps decreasing as k grows, reaching zero when every point is its own cluster
-- Inertia increases with k
++ Inertia keeps decreasing as k grows
+- Inertia increases with k, because there are more distances to add up
 - Inertia is undefined for large k
-E: More centroids always fit at least as well. Use the elbow, silhouette scores or usefulness.
+E: More centroids always fit at least as well, and inertia reaches zero when every point is its own cluster. Use the elbow, silhouette scores or usefulness.
 
 Q: Which shapes give k-means trouble? (Select all that apply.)
 + Two concentric rings
@@ -127,8 +127,8 @@ Q: Which shapes give k-means trouble? (Select all that apply.)
 E: k-means assumes compact, roughly spherical, similar-sized clusters.
 
 Q: How does a Gaussian mixture model differ from k-means?
-+ Assignments are soft probabilities, and each cluster has its own covariance shape
-- It doesn't need the number of clusters
-- It only works in one dimension
++ Each point can partly belong to several clusters
+- It finds the number of clusters for itself as it trains
+- It only works in one dimension, where bell curves exist
 E: GMMs give each point a probability of belonging to each cluster and allow elliptical clusters.
 :::

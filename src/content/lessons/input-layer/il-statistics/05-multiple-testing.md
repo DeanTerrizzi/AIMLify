@@ -136,11 +136,11 @@ Q: With m = 50 tests and α = 0.05, what per-test threshold does Bonferroni use?
 E: α / m = 0.05 / 50 = 0.001.
 
 Q: What does the Benjamini–Hochberg procedure control?
-+ The expected proportion of false discoveries among the rejected hypotheses
++ The expected share of false discoveries
 - The probability of making any false discovery
 - The probability of missing a real effect
-- The p-value of the best test
-E: That's the false discovery rate; Bonferroni and Holm control the family-wise error rate instead.
+- The p-value of the best test after all the others
+E: That's the false discovery rate: the expected proportion of false discoveries among the rejected hypotheses. Bonferroni and Holm control the family-wise error rate instead.
 
 Q: A team picks the best of 200 model configurations by validation score. Why is that score optimistic?
 + The winner was selected partly for its lucky noise on that validation set

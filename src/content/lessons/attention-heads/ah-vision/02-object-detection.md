@@ -148,9 +148,9 @@ Q: Two 10 × 10 boxes overlap in a 5 × 10 strip. What's their IoU?
 E: Intersection 50, union 100 + 100 − 50 = 150, so IoU = 1/3.
 
 Q: Why did one-stage detectors trail two-stage ones until the focal loss?
-+ Almost all of the dense candidate locations are easy background, and they dominated the loss
++ Easy background locations dominated the loss
 - One-stage detectors couldn't use convolutions
-- They had no way to predict boxes
+- They had no way to predict the position of a box
 - They needed NMS and two-stage detectors didn't
 E: The focal loss down-weights easy examples so the rare hard ones drive learning.
 
@@ -162,11 +162,11 @@ Q: You set the NMS IoU threshold very low, at 0.1. What goes wrong first in a cr
 E: Any two boxes overlapping by more than 10% are merged, including boxes on different people.
 
 Q: How does DETR avoid needing NMS?
-+ Hungarian matching assigns each true object to exactly one query during training, so it learns not to output duplicates
-- It only ever predicts one box per image
++ Each true object is matched to exactly one query in training
+- It only ever predicts one box per image, so there can't be any duplicates to remove
 - It uses a very high score threshold
 - It runs NMS inside the transformer
-E: The one-to-one matching loss penalises duplicate predictions directly.
+E: The match comes from the Hungarian algorithm. The one-to-one matching loss penalises duplicate predictions directly.
 
 Q: Which statements about COCO's headline AP are true? (Select all that apply.)
 + It averages AP over IoU thresholds from 0.50 to 0.95

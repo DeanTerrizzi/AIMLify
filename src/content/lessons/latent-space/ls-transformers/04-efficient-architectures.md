@@ -106,9 +106,9 @@ Q: What does mixture-of-experts not save, compared with a dense model of the sam
 E: MoE trades memory for compute: big capacity, small active compute.
 
 Q: Why do MoE models add a load-balancing loss?
-+ Without it, the router tends to send most tokens to a few experts, wasting the rest
-- To make the experts identical
-- To reduce the vocabulary size
++ So that a few experts don't get all the tokens
+- To make the experts identical by the end of training
+- To reduce the vocabulary size that each expert has to learn
 E: Balanced routing keeps every expert trained and avoids overflowing popular experts.
 
 Q: What is a known weakness of pure state space models like Mamba compared with attention?

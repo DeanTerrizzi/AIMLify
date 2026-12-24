@@ -140,8 +140,8 @@ assert abs(shifted.mean() - 45) < 1.0 and abs(shifted.std() - 25 * np.sqrt(2)) <
 
 :::quiz
 Q: A dataset has names removed but keeps ZIP code, date of birth and sex. Is it anonymous?
-+ No: together those attributes identify most people, so records can be linked back through other data
-- Yes: without names nobody can be identified
++ No: those attributes together identify most people
+- Yes: without names nobody can be identified, however many other columns are kept
 - Only if the dataset is small
 - Yes, if it's stored encrypted
 E: Linkage attacks join quasi-identifiers like these with public records.
@@ -155,16 +155,16 @@ Q: You answer 10 queries about the same people at ε = 0.3 each. Under basic com
 E: Budgets add: 10 × 0.3 = 3.
 
 Q: Why must values be clipped to a range before computing a differentially private mean?
-+ Clipping bounds how much one person can change the mean, which sets how much noise is needed
-- Clipping removes the need for noise
++ It limits how much one person can change it
+- Clipping removes the need for noise, as values are bounded
 - Clipping makes the mean exact
-- Means can't be computed on unbounded data
-E: Without a bound the sensitivity is unlimited, and no finite noise would give a guarantee.
+- Means can't be computed on data that has no upper bound
+E: That limit sets how much noise is needed. Without a bound the sensitivity is unlimited, and no finite noise would give a guarantee.
 
 Q: Federated learning keeps raw data on users' devices. Is that private on its own?
-+ No: model updates can leak information, so it's combined with secure aggregation and differential privacy
-- Yes: the data never leaves the device
-- Yes, if there are more than 1,000 devices
-- No, because the raw data is uploaded later
-E: Updates are computed from the data and can reveal it.
++ No: the model updates can leak information
+- Yes: the raw data never leaves the user's device
+- Yes, as long as there are more than 1,000 devices
+- No, because the raw data is uploaded at a later stage
+E: Updates are computed from the data and can reveal it. That's why it's combined with secure aggregation and differential privacy.
 :::

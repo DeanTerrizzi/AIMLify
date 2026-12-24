@@ -129,11 +129,11 @@ Store unit vectors so cosine similarity is a dot product. Keep the entries in a 
 
 :::quiz
 Q: Why can a semantic cache be dangerous for a banking assistant?
-+ Queries with opposite meanings, like "cancel my payment" and "don't cancel my payment", can have very similar embeddings
-- Caches always return stale prices
-- Embeddings can't be stored securely
++ Opposite requests can have very similar embeddings
+- Caches always return stale prices, which customers rely on
+- Embeddings can't be stored securely, as they reveal the text
 - It makes responses slower
-E: Use a strict threshold, scope the cache per user, and exclude actions and personal answers.
+E: "Cancel my payment" and "don't cancel my payment" look almost the same to an embedding model. Use a strict threshold, scope the cache per user, and exclude actions and personal answers.
 
 Q: How do you get the most benefit from provider-side prompt caching?
 + Put long, stable content (system prompt, reference documents) first and the variable parts last
@@ -150,9 +150,9 @@ Q: Which signal is an implicit form of user feedback?
 E: Implicit signals come from behaviour; they're plentiful but noisier than explicit ratings.
 
 Q: A model provider starts returning rate-limit errors during a traffic spike. Which combination handles it best?
-+ Retries with exponential backoff and jitter, plus a fallback to another model or provider
-- Retry immediately in a tight loop until it works
-- Return an error to every user
-- Cache every possible answer in advance
-E: Backoff with jitter avoids hammering the provider; a fallback keeps the product working.
++ Wait longer between retries, and have a fallback
+- Retry immediately, in a tight loop, until a request succeeds
+- Return an error to every user until the traffic drops
+- Cache every possible answer in advance, so no calls are needed
+E: Exponential backoff with jitter avoids hammering the provider, and falling back to another model or provider keeps the product working.
 :::

@@ -66,25 +66,25 @@ Q: Your smart-reply model is unsure which reply a user wants. What's usually the
 E: Alternatives turn uncertainty into choice, and the user's choice is useful feedback.
 
 Q: Why can a slightly less accurate but consistent recommendation layout beat a constantly changing "optimal" one?
-+ Users rely on things staying where they expect, and constant changes erode trust and usability
-- Consistent layouts are always more accurate
++ Users rely on things staying where they expect them
+- Consistent layouts are always more accurate, because they collect more data
 - Changing layouts costs more to compute
 - Users can't tell the difference
 E: User experience includes predictability, not just the accuracy of each prediction.
 
 Q: Which statement explains recall 0.82 and precision 0.95 to a fraud-team manager in their terms?
-+ "We'd catch about 4 in 5 fraudulent orders, and about 1 in 20 orders we flag would be legitimate"
-- "The model's F1 score is about 0.88"
-- "The area under the ROC curve is high"
++ "We'd catch about 4 in 5 frauds, and 1 in 20 of our flags would be wrong"
+- "The F1 score is about 0.88, which balances the two numbers that you asked us about"
+- "The area under the ROC curve is high, and so the flags can be sorted by their scores"
 - "The model is 95% accurate"
 E: Recall is the share of fraud caught; precision is the share of flags that are really fraud.
 
 Q: What's the main weakness of handing finished models from a modelling team to a separate operations team?
-+ Nobody owns the outcome end to end, and problems bounce between teams
-- Models get too accurate
++ Nobody owns the outcome end to end
+- Models get too accurate for the teams that run them
 - Operations teams can't run containers
 - It makes models cheaper to serve
-E: End-to-end ownership on top of a strong platform avoids slow handovers.
+E: Problems bounce between the teams. End-to-end ownership on top of a strong platform avoids slow handovers.
 
 Q: Why set stopping criteria before starting an ML project?
 + So a project that isn't working ends on evidence instead of drifting on

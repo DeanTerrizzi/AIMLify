@@ -211,18 +211,18 @@ Q: A kernel uses blocks of 256 threads to process 10,000 elements. How many bloc
 E: 10,000 / 256 = 39.06, rounded up to 40. The last block's spare threads must be stopped by the bounds check.
 
 Q: Why must CUDA blocks be independent of each other?
-+ They can run in any order and on any SM, which lets one kernel scale across GPUs of different sizes
-- Blocks have no access to global memory
-- Each block runs on a different GPU
-- Blocks must finish in order
-E: Threads within a block can cooperate through shared memory and barriers. Blocks can only communicate through global memory, or through a later kernel.
++ So they can run in any order, on any SM
+- Blocks have no access to the GPU's global memory
+- Each block runs on a different GPU in the cluster
+- Blocks must finish in the order they were launched
+E: That lets one kernel scale across GPUs of different sizes. Threads within a block can cooperate through shared memory and barriers. Blocks can only communicate through global memory, or through a later kernel.
 
 Q: In a warp, half the threads take the `if` branch and half take the `else`. What happens?
-+ The warp runs both branches one after the other, with the inactive threads switched off
-- Each half runs on a different SM
++ The warp runs both branches, one after the other
+- Each half runs on a different SM, so that both of the branches finish at the same time
 - The compiler rejects the kernel
 - Only the `if` branch runs
-E: The warp issues one instruction for all 32 threads, so a split warp pays for both paths. Branches that split between warps are free.
+E: The inactive threads are switched off in the meantime. The warp issues one instruction for all 32 threads, so a split warp pays for both paths. Branches that split between warps are free.
 
 Q: How does a GPU mostly hide the long latency of loads from main memory?
 + By keeping many warps resident and switching to one that is ready every cycle
@@ -236,9 +236,9 @@ Q: Blocks of 256 threads each use 128 registers per thread, on an SM with 65,536
 E: Each block needs 32,768 registers, so 2 blocks fit: 16 warps of 64.
 
 Q: You time a training step with Python's `time.time()` and it looks impossibly fast. What is the likely mistake?
-+ The GPU work was only queued; you need to synchronise before stopping the timer
-- Python's timer is wrong on GPUs
++ The GPU work was only queued, not finished
+- Python's timer is wrong whenever a GPU is in use
 - The GPU skipped the kernels
-- The data was cached
+- The data was cached from the step before this one
 E: Launches return at once. `torch.cuda.synchronize()` or CUDA events give real times.
 :::

@@ -100,16 +100,16 @@ Q: With symmetric int8 quantisation and a scale of 0.02, what is the largest pos
 E: Rounding to the nearest step is off by at most half a step: 0.02 / 2 = 0.01.
 
 Q: Why does one large outlier hurt per-tensor quantisation?
-+ It stretches the scale, so ordinary values are squeezed into very few levels
-- It can't be represented in floating point
-- It makes the tensor larger
-E: Group-wise and per-channel scales limit the damage to the outlier's own group.
++ It stretches the scale for all the others
+- It can't be represented in floating point at all
+- It makes the tensor larger, as it needs more bits
+E: Ordinary values are then squeezed into very few levels. Group-wise and per-channel scales limit the damage to the outlier's own group.
 
 Q: What does distillation train the student to match?
-+ The teacher's output distribution (soft targets), often alongside the true labels
-- The teacher's weights
++ The teacher's output distribution
+- The teacher's weights, which are copied one layer at a time
 - The teacher's architecture
-E: Soft targets carry richer information than one-hot labels.
+E: Soft targets carry richer information than one-hot labels. The true labels are often used alongside them.
 
 Q: Which pruning approach most reliably speeds up inference on standard hardware?
 + Structured pruning: removing whole heads, channels or layers

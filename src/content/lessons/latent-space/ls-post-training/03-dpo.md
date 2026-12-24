@@ -101,20 +101,20 @@ Rewards: `rc = beta * (pi_chosen − ref_chosen)` and `rr = beta * (pi_rejected 
 
 :::quiz
 Q: Why does the intractable normaliser Z(x) disappear from the DPO loss?
-+ The Bradley–Terry model uses only the reward difference between two responses to the same prompt, so the β log Z(x) terms cancel
-- Z(x) is always 1
-- DPO estimates Z(x) with sampling
-E: Both responses share the same prompt x, so they share Z(x).
++ It's the same for both responses, so it cancels
+- Z(x) is always 1, because probabilities add up to 1
+- DPO estimates Z(x) with a small number of samples
+E: The Bradley–Terry model uses only the difference between two rewards. Both responses share the same prompt x, so the β log Z(x) terms cancel.
 
 Q: How many models does DPO need in memory during training?
 = 2
 E: The policy being trained and a frozen reference model, versus four for PPO-based RLHF.
 
 Q: A DPO run lowers the log-probabilities of both chosen and rejected responses. Is the loss necessarily getting worse?
-+ No: the loss depends only on the margin, so it improves if the rejected response falls faster
-- Yes, always
++ No: the loss depends only on the gap between the two
+- Yes, always, because the model is forgetting how to write the responses it was shown
 - Only if β is zero
-E: This is a known failure mode that can degrade output quality.
+E: It improves if the rejected response falls faster. This is a known failure mode that can degrade output quality.
 
 Q: Which variant works with unpaired thumbs-up and thumbs-down feedback?
 + KTO

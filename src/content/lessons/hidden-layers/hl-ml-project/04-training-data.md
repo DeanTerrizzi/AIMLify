@@ -117,16 +117,16 @@ Q: Two annotators agree on 90% of items, but chance agreement is also 90%. What 
 E: (0.9 − 0.9) / (1 − 0.9) = 0: no agreement beyond chance.
 
 Q: What does active learning choose to label next?
-+ The examples the current model is most uncertain about (or would learn most from)
-- Random examples
++ The examples the model is most unsure about
+- Random examples, so that the labelled set keeps the balance of the full data
 - The examples the model already gets right
 - Only the most recent examples
 E: Spending the labelling budget where the model is unsure usually improves it fastest.
 
 Q: Where should you oversample the minority class?
-+ Only inside the training data, after splitting off validation and test sets
-- On the whole dataset before splitting
-- Only on the test set
++ Inside the training data, after splitting
+- On the whole dataset, before splitting it into sets
+- Only on the test set, so that both classes count equally
 - On the validation set
 E: Oversampling before splitting puts copies of the same rows into both training and evaluation, so scores look better than they really are.
 :::

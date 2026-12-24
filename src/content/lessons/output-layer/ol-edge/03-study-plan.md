@@ -183,19 +183,19 @@ E: About 2.5 times the lesson time: $120 \times 2.5 / 60 = 5$ hours.
 
 Q: Which path relies most on the Compute Graph track?
 + ML infrastructure engineer
-- Data scientist
-- AI engineer
+- Data scientist on a product team
+- AI engineer at a small startup
 E: Data systems, GPUs and distributed training are the core of infrastructure work.
 
 Q: Why does retrieval practice beat rereading?
-+ Actively recalling information strengthens memory far more than reviewing it passively
-- It takes less effort
++ Recalling something strengthens your memory of it
+- It takes less effort, so you can keep going for longer before you need a rest
 - Rereading doesn't work on a phone
 E: The effort of recalling is what makes learning stick.
 
 Q: You're three weeks behind your plan. What's the best response?
-+ Keep the daily habits going and move the dates; understanding matters more than speed
-- Skip the quizzes to catch up
++ Keep the habits and move the dates
+- Skip the quizzes until you've caught up
 - Restart the plan from the beginning
-E: The plan is a guide, not a contract.
+E: The plan is a guide, not a contract. Understanding matters more than speed.
 :::

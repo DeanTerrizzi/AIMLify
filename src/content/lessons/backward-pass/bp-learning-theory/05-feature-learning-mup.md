@@ -156,16 +156,16 @@ Stack the halves with `np.vstack([W_half, W_half])` and `np.concatenate([v_half,
 
 :::quiz
 Q: In the standard parameterisation, what happens to the best learning rate as a network gets wider?
-+ It shrinks, roughly like 1/width, so hyperparameters tuned on a small model don't transfer
-- It stays the same
-- It grows with width
-E: With a fixed learning rate the output change per step grows like the width, so stability forces a smaller rate.
++ It shrinks, roughly like 1/width
+- It stays the same, so one search is enough for all sizes
+- It grows with width, because wider layers average more noise
+E: With a fixed learning rate the output change per step grows like the width, so stability forces a smaller rate. So hyperparameters tuned on a small model don't transfer to a large one.
 
 Q: Why is the NTK parameterisation unable to learn features at large width?
-+ Each pre-activation changes by O(1/√width) per step, which vanishes in the limit
-- Its learning rate is zero
++ Each pre-activation changes by only O(1/√width) per step
+- Its learning rate must be zero, because the gradients are infinite in the limit
 - Its output explodes
-E: The output still changes by O(1) because many tiny feature changes add up, but no individual feature moves: the lazy regime.
+E: That vanishes as the width grows. The output still changes by O(1) because many tiny feature changes add up, but no individual feature moves: the lazy regime.
 
 Q: What does μTransfer let you do?
 + Tune hyperparameters on a narrow proxy model and reuse them for a much wider one
@@ -180,8 +180,8 @@ Q: Using Adam with μP, how should a hidden layer's learning rate change when yo
 E: Hidden and output weights get learning rates proportional to 1/width; input weights and biases keep width-independent rates.
 
 Q: What has been proposed as an explanation of grokking?
-+ A delayed transition from lazy training on the initial features to rich training that learns generalising features
-- Overfitting caused by too little data
-- A bug in the evaluation code
-E: Kumar and others (2024) showed this transition can produce the sudden late jump in test accuracy.
++ A delayed switch from lazy to rich training
+- Overfitting caused by too little data, which more data then reverses
+- A bug in the evaluation code, which hid the improvement until late
+E: The network first fits the data with its initial features, and only later learns features that generalise. Kumar and others (2024) showed this transition can produce the sudden late jump in test accuracy.
 :::

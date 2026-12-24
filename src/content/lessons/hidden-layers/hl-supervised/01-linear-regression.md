@@ -101,16 +101,16 @@ Q: A model's squared-error sum is 20 and the total sum of squares around the mea
 E: R² = 1 − 20/80 = 0.75.
 
 Q: You add 50 columns of random noise to a regression. What happens to the training R²?
-+ It goes up (or stays the same), even though the features are useless
-- It goes down
++ It goes up, or stays the same
+- It goes down, because the noise hides the real signal
 - It is unchanged
 E: More features can only reduce training error. Judge features on held-out data.
 
 Q: Two features are almost perfectly correlated. What is the typical symptom?
-+ Unstable coefficients with large standard errors, possibly with flipped signs
++ Unstable coefficients
 - The model's predictions become useless
 - Training becomes impossible
-E: Predictions are often fine, but the model can't decide how to split credit between the two features.
+E: Their standard errors are large, and their signs may even flip. Predictions are often fine, but the model can't decide how to split credit between the two features.
 
 Q: Why is "linear regression" still linear when you add an x² feature?
 + It is linear in the weights, even though it is curved in x

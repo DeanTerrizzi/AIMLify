@@ -240,17 +240,17 @@ E: Each read saw committed data, but from different moments. A snapshot fixes th
 
 Q: Two clients each read a counter of 41, add 1 and write 42. Which fix keeps both increments?
 + An atomic UPDATE … SET value = value + 1
-- Read committed isolation
+- Read committed isolation, which stops one client from seeing the other's unfinished write
 - Reading the counter twice
 - A longer timeout
 E: The read and the write must happen as one step, or the database must detect the conflict and abort one transaction.
 
 Q: Two transactions each check that no model is in production, then each marks a different model as production. Both commit under snapshot isolation. Why didn't snapshot isolation catch it?
-+ They wrote different rows, so there was no write–write conflict, though each one's write invalidated the other's check
++ The two transactions wrote different rows
 - Snapshot isolation doesn't detect any conflicts
 - The two transactions started at different times
 - The models table had no primary key
-E: This is write skew. Serialisable isolation, a unique constraint or locking the checked rows prevents it.
+E: So there was no write–write conflict, though each one's write invalidated the other's check. This is write skew. Serialisable isolation, a unique constraint or locking the checked rows prevents it.
 
 Q: In two-phase commit, a participant has voted yes, and the coordinator crashes before announcing its decision. What must the participant do?
 + Wait, holding its locks, until it learns the decision
@@ -260,9 +260,9 @@ Q: In two-phase commit, a participant has voted yes, and the coordinator crashes
 E: Having promised to commit if told to, it can't decide alone, so it stays in doubt. This blocking is 2PC's main weakness.
 
 Q: A service updates its database and then publishes an event to Kafka. It sometimes crashes in between. What is the standard fix?
-+ Write the event to an outbox table in the same transaction, and publish from the outbox separately
-- Publish to Kafka first, then update the database
-- Retry the database write until Kafka confirms
-- Wrap both in a longer timeout
-E: The outbox makes the data change and the event atomic, and a relay retries publishing until it succeeds.
++ Write the event to a table in the same transaction
+- Publish to Kafka first, and then update the database
+- Retry the database write until Kafka confirms the event
+- Wrap both in a longer timeout, and log any that fail
+E: That's called an outbox table. It makes the data change and the event atomic, and a separate relay publishes from it, retrying until it succeeds.
 :::

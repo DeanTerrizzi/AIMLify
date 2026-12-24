@@ -243,10 +243,10 @@ Q: The global gradient norm is 4 and the clipping threshold is 1. By what factor
 E: 1 / 4. Every gradient is scaled by the same factor, so the direction is unchanged.
 
 Q: Why do large language model runs use β₂ = 0.95 rather than Adam's default of 0.999?
-+ A shorter average of squared gradients adapts quickly when a parameter suddenly gets a large gradient, avoiding huge steps
-- It makes Adam use less memory
++ It adapts quickly to a sudden large gradient
+- It makes Adam use less memory for each parameter
 - It removes the need for a learning rate schedule
-- It makes the momentum term larger
+- It makes the momentum term larger in early steps
 E: With a long memory, the denominator stays small after a sudden large gradient, and the update explodes.
 
 Q: Training at exactly the critical batch size takes how many times the minimum number of steps?
@@ -258,11 +258,11 @@ Q: With a learning rate of 10⁻⁴ and weight decay 0.1, over about how many st
 E: 1 / (ηλ) = 1 / (10⁻⁴ × 0.1) = 100,000 steps.
 
 Q: What is the main practical advantage of warmup–stable–decay over cosine decay?
-+ The length of training needn't be fixed in advance: a decay can branch off any checkpoint of the stable phase
-- It always reaches a lower final loss
++ The length of training needn't be fixed in advance
+- It always reaches a lower final loss, because the learning rate stays high for longer
 - It needs no warm-up
 - It uses a larger peak learning rate
-E: One long stable run gives models of many training lengths, which suits scaling-law studies and extending training.
+E: A decay can branch off any checkpoint of the stable phase. One long stable run gives models of many training lengths, which suits scaling-law studies and extending training.
 
 Q: Why do runs often start with a small batch and increase it?
 + Early in training the critical batch size is small, so large batches would waste data

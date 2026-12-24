@@ -100,26 +100,26 @@ assert by_key[(2, "2026-03-20")] == 5.0, "User 2's latest value before 20 Mar"
 
 :::quiz
 Q: A model scores 0.91 AUC offline and 0.74 in production with the same traffic. Which is a likely cause?
-+ Training–serving skew: features computed differently, or with different freshness, in production
-- The production servers are too slow
-- AUC can't be measured in production
-E: A large offline–online gap is a classic sign of skew or leakage.
++ Features are computed differently in production
+- The production servers are too slow to run the full model
+- AUC can't be measured in production, only estimated
+E: This is called training–serving skew. A large offline–online gap is a classic sign of skew or leakage.
 
 Q: What does an as-of join attach to each training label?
-+ The most recent feature value known at or before the label's timestamp
-- The latest feature value in the table
++ The latest feature value known at the label's time
+- The latest feature value in the table, which is the best estimate of the customer today
 - The average of all feature values
 E: That's point-in-time correctness: no information from the future.
 
 Q: What are the two storage layers of a typical feature store?
-+ An offline store with history for training and an online store with the latest values for serving
-- A GPU store and a CPU store
-- A training store and a test store
++ An offline store and an online store
+- A GPU store for training and a CPU store for serving
+- A training store and a test store, kept strictly apart
 E: Offline gives history for point-in-time joins; online gives millisecond lookups.
 
 Q: What is the most robust way to prevent training–serving skew?
-+ Define and compute each feature once, in shared code used by both training and serving
-- Retrain the model more often
++ Compute each feature once, in code that both share
+- Retrain the model more often, so that it adapts to the differences
 - Use a bigger model
 E: One definition means one behaviour, wherever it runs.
 :::

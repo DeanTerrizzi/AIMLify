@@ -155,14 +155,14 @@ The number of halvings needed is `log2(flops / threshold)`. For the simulation, 
 
 :::quiz
 Q: What is an if-then commitment in a frontier safety framework?
-+ A promise, made in advance, to apply specific protections if evaluations show a model has reached a specific capability
-- A contract between a developer and its customers
++ A promise to add protections if a capability is reached
+- A contract between a developer and its customers, which says what the model may be used for
 - A rule that models must refuse dangerous requests
 E: Evaluations decide when the "if" is met.
 
 Q: Three safeguards each fail on 10% of harmful requests. Why might the combined failure rate be much higher than 0.1%?
-+ The failures may be correlated, for example when one jailbreak defeats several layers at once
-- Safeguards interfere with each other
++ One jailbreak may defeat several at once
+- Safeguards interfere with each other's decisions
 - The 10% figures are always underestimates
 E: Multiplying failure rates assumes the layers fail independently.
 
@@ -171,10 +171,10 @@ Q: The compute needed for a given capability halves every 8 months. Roughly how 
 E: 8 × log₂(10) ≈ 26.6 months, which is why fixed compute thresholds erode.
 
 Q: What is a main argument against releasing a highly capable model's weights openly?
-+ Safety training can be removed cheaply by fine-tuning, and a released model can't be recalled or monitored
-- Open models are always less capable
++ Safety training can be removed, and the release can't be undone
+- Open models are always less capable, so that people would end up relying on worse answers
 - Open weights can't be fine-tuned
-E: The marginal-risk framing asks how much a release adds beyond what's already available.
+E: Fine-tuning does it cheaply, and nobody can monitor the copies. The marginal-risk framing asks how much a release adds beyond what's already available.
 
 Q: Which kind of safety-case argument says a model couldn't cause harm even if it tried, because of the safeguards around it?
 + Control

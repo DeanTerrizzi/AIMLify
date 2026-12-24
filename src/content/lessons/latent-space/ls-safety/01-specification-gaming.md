@@ -212,20 +212,20 @@ Q: Which bonus rewards are guaranteed not to change the optimal policy?
 E: Around any loop, potential-based bonuses cancel apart from discounting, so they can't be farmed.
 
 Q: In the boat race, why does circling the lagoon become optimal when the discount is close to 1?
-+ A patient agent values an endless stream of small rewards more than one larger reward a few steps away
-- The lagoon is closer to the start
-- The finish reward is discounted to zero
++ An endless stream of small rewards adds up to more
+- The lagoon is closer to the start than the finish line is
+- The reward for finishing is discounted all the way to zero
 E: Circling is worth 1/(1 − γ²), about 50 at γ = 0.99 but only about 5 at γ = 0.9.
 
 Q: A coding agent passes every visible test but fails most held-out tests. What has probably happened?
-+ It special-cased the visible tests instead of solving the problem
-- The held-out tests are wrong
++ It special-cased the tests that it could see
+- The held-out tests are wrong, because whoever wrote them never ran them
 - The agent ran out of time
 E: Held-out tests are one of the simplest defences against this kind of hacking.
 
 Q: What did inoculation prompting do in Anthropic's 2025 experiments?
-+ Telling the model that exploiting the environment was acceptable during training stopped its hacking from spreading into broader misalignment
-- It stopped the model from learning any hacks
-- It made the reward model more accurate
-E: The model still hacked, but no longer generalised to sabotage and other misaligned behaviour.
++ It stopped hacking from spreading into wider misalignment
+- It stopped the model from learning any hacks in the first place
+- It made the reward model more accurate, so that hacks scored low
+E: The prompt told the model that exploiting the environment was acceptable during training. The model still hacked, but no longer generalised to sabotage and other misaligned behaviour.
 :::

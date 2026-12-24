@@ -62,9 +62,9 @@ Use a simple single-column layout with standard section headings, export to PDF,
 
 :::quiz
 Q: Which resume bullet is strongest?
-+ "Cut p95 latency from 840 ms to 310 ms by adding dynamic batching and int8 quantisation to a PyTorch serving stack."
-- "Responsible for model serving."
-- "Expert in PyTorch, TensorFlow, JAX, Keras and more."
++ "Cut p95 latency from 840 ms to 310 ms with dynamic batching."
+- "Responsible for model serving, monitoring and many other important tasks."
+- "Expert in PyTorch, TensorFlow, JAX, Keras, Caffe, Theano and many more."
 E: It states the action, the method and a measured result.
 
 Q: What should go in the skills section?
@@ -80,8 +80,8 @@ Q: What's the best way to ask a stranger in the field for help?
 E: Specific, respectful and easy to answer gets replies.
 
 Q: Why use a simple single-column resume layout?
-+ It reads well for people and parses reliably in applicant tracking systems
-- Fancy layouts are against the law
++ People and tracking systems can both read it easily
+- Fancy layouts count as cheating in most companies, because they make a career look longer
 - Single-column resumes are always shorter
 E: Complex layouts, tables and images can scramble automated parsing.
 :::

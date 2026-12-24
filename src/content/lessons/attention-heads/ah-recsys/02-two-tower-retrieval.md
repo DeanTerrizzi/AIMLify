@@ -131,8 +131,8 @@ Build the logits, subtract `log_q` as a row vector so it applies to columns, the
 
 :::quiz
 Q: Why does a two-tower model score with a dot product rather than a deep network over both inputs together?
-+ So that item vectors can be computed ahead of time and searched with a nearest-neighbour index
-- Dot products are more accurate than deep networks
++ So that item vectors can be computed ahead and searched fast
+- Dot products are more accurate than deep networks, because there's nothing in them to overfit
 - Deep networks can't take user features as input
 - It avoids the need for any training
 E: Fine-grained user–item interactions are left to the ranking stage, which scores only a few hundred candidates.
@@ -153,16 +153,16 @@ Q: An item makes up 2% of all training interactions. By how much does the logQ c
 E: Subtracting log(0.02) ≈ −3.91 adds 3.91. Rarer items get larger additions, which balances how much more often popular items turn up as negatives.
 
 Q: How can a two-tower model recommend a video uploaded a minute ago?
-+ Its item tower can embed the video from content features such as title, thumbnail and category, before anyone has watched it
-- It waits until the video has a thousand views
++ Its item tower only needs the video's content
+- It waits until the video has a thousand views to learn from
 - It assigns the video the average embedding of all videos
-- It can't: two-tower models only work for old items
-E: Content features are what let the item tower handle cold-start items.
+- It can't: such models need old items
+E: The title, thumbnail and category are enough to embed it. Content features are what let the item tower handle cold-start items.
 
 Q: What does SASRec do?
-+ It applies causal self-attention over a user's sequence of past items to predict the next one
-- It clusters users with k-means
-- It factorises the rating matrix with ALS
-- It ranks items by popularity within each session
-E: It is essentially a small language model whose tokens are item IDs.
++ It predicts the next item from a user's past ones
+- It clusters users with k-means, then recommends by group
+- It factorises the rating matrix with alternating least squares
+- It ranks items by their popularity within each session
+E: It applies causal self-attention over the sequence. It is essentially a small language model whose tokens are item IDs.
 :::

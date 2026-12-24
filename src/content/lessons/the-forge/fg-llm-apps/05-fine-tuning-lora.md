@@ -106,9 +106,9 @@ Q: How many trainable parameters does a rank-8 LoRA update add to a 1024 × 1024
 E: B is 1024 × 8 and A is 8 × 1024: 8,192 + 8,192 = 16,384.
 
 Q: Why is LoRA's B matrix initialised to zero?
-+ So the adapted model starts out exactly equal to the base model
-- To make training faster
-- Because A is also zero
++ So training starts from the base model
+- To make training faster, as zeros are quick to multiply
+- Because A is also zero, and the two must match
 E: ΔW = BA = 0 at the start, so training begins from the pretrained behaviour.
 
 Q: Which are good reasons to fine-tune? (Select all that apply.)

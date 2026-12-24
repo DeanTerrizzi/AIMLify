@@ -202,8 +202,8 @@ Q: In a regression discontinuity design, which units does the estimate describe?
 E: The comparison works because units just either side of the cutoff are alike, so the effect is local to it.
 
 Q: A histogram of test scores shows a sharp pile-up just above the scholarship cutoff. What does it suggest?
-+ Scores were manipulated around the cutoff, so units just above and below may no longer be comparable
-- The scholarship has a large effect
++ Scores were manipulated, so the two sides may not be comparable
+- The scholarship has a large effect, which shows up in the number of students near the cutoff
 - The bandwidth is too narrow
 - The design is fuzzy rather than sharp
 E: Regression discontinuity relies on units being unable to sort themselves precisely across the threshold.
@@ -220,9 +220,9 @@ Q: Which assumption says the instrument affects the outcome only through the tre
 E: It can't be tested with data, which is why IV estimates are only as credible as the argument for exclusion.
 
 Q: With varying effects and no defiers, whose average effect does the Wald estimator measure?
-+ The compliers': units whose treatment is changed by the instrument
++ The compliers'
 - Everyone's
 - The always-takers'
 - The treated units'
-E: That's the local average treatment effect, which can differ from the ATE.
+E: Compliers are the units whose treatment is changed by the instrument. That's the local average treatment effect, which can differ from the ATE.
 :::

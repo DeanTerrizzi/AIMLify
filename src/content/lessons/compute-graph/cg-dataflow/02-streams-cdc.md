@@ -174,11 +174,11 @@ For compaction, keep a dict from key to its latest `(offset, key, value)`, then 
 
 :::quiz
 Q: What does a log-based broker such as Kafka do with a message after a consumer has read it?
-+ Keeps it until the retention time or size runs out; the consumer just advances its offset
-- Deletes it once the consumer acknowledges it
++ Keeps it until the retention time or size runs out
+- Deletes it once the consumer acknowledges it, to make room for the messages still to come
 - Moves it to a dead-letter queue
 - Sends it to the next consumer in the group
-E: Messages stay on disk, so other consumers can read them too, and any consumer can replay.
+E: The consumer just advances its offset. Messages stay on disk, so other consumers can read them too, and any consumer can replay.
 
 Q: A topic has 12 partitions, and a consumer group has 20 consumers. How many consumers sit idle?
 = 8 ~ 0
@@ -192,22 +192,22 @@ Q: A consumer processes each message and then commits its offset. It crashes aft
 E: Making the processing idempotent turns at-least-once delivery into an exactly-once effect.
 
 Q: Why is writing to a database and then to a search index from the application risky?
-+ A crash between the two writes, or concurrent updates arriving in different orders, can leave them permanently inconsistent
-- Search indexes can't be written to directly
++ A crash in between can leave them inconsistent
+- Search indexes can't be written to directly by an application
 - It doubles the storage needed
 - Databases forbid applications from writing elsewhere
-E: Deriving the index from the database's change stream gives every system the same order of writes.
+E: So can concurrent updates that arrive in different orders. Deriving the index from the database's change stream gives every system the same order of writes.
 
 Q: What does log compaction keep?
-+ The most recent message for each key, and eventually nothing for keys whose latest message is a tombstone
++ The most recent message for each key
 - Every message from the last seven days
-- One message per partition
-- A summary of every key's history
-E: A compacted topic holds a complete copy of the current state, so a new consumer can rebuild it from the start.
+- One message per partition, chosen at random
+- A summary of every key's complete history
+E: Keys whose latest message is a tombstone eventually disappear. A compacted topic holds a complete copy of the current state, so a new consumer can rebuild it from the start.
 
 Q: Why does deriving both the online feature store and the offline training data from one event log help?
-+ Both are computed from the same events by the same logic, so they can't drift apart
-- It makes the online store faster
++ Both are computed by the same logic, so they can't drift apart
+- It makes the online store faster, because the log keeps every value in the memory
 - Event logs don't need a schema
 - The model can then train on streaming data only
 E: Training–serving skew often comes from computing the same feature twice, in different ways, from different copies of the data.

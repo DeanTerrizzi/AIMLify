@@ -198,43 +198,43 @@ Q: A chain of 4 element-wise operations each read one tensor of N elements and w
 E: Unfused: 4 × 2N = 8N. Fused: 2N. Memory-bound chains speed up by about the same factor.
 
 Q: Why are element-wise operations memory-bound on a GPU?
-+ They do about one arithmetic operation per value loaded, far less than the GPU can do in the time one load takes
-- They need double precision
-- GPUs have no element-wise instructions
++ They do about one operation per value loaded
+- They need double precision, which takes twice the memory
+- GPUs have no element-wise instructions, so each one is emulated
 - They can't run in parallel
 E: Their arithmetic intensity is tiny, so they run at the speed of memory, not of the arithmetic units.
 
 Q: What is epilogue fusion?
-+ Applying operations such as a bias, activation or scale to a matrix multiplication's output while each tile is still on chip
-- Fusing the last layer of a model with the loss
++ Doing small follow-up steps while a tile is on chip
+- Fusing the last layer of a model with the loss that follows it
 - Running the backward pass straight after the forward pass
-- Combining two matrix multiplications into one
-E: The intermediate result never makes a round trip through HBM.
+- Combining two matrix multiplications into a larger one
+E: The steps are operations on a matrix multiplication's output, such as a bias, activation or scale. The intermediate result never makes a round trip through HBM.
 
 Q: Why might a compiler recompute a cheap element-wise result in the backward pass rather than save it?
-+ Recomputing it can cost less than writing it to memory and reading it back, and it saves memory as well
-- Saved values lose precision
++ That can cost less than writing it out and reading it back
+- Saved values lose precision, because they're rounded each time they move between memories
 - The backward pass can't read saved values
 - It makes the gradients more accurate
-E: For memory-bound work, the bytes moved set the cost, and recomputation moves fewer.
+E: For memory-bound work, the bytes moved set the cost, and recomputation moves fewer. It saves memory as well.
 
 Q: What does autotuning do?
-+ It times several kernel configurations on the actual hardware and shapes, and keeps the fastest
-- It tunes the model's hyperparameters
++ It times several kernels on the hardware, and keeps the best
+- It tunes the model's hyperparameters for speed, such as its batch size
 - It picks the learning rate automatically
-- It predicts kernel speed from the source code alone
+- It predicts each kernel's speed from its source code, without running it
 E: The best tile sizes depend on both the GPU and the shapes, so measuring beats guessing. The results are cached.
 
 Q: A compiled model's outputs differ from eager mode's in the fifth significant digit. What is the most likely reason?
-+ Fusion reordered floating-point operations, and floating-point addition isn't associative
-- The compiler has a bug
-- The compiled model uses different weights
-- The GPU's memory is failing
-E: Tiny differences are expected, so compare with a tolerance. Large ones deserve a closer look.
++ Fusion changed the order of some additions
+- The compiler has a bug that hasn't been reported
+- The compiled model uses a different set of weights
+- The GPU's memory is failing, and needs replacing
+E: Floating-point addition isn't associative, so the order changes the last digits. Tiny differences are expected, so compare with a tolerance. Large ones deserve a closer look.
 
 Q: When do CUDA graphs help most?
-+ When a step launches many small kernels, so launch overhead dominates, as in small-batch decoding
-- When one huge matrix multiplication dominates
++ When a step launches many small kernels, as small batches do
+- When one huge matrix multiplication dominates, because its launch can be split into parts
 - When input shapes change on every call
 - When training on CPUs
 E: Recording the launches once and replaying them removes most of the per-launch cost.

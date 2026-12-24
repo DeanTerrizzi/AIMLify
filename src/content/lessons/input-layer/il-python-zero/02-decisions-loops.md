@@ -158,10 +158,10 @@ Q: After this code runs, what is total? total = 0, then for x in [2, 3, 5]: tota
 E: The loop adds 2, then 3, then 5.
 
 Q: A while loop never stops. What is the most likely cause?
-+ Nothing inside the loop ever makes the condition false
-- The loop body is indented
-- while loops always need a break
-- The condition uses <
++ Nothing in the loop makes the condition false
+- The loop body is indented further than the while line
+- Every while loop needs a break, and this one has none
+- The condition uses < where Python expects <= instead
 E: Each pass must move towards making the condition false, for example by updating the variable it tests.
 
 Q: With p = 0.7, which branch runs? if p >= 0.9: … elif p >= 0.5: … else: …

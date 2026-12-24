@@ -164,24 +164,24 @@ Q: What is a PhD primarily meant to train?
 E: The thesis must make an original contribution, and the training is in finding and solving open problems.
 
 Q: Which roles most often expect a PhD?
-+ Research scientist roles leading a research agenda, and academic posts
-- Machine learning engineering roles
-- AI product management roles
-E: Engineering roles, including many research engineering ones, generally don't require one.
++ Research scientists and academics
+- Machine learning engineers who deploy models
+- Product managers who work on AI features
+E: Research scientists who lead a research agenda usually need one, as do academic posts. Engineering roles, including many research engineering ones, generally don't require one.
 
 Q: At a 10% discount rate, what is £110 received in one year worth today, in pounds?
 = 100 ~ 0.5
 E: 110 / 1.1 = 100.
 
 Q: In the lesson's illustrative model, why does a higher discount rate raise the break-even premium?
-+ The stipend years come first, when the income gap is largest, and later salary is discounted more heavily
-- A higher discount rate lowers the stipend
++ The PhD's costs come first, and its gains come later
+- A higher discount rate lowers the stipend that the university pays
 - The PhD lasts longer
-E: Discounting shrinks the later years in which the premium is earned.
+E: The income gap is largest in the stipend years, at the start. Discounting shrinks the later years, in which the premium is earned.
 
 Q: What's often the most useful outcome of a weighted decision matrix?
-+ Discovering that you disagree with its answer, which shows what you really care about
-- A precise prediction of the best career
-- A way to avoid talking to people
-E: The matrix makes your priorities explicit, so you can test them.
++ Finding out that you disagree with its answer
+- A precise prediction of the career that would suit you best
+- A way to decide without having to talk to other people
+E: That shows what you really care about. The matrix makes your priorities explicit, so you can test them.
 :::

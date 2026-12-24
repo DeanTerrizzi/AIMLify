@@ -154,22 +154,22 @@ E: e^0.693 ≈ 2: each extra unit doubles the expected count.
 
 Q: Which link function does logistic regression use?
 + The logit, log(p / (1 − p))
-- The identity
+- The identity, which leaves the mean as it is
 - The log
 - The inverse, 1/μ
 E: Logistic regression is the GLM with a Bernoulli target and the logit link.
 
 Q: Your counts have mean 4 and variance 15. What goes wrong with a plain Poisson model?
-+ Overdispersion: the Poisson assumes the variance equals the mean, so its standard errors come out too small
++ Its standard errors come out too small
 - Nothing: the Poisson model handles any variance
 - The coefficients are always biased towards zero
 - The model can't be fitted at all
-E: The coefficients are usually fine, but the uncertainty is understated. Use quasi-Poisson standard errors or a negative binomial model.
+E: This is overdispersion: the Poisson assumes that the variance equals the mean. The coefficients are usually fine, but the uncertainty is understated. Use quasi-Poisson standard errors or a negative binomial model.
 
 Q: Stores are open for different numbers of days. Why add log(days open) as an offset in a model of sales counts?
-+ So the coefficients describe the sales rate per day, not raw totals
-- To make the counts larger
-- Because the log link requires an offset
-- To remove outliers
++ So the model describes the rate per day
+- To make the counts larger, which reduces their noise
+- Because the log link requires an offset in every model
+- To remove outliers, such as very busy days
 E: log μ = log(days) + xᵀβ means μ / days = exp(xᵀβ).
 :::

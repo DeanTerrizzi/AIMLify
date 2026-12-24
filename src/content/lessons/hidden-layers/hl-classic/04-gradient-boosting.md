@@ -127,16 +127,16 @@ Q: In gradient boosting with squared error, what does each new tree fit?
 E: Each tree corrects what the ensemble so far gets wrong.
 
 Q: How does boosting differ from a random forest?
-+ Boosting builds trees sequentially, each depending on the previous ones; forests build them independently
++ Each tree corrects the ones before it
 - Boosting uses deeper trees than forests
 - Forests can overfit as trees are added; boosting can't
-E: It's the other way around for overfitting: more trees can hurt boosting, never a forest.
+E: A forest's trees are built independently of each other. It's the other way around for overfitting: more trees can hurt boosting, never a forest.
 
 Q: You halve the learning rate. What usually happens to the number of trees you need?
-+ It roughly doubles, and generalisation is often slightly better
-- It halves
++ It roughly doubles
+- It halves, since each step is more accurate
 - It stays the same
-E: Smaller steps need more of them; the shrinkage acts as a regulariser.
+E: Smaller steps need more of them; the shrinkage acts as a regulariser. Generalisation is often slightly better too.
 
 Q: What is the standard way to pick the number of boosting rounds?
 + Early stopping on a validation set

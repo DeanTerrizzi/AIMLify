@@ -84,16 +84,16 @@ Q: What should you pass to nn.CrossEntropyLoss?
 E: The loss applies log-softmax itself, which is more numerically stable.
 
 Q: Why wrap evaluation in torch.no_grad()?
-+ It stops PyTorch recording the computation graph, saving memory and time
-- It makes predictions more accurate
++ It stops PyTorch recording the computation graph
+- It makes predictions more accurate, since no noise is added to the weights
 - It is required to switch dropout off
-E: Graph recording is only needed for backward. model.eval() is what switches dropout and batch norm.
+E: That saves memory and time. Graph recording is only needed for backward. model.eval() is what switches dropout and batch norm.
 
 Q: Your training loop logs `total_loss += loss` every step and memory keeps growing. Why?
-+ Each loss tensor keeps its computation graph alive; use loss.item() for logging
-- PyTorch leaks memory on every step
-- The batch size is too large
-E: Accumulating tensors that require gradients chains their graphs together.
++ Each loss tensor keeps its graph alive
+- PyTorch leaks memory on every step, by design
+- The batch size is too large for the GPU's memory
+E: Accumulating tensors that require gradients chains their graphs together. Use loss.item() for logging.
 
 Q: Which steps happen in every iteration of a standard PyTorch training loop? (Select all that apply.)
 + optimizer.zero_grad()

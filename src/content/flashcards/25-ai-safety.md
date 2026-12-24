@@ -42,7 +42,7 @@ Q: Why accuracy-only grading encourages hallucination
 A: When a wrong answer costs no more than "I don't know", guessing always pays. Penalising confident errors makes calibrated abstention the best strategy.
 
 Q: Demographic parity, equal opportunity and equalised odds
-A: Equal selection rates across groups; equal true positive rates; equal true positive and false positive rates. When base rates differ, they conflict with each other and with calibration.
+A: Equal selection rates across groups; equal true positive rates; equal true positive and false positive rates. When base rates differ, a useful but imperfect classifier can't combine equalised odds with demographic parity, or with equal precision.
 
 Q: Fairness through unawareness
 A: Simply dropping the protected attribute. It rarely works, because other features act as proxies; measure outcomes and errors by group instead.

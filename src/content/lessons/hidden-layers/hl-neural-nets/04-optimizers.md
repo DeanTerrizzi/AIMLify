@@ -100,16 +100,16 @@ Update m and v, bias-correct both with `1 - b ** t`, then step by `lr * m_hat / 
 
 :::quiz
 Q: What problem does momentum mainly address?
-+ Zig-zagging and slow progress in narrow valleys and on plateaus
-- Choosing the batch size
-- Overfitting
-E: The velocity accumulates consistent directions and averages out oscillating ones.
++ Zig-zagging in narrow valleys
+- Choosing the batch size for each step
+- Overfitting, by adding noise to the steps
+E: The velocity accumulates consistent directions and averages out oscillating ones. It also speeds up progress on plateaus.
 
 Q: Why does Adam need bias correction?
-+ Its moment estimates start at zero, so they're biased towards zero early in training
-- Because gradients are biased
++ Its moment estimates start at zero
+- Because gradients computed on a small batch are always biased
 - To prevent overfitting
-E: Dividing by 1 − βᵗ removes the initialisation bias.
+E: Starting there biases them towards zero early in training. Dividing by 1 − βᵗ removes that bias.
 
 Q: On Adam's first step with bias correction, roughly how big is the update in each coordinate (ignoring ε)?
 + About the learning rate, whatever the gradient's size
@@ -118,8 +118,8 @@ Q: On Adam's first step with bias correction, roughly how big is the update in e
 E: m̂₁ = g and v̂₁ = g², so the step is η·g/|g| = ±η.
 
 Q: What does AdamW change compared with Adam plus an L2 penalty?
-+ It applies weight decay directly to the weights, separately from the adaptive gradient scaling
-- It removes momentum
++ It applies weight decay directly to the weights
+- It removes momentum, which works badly with a penalty
 - It uses a different learning rate for each layer
-E: Decoupled weight decay behaves more like true regularisation under adaptive scaling.
+E: The decay no longer passes through the adaptive gradient scaling. Decoupled weight decay behaves more like true regularisation under adaptive scaling.
 :::

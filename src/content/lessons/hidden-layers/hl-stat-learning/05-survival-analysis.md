@@ -168,22 +168,22 @@ Q: Continuing: two more customers are censored before month 5, leaving 6 at risk
 E: 0.8 × (1 − 3/6) = 0.4. The censored customers never caused a drop; they just left the risk set.
 
 Q: In a Cox model, a feature has hazard ratio e^β = 2. What does that mean?
-+ At every moment, the event rate is twice as high for each unit increase in the feature
-- Half as many subjects survive
-- The median survival time is exactly halved
++ The event rate is twice as high at every moment
+- Half as many subjects survive to the end of the study
+- The median survival time is exactly halved for everyone
 - The event happens exactly twice as early
-E: Proportional hazards: the ratio of instantaneous rates is constant over time. What that does to survival times depends on the baseline hazard.
+E: That's for each increase of one unit in the feature. Proportional hazards: the ratio of instantaneous rates is constant over time. What that does to survival times depends on the baseline hazard.
 
 Q: A churn model has a concordance index of 0.5. What does that tell you?
-+ Its risk scores rank customers no better than chance
-- Half the customers churn
-- It is perfectly calibrated
-- It predicts the median exactly
++ It ranks customers no better than chance
+- Half the customers churn before the study ends
+- It is perfectly calibrated, neither high nor low
+- It predicts the median churn time exactly right
 E: C = 1 is perfect ranking and 0.5 is a coin flip.
 
 Q: Why not simply drop the customers who haven't churned yet?
-+ They are the ones who have stayed longest so far, so dropping them makes churn look faster than it is
-- They have missing features
++ They've stayed longest, so churn would look faster
+- They have missing features, which can be filled in once they've churned
 - It would make the dataset too small
 - Dropping them is fine with enough data
 E: Censored customers carry real information: they lasted at least until they were last seen.

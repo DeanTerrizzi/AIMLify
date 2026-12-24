@@ -121,8 +121,8 @@ Q: Why is exact GP regression hard to scale to millions of points?
 E: Sparse approximations with inducing points reduce the cost to O(nm²).
 
 Q: In Bayesian optimisation, what is the acquisition function's job?
-+ Choose the next point to evaluate by balancing high predicted value against high uncertainty
-- Train the final model
++ Choose which point to evaluate next
+- Train the final model on all the points that have been evaluated so far
 - Compute the exact optimum directly
-E: Expected improvement and upper confidence bounds trade exploitation against exploration.
+E: It balances high predicted value against high uncertainty. Expected improvement and upper confidence bounds trade exploitation against exploration.
 :::

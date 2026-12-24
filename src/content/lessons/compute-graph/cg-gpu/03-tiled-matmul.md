@@ -169,27 +169,27 @@ Q: Square 64 × 64 tiles in shared memory, fp32. Ignoring the output, what is th
 E: Each loaded value is used 64 times, giving T/4 = 64/4 = 16.
 
 Q: Why can't the tile size grow without limit?
-+ The tile's running sums must fit in registers, its slices must fit in shared memory, and fewer, bigger tiles can leave SMs idle
-- Larger tiles give wrong answers
++ Its sums must fit in registers, and its slices in shared memory
+- Larger tiles give wrong answers, because the rounding errors add up over a longer sum
 - Tensor cores only accept 8 × 8 tiles
 - Bigger tiles need more global memory
-E: Real kernels choose tiles for each shape and GPU, often by autotuning.
+E: Real kernels choose tiles for each shape and GPU, often by autotuning. Fewer, bigger tiles can also leave SMs idle.
 
 Q: A product has 120 tiles on a GPU with 108 SMs, one tile per SM at a time. What share of the SM slots is used, as a percentage?
 = 55.6 ~ 0.2
 E: 120 tiles need 2 waves, or 216 slots, and 120/216 ≈ 55.6%. Twelve tiles leave 96 SMs idle in the second wave.
 
 Q: Why is generating text one token at a time memory-bound, however the matrix multiplication is tiled?
-+ With few rows in the activation matrix, each weight can be reused at most that many times
-- Tensor cores can't run during generation
++ Each weight is used only a few times per read
+- Tensor cores can't run while the model is generating text
 - The weights don't fit in shared memory
-- The tokens must be processed in order
-E: Batching more sequences together raises M and the reuse, which is why serving systems batch requests.
+- The tokens must be processed in order, so nothing is parallel
+E: With few rows in the activation matrix, there's little to reuse a weight for. Batching more sequences together raises M and the reuse, which is why serving systems batch requests.
 
 Q: Why do vocabulary and hidden sizes that are multiples of 64 often run faster?
-+ They divide evenly into tiles, so no tile is mostly padding
++ They divide evenly into tiles
 - GPUs can only address multiples of 64
-- They use less memory
+- They use less memory than odd sizes do
 - They make the softmax more stable
 E: Tile quantisation wastes work on partial tiles at the edges.
 :::

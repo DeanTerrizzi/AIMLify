@@ -105,9 +105,9 @@ For the waves, repeatedly collect every remaining task whose dependencies are al
 
 :::quiz
 Q: When does plan-then-execute work better than deciding one step at a time?
-+ When the task is predictable and you want the plan reviewed before anything runs
++ When the task is predictable
 - When the environment changes constantly
-- When there are no tools
+- When there are no tools to call
 - Never: interleaved reasoning is always better
 E: Up-front plans are reviewable and cheap to execute, but brittle when surprises happen; replanning fixes that.
 

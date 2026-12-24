@@ -100,20 +100,20 @@ Q: Under the Chinchilla rule of thumb, roughly how many training tokens suit a 1
 E: About 20 tokens per parameter: 200 billion tokens.
 
 Q: Why do modern labs train small models on far more tokens than compute-optimal?
-+ Smaller models are cheaper to serve, and serving costs dominate for popular models
-- Compute-optimal training is impossible
++ Smaller models are cheaper to serve once trained
+- Compute-optimal training is impossible, because no cluster is large enough for it
 - More tokens always reduce loss to zero
 E: Over-training trades a little extra training compute for much cheaper inference.
 
 Q: In L(N, D) = E + A/N^α + B/D^β, what does E represent?
-+ The irreducible loss that no model size or data amount can remove
-- The embedding size
-- The number of epochs
++ The loss that no model can remove
+- The size of each token's embedding
+- The number of epochs that are needed
 E: Even a perfect model can't predict genuinely unpredictable text.
 
 Q: What did Schaeffer et al. argue about many "emergent" abilities?
-+ The sudden jumps often come from all-or-nothing metrics; continuous metrics show smoother improvement
-- They are impossible to measure
++ Sudden jumps often come from all-or-nothing metrics
+- They are impossible to measure, because no benchmark existed before they appeared
 - They only occur in small models
 E: Exact-match scores turn steady improvements into apparent leaps.
 :::

@@ -102,16 +102,16 @@ Q: A linear model has 10,000 input dimensions, each weight has magnitude 0.01, a
 E: ε‖w‖₁ = 0.05 × (10,000 × 0.01) = 5: tiny per-coordinate changes add up across many dimensions.
 
 Q: Why must robustness claims be tested with adaptive attacks?
-+ Defences can mask gradients and defeat weak attacks without being robust; attacks designed against the specific defence often break them
-- Adaptive attacks are faster
++ Weak attacks can fail against a defence that isn't robust
+- Adaptive attacks are faster, so that many more of them can be tried in the same time
 - Fixed attacks always overstate vulnerability
-E: Athalye et al. broke many published defences this way.
+E: Some defences only hide the gradients that standard attacks rely on. Athalye et al. broke many published defences with attacks designed against each one.
 
 Q: What is indirect prompt injection?
-+ Instructions hidden in content the model processes, such as a web page or email, that try to hijack its behaviour
-- A user typing a long prompt
-- Fine-tuning on poisoned data
-E: It's especially dangerous for agents with tools.
++ Hostile instructions hidden in content it reads
+- A user typing a very long prompt to confuse the model
+- Fine-tuning a model on data that's been poisoned
+E: The content might be a web page or an email. It's especially dangerous for agents with tools.
 
 Q: Which defences reduce the damage an LLM agent can do if it is successfully injected? (Select all that apply.)
 + Least-privilege access to tools

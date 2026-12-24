@@ -202,8 +202,8 @@ assert acc > 0.95, f"The network should learn XOR (training accuracy {acc:.2f})"
 
 :::quiz
 Q: In what order does a Sequential container call its layers' backward methods?
-+ Reverse order, from the last layer to the first
-- Same order as forward
++ From the last layer to the first
+- The same order as forward, from the first to the last
 - In parallel
 E: Each layer needs the gradient of the loss with respect to its output, which the layer above computes.
 
@@ -220,8 +220,8 @@ Q: Which component should know nothing about the model's architecture?
 E: The optimiser updates whatever parameters and gradients it's given. That's why optimisers are interchangeable.
 
 Q: What is the gradient of the mean softmax cross-entropy with respect to the logits?
-+ (softmax probabilities − one-hot labels) / batch size
-- The softmax probabilities
-- One-hot labels minus 1
++ (probabilities − one-hot labels) / batch size
+- The softmax probabilities, divided by the batch size
+- The one-hot labels minus 1, divided by the batch size
 E: The same "prediction minus target" form as logistic regression.
 :::

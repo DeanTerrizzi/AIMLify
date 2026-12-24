@@ -117,17 +117,17 @@ To trim, use `np.argsort(np.abs(tau))[-k:]` to find the k largest entries. Stack
 
 :::quiz
 Q: Why can you average two models fine-tuned from the same base, but not two models trained separately from scratch?
-+ Fine-tuned models stay near their shared base, in a connected low-loss region; independently trained models arrange their neurons differently
++ Models with a shared base stay close to each other
 - Separately trained models have different numbers of parameters
-- Averaging only works for small models
+- Averaging only works for small models, which have few local minima
 - You can average any two models
-E: Shared initialisation keeps the weights aligned, so their averages remain meaningful.
+E: Shared initialisation keeps the weights aligned, so their averages remain meaningful. Models trained separately arrange their neurons differently.
 
 Q: What is a task vector?
-+ The difference between a fine-tuned model's weights and the base model's weights
-- A vector of task labels
-- An embedding of the task's description
-- The gradient at the end of training
++ The change that fine-tuning made to the weights
+- A vector of task labels, one for each of the examples
+- An embedding of the task's description, made by the model
+- The gradient at the end of training on the new task
 E: τ = θ_fine-tuned − θ_base captures what fine-tuning changed.
 
 Q: For one weight, the trimmed task vectors from three models are +0.8, +0.5 and −0.9. What value does TIES merging give it, before scaling?

@@ -135,23 +135,23 @@ Q: A coefficient is 2.4 with standard error 0.8. Roughly what is its 95% confide
 E: 2.4 ± 2 × 0.8 = 0.8 to 4.0. It excludes zero, so the coefficient is significant at about the 5% level.
 
 Q: Why is a prediction interval for one new house wider than the confidence interval for the mean price of such houses?
-+ It must also include the individual house's own noise, which more data can't remove
++ It also includes the house's own noise
 - It uses a different estimate of the coefficients
 - Prediction intervals use 99% instead of 95%
-- It isn't wider; they are the same
+- It isn't wider; the two are always the same
 E: Uncertainty about the mean shrinks with n; an individual outcome's noise σ² doesn't.
 
 Q: Two features are almost perfectly correlated. What typically happens to their coefficients?
-+ Their standard errors become large and the estimates unstable
-- They both become exactly zero
++ Their standard errors become large
+- They both become exactly zero, since neither adds to the other
 - Their standard errors shrink
-- The model can no longer predict at all
+- The model can't predict at all
 E: Multicollinearity makes XᵀX nearly singular, so the coefficients are poorly determined even if predictions are fine.
 
 Q: The residuals fan out as the fitted values grow. Which remedy fits best?
-+ Use robust (sandwich) standard errors, or model the log of the outcome
++ Use robust (sandwich) standard errors
 - Remove the intercept
 - Add more decimal places to the coefficients
-- Nothing: OLS assumes this
-E: That's heteroscedasticity: the coefficients stay unbiased but the usual standard errors are wrong.
+- Nothing: OLS assumes that the spread grows this way
+E: That's heteroscedasticity: the coefficients stay unbiased but the usual standard errors are wrong. Modelling the log of the outcome is another option.
 :::

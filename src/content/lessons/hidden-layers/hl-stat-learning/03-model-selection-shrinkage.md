@@ -171,15 +171,15 @@ Q: Ridge regression on 10 linearly independent features with λ = 0. What are th
 E: Every singular value contributes d²/(d² + 0) = 1.
 
 Q: Why standardise features before ridge or lasso?
-+ The penalty depends on each coefficient's size, which depends on the feature's units
-- It makes training faster
-- Standardising removes outliers
-- The lasso needs features between 0 and 1
++ The penalty depends on the features' units
+- It makes training faster, which is the main cost
+- Standardising removes the outliers from each feature
+- The lasso needs all its features between 0 and 1
 E: Without standardising, a feature's penalty would change just because you changed its units.
 
 Q: Forward stepwise selection picked 4 of 50 features, and all their p-values are below 0.01. What's wrong with reporting those p-values?
-+ They ignore the search: features were chosen because they looked significant, so the p-values are too small
-- Nothing: the p-values are valid
++ They ignore the search, so they're too small
+- Nothing: the p-values are valid, because each one was computed on the full dataset
 - Stepwise selection can't produce p-values
 - The p-values are too large
 E: Selecting and testing on the same data is multiple testing in disguise. Test on held-out data instead.

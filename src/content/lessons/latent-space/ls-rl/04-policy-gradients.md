@@ -112,22 +112,22 @@ assert np.allclose(theta2, step2), "After a first reward of 1 the baseline is 0.
 
 :::quiz
 Q: Why does subtracting a baseline b(s) not bias the policy gradient?
-+ The expected score E[∇ log π(a|s)] is zero, so b(s) times it averages to zero
-- Because b is always zero
-- Because the baseline is learned
-E: Σ_a π(a) ∇ log π(a) = Σ_a ∇π(a) = ∇ 1 = 0.
++ Its expected contribution is zero
+- Because b is always zero by the end of training
+- Because the baseline is learned with the policy
+E: The expected score is zero, so b(s) times it averages to zero: Σ_a π(a) ∇ log π(a) = Σ_a ∇π(a) = ∇ 1 = 0.
 
 Q: What does the advantage A(s, a) = Q(s, a) − V(s) measure?
-+ How much better an action is than the policy's average action in that state
-- The total return of the episode
++ How much better an action is than the policy's average
+- The total return of the episode, counted from the state s to the very end
 - The probability of the action
 E: Positive advantages are reinforced; negative ones are discouraged.
 
 Q: What does PPO's clipping achieve?
-+ It stops the update once the new policy has moved too far from the old one, so batches can be reused safely
-- It clips rewards to [−1, 1]
-- It clips gradients by norm
-E: The ratio is clipped to [1 − ε, 1 + ε], removing the incentive to move further.
++ It stops a policy moving too far in one update
+- It clips rewards to [−1, 1], so that no reward dominates
+- It clips gradients by norm, so that no step is too large
+E: The ratio is clipped to [1 − ε, 1 + ε], removing the incentive to move further. Batches can then be reused safely.
 
 Q: In RL fine-tuning of a language model, what is an "action"?
 + Generating one token

@@ -110,16 +110,16 @@ For UCB1, check `np.where(counts == 0)` first. For Thompson sampling, `rng.beta(
 
 :::quiz
 Q: Why does a purely greedy bandit strategy suffer linear regret?
-+ An unlucky early estimate can make it abandon the best arm forever
-- It explores too much
++ An unlucky start can make it drop the best arm forever
+- It explores too much, so that it keeps returning to arms that it knows are bad
 - It can't compute averages
 E: Without exploration, wrong beliefs are never corrected.
 
 Q: Under UCB1, what happens to an arm's exploration bonus as it gets pulled more?
-+ It shrinks, roughly like the square root of ln(t) divided by its pull count
-- It grows
++ It shrinks
+- It grows, as the arm has earned it
 - It stays fixed
-E: More data means a tighter confidence bound.
+E: The bonus is proportional to √(ln(t) / n) after n pulls: more data means a tighter confidence bound.
 
 Q: In Thompson sampling with Bernoulli rewards, what is the posterior for an arm with 7 successes and 3 failures, starting from a uniform prior?
 + Beta(8, 4)
@@ -128,8 +128,8 @@ Q: In Thompson sampling with Bernoulli rewards, what is the posterior for an arm
 E: Beta(1 + successes, 1 + failures).
 
 Q: When is a classic A/B test usually the better choice than a bandit?
-+ When you need an unbiased, statistically confident estimate of the effect for a major decision
-- When there are dozens of short-lived variants
++ When you need an unbiased estimate for a major decision
+- When there are dozens of short-lived variants, such as headlines, to choose between
 - When showing a bad variant is very costly
 E: Bandits optimise reward during the experiment; A/B tests optimise what you learn.
 :::

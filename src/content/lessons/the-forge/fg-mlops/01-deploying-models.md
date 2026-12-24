@@ -88,16 +88,16 @@ Q: A churn model's scores are used once a week by the marketing team. Which serv
 E: Weekly decisions don't need real-time predictions, and batch is far simpler.
 
 Q: What is the purpose of shadow mode?
-+ Running a new model on real traffic without acting on its predictions, to catch problems with no user risk
-- Hiding the model from competitors
++ Testing a model on real traffic without using its output
+- Hiding the model from competitors, who could copy it by sending many requests
 - Training the model on production data
 E: It reveals crashes, latency issues and training–serving skew before anyone is affected.
 
 Q: Why should an online model service log the features it actually used for each prediction?
-+ To monitor drift, debug errors, detect training–serving skew and build future training data
++ To find drift, errors and skew later
 - Logging is required for the model to run
-- To make predictions faster
-E: Without logs you can't explain or improve what happened in production.
+- To make the next prediction for that user faster
+E: Without logs you can't explain or improve what happened in production. The logs also become future training data.
 
 Q: Which practices make model releases safer? (Select all that apply.)
 + Canary releases to a small share of traffic

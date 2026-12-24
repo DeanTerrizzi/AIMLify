@@ -162,34 +162,34 @@ Q: A warp's 32 threads each read a 4-byte float with a stride of 4 floats (16 by
 E: The warp spans 32 × 16 = 512 bytes, which is 16 sectors, and uses 4 of every 16 bytes: 25% efficiency.
 
 Q: Why is a naive matrix transpose slow on a GPU?
-+ It reads rows with coalesced loads but writes columns with strided stores, or the other way round
-- Transposes need double precision
-- The GPU has no transpose instruction
-- It needs too many registers
-E: Staging a tile through shared memory makes both the loads and the stores coalesced.
++ Either its loads or its stores are strided
+- Transposes need double precision to be exact
+- The GPU has no single instruction for a transpose
+- It needs more registers than a thread can have
+E: It reads rows with coalesced loads but writes columns with strided stores, or the other way round. Staging a tile through shared memory makes both the loads and the stores coalesced.
 
 Q: All 32 threads of a warp read the same 4-byte word of shared memory. What happens?
-+ The word is broadcast to every thread in one step, with no conflict
-- A 32-way bank conflict
++ The word is broadcast to every thread in one step
+- A 32-way bank conflict, so that the threads have to read the word one after the other
 - The access fails
 - It is served from HBM instead
 E: Conflicts come only from different words in the same bank.
 
 Q: Why does padding a 32 × 32 shared-memory tile to 33 columns help?
-+ It shifts each row by one bank, so a column's 32 elements fall in 32 different banks
-- It aligns the rows to 128 bytes
++ A column's 32 elements then fall in different banks
+- It aligns the rows to 128 bytes, the size of a cache line
 - It makes the tile fit in L2
-- It doubles the shared-memory bandwidth
-E: The cost is one extra word per row, about 3% more shared memory.
+- It doubles the bandwidth of the shared memory for each thread
+E: The padding shifts each row by one bank. The cost is one extra word per row, about 3% more shared memory.
 
 Q: A GPU has 2 TB/s of memory bandwidth, and its loads take 1 µs to return. How many megabytes must be in flight to use the full bandwidth?
 = 2 ~ 0.01
 E: Little's law: 2 × 10¹² B/s × 10⁻⁶ s = 2 × 10⁶ bytes.
 
 Q: What does double buffering achieve?
-+ It loads the next tile into on-chip memory while the current tile is being computed on, so memory and arithmetic overlap
-- It stores every tensor twice for safety
-- It doubles the size of the L2 cache
-- It runs two kernels on the same data
-E: With enough in flight, the arithmetic units rarely wait for memory.
++ It lets loading and computing happen at once
+- It stores every tensor twice, in case one is lost
+- It doubles the size of the L2 cache for each SM
+- It runs two kernels on the same data, and compares them
+E: The next tile is loaded into on-chip memory while the current one is being computed on. With enough in flight, the arithmetic units rarely wait for memory.
 :::

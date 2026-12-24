@@ -65,8 +65,8 @@ Interviewers reward **trade-offs stated out loud**: "A two-tower model makes can
 
 :::quiz
 Q: What should you do first in an ML system design interview?
-+ Clarify the goal, users, scale, latency and constraints
-- Choose the model architecture
++ Clarify the goal, users, scale and constraints
+- Choose the model architecture, so that the other parts can be built around it
 - Write the training code
 E: Requirements decide everything else; a great design for the wrong goal fails.
 
@@ -75,10 +75,10 @@ Q: 50 million daily active users each make 40 requests a day. Roughly what is th
 E: 50 × 10⁶ × 40 / 86,400 ≈ 23,000 requests per second.
 
 Q: Why do large recommenders use a multi-stage funnel (candidate generation → ranking → re-ranking)?
-+ Scoring every item with an expensive model per request is too slow, so cheap stages narrow millions of items to hundreds
++ An expensive model is too slow for every item
 - Each stage uses a different programming language
-- Funnels improve training speed
-E: The funnel matches model cost to the number of items each stage must score.
+- Funnels improve training speed, as each stage is small
+E: Cheap stages first narrow millions of items to hundreds. The funnel matches model cost to the number of items each stage must score.
 
 Q: Which are signs of a strong ML system design answer? (Select all that apply.)
 + A simple baseline before the complex model

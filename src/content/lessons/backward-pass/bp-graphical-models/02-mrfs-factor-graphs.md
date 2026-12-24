@@ -173,9 +173,9 @@ Q: How many neighbouring pairs does a 4 × 4 grid with free boundaries have?
 E: Each of the 4 rows has 3 horizontal pairs and each of the 4 columns has 3 vertical pairs: 12 + 12.
 
 Q: Why is maximum-likelihood learning in a Markov random field expensive?
-+ The gradient needs the model's expected features, which requires inference under the current model
-- The log-likelihood is not concave in the parameters
-- The potentials must be probabilities
++ The gradient needs inference under the current model
+- The log-likelihood is not concave in the parameters, so it has many local maxima
+- The potentials must be probabilities, so each step has to renormalise them
 E: The gradient is the data's feature averages minus the model's, and the model's need sampling or another inference method.
 
 Q: Which method trains an unnormalised model without ever computing the partition function, by fitting the gradient of the log-density?
@@ -186,7 +186,7 @@ E: The score ∇ₓ log p(x) doesn't depend on Z. Diffusion models use a denoisi
 
 Q: What does moralising a Bayesian network lose?
 + Marginal independences between parents of a common child
-- All conditional independences
+- Every conditional independence, as the graph becomes fully connected
 - Nothing
 E: Connecting the parents of a collider means the undirected graph can no longer express that they are marginally independent.
 :::

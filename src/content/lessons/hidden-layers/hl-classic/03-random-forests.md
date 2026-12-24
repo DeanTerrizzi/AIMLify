@@ -110,8 +110,8 @@ Q: Averaging many models helps least when the models are…
 E: The variance floor of an average is ρσ²; correlated models make the same mistakes.
 
 Q: Why can impurity-based feature importance be misleading?
-+ It is biased towards features with many distinct values, such as IDs
-- It is always zero for numeric features
++ It favours features with many distinct values
+- It is always zero for numeric features, however useful they are
 - It requires a test set
-E: High-cardinality features offer many split points and can look important by chance. Permutation importance on held-out data is safer.
+E: Features with many distinct values, such as IDs, offer many split points and can look important by chance. Permutation importance on held-out data is safer.
 :::

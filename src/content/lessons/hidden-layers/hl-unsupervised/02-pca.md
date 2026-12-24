@@ -83,10 +83,10 @@ Q: The eigenvalues of a covariance matrix are 6, 3 and 1. What fraction of the v
 E: 6 / (6 + 3 + 1) = 0.6.
 
 Q: Why should you usually standardise features before PCA?
-+ PCA maximises variance, so features with large units would dominate the components
-- PCA only accepts values between 0 and 1
-- Standardising makes the components orthogonal
-E: Without scaling, a feature in thousands outweighs one in fractions regardless of how informative each is.
++ Features with large units would dominate
+- PCA only accepts values between 0 and 1, and fails on anything else
+- It makes the components orthogonal
+E: PCA looks for the directions of greatest variance. Without scaling, a feature in thousands outweighs one in fractions regardless of how informative each is.
 
 Q: Can PCA unroll a spiral-shaped dataset into a straight line?
 - Yes, with enough components

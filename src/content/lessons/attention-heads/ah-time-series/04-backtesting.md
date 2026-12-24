@@ -156,10 +156,10 @@ Loop the origin over `range(initial, n - gap - horizon + 1, step)`. For MASE, th
 
 :::quiz
 Q: Why is shuffled k-fold cross-validation inappropriate for forecasting models?
-+ It trains on data from after the test period, so the model effectively sees the future
-- It uses too little data for training
-- It can't compute MAE
-- Time series have too few rows for five folds
++ It trains on data from after the test period
+- It uses too little data for training in each of the folds
+- It can't compute MAE when the rows are out of order
+- Time series have too few rows to be split into five folds
 E: Evaluate the way you'll forecast: train on the past, test on what came after.
 
 Q: A series has length 100. A rolling-origin backtest starts with 80 training points, forecasts 5 steps ahead, and moves the origin forward 1 step at a time with no gap. How many splits are there?
@@ -171,17 +171,17 @@ Q: A forecast has MAE 30. On the training data, the seasonal naive forecast had 
 E: 30 / 40 = 0.75. Below 1 means the forecast beats the in-sample seasonal naive method.
 
 Q: Why is MAPE a poor choice for a product that often sells zero or one unit a day?
-+ It is undefined at zero and explodes for small actual values, so a few quiet days dominate the score
-- It ignores large errors
++ It's undefined at zero, and explodes for small values
+- It ignores large errors, so that a product which is badly forecast still scores well
 - It can only be used for yearly data
 - It always favours over-forecasting
-E: Scale-free alternatives such as MASE or WAPE behave sensibly with zeros.
+E: A few quiet days then dominate the score. Scale-free alternatives such as MASE or WAPE behave sensibly with zeros.
 
 Q: For intermittent demand that is zero on most days, what point forecast does minimising MAE tend to pick?
-+ Zero, because the median of the demand distribution is often zero
-- The mean demand
++ Zero, the median demand
+- The mean demand over all the days
 - The maximum demand
-- The 90th percentile
+- The 90th percentile of demand
 E: MAE is minimised by the median, which is why the metric must match the decision.
 
 Q: An 80% prediction interval contained the truth only 55% of the time in a long backtest. What does that indicate?

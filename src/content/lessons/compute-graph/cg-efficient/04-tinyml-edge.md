@@ -232,9 +232,9 @@ Q: A sequential network's activations are 30 KB, 120 KB, 60 KB and 10 KB, in ord
 E: The pairs are 150, 180 and 70 KB; the peak is the largest, 180 KB.
 
 Q: Why does integer-only inference store the requantisation factor M as an integer multiplier and a shift?
-+ So the whole layer, including rescaling, runs without floating-point arithmetic
-- Because M is always a power of two
-- To make M more accurate than a float could
++ So the whole layer runs without floating point
+- Because M is always a power of two, so that a shift is enough
+- To make M more accurate than a 32-bit float could ever be
 - Because int8 can't hold the accumulator
 E: Many microcontrollers lack a fast floating-point unit. A 32-bit fixed-point multiplier and a rounding shift give the same result in integer instructions.
 
@@ -247,9 +247,9 @@ Q: A phone with 60 GB/s of memory bandwidth runs a 3-billion-parameter model wit
 E: The weights take 1.5 GB, and decoding reads them all for every token: 60 / 1.5 = 40 tokens per second, before any other overhead.
 
 Q: Why are bias-only updates much cheaper to train on a device than weight updates?
-+ The gradient of a bias doesn't need the layer's stored input activations, so far less memory is needed
-- Biases have no gradient
-- Biases are stored in flash
-- Bias updates don't need a loss function
++ They don't need the layer's stored activations
+- Biases have no gradient, so there's nothing to compute
+- Biases are stored in flash, where writing costs nothing
+- Bias updates don't need a loss function or a backward pass
 E: A weight's gradient is the output gradient times the layer's input, so the input must be kept from the forward pass. A bias's gradient is just the output gradient.
 :::

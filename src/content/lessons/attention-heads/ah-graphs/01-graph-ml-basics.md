@@ -240,8 +240,8 @@ Q: What does the number of zero eigenvalues of a graph's Laplacian tell you?
 E: Each component carries its own constant signal, which changes across no edge, giving one zero eigenvalue per component.
 
 Q: Why can't DeepWalk or node2vec embed a node added after training?
-+ Each node's vector is a free parameter learned from walks during training, so a new node has none
-- Random walks can't visit new nodes
++ A node's vector is a free parameter, so a new node has none
+- Random walks can't visit new nodes, because the walks were all drawn before training
 - Skip-gram only works for text
 - The embeddings are normalised to unit length
 E: These shallow embeddings are transductive. Graph neural networks compute vectors from features and neighbourhoods instead, so they can embed new nodes.

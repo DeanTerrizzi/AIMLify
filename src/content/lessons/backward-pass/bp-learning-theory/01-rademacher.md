@@ -160,20 +160,20 @@ Stack all the sign vectors into one matrix of shape `(draws, n)`. Then `sigma @ 
 
 :::quiz
 Q: What does a Rademacher complexity near 1 tell you about a class of ±1-valued functions on your sample?
-+ It can match almost any pattern of random labels, so uniform convergence bounds will be vacuous
-- It generalises perfectly
++ It can match almost any pattern of random labels
+- It generalises perfectly, because the complexity can't go any higher
 - It contains exactly one function
-E: The bound adds twice the complexity to the training loss, giving a number larger than any error rate.
+E: Uniform convergence bounds are then vacuous: the bound adds twice the complexity to the training loss, giving a number larger than any error rate.
 
 Q: Inputs have norm at most 1 and you train a linear model with ‖w‖ ≤ 5 on 10,000 examples in 100,000 dimensions. What is the bound BX/√n on the Rademacher complexity?
 = 0.05
 E: 5 × 1 / √10,000 = 0.05. The dimension doesn't enter.
 
 Q: What does Talagrand's contraction lemma let you do?
-+ Transfer a complexity bound for the function class to the loss composed with it, multiplying by the loss's Lipschitz constant
-- Remove the dependence on the sample size
-- Replace the Rademacher complexity with the VC dimension
-E: That's how bounds for linear functions become bounds for the hinge or logistic loss.
++ Go from a bound for the functions to one for their loss
+- Remove the dependence on the sample size from any generalisation bound
+- Replace the Rademacher complexity with the VC dimension of the same class
+E: The bound is multiplied by the loss's Lipschitz constant. That's how bounds for linear functions become bounds for the hinge or logistic loss.
 
 Q: Why does boosting's test error sometimes keep improving after its training error reaches zero?
 + The margins on the training set keep growing, which tightens margin-based bounds
@@ -182,8 +182,8 @@ Q: Why does boosting's test error sometimes keep improving after its training er
 E: Schapire and others (1998) explained it with a margin bound of exactly this form.
 
 Q: What did Nagarajan and Kolter (2019) show about uniform convergence?
-+ There are settings where gradient descent generalises but every uniform-convergence bound, even one restricted to the algorithm's outputs, is vacuous
-- Uniform convergence explains deep learning completely
++ Its bounds can be vacuous even where gradient descent generalises
+- Uniform convergence explains the generalisation of deep networks completely
 - Rademacher complexity is always smaller than VC dimension
-E: This motivates algorithm-dependent bounds such as PAC-Bayes and stability.
+E: In their examples, this holds even for bounds restricted to the functions that the algorithm is likely to output. This motivates algorithm-dependent bounds such as PAC-Bayes and stability.
 :::

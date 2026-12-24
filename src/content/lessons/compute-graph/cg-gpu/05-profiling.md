@@ -181,8 +181,8 @@ To merge intervals, sort them by start and sweep, extending the current interval
 
 :::quiz
 Q: `nvidia-smi` shows 100% GPU utilisation throughout training. What does that tell you?
-+ Some kernel was running at all times, but not how much of the GPU those kernels used
-- The GPU is running at its peak FLOP rate
++ Some kernel was always running, however little of the GPU it used
+- The GPU is running at its peak FLOP rate, so nothing more can be gained from faster kernels
 - The GPU's memory is full
 - The model can't be made any faster
 E: A tiny kernel running continuously shows 100%. MFU or per-kernel efficiency tells you how well the GPU is used.
@@ -192,11 +192,11 @@ Q: A 7-billion-parameter model trains at 3,000 tokens per second on one GPU with
 E: 6 × 7 × 10⁹ × 3,000 = 1.26 × 10¹⁴ FLOP/s, which is 12.7% of 989 × 10¹².
 
 Q: The profiler timeline shows gaps between kernels, and during them the CPU is busy in Python launching small operations. What is the best first fix?
-+ Launch fewer, larger kernels: compile the model, use CUDA graphs, or increase the batch size
-- Buy a faster GPU
++ Launch fewer, larger kernels
+- Buy a faster GPU, which shortens every kernel
 - Add more DataLoader workers
-- Switch to fp32
-E: The GPU is waiting for the CPU. A faster GPU would just wait longer.
+- Switch to fp32, which avoids conversions
+E: Compiling the model, using CUDA graphs or increasing the batch size all do that. The GPU is waiting for the CPU. A faster GPU would just wait longer.
 
 Q: Training gets much faster when you feed the same synthetic batch every step. What does that show?
 + The input pipeline can't keep up with the GPU
@@ -210,9 +210,9 @@ Q: A kernel moves 1 GB, with an intensity of 2 FLOPs per byte, on a GPU with 2 T
 E: It is memory-bound, and moving 1 GB at 2 TB/s takes 0.5 ms at best.
 
 Q: A logging line calls `loss.item()` every step. Why can that slow training?
-+ It forces the CPU to wait for the GPU to finish, so the GPU then sits idle while the CPU launches the next step
-- `.item()` copies the whole model
-- It disables the compiler
-- It recomputes the loss
-E: Log every N steps, or keep running totals on the GPU and read them occasionally.
++ The CPU has to wait for the GPU to finish
+- `.item()` copies the whole model to the CPU's memory
+- It disables the compiler for the rest of the run
+- It recomputes the loss from the start of the batch
+E: The GPU then sits idle while the CPU launches the next step. Log every N steps, or keep running totals on the GPU and read them occasionally.
 :::

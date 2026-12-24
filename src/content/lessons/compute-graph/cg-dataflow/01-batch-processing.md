@@ -223,11 +223,11 @@ Group with a loop over each sorted partition, collecting values while the key st
 
 :::quiz
 Q: Which stage of a MapReduce job usually costs the most?
-+ The shuffle, which sends every key–value pair across the network to the right reducer, sorted
-- The map, which reads the input
-- The reduce, which writes the output
-- Starting the tasks
-E: That's why combiners, broadcast joins and careful partitioning all aim to shuffle less data.
++ The shuffle, which crosses the network
+- The map, which reads all of the input from disk
+- The reduce, which writes the final output
+- Starting the tasks on each of the machines
+E: It sends every key–value pair to the right reducer, sorted. That's why combiners, broadcast joins and careful partitioning all aim to shuffle less data.
 
 Q: You join a 2 TB table of page views with a 200 MB table of user profiles. Which join strategy avoids a shuffle?
 + A broadcast hash join: send the profiles to every mapper and look them up in memory
@@ -237,23 +237,23 @@ Q: You join a 2 TB table of page views with a 200 MB table of user profiles. Whi
 E: When one side fits in memory, copying it everywhere is far cheaper than shuffling the big side.
 
 Q: A job's reducers mostly finish in 10 minutes, but one runs for 3 hours. What is the likely cause, and the fix?
-+ A hot key sends most records to one reducer; split that key across several reducers by salting it
-- The cluster is too small; add more machines
++ A hot key; split it across several reducers by salting it
+- The cluster is too small; add more machines, so that each of them has fewer keys to handle
 - The mappers are too slow; add a combiner
 - The output is too big; compress it
 E: More machines don't help, because the hot key still goes to one reducer. A job is as slow as its slowest task.
 
 Q: Why must operators in a Spark job be deterministic?
-+ Lost data is recomputed from its lineage, and a non-deterministic operator could produce different data the second time
-- Because Spark can only run deterministic code
-- Because deterministic code runs faster
++ Lost data is recomputed, and must come out the same
+- Because Spark can only run deterministic code on its workers
+- Because deterministic code runs faster on a large cluster
 - So that the job can be written in SQL
 E: Seed random generators, and avoid depending on the iteration order of unordered collections.
 
 Q: Why write each run of a batch job to a new location and then switch a pointer, rather than overwriting the old output?
-+ A bad run never destroys good output, and rolling back is just moving the pointer
-- It uses less storage
-- It makes the job run faster
++ A bad run never destroys good output
+- It uses less storage than overwriting does
+- It makes the job run faster on large inputs
 - Object storage doesn't allow overwriting files
-E: Immutable outputs make batch pipelines easy to check, roll back and reproduce.
+E: Rolling back is just moving the pointer. Immutable outputs make batch pipelines easy to check, roll back and reproduce.
 :::

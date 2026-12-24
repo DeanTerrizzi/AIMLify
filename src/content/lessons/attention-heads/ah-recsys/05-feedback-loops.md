@@ -151,37 +151,37 @@ Q: Slot 1 is examined by every user and slot 4 by a quarter of them. An item in 
 E: Only about 250 of the impressions were examined, so 5 / 250 = 0.02.
 
 Q: Why are explicit ratings "missing not at random"?
-+ People mostly rate items they chose to consume, and tend to rate when they feel strongly, so the unrated items differ systematically from the rated ones
-- Ratings are deleted at random by the platform
-- Every user rates the same number of items
++ People choose what to consume and what to rate
+- Ratings are deleted at random by the platform to save space
+- Every user rates the same number of items, whatever their taste
 - Missing ratings are always low ratings
-E: Treating the observed ratings as a random sample overestimates how much people like things in general.
+E: So the unrated items differ systematically from the rated ones. Treating the observed ratings as a random sample overestimates how much people like things in general.
 
 Q: What is a degenerate feedback loop in a recommender?
-+ The system shows a narrow set of items, users can only respond to those, and retraining on that data makes the system ever more confident in the same narrow set
++ A system that learns only from what it chose to show
 - A bug that makes the model retrain in an infinite loop
-- Users clicking the same item repeatedly
-- A recommender that runs out of items
-E: Exploration and propensity weighting are the standard countermeasures.
+- Users clicking the same item repeatedly, until it tops every list
+- A recommender that runs out of items that a user hasn't seen yet
+E: Users can only respond to the narrow set it shows, so retraining makes it ever more confident in that set. Exploration and propensity weighting are the standard countermeasures.
 
 Q: Why should a recommender log the probability with which each item was shown?
-+ So that later training and evaluation can reweight the logs to correct for what the old policy chose to show
-- To make the logs smaller
++ So that later training can correct for what was shown
+- To make the logs smaller, because a probability takes less space than a list of items
 - Because users can see the probabilities
 - To speed up nearest-neighbour search
 E: Without propensities, inverse propensity weighting is impossible.
 
 Q: A greedy recommender with no exploration estimates click rates from its own logs. What can go wrong?
-+ It may never show items that are actually better, so it never learns that they are better
-- It always ends up showing random items
-- It overestimates every item's click rate
++ It may never find out that other items are better
+- It always ends up showing random items to every one of its users
+- It overestimates every item's click rate by the same amount
 - It can't compute click rates at all
 E: You only learn about what you show; the simulation exercise shows the lock-in directly.
 
 Q: A platform ranks videos purely by predicted click probability. Which problem is most likely to appear?
-+ Clickbait: sensational thumbnails and titles that attract clicks but disappoint
-- Videos that are too short to load
-- Fewer clicks overall
-- Recommendations that are too diverse
++ Clickbait that attracts clicks but disappoints
+- Videos that are too short to hold people's attention
+- Fewer clicks overall, as people get tired of choosing
+- Recommendations that are too diverse for most viewers
 E: That's why rankers add satisfaction signals, surveys and negative feedback to the objective.
 :::

@@ -261,18 +261,18 @@ Q: Llama 3 70B stores 327,680 bytes of KV cache per token. How many gigabytes (1
 E: 327,680 × 131,072 ≈ 42.9 GB for a single sequence.
 
 Q: Which RoPE pairs are the problem when a model reads beyond its training length?
-+ The slow pairs, whose wavelength exceeds the training length, because they produce angles never seen in training
-- The fast pairs, because they rotate too often
++ The slow pairs, which meet angles they've never seen
+- The fast pairs, because they rotate too often to be told apart
 - Every pair equally
-- None: RoPE extrapolates perfectly
-E: Fast pairs have seen every angle many times; slow pairs have seen only part of a turn.
+- None: RoPE extrapolates perfectly to any length you give it
+E: Fast pairs have seen every angle many times. Slow pairs, whose wavelength exceeds the training length, have seen only part of a turn.
 
 Q: Why do attention sinks form on the first token?
-+ Softmax weights must sum to 1, so heads with nothing relevant to attend to learn to park their weight on a fixed position
++ Idle heads must still put their weight somewhere
 - The first token always carries the most information
 - Positional encodings make the first token the largest
 - The KV cache stores the first token in higher precision
-E: StreamingLLM exploits this by always keeping the first few tokens' keys and values.
+E: Softmax weights must sum to 1, so heads with nothing relevant to attend to learn to park them on a fixed position. StreamingLLM exploits this by always keeping the first few tokens' keys and values.
 
 Q: In a selective state space model, what does a large step size Δ do?
 + It makes the decay near 0, forgetting the past and taking in the current token
@@ -286,8 +286,8 @@ Q: A linear-attention layer has 64-dimensional keys. At most how many associatio
 E: Only d keys can be mutually orthogonal in d dimensions. Beyond that, memories overlap.
 
 Q: Why do hybrid models keep a few full attention layers among their recurrent layers?
-+ A fixed-size state can't store everything, and attention gives exact recall of arbitrary earlier tokens
-- Recurrent layers can't be trained in parallel
++ A fixed-size state can't recall everything exactly
+- Recurrent layers can't be trained in parallel, so attention fills in for them
 - Attention layers use less memory per token
 - They need attention to compute positions
 E: Most layers can be cheap and recurrent, while a few attention layers handle exact lookups.

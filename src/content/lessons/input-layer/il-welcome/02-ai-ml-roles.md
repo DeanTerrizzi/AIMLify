@@ -74,15 +74,15 @@ E: Serving efficiency (batching, quantisation, GPU use) is the core of ML infras
 
 Q: Which skill does the AI Engineer role lean on most heavily, according to this lesson?
 - Writing CUDA kernels
-- Proving generalisation bounds
-+ Evaluating and improving the reliability of systems built on large models
+- Proving bounds on how well large models generalise
++ Evaluating systems built on large models
 - Designing database schemas
 E: AI engineers build on foundation models, and evals are how they measure and improve reliability.
 
 Q: Two job postings are both titled "ML Engineer". What should you do?
-- Assume they are the same job
-+ Read the descriptions, since the same title can mean very different work
-- Apply to whichever pays more
+- Assume they are the same job, and apply to one
++ Read what each description asks for
+- Apply to whichever pays more, as the work is equal
 E: Titles vary widely between companies. The description tells you what the job actually is.
 
 Q: Which topics appear in interviews for almost every one of these roles? (Select all that apply.)

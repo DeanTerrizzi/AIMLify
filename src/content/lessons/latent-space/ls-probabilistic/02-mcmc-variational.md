@@ -101,8 +101,8 @@ Keep the current log density in a variable so you evaluate `log_p` once per step
 
 :::quiz
 Q: Why can Metropolis–Hastings sample from a posterior known only up to a constant?
-+ The acceptance ratio divides two unnormalised densities, so the constant cancels
-- It estimates the constant first
++ Its ratio of two densities cancels the constant
+- It estimates the constant first, from a long run of samples that it throws away
 - It only works when the constant is 1
 E: Only ratios of the target are ever needed.
 
@@ -119,8 +119,8 @@ Q: Variational inference minimises KL(q ‖ p). What does this tend to do to the
 E: Reverse KL heavily penalises q putting mass where p has little, so q stays narrow.
 
 Q: What does the reparameterisation trick enable?
-+ Low-variance gradients of an expectation with respect to the parameters of the sampling distribution
-- Sampling without random numbers
-- Computing the evidence exactly
++ Low-variance gradients through random samples
+- Sampling without random numbers, by a fixed formula
+- Computing the evidence exactly, without any samples
 E: Writing θ = μ + σε moves the randomness into ε, so gradients flow through μ and σ.
 :::

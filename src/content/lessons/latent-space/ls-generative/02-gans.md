@@ -106,25 +106,25 @@ softplus(x) = log(1 + eˣ) = `np.logaddexp(0, x)`. The discriminator loss is `me
 :::quiz
 Q: For a fixed generator, what does the optimal discriminator output at a point x?
 + p_data(x) / (p_data(x) + p_g(x))
-- Always 0.5
+- Always 0.5, because it can't tell real samples from fakes
 - p_g(x)
 E: At the global optimum p_g = p_data, so this becomes 0.5 everywhere.
 
 Q: What is mode collapse?
-+ The generator produces only a few kinds of output, ignoring much of the data's diversity
-- The discriminator stops learning
-- The loss becomes NaN
++ The generator makes only a few kinds of output
+- The discriminator stops learning once it's always right
+- The loss becomes NaN, and the training has to be restarted
 E: Fooling the discriminator with a few good outputs is easier than covering the whole distribution.
 
 Q: Why do practitioners train the generator to maximise log D(G(z)) instead of minimising log(1 − D(G(z)))?
-+ It gives strong gradients early in training, when the discriminator easily rejects fakes
-- It changes the optimum to a better one
++ It gives strong gradients early in training
+- It changes the optimum to a better one, where the generator covers all the data
 - It removes the need for a discriminator
-E: Same fixed point, much better gradients when the generator is losing.
+E: The fixed point is the same, with much better gradients when the discriminator easily rejects the fakes.
 
 Q: What does a lower Fréchet Inception Distance indicate?
-+ Generated images whose feature statistics are closer to those of real images
-- Fewer parameters
-- Faster sampling
++ Images with statistics closer to real ones
+- A model that needs fewer parameters per image
+- A sampler that needs fewer steps for each image
 E: FID compares the means and covariances of Inception features for real and generated sets.
 :::

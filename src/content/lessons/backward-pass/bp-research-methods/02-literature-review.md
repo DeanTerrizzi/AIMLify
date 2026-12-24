@@ -183,15 +183,15 @@ Q: What does forward snowballing from a paper find?
 E: Backward snowballing follows references; forward snowballing follows citations.
 
 Q: Why is bibliographic coupling useful for brand-new papers?
-+ It compares reference lists, so it works before anyone has cited the paper
-- New papers have more references
++ It works before anyone has cited the paper
+- New papers have more references, which all count towards their score
 - It ignores the paper's own references
-E: Co-citation needs later papers citing both; shared references are available immediately.
+E: It compares papers' reference lists. Co-citation needs later papers citing both; shared references are available immediately.
 
 Q: In a citation graph, why do old foundational papers tend to collect the most PageRank?
-+ Citations point back in time, so score flows from newer papers to older ones
-- PageRank adds a bonus for age
-- Old papers have more references
++ Score flows along citations, back in time
+- PageRank adds a bonus for each year of a paper's age
+- Old papers have longer reference lists than new ones
 E: Every newer paper passes some of its score to what it cites, and the oldest papers sit at the end of many chains.
 
 Q: An AI research assistant gives you a perfect-sounding reference for your claim. What should you do before citing it?

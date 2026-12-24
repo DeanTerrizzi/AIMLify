@@ -111,9 +111,9 @@ Q: What is the L1 norm of (3, −4)?
 E: |3| + |−4| = 7. The L2 norm is 5 and the L∞ norm is 4.
 
 Q: Why does an L1 penalty tend to set some weights exactly to zero?
-+ The L1 ball has corners on the axes, and the optimum tends to land on them
++ The L1 ball's corners on the axes are where optima tend to land
 - L1 is larger than L2 for every vector
-- L1 penalties remove features before training
+- L1 penalties remove features before training, by their correlation with the target
 - Because the L1 norm is not continuous
 E: The corners of the diamond are points where all but one coordinate is zero, so solutions there are sparse.
 

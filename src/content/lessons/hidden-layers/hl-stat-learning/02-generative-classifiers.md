@@ -143,10 +143,10 @@ assert list(predict_lda(m2, np.array([[1.13, 0.0], [1.26, 0.0]]))) == [0, 1], "W
 
 :::quiz
 Q: Why are LDA's decision boundaries straight lines (hyperplanes)?
-+ All classes share one covariance matrix, so the quadratic terms in x cancel between classes
-- Because it uses a linear kernel
++ All classes share one covariance matrix
+- Because it uses a linear kernel to compare each input with the class means
 - Because the class means lie on a line
-- Because it is trained by gradient descent
+- Because gradient descent trains it
 E: With a shared Σ, xᵀΣ⁻¹x is the same for every class and drops out of the comparison.
 
 Q: QDA with 3 classes and 10 features estimates one covariance matrix per class. Each symmetric 10 × 10 matrix has 55 free entries. How many covariance parameters is that in total?
@@ -161,9 +161,9 @@ Q: When is LDA most likely to beat logistic regression?
 E: When LDA's assumptions hold they act like extra data; logistic regression is more robust when they don't.
 
 Q: What can a generative classifier give you that a purely discriminative one can't?
-+ How likely an input is under each class, which helps flag inputs unlike anything seen in training
-- Class probabilities
-- Support for more than two classes
++ How likely an input is in the first place
+- Class probabilities that always sum to one
+- Support for more than two classes at the same time
 - Maximum-likelihood training
-E: Modelling p(x | y) also gives p(x). Logistic regression gives probabilities too, but only p(y | x).
+E: Modelling p(x | y) also gives p(x), which helps to flag inputs unlike anything seen in training. Logistic regression gives probabilities too, but only p(y | x).
 :::

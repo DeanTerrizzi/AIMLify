@@ -204,14 +204,14 @@ Q: What's the best use of a rebuttal?
 E: The area chair needs to see which concerns are resolved and which aren't.
 
 Q: Why can an additive model separate a harsh reviewer from a weak paper?
-+ Each reviewer scores several papers and each paper has several reviewers, so the two effects can be estimated jointly
-- Harsh reviewers always give low confidence
++ Reviewers score several papers, and papers have several reviewers
+- Harsh reviewers always give low confidence, so their scores can be left out
 - It ignores papers with one reviewer
-E: The overlapping assignments let the model compare reviewers on shared papers.
+E: The overlapping assignments let the model compare reviewers on shared papers. So it can estimate the two effects together.
 
 Q: Is it acceptable to paste a submission into a public chatbot to help write your review?
-+ No: submissions are confidential, and venues restrict sharing them with tools that may store them
-- Yes, if you check the output
-- Yes, if the paper is already on arXiv
-E: Confidentiality covers the submission itself; many venues also require disclosure of any permitted LLM use.
++ No, because submissions are confidential
+- Yes, if you check the output carefully before sending it
+- Yes, if the paper has already been posted on arXiv
+E: Venues restrict sharing them with tools that may store them. Confidentiality covers the submission itself; many venues also require disclosure of any permitted LLM use.
 :::

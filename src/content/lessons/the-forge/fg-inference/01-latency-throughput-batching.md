@@ -85,14 +85,14 @@ Q: Roughly how many tokens per second can a 14 GB model decode at batch size 1 o
 E: Bandwidth / weight bytes = 2.8 × 10¹² / 1.4 × 10¹⁰ = 200 tokens/s.
 
 Q: Why does continuous batching beat static batching for LLM serving?
-+ Finished sequences free their slot immediately and new requests join mid-batch, so the GPU stays busy
-- It uses less memory per token
-- It makes each token's computation faster
-E: Static batching wastes slots while waiting for the longest request.
++ New requests fill slots as soon as others finish
+- It uses less memory per token than a fixed batch would
+- It makes each token's computation faster than before
+E: That keeps the GPU busy. Static batching wastes slots while waiting for the longest request.
 
 Q: Why do teams track p99 latency instead of only the average?
-+ Averages hide the slowest requests, which users notice and which cause timeouts
-- p99 is easier to compute
++ Averages hide the slowest requests
+- p99 is easier to compute, because it needs only one request in a hundred
 - The average is always zero
 E: Tail latency is what breaks user experience and downstream services.
 :::

@@ -213,8 +213,8 @@ Q: X → Y → Z is a Markov chain. What does the data processing inequality gua
 E: Processing Y can't create new information about X.
 
 Q: Why must contrastive learning with InfoNCE use many negatives to measure large mutual information?
-+ The InfoNCE bound can never exceed log N, where N is the number of candidates per example
-- More negatives make the loss convex
++ The InfoNCE bound can't exceed log N
+- More negatives make the loss convex, so training can reach its minimum
 - Mutual information is undefined for small batches
 E: With N candidates the bound saturates at log N, however dependent the two views really are.
 :::

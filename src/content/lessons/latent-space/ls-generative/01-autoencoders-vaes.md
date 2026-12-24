@@ -95,10 +95,10 @@ KL = 0.5 × sum(exp(logvar) + mu² − 1 − logvar). The standard deviation is 
 
 :::quiz
 Q: What does the KL term in the VAE objective encourage?
-+ Encodings that stay close to the standard normal prior, so the latent space is smooth and can be sampled
-- Perfect reconstructions
-- A larger latent dimension
-E: Without it, the encoder could scatter codes anywhere, as a plain autoencoder does.
++ Encodings close to the standard normal prior
+- Perfect reconstructions of the training images
+- A larger latent dimension, so that less is lost
+E: Without it, the encoder could scatter codes anywhere, as a plain autoencoder does. A smooth latent space is one you can sample from.
 
 Q: A linear autoencoder trained with squared error learns the same subspace as which method?
 + PCA
@@ -107,14 +107,14 @@ Q: A linear autoencoder trained with squared error learns the same subspace as w
 E: Its optimal code spans the top principal components, though not necessarily the same basis.
 
 Q: What is posterior collapse?
-+ A powerful decoder ignores the latent code, and the KL term drops to zero
-- The encoder outputs infinite variance
-- The model memorises the training set
-E: The latents then carry no information about the input.
++ The decoder ignores the latent code
+- The encoder outputs infinite variance, so training has to stop
+- The model memorises its data
+E: A powerful decoder can do without the code, and the KL term drops to zero. The latents then carry no information about the input.
 
 Q: Why does Stable Diffusion run diffusion in an autoencoder's latent space?
-+ The compressed latent is much smaller than the image, so each denoising step is far cheaper
-- Pixels can't be diffused
-- Latents are always discrete
-E: The autoencoder handles perceptual detail; diffusion handles the content in a compact space.
++ The latent is much smaller than the image
+- Pixels can't be diffused, as they're whole numbers
+- Latents are always discrete, so there's less to guess
+E: That makes each denoising step far cheaper. The autoencoder handles perceptual detail; diffusion handles the content in a compact space.
 :::

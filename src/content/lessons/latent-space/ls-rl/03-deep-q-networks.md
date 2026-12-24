@@ -239,10 +239,10 @@ Q: Which three ingredients make up the deadly triad?
 E: With only two of them, divergence can be avoided. With all three, value estimates can diverge, as in the w-to-2w example.
 
 Q: In prioritised replay, why multiply each update by an importance weight?
-+ Sampling surprising transitions more often biases the updates, and the weights correct for it
-- To make the replay buffer smaller
++ To correct the bias of uneven sampling
+- To make the replay buffer smaller over time
 - To give recent transitions more influence
-E: The weight (N·P(i))^(−β) undoes the uneven sampling, fully once β reaches 1.
+E: Surprising transitions are sampled more often. The weight (N·P(i))^(−β) undoes the uneven sampling, fully once β reaches 1.
 
 Q: TD3 trains two critics and uses the smaller of their targets. What problem does that address?
 + The overestimation that maximising over a noisy critic produces
@@ -251,8 +251,8 @@ Q: TD3 trains two critics and uses the smaller of their targets. What problem do
 E: It's the continuous-action version of Double DQN's fix, erring towards slight pessimism.
 
 Q: What does SAC add to the reward?
-+ An entropy bonus, so the policy stays as random as it can while still doing well
-- A penalty for large actions
++ An entropy bonus, which rewards randomness
+- A penalty for large actions, which keeps the motors of a robot from wearing out
 - A count-based novelty bonus
 E: The temperature α trades reward against entropy and is usually tuned automatically.
 :::

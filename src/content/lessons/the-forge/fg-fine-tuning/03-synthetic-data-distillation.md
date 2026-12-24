@@ -122,18 +122,18 @@ Stable softmax: divide by T, subtract `z.max(axis=1, keepdims=True)`, exponentia
 
 :::quiz
 Q: Why distil with the teacher's full probability distribution rather than only its top answer?
-+ The distribution shows which wrong answers are nearly right, which carries much more information per example
-- It uses less memory
-- It's required by the KL divergence
-- The top answer is often wrong
++ It shows which wrong answers are nearly right
+- It uses less memory than storing one label would
+- It's required by the KL divergence, which needs two lists
+- The top answer is often wrong, so it's best ignored
 E: "Soft labels" encode similarity between classes or tokens that hard labels throw away.
 
 Q: What is model collapse?
-+ Training generation after generation on model-generated data narrows the distribution and loses rare cases
-- A model crashing during training
++ Training on generated data loses the rare cases
+- A model crashing during training because its loss has become too small
 - Two models merging into one
 - A model forgetting its system prompt
-E: Keep real data in the mix and verify synthetic data to prevent it.
+E: The distribution narrows from one generation to the next. Keep real data in the mix and verify synthetic data to prevent it.
 
 Q: You can only reach the teacher model through an API that returns text. Which kind of distillation can you use?
 + Sequence-level: fine-tune the student on the teacher's generated outputs

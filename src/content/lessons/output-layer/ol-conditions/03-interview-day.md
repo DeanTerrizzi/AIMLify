@@ -182,21 +182,21 @@ In `pass_count_dist`, start from `[1.0]` (certainly zero successes before any ro
 
 :::quiz
 Q: Why do companies use structured interviews with scoring guides?
-+ Asking every candidate the same questions and scoring them against a guide predicts job performance better than an unstructured chat
-- They are shorter
++ They predict job performance better
+- They are shorter than an unstructured chat
 - They let interviewers skip writing feedback
-E: In Sackett and others (2022), structured interviews had the highest average validity of the common selection methods.
+E: Every candidate gets the same questions, scored against the same guide. In Sackett and others (2022), structured interviews had the highest average validity of the common selection methods.
 
 Q: Ten minutes into a coding round, you're stuck. What's the best move?
-+ Say what you've tried, try a smaller case or a brute-force approach, and ask for a hint if you're still stuck
-- Stay silent until you have the full answer
++ Say what you've tried, and start with a smaller case
+- Stay silent until you have the full answer, so that you don't show any doubt on the way
 - Start again in a different programming language
-E: Silence gives the interviewer nothing to score, and a hint costs little.
+E: If you're still stuck after that, ask for a hint. It costs little, and silence gives the interviewer nothing to score.
 
 Q: You think the last round went badly. What should you do before the next one?
-+ Reset, and treat the next round as a fresh start; you can't judge the last one reliably anyway
-- Tell the next interviewer about it
-- Ask to redo the last round
++ Treat the next one as a fresh start
+- Tell the next interviewer about it, and explain why
+- Ask to redo the last round before you go on
 E: Each round is scored on its own, and candidates often misjudge how their rounds went.
 
 Q: Five rounds each go well with probability 0.8, independently. What is the chance that all five go well?
