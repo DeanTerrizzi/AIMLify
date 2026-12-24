@@ -30,6 +30,10 @@ const datasystems: Loader = () => import('./labs/datasystems');
 const compute: Loader = () => import('./labs/compute');
 const frontier: Loader = () => import('./labs/frontier');
 const theory: Loader = () => import('./labs/theory');
+const multimodal: Loader = () => import('./labs/multimodal');
+const graphical: Loader = () => import('./labs/graphical');
+const reasoning: Loader = () => import('./labs/reasoning');
+const safety: Loader = () => import('./labs/safety');
 
 function from(loader: Loader, name: string): LazyExoticComponent<ComponentType<WidgetProps>> {
   return lazy(async () => {
@@ -115,6 +119,10 @@ export const WIDGETS: Record<string, LazyExoticComponent<ComponentType<WidgetPro
   convergence: from(theory, 'ConvergenceLab'),
   concentration: from(theory, 'ConcentrationLab'),
   kernels: from(theory, 'KernelsLab'),
+  'image-text': from(multimodal, 'ImageTextLab'),
+  'bayes-net': from(graphical, 'BayesNetLab'),
+  'test-time': from(reasoning, 'TestTimeLab'),
+  'ai-control': from(safety, 'ControlLab'),
 };
 
 export function WidgetLoading() {

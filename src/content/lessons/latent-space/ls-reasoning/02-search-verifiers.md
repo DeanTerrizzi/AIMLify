@@ -43,6 +43,11 @@ Whether picking the top keeps helping depends on the *shape* of the errors. If e
 
 Majority voting ignores the verifier; best-of-n ignores agreement. **Weighted voting** uses both: add up the verifier's scores for each distinct final answer and pick the answer with the largest total. Two confident votes can beat three doubtful ones. It often works better than either method alone and is a common default.
 
+The lab compares voting, best-of-n and a vote among the answers that pass. Raise the number of samples and watch where each one stops improving.
+
+:::widget test-time
+:::
+
 ## Process reward models
 
 A process reward model scores each step of a solution, which helps in three ways. It catches errors where they happen, it gives credit for good partial work, and it can guide a search before a solution is finished.

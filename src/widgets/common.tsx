@@ -43,7 +43,7 @@ export function LabFrame({
     return (
       <div className="space-y-4">
         {stats && <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{stats}</div>}
-        <div className="min-w-0">{children}</div>
+        <div className="min-w-0 space-y-4">{children}</div>
         {controls && <div className="grid gap-x-6 gap-y-4 sm:grid-cols-2">{controls}</div>}
         {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
         {footer}

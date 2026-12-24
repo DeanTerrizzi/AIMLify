@@ -39,6 +39,11 @@ Two variables $X$ and $Y$ are **d-separated** by a set $Z$ when every path betwe
 
 A variable's **Markov blanket** is its parents, its children, and its children's other parents. Given its blanket, a variable is independent of everything else. Gibbs sampling exploits this: to resample one variable, you need only its blanket.
 
+Try it on the alerting network. Say that the alert fired, then that the model changed, and watch the chance of a bug rise and fall.
+
+:::widget bayes-net
+:::
+
 ## Inference by enumeration
 
 To answer a query such as $P(B = 1 \mid A = 1)$, sum the joint over the unobserved variables and normalise:
@@ -197,9 +202,9 @@ In `query`, loop over `itertools.product([0, 1], repeat=len(names))`, skip assig
 :::
 
 :::quiz
-Q: A Bayesian network over 10 binary variables has every variable with at most 2 parents. What is the most free parameters it can need?
-= 40
-E: At most 2² = 4 per variable, so 40, against 2¹⁰ − 1 = 1,023 for the full table.
+Q: A Bayesian network has 10 binary variables, and none has more than 2 parents. What is the most free parameters it can need?
+= 35
+E: A variable with 2 parents needs 2² = 4 numbers. But the graph has no cycles, so some variable comes first and has no parents (1 number), and the next has at most one (2 numbers). The other eight need up to 4 each: 1 + 2 + 32 = 35, against 2¹⁰ − 1 = 1,023 for the full table.
 
 Q: Rain and a sprinkler both make the grass wet, and are independent. You observe wet grass and then learn it rained. What happens to the probability that the sprinkler was on?
 + It goes down: the rain explains the wet grass away

@@ -54,6 +54,11 @@ In their main setting, a strong untrusted model writes code, and an attack means
 
 The exercise computes safety for trusted monitoring. The game ends at the first attack that's either audited, which catches the attacker, or passes unnoticed, which means harm. Deferred attacks are neutralised, and the attacker tries again. Auditing the top 2% alone catches the attacker first 48% of the time in the exercise's toy. Deferring the next 10% of outputs raises this to 70%, and deferring 30% to 88%, at the cost of using the weaker model's answers that often. Control has become an active area: labs and government institutes now build control evaluations, and it's a natural partner to alignment.
 
+The lab lets you set the audit budget and the share of answers to replace, then try your protocol against an attacker that waits for a good moment.
+
+:::widget ai-control
+:::
+
 :::exercise
 id: oversight-games
 title: Weak-to-strong learning, debate and control

@@ -42,6 +42,11 @@ Once trained, CLIP can classify images into categories it was never trained on:
 
 No labelled examples are needed, and changing the label set means writing new prompts. The largest CLIP matched the ImageNet accuracy of the original supervised ResNet-50, about 76%, without using any of ImageNet's 1.28 million labelled training images.
 
+The lab trains a miniature version on pictures of coloured shapes. Watch the matching pairs light up along the diagonal, then see how well it names combinations of colour and shape that were never in its training data.
+
+:::widget image-text
+:::
+
 ### Prompts matter
 
 A bare class name is ambiguous ("crane" the bird or the machine?) and unlike typical captions. Two simple tricks helped a lot:
