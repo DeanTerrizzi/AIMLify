@@ -15,5 +15,7 @@ export default defineConfig({
   test: {
     include: ['tests/**/*.test.ts'],
     environment: 'node',
+    // Some tests read every formula or train small models. GitHub's machines take a few times longer than a laptop.
+    testTimeout: 60000,
   },
 });
