@@ -38,7 +38,7 @@ export function Toasts() {
           <div className="min-w-0 flex-1">
             {t.kind === 'achievement' && <div className="text-[10px] font-bold tracking-widest text-amber-700 uppercase dark:text-amber-300">Achievement unlocked</div>}
             <div className="text-sm font-bold text-ink">{t.title}</div>
-            {t.body && <div className="truncate text-xs text-muted">{t.body}</div>}
+            {t.body && <div className={cn('text-xs text-muted', t.kind === 'info' || t.kind === 'error' ? 'line-clamp-4' : 'truncate')}>{t.body}</div>}
           </div>
           <button type="button" className="text-faint hover:text-ink" onClick={() => dismiss(t.id)} aria-label="Dismiss">
             <X className="h-4 w-4" />

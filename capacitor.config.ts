@@ -23,6 +23,12 @@ const config: CapacitorConfig = {
       insetsHandling: 'css',
       style: 'DARK',
     },
+    LocalNotifications: {
+      // A white silhouette: Android shows only the shape, in this colour.
+      smallIcon: 'ic_stat_aimlify',
+      iconColor: '#6366F1',
+      presentationOptions: ['banner', 'list', 'sound'],
+    },
   },
 };
 

@@ -5,7 +5,8 @@ import { examByTrack } from '../src/content/exams';
 import { projectById } from '../src/content/projects';
 import { levelFor, PARTS, readinessFor, ROLE_SPECS, unknownSpecReferences } from '../src/lib/readiness';
 import { ROLES } from '../src/lib/roles';
-import { initialData, type ProgressData } from '../src/store/progress';
+import { initialData } from '../src/store/initial';
+import type { ProgressData } from '../src/store/progress';
 
 const fresh = (): ProgressData => initialData();
 

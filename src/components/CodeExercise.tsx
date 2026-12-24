@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { CircleCheck, CircleX, Code2, Eye, Lightbulb, LoaderCircle, Play, RotateCcw, Square, Terminal } from 'lucide-react';
 import type { CodeExercise as Exercise } from '@/content/types';
+import { loadDraft, saveDraft } from '@/lib/drafts';
 import { playSound, celebrate } from '@/lib/fx';
 import { python, usePythonStatus, type RunResult } from '@/lib/python';
 import { cn } from '@/lib/util';
@@ -8,16 +9,6 @@ import { useProgress } from '@/store/progress';
 import { CodeEditor } from './CodeEditor';
 import { Markdown } from './Markdown';
 import { Badge, Button } from './ui';
-
-const draftKey = (id: string) => `am-code:${id}`;
-
-function loadDraft(id: string, fallback: string) {
-  try {
-    return localStorage.getItem(draftKey(id)) ?? fallback;
-  } catch {
-    return fallback;
-  }
-}
 
 export function PythonStatusPill() {
   const { status, detail } = usePythonStatus();
@@ -73,15 +64,9 @@ export function CodeExercise({ exercise, onPass, compactHeader }: { exercise: Ex
   }, []);
 
   useEffect(() => {
-    const t = setTimeout(() => {
-      try {
-        localStorage.setItem(draftKey(exercise.id), code);
-      } catch {
-        /* ignore */
-      }
-    }, 400);
+    const t = setTimeout(() => saveDraft(exercise.id, code, exercise.starter), 400);
     return () => clearTimeout(t);
-  }, [code, exercise.id]);
+  }, [code, exercise.id, exercise.starter]);
 
   const execute = useCallback(
     async (withTests: boolean) => {

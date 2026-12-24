@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ArrowLeft, ArrowRight, CircleCheck, Rocket } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { AvatarPicker } from '@/components/AvatarPicker';
+import { useProgressImport } from '@/components/ImportProgress';
 import { Mascot, SpeechBubble } from '@/components/Mascot';
 import { Button } from '@/components/ui';
 import { ROLE_FOCUS } from '@/content/curriculum';
@@ -47,6 +48,7 @@ export function Onboarding() {
   const [experience, setExperience] = useState<Experience>('new');
   const [role, setRole] = useState<Role>('curious');
   const [dailyGoal, setDailyGoal] = useState(60);
+  const imports = useProgressImport();
 
   const startTrack = experience === 'pro' ? tracks[1] : tracks[0];
   const steps = 5;
@@ -116,6 +118,13 @@ export function Onboarding() {
                   for Mac, Windows, Linux and Android.
                 </p>
               )}
+              <p className="mt-6 text-sm text-muted">
+                Already learning on another device?{' '}
+                <button type="button" className="font-semibold text-brand-ink hover:underline" onClick={imports.choose}>
+                  Import your progress
+                </button>
+              </p>
+              {imports.dialog}
             </div>
           )}
 

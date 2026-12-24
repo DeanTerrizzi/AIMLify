@@ -1,10 +1,13 @@
-import { useRef, useState } from 'react';
-import { Download, FolderOpen, Monitor, Moon, RefreshCw, Sun, Trash2, Upload } from 'lucide-react';
+import { useState } from 'react';
+import { Download, FolderOpen, Monitor, Moon, RefreshCw, Sun, Trash2, Undo2, Upload } from 'lucide-react';
 import { AvatarPicker } from '@/components/AvatarPicker';
 import { BrowserVersion } from '@/components/BrowserVersion';
+import { dateTime, useProgressImport } from '@/components/ImportProgress';
 import { OfflineUse } from '@/components/Offline';
+import { ReminderSettings } from '@/components/Reminders';
 import { Button, Card, Modal, PageHeader, Segmented, SectionTitle, Toggle } from '@/components/ui';
 import { ROLE_FOCUS } from '@/content/curriculum';
+import { exportBackup, resetEverything, undoableImport, undoImport } from '@/lib/backup';
 import { appInfo, checkForUpdates, isElectron, isMobileApp, openExternal, REPO_URL, savedWhere, showDataFolder } from '@/lib/platform';
 import { shareTextFile } from '@/lib/native';
 import { isWebVersion } from '@/lib/web';
@@ -17,24 +20,22 @@ export function Settings() {
   const profile = useProgress((s) => s.profile);
   const setSettings = useProgress((s) => s.setSettings);
   const updateProfile = useProgress((s) => s.updateProfile);
-  const exportData = useProgress((s) => s.exportData);
-  const importData = useProgress((s) => s.importData);
-  const resetAll = useProgress((s) => s.resetAll);
   const pushToast = useUI((s) => s.pushToast);
   const update = useUI((s) => s.update);
-  const [confirmReset, setConfirmReset] = useState(false);
+  const [confirm, setConfirm] = useState<'reset' | 'undo' | null>(null);
   const [checking, setChecking] = useState(false);
-  const fileRef = useRef<HTMLInputElement>(null);
+  const [importedAt, setImportedAt] = useState(undoableImport);
+  const imports = useProgressImport(() => setImportedAt(undoableImport()));
 
   const doExport = async () => {
     const fileName = `aimlify-progress-${new Date().toISOString().slice(0, 10)}.json`;
     if (isMobileApp) {
       // Phones block download links: hand the file to the system share sheet instead.
-      const ok = await shareTextFile(fileName, exportData(), 'AIMLify progress backup');
+      const ok = await shareTextFile(fileName, exportBackup(), 'AIMLify progress backup');
       if (!ok) pushToast({ kind: 'error', title: 'Export failed', body: 'The backup could not be shared.' });
       return;
     }
-    const blob = new Blob([exportData()], { type: 'application/json' });
+    const blob = new Blob([exportBackup()], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -42,11 +43,6 @@ export function Settings() {
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     pushToast({ kind: 'info', title: 'Progress exported', body: 'Keep the file somewhere safe.' });
-  };
-
-  const doImport = async (file: File) => {
-    const ok = importData(await file.text());
-    pushToast(ok ? { kind: 'info', title: 'Progress imported', body: 'Welcome back!' } : { kind: 'error', title: 'Import failed', body: 'That file is not an AIMLify backup.' });
   };
 
   const doCheck = async () => {
@@ -120,17 +116,18 @@ export function Settings() {
           </div>
         </Card>
 
+        {isMobileApp && <ReminderSettings />}
         {isWebVersion && <BrowserVersion />}
         <OfflineUse />
 
         <Card className="p-6">
           <SectionTitle>Your data</SectionTitle>
-          <p className="mb-4 text-sm text-muted">Your progress is saved {savedWhere} — no account, no tracking. Export a backup to move it to another {isWebVersion ? 'browser or device' : 'device'}.</p>
+          <p className="mb-4 text-sm text-muted">Your progress is saved {savedWhere} — no account, no tracking. To carry on {isWebVersion ? 'in another browser or on another device' : 'on another device'}, export it here and import the file there: what you’ve done in both places is combined.</p>
           <div className="flex flex-wrap gap-2">
             <Button variant="secondary" onClick={() => void doExport()}>
               <Download className="h-4 w-4" /> Export progress
             </Button>
-            <Button variant="secondary" onClick={() => fileRef.current?.click()}>
+            <Button variant="secondary" onClick={imports.choose}>
               <Upload className="h-4 w-4" /> Import progress
             </Button>
             {isElectron && (
@@ -138,21 +135,19 @@ export function Settings() {
                 <FolderOpen className="h-4 w-4" /> Open data folder
               </Button>
             )}
-            <Button variant="ghost" className="text-bad-ink" onClick={() => setConfirmReset(true)}>
+            <Button variant="ghost" className="text-bad-ink" onClick={() => setConfirm('reset')}>
               <Trash2 className="h-4 w-4" /> Reset everything
             </Button>
-            <input
-              ref={fileRef}
-              type="file"
-              accept="application/json,.json"
-              className="hidden"
-              onChange={(e) => {
-                const f = e.target.files?.[0];
-                if (f) void doImport(f);
-                e.target.value = '';
-              }}
-            />
           </div>
+          {importedAt && (
+            <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
+              Last import: {dateTime(importedAt)}
+              <Button variant="ghost" size="sm" onClick={() => setConfirm('undo')}>
+                <Undo2 className="h-4 w-4" /> Undo it
+              </Button>
+            </div>
+          )}
+          {imports.dialog}
         </Card>
 
         <Card className="p-6">
@@ -178,21 +173,48 @@ export function Settings() {
         </Card>
       </div>
 
-      <Modal open={confirmReset} onClose={() => setConfirmReset(false)}>
-        <div className="font-display text-xl font-bold text-ink">Reset all progress?</div>
-        <p className="mt-2 text-sm text-muted">This permanently deletes your XP, lessons, achievements and settings {savedWhere}. Consider exporting a backup first.</p>
+      <Modal open={confirm === 'reset'} onClose={() => setConfirm(null)} labelledBy="reset-title">
+        <div id="reset-title" className="font-display text-xl font-bold text-ink">
+          Reset all progress?
+        </div>
+        <p className="mt-2 text-sm text-muted">This permanently deletes your XP, lessons, achievements, notes, code and settings {savedWhere}. Consider exporting a backup first.</p>
         <div className="mt-6 flex justify-end gap-2">
-          <Button variant="ghost" onClick={() => setConfirmReset(false)}>
+          <Button variant="ghost" onClick={() => setConfirm(null)}>
             Cancel
           </Button>
           <Button
             variant="danger"
             onClick={() => {
-              resetAll();
-              setConfirmReset(false);
+              setConfirm(null);
+              resetEverything();
             }}
           >
             Yes, reset everything
+          </Button>
+        </div>
+      </Modal>
+
+      <Modal open={confirm === 'undo'} onClose={() => setConfirm(null)} labelledBy="undo-title">
+        <div id="undo-title" className="font-display text-xl font-bold text-ink">
+          Undo the import?
+        </div>
+        <p className="mt-2 text-sm text-muted">
+          Your progress goes back to how it was just before the import{importedAt ? ` on ${dateTime(importedAt)}` : ''}. Anything you’ve done since then goes too.
+        </p>
+        <div className="mt-6 flex justify-end gap-2">
+          <Button variant="ghost" onClick={() => setConfirm(null)}>
+            Cancel
+          </Button>
+          <Button
+            variant="danger"
+            onClick={() => {
+              const undone = undoImport();
+              setConfirm(null);
+              setImportedAt(undoableImport());
+              pushToast(undone ? { kind: 'info', title: 'Import undone', body: 'Your progress is back as it was before.' } : { kind: 'error', title: 'The import can’t be undone any more' });
+            }}
+          >
+            Undo the import
           </Button>
         </div>
       </Modal>

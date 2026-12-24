@@ -3,10 +3,10 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { durableStorage } from '@/lib/platform';
 import { addDays, dayKey } from '@/lib/util';
 import { levelFromXp } from '@/lib/levels';
-import { lessonById, problemById } from '@/content';
+import { lessonById, lessons, problemById } from '@/content';
 import { useUI } from './ui';
 import { ACHIEVEMENTS } from './achievements';
-import { useWorkspace, type ProjectWork } from './workspace';
+import { initialData, newDeviceId, UNDATED, withLedger, type Ledger } from './initial';
 
 export type Experience = 'new' | 'some' | 'strong' | 'pro';
 export type Role = 'ml-engineer' | 'ai-engineer' | 'infra' | 'researcher' | 'data-scientist' | 'curious';
@@ -27,6 +27,11 @@ export interface Settings {
   sound: boolean;
   reduceMotion: boolean;
   confetti: boolean;
+  /** Phone apps: reminders on days without any study yet, at `reminderTime` ("19:00") (0.6.0). */
+  reminders: boolean;
+  reminderTime: string;
+  /** Home has offered reminders once. */
+  reminderAsked: boolean;
 }
 
 export interface LessonRecord {
@@ -134,6 +139,10 @@ export interface ProgressData {
   profile: Profile;
   xp: number;
   dailyXp: Record<string, number>;
+  /** The same XP by device and day, so progress from two devices can be combined without counting it twice (0.6.0). */
+  ledger: Ledger;
+  /** This installation's name in the ledger. Backups leave it out, so every device keeps its own. */
+  device: string;
   lessons: Record<string, LessonRecord>;
   quiz: Record<string, QuizRecord>;
   problems: Record<string, ProblemRecord>;
@@ -200,43 +209,12 @@ interface Actions {
   recordLoop(r: Omit<LoopResult, 'at'>): void;
   markVersionSeen(version: string): void;
   checkAchievements(): void;
-  exportData(): string;
-  importData(json: string): boolean;
+  /** After an import: records achievements it completes, quietly, and returns how many there were. */
+  settleAchievements(): number;
   resetAll(): void;
 }
 
 export type ProgressState = ProgressData & Actions;
-
-export function initialData(): ProgressData {
-  return {
-    schema: 1,
-    profile: { name: '', avatar: '🤖', experience: 'new', role: 'curious', dailyGoal: 50, onboarded: false, createdAt: new Date().toISOString() },
-    xp: 0,
-    dailyXp: {},
-    lessons: {},
-    quiz: {},
-    problems: {},
-    exercises: {},
-    cards: {},
-    cardReviews: 0,
-    labs: {},
-    achievements: {},
-    napkin: { best: {}, history: [] },
-    doctor: { games: 0, best: 0, perfect: 0 },
-    mock: { sessions: 0, best: 0, history: [] },
-    projects: {},
-    exams: {},
-    drills: { gauntlet: { games: 0, best: 0, bestStreak: 0 }, shapes: { games: 0, best: 0 } },
-    notes: {},
-    placement: null,
-    rounds: { history: [], seen: [] },
-    loops: { history: [] },
-    streak: { current: 0, best: 0, lastDate: null },
-    lastLessonId: null,
-    lastSeenVersion: null,
-    settings: { theme: 'dark', sound: true, reduceMotion: false, confetti: true },
-  };
-}
 
 /** Leitner-style review intervals (days) for boxes 1..6. */
 const CARD_INTERVALS = [1, 3, 7, 14, 30, 60];
@@ -261,7 +239,9 @@ export const useProgress = create<ProgressState>()(
           streak = { current, best: Math.max(streak.best, current), lastDate: today };
           streakUp = continued;
         }
-        set({ xp, dailyXp: { ...s.dailyXp, [today]: before + amount }, streak });
+        const device = s.device || newDeviceId();
+        const mine = s.ledger[device] ?? {};
+        set({ xp, dailyXp: { ...s.dailyXp, [today]: before + amount }, ledger: { ...s.ledger, [device]: { ...mine, [today]: (mine[today] ?? 0) + amount } }, device, streak });
         const ui = useUI.getState();
         ui.pushToast({ kind: 'xp', title: `+${amount} XP`, body: reason, amount });
         if (streakUp && streak.current > 1) ui.pushToast({ kind: 'streak', title: `${streak.current}-day streak!`, body: 'Keep the flame alive 🔥' });
@@ -549,31 +529,28 @@ export const useProgress = create<ProgressState>()(
         if (bonus > 0) get().awardXp(bonus, 'Achievement bonus');
       },
 
-      exportData() {
-        const s = get();
-        const data: Record<string, unknown> = {};
-        for (const key of Object.keys(initialData()) as (keyof ProgressData)[]) data[key] = s[key];
-        // Project code and write-ups live in their own store; backups carry them too.
-        data.projectWork = useWorkspace.getState().work;
-        return JSON.stringify({ app: 'aimlify', exportedAt: new Date().toISOString(), data }, null, 2);
-      },
-
-      importData(json) {
-        try {
-          const parsed = JSON.parse(json) as { app?: string; data?: Partial<ProgressData> & { projectWork?: Record<string, ProjectWork> } };
-          if (parsed.app !== 'aimlify' || !parsed.data || typeof parsed.data.xp !== 'number') return false;
-          const { projectWork, ...data } = parsed.data;
-          set({ ...initialData(), ...data, schema: 1 });
-          if (projectWork && typeof projectWork === 'object') useWorkspace.getState().replaceAll(projectWork);
-          return true;
-        } catch {
-          return false;
+      settleAchievements() {
+        for (let count = 0; ; ) {
+          const s = get();
+          const fresh = ACHIEVEMENTS.filter((a) => !s.achievements[a.id] && a.test(s));
+          if (!fresh.length) return count;
+          count += fresh.length;
+          const now = new Date().toISOString();
+          const bonus = fresh.reduce((n, a) => n + a.xp, 0);
+          const device = s.device || newDeviceId();
+          const mine = s.ledger[device] ?? {};
+          // The bonus belongs to no day: importing isn't studying, so it mustn't extend a streak.
+          set({
+            achievements: { ...s.achievements, ...Object.fromEntries(fresh.map((a) => [a.id, now])) },
+            xp: s.xp + bonus,
+            ledger: { ...s.ledger, [device]: { ...mine, [UNDATED]: (mine[UNDATED] ?? 0) + bonus } },
+            device,
+          });
         }
       },
 
       resetAll() {
         set({ ...initialData() });
-        useWorkspace.getState().replaceAll({});
       },
     }),
     {
@@ -583,9 +560,10 @@ export const useProgress = create<ProgressState>()(
       merge: (persisted, current) => {
         const p = (persisted ?? {}) as Partial<ProgressData>;
         const base = initialData();
-        return {
+        return withLedger({
           ...current,
           ...p,
+          ledger: { ...p.ledger },
           profile: { ...base.profile, ...p.profile },
           settings: { ...base.settings, ...p.settings },
           napkin: { ...base.napkin, ...p.napkin },
@@ -602,7 +580,7 @@ export const useProgress = create<ProgressState>()(
           rounds: { ...base.rounds, ...p.rounds },
           loops: { ...base.loops, ...p.loops },
           streak: { ...base.streak, ...p.streak },
-        };
+        });
       },
     },
   ),
@@ -613,6 +591,12 @@ export function liveStreak(streak: ProgressData['streak'], today = dayKey()): nu
   if (!streak.lastDate) return 0;
   if (streak.lastDate === today || streak.lastDate === addDays(today, -1)) return streak.current;
   return 0;
+}
+
+/** The lesson to go on with: the one opened last, or else the first unfinished one after it. */
+export function upNext(s: Pick<ProgressData, 'lessons' | 'lastLessonId'>) {
+  const last = s.lastLessonId ? lessonById[s.lastLessonId] : undefined;
+  return lessons.find((l) => l.globalIndex >= (last?.globalIndex ?? 0) && !s.lessons[l.id]) ?? lessons.find((l) => !s.lessons[l.id]);
 }
 
 export function dueCards(cards: Record<string, CardRecord>, ids: string[], today = dayKey()): { due: string[]; fresh: string[] } {

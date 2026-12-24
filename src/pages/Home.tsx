@@ -4,12 +4,13 @@ import { Mascot, SpeechBubble } from '@/components/Mascot';
 import { MiniColumns } from '@/components/charts';
 import { Badge, Button, Card, DifficultyBadge, ProgressBar, ProgressRing, SectionTitle } from '@/components/ui';
 import { ReadinessCard } from '@/components/Readiness';
+import { ReminderOffer } from '@/components/Reminders';
 import { ROLE_FOCUS } from '@/content/curriculum';
 import { Icon } from '@/content/icons';
-import { allCards, lessonById, lessons, moduleById, nextLesson, problems, tracks } from '@/content';
+import { allCards, moduleById, problems, tracks } from '@/content';
 import { levelProgress, rankFor } from '@/lib/levels';
 import { addDays, cn, dayKey, greeting, hash } from '@/lib/util';
-import { dueCards, liveStreak, useProgress } from '@/store/progress';
+import { dueCards, liveStreak, upNext, useProgress } from '@/store/progress';
 import { LABS } from '@/widgets/registry';
 
 const TIPS = [
@@ -32,9 +33,7 @@ export function Home() {
   const streak = liveStreak(s.streak);
   const todayXp = s.dailyXp[today] ?? 0;
 
-  const firstIncomplete = lessons.find((l) => !s.lessons[l.id]);
-  const last = s.lastLessonId ? lessonById[s.lastLessonId] : undefined;
-  const continueLesson = last && !s.lessons[last.id] ? last : last ? (nextLesson(last.id) ?? firstIncomplete) : firstIncomplete;
+  const continueLesson = upNext(s);
 
   const unsolved = problems.filter((p) => s.problems[p.id]?.status !== 'solved');
   const pool = unsolved.length ? unsolved : problems;
@@ -74,7 +73,7 @@ export function Home() {
             {continueLesson && (
               <Link to={`/lesson/${continueLesson.id}`}>
                 <Button size="lg" className="mt-6 border-transparent! bg-white! text-indigo-700! shadow-lg hover:bg-white/90!">
-                  {s.lastLessonId ? 'Continue learning' : 'Start your first lesson'} <ArrowRight className="h-5 w-5" />
+                  {s.lastLessonId || Object.keys(s.lessons).length ? 'Continue learning' : 'Start your first lesson'} <ArrowRight className="h-5 w-5" />
                 </Button>
               </Link>
             )}
@@ -93,6 +92,8 @@ export function Home() {
           </div>
         </div>
       </div>
+
+      <ReminderOffer />
 
       <div className="grid gap-6 lg:grid-cols-3">
         {/* Continue */}

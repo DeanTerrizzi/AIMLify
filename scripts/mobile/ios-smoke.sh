@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Boots an iPhone and an iPad simulator, installs the simulator build, launches it, checks that the
 # app started (it logs "[aimlify] ready"), that the in-app self-test passed (Python, scikit-learn, visible
-# onboarding choices, no lab XP without interaction) and saves screenshots plus the console output.
+# onboarding choices, no lab XP without interaction, an answer from the reminders plugin) and saves screenshots
+# plus the console output.
 set -euo pipefail
 APP="build/ios-sim/Build/Products/Debug-iphonesimulator/App.app"
 mkdir -p mobile-shots
@@ -43,8 +44,12 @@ for kind in iPhone iPad; do
     echo "::error::Onboarding choices were not visibly selected, or a lab gave XP without being used, on the $kind simulator"
     grep -E "\[aimlify\]" "$log" || true
     status=1
+  elif ! grep -q "\[aimlify\] reminders ok" "$log"; then
+    echo "::error::The reminders plugin did not answer on the $kind simulator"
+    grep -E "\[aimlify\]" "$log" || true
+    status=1
   else
-    echo "$kind: app started; Python and scikit-learn work; onboarding choices show; labs need a tap before giving XP."
+    echo "$kind: app started; Python and scikit-learn work; onboarding choices show; labs need a tap before giving XP; reminders are available."
   fi
   xcrun simctl shutdown "$UDID" || true
 done

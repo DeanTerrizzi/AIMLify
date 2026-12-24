@@ -291,6 +291,10 @@ The Python runtime (Pyodide) and NumPy are part of every build, so exercises run
 
 `npm run check:web` visits the site like a new learner would, in a plain browser window: the first visit, working offline, saving everything, an update, a page left open across an update, and two tabs. `.github/workflows/pages.yml` deploys the site after each release.
 
+## Saved progress
+
+Progress lives in `src/store/progress.ts`, and project code in `src/store/workspace.ts`. A new kind of record needs four things: a starting value in `src/store/initial.ts`, a line in the store's `merge` (older saves don't have the field), a checked reader in `src/lib/backupFormat.ts`, and a rule in `src/lib/combine.ts` for when two devices both have it. The rule has to give the same answer in either order and change nothing the second time, because people import the same file twice; `tests/backup.test.ts` checks that with random progress, so add the field to `randomProgress` there. XP only ever changes through `awardXp`, which also writes it to the ledger of this device and day.
+
 ## Before you open a pull request
 
 ```bash
@@ -301,6 +305,7 @@ npm run check:projects      # runs every project's reference solution and tests 
 npm run check:phone         # opens every lesson and project page at phone size and checks the formulas fit
 npm run check:offline       # runs exercises in the desktop app without a connection
 npm run check:web           # tries out the browser version, including offline and updates
+npm run check:phone-app     # tries out what only the phone apps do, with a stand-in for Android
 npm run dev                 # look at your lesson in the app
 ```
 

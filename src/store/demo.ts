@@ -45,7 +45,7 @@ export function seedDemoProfile() {
     projects,
     exams,
     cardReviews: 64,
-    settings: { theme: 'dark', sound: false, reduceMotion: false, confetti: false },
+    settings: { ...useProgress.getState().settings, theme: 'dark', sound: false, reduceMotion: false, confetti: false },
   });
   useProgress.getState().checkAchievements();
   useProgress.setState({ xp: 2380, dailyXp });

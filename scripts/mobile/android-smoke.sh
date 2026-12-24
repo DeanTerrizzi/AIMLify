@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
-# Installs the freshly built APK on a running Android emulator, launches it and checks that the app
-# started (it logs "[aimlify] ready"), that the in-app self-test ran real Python and scikit-learn, that the
-# row of code keys appears above the on-screen keyboard, and that the app comes back when Android
-# recreates it (a system font-size change). Saves screenshots plus the WebView console log.
+# Installs the freshly built APK on a running Android emulator, launches it without any connection and checks
+# that the app started (it logs "[aimlify] ready") and ran real Python; then goes online and checks scikit-learn,
+# that a study reminder appears, that the row of code keys appears above the on-screen keyboard, and that the
+# app comes back when Android recreates it (a system font-size change). Saves screenshots plus the WebView
+# console log.
 set -euo pipefail
+APP=io.github.aimlify.app
 APK=android/app/build/outputs/apk/debug/app-debug.apk
 LOG=mobile-shots/android-logcat.txt
 mkdir -p mobile-shots
@@ -12,8 +14,11 @@ count() { grep -c "$1" "$LOG" || true; }
 
 adb wait-for-device
 adb install -r "$APK"
+adb shell pm grant $APP android.permission.POST_NOTIFICATIONS
+# Python and NumPy ship with the app, so the first run must work in airplane mode.
+adb shell cmd connectivity airplane-mode enable
 adb logcat -c
-adb shell am start -W -n io.github.aimlify.app/.MainActivity
+adb shell am start -W -n $APP/.MainActivity
 sleep 25
 adb exec-out screencap -p > mobile-shots/android-phone.png
 adb shell settings put system accelerometer_rotation 0
@@ -22,12 +27,30 @@ sleep 8
 adb exec-out screencap -p > mobile-shots/android-phone-landscape.png
 adb shell settings put system user_rotation 0
 
-# Wait for the in-app self-test (real Python with NumPy, and a real scikit-learn model).
-for _ in $(seq 1 150); do
+# Wait for the in-app self-test: real Python with NumPy offline, then a real scikit-learn model online.
+for _ in $(seq 1 60); do
   capture
-  if grep -qE "\[aimlify\] python (ok|failed)" "$LOG" && grep -qE "\[aimlify\] sklearn (ok|failed)" "$LOG"; then break; fi
+  if grep -qE "\[aimlify\] python (ok|failed)" "$LOG"; then break; fi
   sleep 2
 done
+adb shell cmd connectivity airplane-mode disable
+for _ in $(seq 1 150); do
+  capture
+  if grep -qE "\[aimlify\] sklearn (ok|failed)" "$LOG"; then break; fi
+  sleep 2
+done
+
+# The self-test then plans study reminders and shows one a few seconds later: take a picture of it.
+for _ in $(seq 1 60); do
+  capture
+  if grep -qE "\[aimlify\] reminders (ok|failed)" "$LOG"; then break; fi
+  sleep 2
+done
+adb shell cmd statusbar expand-notifications
+sleep 2
+adb exec-out screencap -p > mobile-shots/android-phone-reminder.png
+adb shell cmd statusbar collapse
+sleep 1
 
 # The self-test then opens the Python sandbox with its editor centred. Tap the middle of the screen to
 # bring up the on-screen keyboard: the row of code keys must appear above it.
@@ -71,9 +94,13 @@ if grep -q "\[boot-guard\]" "$LOG" || [ "$READY" -eq 0 ] || [ "$(count "\[aimlif
   grep -E "Console|boot-guard|BridgeActivity|App destroyed" "$LOG" | tail -30 || true
   exit 1
 fi
-grep -oE "\[aimlify\] (python|sklearn) [a-z]+.*" "$LOG" || true
+grep -oE "\[aimlify\] (python|sklearn|reminders) [a-z]+.*" "$LOG" || true
 if ! grep -q "\[aimlify\] python ok" "$LOG" || ! grep -q "\[aimlify\] sklearn ok" "$LOG"; then
-  echo "::error::Python or scikit-learn did not work in the Android app"
+  echo "::error::Python did not work offline, or scikit-learn did not work online, in the Android app"
   exit 1
 fi
-echo "Android app started, onboarding choices show, labs need a tap before giving XP, the code keys appear above the keyboard, the app came back after being recreated, and Python and scikit-learn work."
+if ! grep -q "\[aimlify\] reminders ok" "$LOG"; then
+  echo "::error::Study reminders were not scheduled or shown in the Android app"
+  exit 1
+fi
+echo "Android app started, Python works offline and scikit-learn online, onboarding choices show, labs need a tap before giving XP, a reminder appeared, the code keys appear above the keyboard, and the app came back after being recreated."

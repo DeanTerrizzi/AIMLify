@@ -3,6 +3,7 @@
  * builds never include it). Runs real Python (Pyodide + NumPy, which ship with the app) and a real scikit-learn
  * model (downloaded on first use) inside the app, and logs the outcome for the emulator scripts to check.
  */
+import { nativePlatform } from './native';
 import { python } from './python';
 
 const SKLEARN_CHECK = `import numpy as np
@@ -18,15 +19,30 @@ export async function runSelfTest(): Promise<void> {
   } catch (e) {
     console.info(`[aimlify] python failed: ${String(e)}`);
   }
-  try {
-    const r = await python.run(SKLEARN_CHECK, { timeoutMs: 240_000 });
-    console.info(r.ok && r.output.includes('[0, 1]') ? '[aimlify] sklearn ok' : `[aimlify] sklearn failed: ${r.phase} ${r.error ?? r.output}`);
-  } catch (e) {
-    console.info(`[aimlify] sklearn failed: ${String(e)}`);
-  }
+  await checkSklearn();
   await checkOnboardingSelection();
   await checkLabNeedsInteraction();
+  await checkReminders();
   await openCodeEditor();
+}
+
+/** The Android script starts the app without a connection, so the download may take a few tries. */
+async function checkSklearn(): Promise<void> {
+  let problem = '';
+  for (let i = 0; i < 30; i++) {
+    try {
+      const r = await python.run(SKLEARN_CHECK, { timeoutMs: 240_000 });
+      if (r.ok && r.output.includes('[0, 1]')) {
+        console.info('[aimlify] sklearn ok');
+        return;
+      }
+      problem = `${r.phase} ${r.error ?? r.output}`;
+    } catch (e) {
+      problem = String(e);
+    }
+    await pause(4000);
+  }
+  console.info(`[aimlify] sklearn failed: ${problem}`);
 }
 
 const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -72,6 +88,38 @@ async function checkLabNeedsInteraction(): Promise<void> {
   await pause(4000);
   const s = useProgress.getState();
   console.info(!s.labs['gradient-descent'] && s.xp === before ? '[aimlify] lab xp ok' : '[aimlify] lab xp awarded without interaction');
+}
+
+/**
+ * With permission (the Android script grants it), the phone must accept a two-week plan of reminders and show one.
+ * Without it (iOS), only check that the phone answers: turning reminders on would open a question nobody answers.
+ */
+async function checkReminders(): Promise<void> {
+  try {
+    const { LocalNotifications } = await import('@capacitor/local-notifications');
+    const { display } = await LocalNotifications.checkPermissions();
+    if (nativePlatform === 'ios' && display !== 'granted') {
+      console.info(`[aimlify] reminders ok (permission: ${display})`);
+      return;
+    }
+    const [{ planReminders, turnOnReminders }, { useProgress }] = await Promise.all([import('./reminders'), import('@/store/progress')]);
+    const on = await turnOnReminders();
+    const planned = (await LocalNotifications.getPending()).notifications.length;
+    const [{ title, body }] = planReminders(useProgress.getState());
+    await LocalNotifications.schedule({
+      notifications: [{ id: 99, title, body, largeBody: body, channelId: 'study-reminders', isExactNotification: false, schedule: { at: new Date(Date.now() + 3000), allowWhileIdle: true } }],
+    });
+    let shown = false;
+    for (let i = 0; i < 30 && !shown; i++) {
+      await pause(1000);
+      shown = (await LocalNotifications.getDeliveredNotifications()).notifications.some((n) => n.id === 99);
+    }
+    console.info(on && planned >= 5 && shown ? '[aimlify] reminders ok' : `[aimlify] reminders failed: on ${on}, ${planned} planned, shown ${shown}`);
+    // Time for the Android script to take a picture of it.
+    await pause(8000);
+  } catch (e) {
+    console.info(`[aimlify] reminders failed: ${String(e)}`);
+  }
 }
 
 /**

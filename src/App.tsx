@@ -12,6 +12,7 @@ import { RELEASES, whatsNewStep } from './content/releases';
 import { configureFx } from './lib/fx';
 import { isMac, onCommand, onNavigate, onUpdateStatus, appInfo, checkForUpdatesQuietly } from './lib/platform';
 import { initNativeShell } from './lib/native';
+import { startReminders } from './lib/reminders';
 import { isWebVersion, protectProgress } from './lib/web';
 import { useApplyTheme } from './lib/theme';
 import { cn } from './lib/util';
@@ -72,8 +73,14 @@ export function App() {
   const markVersionSeen = useProgress((s) => s.markVersionSeen);
   const searchOpen = useUI((s) => s.searchOpen);
   const navigate = useNavigate();
+  // `navigate` is a new function after every page change; what runs once at start-up reads the current one here.
+  const navigateRef = useRef(navigate);
   const location = useLocation();
   const mainRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    navigateRef.current = navigate;
+  }, [navigate]);
 
   useEffect(() => {
     configureFx({ sound: settings.sound, motion: !settings.reduceMotion, confetti: settings.confetti });
@@ -91,7 +98,7 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    const offNav = onNavigate((route) => navigate(route));
+    const offNav = onNavigate((route) => navigateRef.current(route));
     const offCmd = onCommand((name) => {
       if (name === 'search') useUI.getState().setSearchOpen(true);
     });
@@ -108,6 +115,7 @@ export function App() {
       }
       return false;
     });
+    const stopReminders = startReminders((route) => navigateRef.current(route));
     const updateTimer = setTimeout(() => {
       void checkForUpdatesQuietly().then((s) => s && useUI.getState().setUpdate(s));
     }, 5000);
@@ -123,11 +131,12 @@ export function App() {
       offNav();
       offCmd();
       offUpd();
+      stopReminders();
       clearTimeout(updateTimer);
       clearTimeout(searchTimer);
       window.removeEventListener('keydown', onKey);
     };
-  }, [navigate]);
+  }, []);
 
   // After an update, show what's new once: a short card for feature releases, a quiet note for fixes.
   useEffect(() => {
