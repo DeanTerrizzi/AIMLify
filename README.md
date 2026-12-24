@@ -199,7 +199,7 @@ Found a mistake? Use the "Report it on GitHub" link on the page, or [open an iss
 
 ## Releasing an update
 
-1. Add content or features, update `src/content/changelog.md`, the highlights in `src/content/releases.ts` and the GitHub release text in `.github/RELEASE_NOTES.md`, and bump `version` in `package.json`.
+1. Add content or features, update `src/content/changelog.md`, the highlights in `src/content/releases.ts` and the GitHub release text in `.github/RELEASE_NOTES.md`, and bump `version` in `package.json`. Then store a sample of the new version's progress for later versions to be tested with: `SAVE_AS=0.7.0 npx vitest run tests/old-saves.test.ts`.
 2. Commit, then tag and push, for example `git tag v0.7.0 && git push origin main --tags`.
 3. GitHub Actions builds the macOS, Windows, Linux, Android and iOS apps and publishes a GitHub Release. Installed apps detect the new version automatically.
 4. When the release is out, the same version is published to GitHub Pages as the browser version.

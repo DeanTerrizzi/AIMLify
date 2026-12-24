@@ -299,6 +299,8 @@ The Python runtime (Pyodide) and NumPy are part of every build, so exercises run
 
 Progress lives in `src/store/progress.ts`, and project code in `src/store/workspace.ts`. A new kind of record needs four things: a starting value in `src/store/initial.ts`, a line in the store's `merge` (older saves don't have the field), a checked reader in `src/lib/backupFormat.ts`, and a rule in `src/lib/combine.ts` for when two devices both have it. The rule has to give the same answer in either order and change nothing the second time, because people import the same file twice; `tests/backup.test.ts` checks that with random progress, so add the field to `randomProgress` there. XP only ever changes through `awardXp`, which also writes it to the ledger of this device and day.
 
+Ids are for good, because progress is stored under them. `tests/old-saves.test.ts` opens progress saved by every released version, and fails if any released id is gone: a renamed lesson, a removed quiz question, a flashcard with a reworded question. Quiz and exam questions are numbered by position, so add new ones at the end and don't change their order, which the test can't see.
+
 ## Before you open a pull request
 
 ```bash
