@@ -25,7 +25,12 @@ function randomProgress(rng: Random, device: string): ProgressData {
   d.device = device;
   d.ledger = { [device]: Object.fromEntries(some(12).map((i) => [key(i), 5 + int(100)])) };
   Object.assign(d, ledgerTotals(d.ledger));
-  d.lessons = Object.fromEntries(some(8).map((i) => [`lesson-${i}`, { completedAt: iso(int(12), int(60)), score: int(5), total: 4 }]));
+  d.lessons = Object.fromEntries(
+    some(8).map((i) => {
+      const total = 1 + int(4); // the number of questions changes between versions
+      return [`lesson-${i}`, { completedAt: iso(int(12), int(60)), score: int(total + 1), total }];
+    }),
+  );
   d.quiz = Object.fromEntries(some(8).map((i) => [`q${i}`, rng.next() < 0.5 ? { correct: true, firstTry: rng.next() < 0.5, attempts: 1 + int(3) } : { correct: false, firstTry: false, attempts: 1 + int(3), ...(rng.next() < 0.5 && { revealed: true }) }]));
   d.problems = Object.fromEntries(
     some(8).map((i) => {
@@ -34,7 +39,7 @@ function randomProgress(rng: Random, device: string): ProgressData {
     }),
   );
   d.exercises = Object.fromEntries(some(8).map((i) => [`x${i}`, iso(int(12), int(60))]));
-  d.cards = Object.fromEntries(some(8).map((i) => [`c${i}`, { box: 1 + int(6), due: key(int(40)), reviews: 1 + int(5), lapses: int(2) }]));
+  d.cards = Object.fromEntries(some(8).map((i) => [`c${i}`, { box: 1 + int(3), due: key(int(6)), reviews: 1 + int(3), lapses: int(2) }]));
   d.cardReviews = Object.values(d.cards).reduce((n, c) => n + c.reviews, 0);
   d.labs = Object.fromEntries(some(6).map((i) => [`lab${i}`, iso(int(12), int(60))]));
   d.achievements = Object.fromEntries(some(6).map((i) => [`a${i}`, iso(int(12), int(60))]));
@@ -127,6 +132,20 @@ describe('combining progress', () => {
     // Forgotten on the phone after sharing 12 reviews: the thirteenth review counts.
     expect(combineProgress(make(12, key(30), 5), make(13, key(1), 1)).cards.c).toEqual({ box: 1, due: key(1), reviews: 13, lapses: 0 });
     expect(combineProgress(make(13, key(30), 5), make(13, key(9), 4)).cards.c.due).toBe(key(9));
+  });
+
+  it('settles ties the same way on both devices', () => {
+    const make = (score: number, total: number, lapses: number) => ({
+      ...initialData(),
+      lessons: { l: { completedAt: iso(1), score, total } },
+      cards: { c: { box: 2, due: key(3), reviews: 2, lapses } },
+    });
+    // Half right in an older version with two questions, and in a newer one with four.
+    const [a, b] = [make(1, 2, 1), make(2, 4, 0)];
+    for (const both of [combineProgress(a, b), combineProgress(b, a)]) {
+      expect(both.lessons.l).toEqual({ completedAt: iso(1), score: 2, total: 4 });
+      expect(both.cards.c.lapses).toBe(1);
+    }
   });
 });
 
@@ -249,7 +268,39 @@ describe('the backup file', () => {
     expect(d.streak).toEqual({ current: 3, best: 0, lastDate: null });
     expect(d.settings).toMatchObject({ theme: 'dark', reminderTime: '19:00' });
     expect(ledgerTotals(d.ledger).xp).toBe(10);
-    // Even nonsense gives something the app can start with.
+  });
+
+  it('leaves out dates nobody can read', () => {
+    const d = readProgress({
+      profile: { name: 'Ada', createdAt: 'once' },
+      lessons: { ok: { completedAt: iso(1), score: 1, total: 2 }, bad: { completedAt: 'soon', score: 1, total: 2 } },
+      problems: { p: { status: 'solved', attempts: 1, hints: 0, solvedAt: '2026-13-45', xp: 20 } },
+      exercises: { ok: iso(1), bad: 'yes' },
+      labs: { ok: '2026-11-02T09:00:00Z', bad: 'Invalid Date' },
+      napkin: { history: [{ at: 'x', score: 2 }, { at: iso(2), score: 3 }] },
+      exams: { t: { attempts: [{ at: '', score: 80 }, { at: iso(3), score: 90 }], best: 90, passedAt: 'last week', seen: [] } },
+      projects: { p: { steps: { s: iso(2), bad: 'done' }, startedAt: 'then', completedAt: 'now', exportedAt: iso(4) } },
+      notes: { l: { text: 'Keep me', updatedAt: 'a while ago' } },
+      placement: { at: 'today', correct: 3, total: 9 },
+    });
+    expect(Object.keys(d.lessons)).toEqual(['ok']);
+    expect(d.problems.p).toEqual({ status: 'solved', attempts: 1, hints: 0, xp: 20 });
+    expect(d.exercises).toEqual({ ok: iso(1) });
+    // Other spellings of a date become the app's own, because dates are compared as text.
+    expect(d.labs).toEqual({ ok: '2026-11-02T09:00:00.000Z' });
+    expect(d.napkin.history.map((h) => h.at)).toEqual([iso(2)]);
+    expect(d.exams.t.attempts.map((a) => a.at)).toEqual([iso(3)]);
+    expect(d.exams.t).not.toHaveProperty('passedAt');
+    expect(d.projects.p).toMatchObject({ steps: { s: iso(2) }, exportedAt: iso(4) });
+    expect(d.projects.p).not.toHaveProperty('completedAt');
+    // A note is worth keeping without its date.
+    expect(d.notes.l).toEqual({ text: 'Keep me', updatedAt: '' });
+    expect(d.placement).toBeNull();
+    for (const at of [d.profile.createdAt, d.projects.p.startedAt]) expect(new Date(at).getTime()).toBeGreaterThan(0);
+    expect(readBackup('{"app":"aimlify","exportedAt":"never","data":{"xp":1}}')?.exportedAt).toBe('');
+  });
+
+  it('starts with something usable even from nonsense', () => {
     for (const v of [null, undefined, 5, 'x', [], { profile: 3, streak: [], rounds: 'x', loops: { history: [{ at: iso(1), rounds: 3 }] } }]) expect(() => readProgress(v)).not.toThrow();
   });
 });

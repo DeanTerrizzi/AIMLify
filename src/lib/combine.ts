@@ -1,7 +1,7 @@
 /**
  * Combining progress from two devices: everything done on either one counts, once.
  *
- * Every rule here gives the same answer whichever copy is "here" and however often the same file is imported.
+ * Learning records come out the same whichever copy is "here" and however often the same file is imported.
  * XP is kept per device and per day (`ledger`), so combining takes the larger amount for each device and day:
  * the same day in both copies is the same XP seen twice, not twice the XP.
  */
@@ -35,9 +35,11 @@ function history<T extends { at: string }>(a: T[], b: T[], keep: number): T[] {
 
 /* ------------------------------ One record at a time ------------------------------ */
 
+/** The better score; if that's a tie, the one out of more questions. */
 function lesson(a: LessonRecord, b: LessonRecord): LessonRecord {
-  const better = a.score / Math.max(1, a.total) >= b.score / Math.max(1, b.total) ? a : b;
-  return { ...better, completedAt: first(a.completedAt, b.completedAt) };
+  const share = (l: LessonRecord) => l.score / Math.max(1, l.total);
+  const better = share(a) !== share(b) ? share(a) > share(b) : a.total >= b.total;
+  return { ...(better ? a : b), completedAt: first(a.completedAt, b.completedAt) };
 }
 
 /** Right on the first try, then right, then answer shown, then still wrong. */
@@ -59,7 +61,8 @@ function problem(a: ProblemRecord, b: ProblemRecord): ProblemRecord {
 function card(a: CardRecord, b: CardRecord): CardRecord {
   if (a.reviews !== b.reviews) return a.reviews > b.reviews ? a : b;
   if (a.due !== b.due) return a.due < b.due ? a : b;
-  return a.box <= b.box ? a : b;
+  if (a.box !== b.box) return a.box < b.box ? a : b;
+  return a.lapses >= b.lapses ? a : b;
 }
 
 /** A note written differently on two devices keeps both texts, the newer one first. */

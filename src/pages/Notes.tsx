@@ -77,7 +77,7 @@ export function Notes() {
               <article key={id} className="rounded-2xl border border-line bg-surface p-4">
                 <div className="mb-2 flex flex-wrap items-center gap-x-2 gap-y-1">
                   <span className={`text-xs font-bold tracking-wide uppercase ${track.theme.text}`}>{moduleById[l.moduleId].title}</span>
-                  <span className="text-xs text-faint">· edited {new Date(notes[id].updatedAt).toLocaleDateString()}</span>
+                  {notes[id].updatedAt && <span className="text-xs text-faint">· edited {new Date(notes[id].updatedAt).toLocaleDateString()}</span>}
                   <Link to={`/lesson/${id}`} className="ml-auto inline-flex items-center gap-1 text-sm font-semibold text-brand-ink hover:underline">
                     <NotebookPen className="h-3.5 w-3.5" /> Open lesson
                   </Link>

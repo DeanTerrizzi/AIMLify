@@ -36,6 +36,11 @@ const num = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v)
 /** Counts, scores and XP are never negative. */
 const count = (v: unknown): number => Math.max(0, num(v));
 const text = (v: unknown): string => (typeof v === 'string' ? v : '');
+/** A date and time in the form the app writes, which can be compared as text, or '' if nobody can read it. */
+const date = (v: unknown): string => {
+  const ms = typeof v === 'string' ? Date.parse(v) : NaN;
+  return Number.isNaN(ms) ? '' : new Date(ms).toISOString();
+};
 const bool = (v: unknown, fallback: boolean): boolean => (typeof v === 'boolean' ? v : fallback);
 const oneOf = <T extends string>(v: unknown, options: readonly T[], fallback: T): T => (options.includes(v as T) ? (v as T) : fallback);
 
@@ -50,9 +55,10 @@ function entries<T>(v: unknown, read: (value: unknown, key: string) => T | null)
 }
 const records = <T>(v: unknown, read: (r: Raw) => T | null) => entries(v, (x) => (isRaw(x) ? read(x) : null));
 const strings = (v: unknown) => entries(v, (x) => (typeof x === 'string' ? x : null));
-const dates = (v: unknown) => entries(v, (x) => (typeof x === 'string' && x ? x : null));
+const dates = (v: unknown) => entries(v, (x) => date(x) || null);
 const counts = (v: unknown) => entries(v, (x) => (typeof x === 'number' && Number.isFinite(x) && x >= 0 ? x : null));
-const list = <T>(v: unknown, read: (r: Raw) => T): T[] => (Array.isArray(v) ? v.filter((x): x is Raw => isRaw(x) && typeof x.at === 'string').map(read) : []);
+/** A list of dated results. */
+const list = <T>(v: unknown, read: (r: Raw, at: string) => T): T[] => (Array.isArray(v) ? v.filter((x): x is Raw => isRaw(x) && date(x.at) !== '').map((x) => read(x, date(x.at))) : []);
 const ids = (v: unknown): string[] => (Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === 'string'))] : []);
 /** `{ [key]: value }`, or nothing when there's no value. */
 const optional = <K extends string>(key: K, v: unknown) => (typeof v === 'string' && v ? ({ [key]: v } as Record<K, string>) : {});
@@ -64,8 +70,8 @@ function readLedger(v: unknown): Ledger {
 }
 
 function readExam(r: Raw): ExamRecord {
-  const attempts = list(r.attempts, (a): ExamAttempt => ({
-    at: text(a.at),
+  const attempts = list(r.attempts, (a, at): ExamAttempt => ({
+    at,
     score: count(a.score),
     points: count(a.points),
     total: count(a.total),
@@ -73,7 +79,7 @@ function readExam(r: Raw): ExamRecord {
     seconds: count(a.seconds),
     byTopic: entries(a.byTopic, (t) => (Array.isArray(t) && t.length === 2 ? ([count(t[0]), count(t[1])] as [number, number]) : null)),
   }));
-  return { attempts, best: count(r.best), ...optional('passedAt', r.passedAt), seen: ids(r.seen) };
+  return { attempts, best: count(r.best), ...optional('passedAt', date(r.passedAt)), seen: ids(r.seen) };
 }
 
 /** Progress from a backup or an earlier save, complete and safe to use. */
@@ -99,19 +105,19 @@ export function readProgress(value: unknown): ProgressData {
       role: oneOf(profile.role, ['ml-engineer', 'ai-engineer', 'infra', 'researcher', 'data-scientist', 'curious'], base.profile.role),
       dailyGoal: Math.min(1000, count(profile.dailyGoal)) || base.profile.dailyGoal,
       onboarded: bool(profile.onboarded, false),
-      createdAt: text(profile.createdAt) || base.profile.createdAt,
+      createdAt: date(profile.createdAt) || base.profile.createdAt,
     },
     xp: count(d.xp),
     dailyXp: Object.fromEntries(Object.entries(counts(d.dailyXp)).filter(([day]) => DAY.test(day))),
     ledger: readLedger(d.ledger),
     device: '',
-    lessons: records(d.lessons, (r) => (text(r.completedAt) ? { completedAt: text(r.completedAt), score: count(r.score), total: count(r.total) } : null)),
+    lessons: records(d.lessons, (r) => (date(r.completedAt) ? { completedAt: date(r.completedAt), score: count(r.score), total: count(r.total) } : null)),
     quiz: records(d.quiz, (r) => ({ correct: bool(r.correct, false), firstTry: bool(r.firstTry, false), attempts: count(r.attempts), ...(r.revealed === true && { revealed: true }) })),
     problems: records(d.problems, (r) => ({
       status: oneOf(r.status, ['solved', 'attempted', 'revealed'], 'attempted'),
       attempts: count(r.attempts),
       hints: count(r.hints),
-      ...optional('solvedAt', r.solvedAt),
+      ...optional('solvedAt', date(r.solvedAt)),
       ...(typeof r.xp === 'number' && { xp: count(r.xp) }),
     })),
     exercises: dates(d.exercises),
@@ -121,38 +127,38 @@ export function readProgress(value: unknown): ProgressData {
     achievements: dates(d.achievements),
     napkin: {
       best: entries(napkin.best, (x) => (typeof x === 'number' && Number.isFinite(x) ? x : null)),
-      history: list(napkin.history, (r): NapkinResult => ({ at: text(r.at), mode: text(r.mode), score: num(r.score), correct: count(r.correct), wrong: count(r.wrong) })),
+      history: list(napkin.history, (r, at): NapkinResult => ({ at, mode: text(r.mode), score: num(r.score), correct: count(r.correct), wrong: count(r.wrong) })),
     },
     doctor: { games: count(doctor.games), best: count(doctor.best), perfect: count(doctor.perfect) },
     mock: {
       sessions: count(mock.sessions),
       best: count(mock.best),
-      history: list(mock.history, (r) => ({ at: text(r.at), score: count(r.score), total: count(r.total), ...optional('role', r.role) })),
+      history: list(mock.history, (r, at) => ({ at, score: count(r.score), total: count(r.total), ...optional('role', r.role) })),
     },
     projects: records(d.projects, (r): ProjectRecord => ({
       steps: dates(r.steps),
       hints: counts(r.hints),
-      startedAt: text(r.startedAt) || base.profile.createdAt,
-      ...optional('completedAt', r.completedAt),
-      ...optional('exportedAt', r.exportedAt),
+      startedAt: date(r.startedAt) || base.profile.createdAt,
+      ...optional('completedAt', date(r.completedAt)),
+      ...optional('exportedAt', date(r.exportedAt)),
     })),
     exams: records(d.exams, readExam),
     drills: {
       gauntlet: { games: count(gauntlet.games), best: count(gauntlet.best), bestStreak: count(gauntlet.bestStreak) },
       shapes: { games: count(shapes.games), best: count(shapes.best) },
     },
-    notes: records(d.notes, (r) => (text(r.text).trim() ? { text: text(r.text), updatedAt: text(r.updatedAt) } : null)),
+    notes: records(d.notes, (r) => (text(r.text).trim() ? { text: text(r.text), updatedAt: date(r.updatedAt) } : null)),
     placement:
-      placement && text(placement.at)
-        ? { at: text(placement.at), correct: count(placement.correct), total: count(placement.total), band: count(placement.band), startModule: text(placement.startModule) }
+      placement && date(placement.at)
+        ? { at: date(placement.at), correct: count(placement.correct), total: count(placement.total), band: count(placement.band), startModule: text(placement.startModule) }
         : null,
     rounds: {
-      history: list(rounds.history, (r): RoundResult => ({ at: text(r.at), format: text(r.format), solved: count(r.solved), total: count(r.total), seconds: count(r.seconds) })),
+      history: list(rounds.history, (r, at): RoundResult => ({ at, format: text(r.format), solved: count(r.solved), total: count(r.total), seconds: count(r.seconds) })),
       seen: ids(rounds.seen),
     },
     loops: {
-      history: list(raw(d.loops).history, (r): LoopResult => ({
-        at: text(r.at),
+      history: list(raw(d.loops).history, (r, at): LoopResult => ({
+        at,
         role: text(r.role),
         score: count(r.score),
         rounds: Array.isArray(r.rounds) ? r.rounds.filter(isRaw).map((x) => ({ kind: text(x.kind), title: text(x.title), score: count(x.score) })) : [],
@@ -184,9 +190,9 @@ export function readBackup(json: string): Backup | null {
   }
   if (!isRaw(file) || file.app !== 'aimlify' || !isRaw(file.data) || typeof file.data.xp !== 'number') return null;
   return {
-    exportedAt: text(file.exportedAt),
+    exportedAt: date(file.exportedAt),
     progress: readProgress(file.data),
-    work: records(file.data.projectWork, (r) => ({ files: strings(r.files), writeup: strings(r.writeup), results: strings(r.results), updatedAt: text(r.updatedAt) })),
+    work: records(file.data.projectWork, (r) => ({ files: strings(r.files), writeup: strings(r.writeup), results: strings(r.results), updatedAt: date(r.updatedAt) })),
     drafts: strings(file.data.drafts),
   };
 }
